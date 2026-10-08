@@ -52,6 +52,7 @@ class CaseService:
                     chunk_index=meta["chunk_index"],
                     content=text,
                     chroma_id=chroma_id,
+                    page_number=meta.get("page_number"),
                     start_char=meta.get("start_char"),
                     end_char=meta.get("end_char"),
                     chunk_metadata={"section_header": meta.get("section_header")},

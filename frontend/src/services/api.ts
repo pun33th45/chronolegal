@@ -167,6 +167,9 @@ export const casesApi = {
       .get<CaseChunk[]>(`/cases/${caseId}/chunks`, { params: { page, page_size } })
       .then((r) => r.data),
 
+  /** The original uploaded file (404 when none was kept). */
+  getFile: (caseId: string) =>
+    api.get<Blob>(`/cases/${caseId}/file`, { responseType: 'blob' }).then((r) => r.data),
   getPassage: (caseId: string, chunkIndex: number) =>
     api.get<CasePassage>(`/cases/${caseId}/passages/${chunkIndex}`).then((r) => r.data),
 

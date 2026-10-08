@@ -102,6 +102,8 @@ export function CitationCard({ citation, index, className, sideLabel }: Citation
             {href && (
               <Link
                 to={href}
+                target="_blank"
+                rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted transition-colors"
               >

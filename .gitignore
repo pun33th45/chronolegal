@@ -73,3 +73,6 @@ ai/evaluation/results.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Original uploaded judgment files (backend UPLOAD_DIR)
+backend/uploads/

@@ -28,6 +28,8 @@ import AppLayout from '@/components/layout/AppLayout'
 // initial load instead of shipping it on every login.
 const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
 const AdminPage = lazy(() => import('@/pages/AdminPage'))
+// pdf.js is only loaded when a source PDF is opened.
+const SourceViewerPage = lazy(() => import('@/pages/SourceViewerPage'))
 
 function PageFallback() {
   return (
@@ -81,6 +83,10 @@ export default function App() {
             <Route
               path="analytics"
               element={<Suspense fallback={<PageFallback />}><AnalyticsPage /></Suspense>}
+            />
+            <Route
+              path="cases/:caseId/source"
+              element={<Suspense fallback={<PageFallback />}><SourceViewerPage /></Suspense>}
             />
             <Route path="cases/:caseId" element={<CaseViewerPage />} />
             <Route
