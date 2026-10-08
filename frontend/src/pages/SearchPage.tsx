@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Filter, Loader2, Scale, Search } from 'lucide-react'
 import { searchApi } from '@/services/api'
@@ -16,44 +16,64 @@ const SEARCH_TYPES = [
   { value: 'keyword', label: 'Keyword' },
 ]
 
+type SearchOptions = { topK: number; searchType: string; filters: SearchFilters }
+
 export default function SearchPage() {
-  const [searchParams] = useSearchParams()
-  // ?q= lets other pages (e.g. the Dashboard research box) hand off a query.
-  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
+  // The URL's ?q= is the search that is run and shown (Dashboard hand-off,
+  // refresh, back/forward all work). The input below is only a draft until
+  // submitted.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlQuery = (searchParams.get('q') ?? '').trim()
+  const [query, setQuery] = useState(urlQuery)
   const [searchType, setSearchType] = useState('hybrid')
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState<SearchFilters>({})
   const [topK, setTopK] = useState(10)
+  // Options as they were when Search was last pressed — editing the filters
+  // alone doesn't re-run the search, matching the original behaviour.
+  const [submitted, setSubmitted] = useState<SearchOptions>({ topK: 10, searchType: 'hybrid', filters: {} })
+
+  useEffect(() => {
+    setQuery(urlQuery)
+  }, [urlQuery])
 
   const { data: filterOptions } = useQuery({
     queryKey: ['search', 'filters'],
     queryFn: searchApi.filters,
   })
 
-  const searchMutation = useMutation({
-    mutationFn: () =>
+  // A query, not a mutation fired from an effect: React Query dedupes it and
+  // keeps its result across StrictMode's development double-mount, which
+  // detached the old mutation's observer and lost the handed-off result.
+  const search = useQuery({
+    queryKey: ['search', 'results', urlQuery, submitted],
+    queryFn: () =>
       searchApi.search({
-        query,
-        top_k: topK,
-        search_type: searchType,
+        query: urlQuery,
+        top_k: submitted.topK,
+        search_type: submitted.searchType,
         filters: Object.fromEntries(
-          Object.entries(filters).filter(([, v]) => v != null && v !== ''),
+          Object.entries(submitted.filters).filter(([, v]) => v != null && v !== ''),
         ),
       }),
+    enabled: !!urlQuery,
+    retry: false,
+    // Always re-run on arrival (like the old mutation), so results reflect
+    // judgments uploaded or deleted moments ago; cached results show meanwhile.
+    staleTime: 0,
   })
-
-  // Run a handed-off query once on arrival (guarded for StrictMode's double effect).
-  const autoSearched = useRef(false)
-  useEffect(() => {
-    if (autoSearched.current || !query.trim()) return
-    autoSearched.current = true
-    searchMutation.mutate()
-  }, [query, searchMutation])
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault()
-    if (!query.trim()) return
-    searchMutation.mutate()
+    const q = query.trim()
+    if (!q) return
+    const next = { topK, searchType, filters }
+    if (q === urlQuery && JSON.stringify(next) === JSON.stringify(submitted)) {
+      search.refetch() // same search pressed again: run it again
+      return
+    }
+    setSubmitted(next)
+    setSearchParams({ q })
   }
 
   return (
@@ -102,10 +122,10 @@ export default function SearchPage() {
           </button>
           <button
             type="submit"
-            disabled={!query.trim() || searchMutation.isPending}
+            disabled={!query.trim() || search.isFetching}
             className="px-6 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors flex items-center gap-2"
           >
-            {searchMutation.isPending ? (
+            {search.isFetching ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Search className="w-4 h-4" />
@@ -174,38 +194,38 @@ export default function SearchPage() {
       </form>
 
       {/* Results */}
-      {searchMutation.isError && (
+      {search.isError && (
         <ErrorState
           variant="banner"
           description="Unable to search the knowledge base right now."
-          onRetry={() => searchMutation.mutate()}
+          onRetry={() => search.refetch()}
         />
       )}
 
-      {searchMutation.data && (
+      {search.data && (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
-              {searchMutation.data.total_results} results in {searchMutation.data.latency_ms}ms
-              {searchMutation.data.rewritten_query && (
+              {search.data.total_results} results in {search.data.latency_ms}ms
+              {search.data.rewritten_query && (
                 <span className="ml-2 text-primary/70">
-                  → "{searchMutation.data.rewritten_query}"
+                  → "{search.data.rewritten_query}"
                 </span>
               )}
             </span>
           </div>
 
-          {searchMutation.data.results.map((result, i) => (
+          {search.data.results.map((result, i) => (
             <SearchResultCard key={result.chunk_id || i} result={result} rank={i + 1} />
           ))}
         </div>
       )}
 
-      {searchMutation.data?.results.length === 0 && (
+      {search.data?.results.length === 0 && (
         <EmptyState
           icon={<Scale className="w-5 h-5" />}
           title="No matching judgments found."
-          description={`Nothing matched "${query}". Try different keywords, a broader search type, or fewer filters.`}
+          description={`Nothing matched "${urlQuery}". Try different keywords, a broader search type, or fewer filters.`}
         />
       )}
     </div>
