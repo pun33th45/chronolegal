@@ -1,4 +1,4 @@
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
@@ -192,12 +192,27 @@ def _issue_tokens(user: User) -> TokenResponse:
     )
 
 
+def _allowed_frontend_origin(origin: str | None) -> str | None:
+    """`origin` if it is one of this deployment's own frontends (the CORS
+    allow-list, e.g. the Vercel site and localhost dev), else None — so the
+    sign-in can return to the site it started from without becoming an open
+    redirect."""
+    if not origin:
+        return None
+    origin = origin.rstrip("/")
+    allowed = [o.rstrip("/") for o in settings.cors_origins_list if o != "*"]
+    return origin if origin in allowed and origin.startswith(("http://", "https://")) else None
+
+
 def _frontend_redirect(
-    path: str, query: dict[str, str] | None = None, fragment: dict[str, str] | None = None
+    path: str,
+    query: dict[str, str] | None = None,
+    fragment: dict[str, str] | None = None,
+    origin: str | None = None,
 ) -> RedirectResponse:
-    # Destination is always settings.FRONTEND_URL — never taken from the
-    # request — so this cannot be abused as an open redirect.
-    url = settings.FRONTEND_URL.rstrip("/") + path
+    # Destination is settings.FRONTEND_URL, or an allow-listed frontend origin
+    # recorded when the flow started — never an arbitrary URL from the request.
+    url = (_allowed_frontend_origin(origin) or settings.FRONTEND_URL).rstrip("/") + path
     if query:
         url += "?" + urlencode(query)
     if fragment:
@@ -217,10 +232,24 @@ async def auth_providers():
 
 @router.get("/google")
 @limiter.limit("20/minute")
-async def google_login(request: Request):
+async def google_login(request: Request, return_to: str | None = None, hop: int = 0):
+    origin = _allowed_frontend_origin(return_to)
     if not settings.google_oauth_enabled:
-        return _frontend_redirect("/login", query={"oauth_error": "not_configured"})
-    authorization_url, state_cookie = google_auth.build_authorization_request()
+        return _frontend_redirect("/login", query={"oauth_error": "not_configured"}, origin=origin)
+    # Google returns to GOOGLE_REDIRECT_URI's host. If this request arrived on
+    # another host (e.g. localhost dev while the callback is the public URL),
+    # restart there first so the state cookie lives where the callback reads it.
+    # `hop` marks the restarted request, so a proxy that rewrites the Host
+    # header can never cause a redirect loop.
+    callback = urlparse(settings.GOOGLE_REDIRECT_URI)
+    if request.url.netloc != callback.netloc and not hop:
+        restart = f"{callback.scheme}://{callback.netloc}{request.url.path}?" + urlencode(
+            {**({"return_to": origin} if origin else {}), "hop": 1}
+        )
+        response = RedirectResponse(restart, status_code=status.HTTP_302_FOUND)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    authorization_url, state_cookie = google_auth.build_authorization_request(origin)
     response = RedirectResponse(authorization_url, status_code=status.HTTP_302_FOUND)
     response.headers["Cache-Control"] = "no-store"
     response.set_cookie(
@@ -245,6 +274,7 @@ async def google_callback(
     error: str | None = None,
     db: AsyncSession = Depends(get_db),
 ):
+    origin = google_auth.return_origin_from_state_cookie(request.cookies.get(google_auth.STATE_COOKIE))
     try:
         if not settings.google_oauth_enabled:
             raise google_auth.GoogleAuthError("not_configured")
@@ -270,6 +300,7 @@ async def google_callback(
                     "google_link": google_auth.issue_link_code(identity, str(user.id)),
                     "email": user.email,
                 },
+                origin=origin,
             )
         else:
             await UserService(db).update_last_login(user.id)
@@ -277,10 +308,11 @@ async def google_callback(
             response = _frontend_redirect(
                 "/auth/google/callback",
                 fragment={"code": google_auth.issue_exchange_code(str(user.id))},
+                origin=origin,
             )
     except google_auth.GoogleAuthError as e:
         logger.warning(f"Google sign-in failed: {e.code} ({e.log_detail})")
-        response = _frontend_redirect("/login", query={"oauth_error": e.code})
+        response = _frontend_redirect("/login", query={"oauth_error": e.code}, origin=origin)
 
     response.delete_cookie(google_auth.STATE_COOKIE, path=google_auth.STATE_COOKIE_PATH)
     return response

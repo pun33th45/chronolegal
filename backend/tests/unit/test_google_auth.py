@@ -216,7 +216,8 @@ def test_google_disabled_without_client_credentials():
 def client():
     from app.main import app
 
-    return TestClient(app)  # no lifespan: no migrations, no model loading
+    # Same host as GOOGLE_REDIRECT_URI, like a browser using the public URL.
+    return TestClient(app, base_url="http://localhost:8000")  # no lifespan: no migrations, no model loading
 
 
 def test_providers_endpoint(client):
@@ -272,3 +273,60 @@ def test_redirect_target_cannot_be_chosen_by_the_request(client):
 def test_exchange_with_unknown_code_is_rejected(client):
     r = client.post("/api/v1/auth/google/exchange", json={"code": "x" * 43})
     assert r.status_code == 401
+
+
+# ─── Returning to the frontend the sign-in started from ──────────────────────
+
+
+@pytest.fixture
+def two_frontends(monkeypatch):
+    monkeypatch.setattr(settings, "FRONTEND_URL", "https://app.example")
+    monkeypatch.setattr(settings, "CORS_ORIGINS", "https://app.example,http://localhost:5173")
+
+
+def test_start_on_another_host_restarts_on_the_callback_host(client, two_frontends):
+    other_host = TestClient(client.app, base_url="http://127.0.0.1:8000")
+    r = other_host.get("/api/v1/auth/google?return_to=http://localhost:5173", follow_redirects=False)
+    assert r.status_code == 302
+    assert r.headers["location"] == (
+        "http://localhost:8000/api/v1/auth/google?return_to=http%3A%2F%2Flocalhost%3A5173&hop=1"
+    )
+    assert "set-cookie" not in r.headers  # the cookie is set on the callback host only
+
+
+def test_restarted_request_is_never_forwarded_again(client, two_frontends):
+    # Even if a proxy makes the host look different, the marked request proceeds to Google.
+    other_host = TestClient(client.app, base_url="http://127.0.0.1:8000")
+    r = other_host.get("/api/v1/auth/google?return_to=http://localhost:5173&hop=1", follow_redirects=False)
+    assert r.headers["location"].startswith("https://accounts.google.com/")
+
+
+def test_allow_listed_frontend_is_returned_to(client, two_frontends):
+    start = client.get("/api/v1/auth/google?return_to=http://localhost:5173", follow_redirects=False)
+    state = parse_qs(urlparse(start.headers["location"]).query)["state"][0]
+    cookie = client.cookies.get(g.STATE_COOKIE)
+    assert g.return_origin_from_state_cookie(cookie) == "http://localhost:5173"
+    r = client.get(f"/api/v1/auth/google/callback?error=access_denied&state={state}", follow_redirects=False)
+    assert r.headers["location"] == "http://localhost:5173/login?oauth_error=cancelled"
+
+
+def test_unlisted_return_to_falls_back_to_frontend_url(client, two_frontends):
+    start = client.get("/api/v1/auth/google?return_to=https://evil.example", follow_redirects=False)
+    assert g.return_origin_from_state_cookie(client.cookies.get(g.STATE_COOKIE)) is None
+    state = parse_qs(urlparse(start.headers["location"]).query)["state"][0]
+    r = client.get(f"/api/v1/auth/google/callback?error=access_denied&state={state}", follow_redirects=False)
+    assert r.headers["location"] == "https://app.example/login?oauth_error=cancelled"
+
+
+def test_forged_return_origin_in_cookie_is_not_trusted(two_frontends):
+    from app.api.v1.endpoints.auth import _allowed_frontend_origin
+
+    # Even a validly signed cookie naming another site is re-checked at the
+    # callback, so it can never steer the redirect off the allow-list.
+    forged = jwt.encode({"type": "google_oauth_state", "state": "s", "nonce": "n", "cv": "c",
+                         "ret": "https://evil.example", "exp": int(time.time()) + 60},
+                        settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+    assert g.return_origin_from_state_cookie(forged) == "https://evil.example"
+    assert _allowed_frontend_origin("https://evil.example") is None
+    assert _allowed_frontend_origin("http://localhost:5173/") == "http://localhost:5173"
+    assert g.return_origin_from_state_cookie("not-a-jwt") is None
