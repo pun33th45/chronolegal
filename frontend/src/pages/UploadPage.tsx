@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -86,20 +86,55 @@ function formatRemaining(seconds: number): string {
   return `~${Math.round(seconds / 60)} min`
 }
 
+function formatClock(seconds: number): string {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+// Upward corrections smaller than this are absorbed so the clock never
+// jitters backwards; larger ones (a genuinely slower run) are shown.
+const UPWARD_CORRECTION_S = 5
+
 /**
- * Remaining-time estimate, straight from the backend's view of the real
- * pipeline (stage timings + live embedding throughput). Nothing here counts
- * down on its own: it changes only when a new status arrives.
+ * mm:ss countdown driven by the backend's estimate. It ticks every second in
+ * between status updates and re-syncs to the backend's figure on each one, so
+ * it never drifts from the real progress. At zero it shows "Almost done…"
+ * rather than going negative.
  */
+function useCountdown(estimate: number | null | undefined): number | null {
+  const [endAt, setEndAt] = useState<number | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (estimate == null) {
+      setEndAt(null)
+      return
+    }
+    const target = Date.now() + estimate * 1000
+    setEndAt((prev) => {
+      if (prev == null) return target
+      const shown = Math.max(0, prev - Date.now())
+      // Faster than shown -> follow it down; only clearly slower -> go up.
+      return target < prev || target - Date.now() - shown > UPWARD_CORRECTION_S * 1000 ? target : prev
+    })
+  }, [estimate])
+
+  useEffect(() => {
+    if (endAt == null) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [endAt])
+
+  return endAt == null ? null : Math.max(0, Math.ceil((endAt - now) / 1000))
+}
+
 function ProcessingEstimate({ status }: { status: UploadStatus }) {
-  const seconds = status.estimated_seconds_remaining
+  const remaining = useCountdown(status.estimated_seconds_remaining)
   const embedding = status.status === 'embedding' && !!status.chunks
   const embedded = Math.min(status.embedded_chunks ?? 0, status.chunks ?? 0)
   const pct = embedding ? Math.round((embedded / (status.chunks as number)) * 100) : 0
-  let label: string
-  if (seconds == null) label = 'Estimating…'
-  else if (seconds <= 2) label = 'Almost done…'
-  else label = formatRemaining(seconds)
+  const counting = remaining != null && remaining > 0
 
   return (
     <div className="rounded-lg border border-legal-gold/25 bg-accent/30 px-4 py-3.5 space-y-3">
@@ -123,13 +158,24 @@ function ProcessingEstimate({ status }: { status: UploadStatus }) {
           </div>
         </div>
       )}
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          {seconds != null && seconds > 2 ? 'Time remaining' : 'Processing'}
+          {counting ? 'Time remaining' : 'Processing'}
         </span>
-        <span className="shrink-0 whitespace-nowrap font-serif text-base font-semibold text-foreground tabular-nums">
-          {label}
-        </span>
+        {counting ? (
+          <span
+            className="shrink-0 font-serif text-2xl font-semibold text-foreground lining-nums tabular-nums"
+            role="timer"
+            aria-live="off"
+            aria-label={`About ${formatRemaining(remaining).replace(/^~/, '')} remaining`}
+          >
+            {formatClock(remaining)}
+          </span>
+        ) : (
+          <span className="shrink-0 whitespace-nowrap font-serif text-base font-semibold text-foreground">
+            {remaining == null ? 'Estimating…' : 'Almost done…'}
+          </span>
+        )}
       </div>
     </div>
   )
