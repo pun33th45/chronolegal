@@ -259,6 +259,30 @@ class DocumentProcessor:
         r"^.{1,150}?\b(?:v\.?|vs\.?|versus)\b.{1,150}$", re.IGNORECASE
     )
 
+    # Official Supreme Court (JUDIS) judgments put the parties on separate
+    # lines: "PETITIONER: <names> Vs. RESPONDENT: <names> DATE OF JUDGMENT:".
+    _JUDIS_PARTIES_RE = re.compile(
+        r"PETITIONER:\s*(.+?)\s+V(?:s|ersus)?\.?\s+RESPONDENT:\s*(.+?)\s+DATE OF JUDGMENT",
+        re.IGNORECASE,
+    )
+    _HONORIFIC_RE = re.compile(r"^(?:SHRI|SRI|SMT\.?|KUMARI|KUM\.?|DR\.?|M/S\.?|THE)\s+", re.IGNORECASE)
+    _LOWER_WORDS = {"of", "and", "the", "for", "in", "on", "at", "to", "by"}
+
+    @classmethod
+    def _party_name(cls, raw: str) -> str:
+        """Lead party in conventional case-title form: 'SHRI D.K. BASU,ASHOK
+        K. JOHRI' -> 'D.K. Basu'; 'STATE OF WEST BENGAL' -> 'State of West Bengal'."""
+        lead = cls._HONORIFIC_RE.sub("", raw.split(",")[0].strip()).strip()
+        words = []
+        for i, w in enumerate(lead.split()):
+            if "." in w.rstrip(".") or (len(w) <= 2 and w.endswith(".")):
+                words.append(w.upper())  # initials / abbreviations: D.K., U.P.
+            elif i > 0 and w.lower() in cls._LOWER_WORDS:
+                words.append(w.lower())
+            else:
+                words.append(w[:1].upper() + w[1:].lower())
+        return " ".join(words)
+
     @classmethod
     def _detect_case_title(cls, text: str) -> str | None:
         """Indian judgments conventionally open with the case title in
@@ -266,7 +290,13 @@ class DocumentProcessor:
         follows this same convention) — checking the first few non-empty
         lines for that pattern gives a real case name instead of falling
         back to the uploaded filename, which is what the query rewriter
-        and Case Viewer otherwise display verbatim."""
+        and Case Viewer otherwise display verbatim. Official JUDIS PDFs
+        split the parties across lines, so that header is recognised first."""
+        judis = cls._JUDIS_PARTIES_RE.search(" ".join(text[:3000].split()))
+        if judis:
+            petitioner, respondent = (cls._party_name(g) for g in judis.groups())
+            if petitioner and respondent:
+                return f"{petitioner} v. {respondent}"
         for line in text.strip().splitlines()[:5]:
             line = line.strip()
             if line and cls._CASE_TITLE_RE.match(line):
