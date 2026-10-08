@@ -1,4 +1,3 @@
-import re
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -18,19 +17,11 @@ from app.services.legal.case_service import CaseService
 
 router = APIRouter()
 
-# Uploaded cases are id'd as f"upload_{user_id}_{task_id_prefix}" at
-# creation time (app/services/ai/document_processor.py) — there is no
-# separate ownership column on LegalCase, so this prefix *is* the existing
-# ownership record. Seeded/demo cases (e.g. "kesavananda-bharati-1973")
-# never match it and have no individual owner.
-_UPLOAD_CASE_ID_RE = re.compile(r"^upload_([0-9a-fA-F-]{36})_")
-
-
 def _can_delete(case_id: str, current_user) -> bool:
-    if current_user.is_admin:
-        return True
-    m = _UPLOAD_CASE_ID_RE.match(case_id)
-    return bool(m) and m.group(1) == str(current_user.id)
+    """The knowledge base is shared: any signed-in user may delete any
+    judgment, whoever uploaded it. (The endpoint itself still requires an
+    authenticated user.)"""
+    return current_user is not None
 
 
 @router.get("/", response_model=list[LegalCaseSummary])
