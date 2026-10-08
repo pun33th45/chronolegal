@@ -231,6 +231,10 @@ export const adminApi = {
 }
 
 // ─── Documents ────────────────────────────────────────────────────────────────
+export type EstimateConfidence = 'low' | 'medium' | 'high'
+
+export type UploadEstimate = { estimated_seconds: number; estimate_confidence: EstimateConfidence }
+
 export type UploadStatus = {
   status:
     | 'queued'
@@ -248,6 +252,11 @@ export type UploadStatus = {
   error?: string
   /** Stage that was running when processing failed (set only on 'failed'). */
   failed_stage?: string | null
+  /** Passages embedded so far (live during 'embedding'). */
+  embedded_chunks?: number
+  /** Backend estimate of processing time left; absent once finished. */
+  estimated_seconds_remaining?: number | null
+  estimate_confidence?: EstimateConfidence
 }
 
 export const documentsApi = {
@@ -263,6 +272,10 @@ export const documentsApi = {
 
   status: (taskId: string) =>
     api.get<UploadStatus>(`/documents/upload/status/${taskId}`).then((r) => r.data),
+  estimate: (sizeBytes: number, filename: string) =>
+    api
+      .get<UploadEstimate>('/documents/upload/estimate', { params: { size_bytes: sizeBytes, filename } })
+      .then((r) => r.data),
 }
 
 // ─── Feedback ─────────────────────────────────────────────────────────────────

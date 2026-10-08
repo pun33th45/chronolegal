@@ -9,10 +9,12 @@ import uuid
 from dateutil import parser as date_parser
 from loguru import logger
 
+from app.core.config import settings
 from app.schemas.case import UNKNOWN_COURT
 from app.services.ai.chunker import LegalChunker
 from app.services.ai.embedding_service import EmbeddingService
 from app.services.ai.ner_service import NERService
+from app.services.ai.upload_estimator import UploadRun, file_kind, upload_estimator
 
 # The event loop only holds a *weak* reference to tasks created via
 # asyncio.create_task — an unreferenced task can be garbage-collected
@@ -30,6 +32,9 @@ _background_tasks: set[asyncio.Task] = set()
 # return 404 forever. A single local uvicorn process is exactly this app's
 # deployment model, so a plain dict is a correct store here, not a shortcut.
 _upload_status: dict[str, dict] = {}
+# Per-task stage timing for the remaining-time estimate (in-memory only;
+# removed once the task finishes).
+_upload_runs: dict[str, UploadRun] = {}
 
 # Below chromadb's max upsert batch size (5,461 in chromadb 1.5).
 _UPSERT_BATCH = 5000
@@ -48,6 +53,7 @@ class DocumentProcessor:
         user_id: str,
     ) -> str:
         task_id = str(uuid.uuid4())
+        _upload_runs[task_id] = UploadRun(kind=file_kind(filename, content_type), file_bytes=len(content))
         _upload_status[task_id] = {
             "status": "queued",
             "filename": filename,
@@ -65,7 +71,23 @@ class DocumentProcessor:
         status = _upload_status.get(task_id)
         if status is None or status.get("user_id") != user_id:
             return None
-        return status
+        run = _upload_runs.get(task_id)
+        if run is None:
+            return status
+        # Computed at read time from the run's real progress, so the estimate
+        # reflects how long each stage has actually been running.
+        seconds, confidence = upload_estimator.remaining(run, settings.EMBEDDING_BATCH_SIZE)
+        return {
+            **status,
+            "embedded_chunks": run.embedded,
+            "estimated_seconds_remaining": seconds,
+            "estimate_confidence": confidence,
+        }
+
+    @staticmethod
+    def initial_estimate(file_bytes: int, filename: str) -> dict:
+        seconds, confidence = upload_estimator.initial_estimate(file_bytes, file_kind(filename))
+        return {"estimated_seconds": seconds, "estimate_confidence": confidence}
 
     async def _process(
         self,
@@ -80,9 +102,12 @@ class DocumentProcessor:
         # would silently break get_task_status's ownership check the
         # moment processing moves past "queued".
         base = {"user_id": user_id, "filename": filename}
+        run = _upload_runs[task_id]
         try:
+            run.enter("extracting")
             _upload_status[task_id] = {**base, "status": "extracting"}
             text = await self._extract_text(content, content_type, filename)
+            run.text_chars = len(text)
             if not text.strip():
                 raise _UserFacingError(
                     "We couldn't find any readable text in this file. If it is a "
@@ -92,12 +117,15 @@ class DocumentProcessor:
             doc_id = f"upload_{user_id}_{task_id[:8]}"
             case_name = self._detect_case_title(text) or filename.rsplit(".", 1)[0]
 
+            run.enter("chunking")
             _upload_status[task_id] = {**base, "status": "chunking"}
             chunker = LegalChunker()
             chunks = chunker.chunk_legal(
                 text, {"case_id": doc_id, "case_name": case_name}
             )
 
+            run.chunks = len(chunks)
+            run.enter("extracting_entities")
             _upload_status[task_id] = {
                 **base,
                 "status": "extracting_entities",
@@ -124,6 +152,7 @@ class DocumentProcessor:
                 meta["court"] = court
                 meta["date"] = raw_date or ""
 
+            run.enter("embedding")
             _upload_status[task_id] = {
                 **base,
                 "status": "embedding",
@@ -137,8 +166,15 @@ class DocumentProcessor:
             ]
 
             embedder = EmbeddingService()
-            embeddings = await embedder.embed_texts(texts)
+            # Fed in the model's own batch size, so the work done is the
+            # same as one call, while progress can be reported per batch.
+            embeddings: list[list[float]] = []
+            step = settings.EMBEDDING_BATCH_SIZE
+            for i in range(0, len(texts), step):
+                embeddings.extend(await embedder.embed_texts(texts[i : i + step]))
+                run.set_embedded(len(embeddings))
 
+            run.enter("indexing")
             _upload_status[task_id] = {
                 **base,
                 "status": "indexing",
@@ -184,6 +220,9 @@ class DocumentProcessor:
                 await case_svc.add_chunks(case.id, chunks, ids)
                 await db.commit()
 
+            run.finish()
+            upload_estimator.record(run)
+            _upload_runs.pop(task_id, None)
             _upload_status[task_id] = {
                 **base,
                 "status": "done",
@@ -191,7 +230,12 @@ class DocumentProcessor:
                 "case_id": doc_id,
                 "chunk_count": len(chunks),
             }
-            logger.info(f"Document processed: task_id={task_id}, chunks={len(chunks)}")
+            logger.info(
+                f"Document processed: task_id={task_id}, chunks={len(chunks)}, "
+                f"kind={run.kind}, bytes={run.file_bytes}, chars={run.text_chars}, "
+                "stage_seconds="
+                + ", ".join(f"{k}={v:.2f}" for k, v in run.durations.items())
+            )
 
         except Exception as e:
             logger.error(f"Document processing failed: task_id={task_id}, error={e}")
@@ -203,6 +247,7 @@ class DocumentProcessor:
                 else "Something went wrong while processing this judgment. Please try again."
             )
             failed_stage = _upload_status.get(task_id, {}).get("status")
+            _upload_runs.pop(task_id, None)
             _upload_status[task_id] = {
                 **base,
                 "status": "failed",
