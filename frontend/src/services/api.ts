@@ -100,7 +100,9 @@ export const authApi = {
 
   // Google sign-in starts with a full-page navigation to the backend (which
   // redirects to Google), so this is a URL rather than an XHR call.
-  googleSignInUrl: `${BASE_URL}/auth/google`,
+  // return_to brings the browser back to this site (Vercel or localhost);
+  // the backend only honours its own allow-listed frontends.
+  googleSignInUrl: `${BASE_URL}/auth/google?return_to=${encodeURIComponent(window.location.origin)}`,
 
   googleExchange: (code: string) =>
     api.post<TokenResponse>('/auth/google/exchange', { code }).then((r) => r.data),

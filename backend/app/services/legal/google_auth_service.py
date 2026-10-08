@@ -78,14 +78,16 @@ def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
-def build_authorization_request() -> tuple[str, str]:
+def build_authorization_request(return_to: str | None = None) -> tuple[str, str]:
     """Returns (Google authorization URL, signed state-cookie value).
 
     The cookie binds this flow to the browser that started it: the callback
     is accepted only if the `state` Google echoes back matches the one in
     this browser's cookie (CSRF / login-CSRF protection). It also carries
     the OIDC nonce (ties the ID token to this flow) and the PKCE verifier
-    (ties the authorization code to this flow)."""
+    (ties the authorization code to this flow), and the frontend origin to
+    return to (`return_to`, already checked against the allow-list by the
+    caller) — signed, so it can't be altered on the way back."""
     state = secrets.token_urlsafe(32)
     nonce = secrets.token_urlsafe(32)
     code_verifier = secrets.token_urlsafe(64)
@@ -97,6 +99,7 @@ def build_authorization_request() -> tuple[str, str]:
             "state": state,
             "nonce": nonce,
             "cv": code_verifier,
+            **({"ret": return_to} if return_to else {}),
             "exp": int(time.time()) + STATE_TTL_SECONDS,
         },
         settings.JWT_SECRET_KEY,
@@ -136,6 +139,19 @@ def read_state_cookie(cookie_value: str | None, returned_state: str | None) -> t
     ):
         raise GoogleAuthError("invalid_state", "state mismatch")
     return str(payload["nonce"]), str(payload["cv"])
+
+
+def return_origin_from_state_cookie(cookie_value: str | None) -> str | None:
+    """The frontend origin stored when the flow started, or None if the
+    cookie is missing/invalid (callers then fall back to FRONTEND_URL)."""
+    if not cookie_value:
+        return None
+    try:
+        payload = jwt.decode(cookie_value, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+    except JWTError:
+        return None
+    ret = payload.get("ret") if payload.get("type") == "google_oauth_state" else None
+    return ret if isinstance(ret, str) else None
 
 
 # ─── Code exchange + ID token verification ───────────────────────────────────
