@@ -74,6 +74,67 @@ function completedStages(status: UploadStatus): number {
   return STAGES.filter((s) => stageState(s.key, status) === 'done').length
 }
 
+/** Human, deliberately approximate wording for a backend time estimate. */
+function formatRemaining(seconds: number): string {
+  if (seconds < 10) return 'A few seconds'
+  if (seconds < 60) return `About ${Math.round(seconds / 5) * 5} seconds`
+  if (seconds < 600) {
+    const m = Math.floor(seconds / 60)
+    const s = Math.round((seconds % 60) / 10) * 10
+    return s === 0 || s === 60 ? `~${s === 60 ? m + 1 : m} min` : `~${m} min ${s} sec`
+  }
+  return `~${Math.round(seconds / 60)} min`
+}
+
+/**
+ * Remaining-time estimate, straight from the backend's view of the real
+ * pipeline (stage timings + live embedding throughput). Nothing here counts
+ * down on its own: it changes only when a new status arrives.
+ */
+function ProcessingEstimate({ status }: { status: UploadStatus }) {
+  const seconds = status.estimated_seconds_remaining
+  const embedding = status.status === 'embedding' && !!status.chunks
+  const embedded = Math.min(status.embedded_chunks ?? 0, status.chunks ?? 0)
+  const pct = embedding ? Math.round((embedded / (status.chunks as number)) * 100) : 0
+  let label: string
+  if (seconds == null) label = 'Estimating…'
+  else if (seconds <= 2) label = 'Almost done…'
+  else label = formatRemaining(seconds)
+
+  return (
+    <div className="rounded-lg border border-legal-gold/25 bg-accent/30 px-4 py-3.5 space-y-3">
+      {embedding && (
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between gap-3 text-xs">
+            <span className="text-muted-foreground">Embedding passages</span>
+            <span className="tabular-nums text-foreground">
+              {formatCount(embedded)} / {formatCount(status.chunks as number)}
+            </span>
+          </div>
+          <div
+            className="h-1 rounded-full bg-muted overflow-hidden"
+            role="progressbar"
+            aria-label="Passages embedded"
+            aria-valuemin={0}
+            aria-valuemax={status.chunks}
+            aria-valuenow={embedded}
+          >
+            <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      )}
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          {seconds != null && seconds > 2 ? 'Time remaining' : 'Processing'}
+        </span>
+        <span className="shrink-0 whitespace-nowrap font-serif text-base font-semibold text-foreground tabular-nums">
+          {label}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
@@ -90,6 +151,14 @@ export default function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const isDone = status?.status === 'done'
+  // Rough pre-upload estimate from size/type only (backend-calibrated).
+  const { data: preEstimate } = useQuery({
+    queryKey: ['upload-estimate', file?.size, file?.name],
+    queryFn: () => documentsApi.estimate(file!.size, file!.name),
+    enabled: !!file && !status,
+    staleTime: 60_000,
+    retry: false,
+  })
   const { data: newCase, isLoading: isLoadingCase } = useQuery({
     queryKey: ['case', status?.case_id],
     queryFn: () => casesApi.get(status!.case_id!),
@@ -243,6 +312,11 @@ export default function UploadPage() {
                     <p className="text-xs text-primary font-medium mt-2 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Ready to process
                     </p>
+                    {preEstimate && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Estimated processing time: {formatRemaining(Math.max(preEstimate.estimated_seconds, 1))}
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -381,6 +455,8 @@ export default function UploadPage() {
               )
             })}
           </ol>
+
+          {!isDone && status.status !== 'failed' && !error && <ProcessingEstimate status={status} />}
 
           {(status.status === 'failed' || error) && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-3">

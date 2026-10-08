@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.endpoints.auth import get_current_user
@@ -44,6 +44,18 @@ async def upload_document(
     )
 
     return {"task_id": task_id, "message": "Document processing started"}
+
+
+@router.get("/upload/estimate")
+async def estimate_upload(
+    size_bytes: int = Query(..., ge=1, le=settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024),
+    filename: str = Query(..., min_length=1, max_length=255),
+    current_user=Depends(get_current_user),
+):
+    """Rough processing-time estimate before upload, from the file's size and
+    type only (low confidence — refined once processing reveals the real
+    text length and chunk count)."""
+    return DocumentProcessor.initial_estimate(size_bytes, filename)
 
 
 @router.get("/upload/status/{task_id}")
