@@ -121,17 +121,15 @@ def test_nonexistent_case_returns_404(env):
     assert env.client.delete("/api/v1/cases/does-not-exist").status_code == 404
 
 
-def test_other_users_upload_is_forbidden_and_untouched(env):
+def test_any_signed_in_user_can_delete_another_users_upload(env):
     env.state["user"] = OTHER
     r = env.client.delete(f"/api/v1/cases/{env.owned}")
-    assert r.status_code == 403
-    assert "permission" in r.json()["detail"]
-    assert env.owned in env.store and _vectors(env.collection, env.owned) == 2
+    assert r.status_code == 204
+    assert env.owned not in env.store and _vectors(env.collection, env.owned) == 0
 
 
-def test_seeded_case_needs_admin(env):
-    assert env.client.delete("/api/v1/cases/seeded-case-1973").status_code == 403
-    env.state["user"] = ADMIN
+def test_seeded_case_is_deletable_by_any_signed_in_user(env):
+    env.state["user"] = OTHER
     assert env.client.delete("/api/v1/cases/seeded-case-1973").status_code == 204
     assert _vectors(env.collection, "seeded-case-1973") == 0
 
@@ -150,12 +148,11 @@ def test_vector_delete_failure_rolls_back_everything(env):
     assert _vectors(env.collection, env.owned) == 2
 
 
-def test_list_reports_who_may_delete(env):
-    flags = {c["case_id"]: c["can_delete"] for c in env.client.get("/api/v1/cases/").json()}
-    assert flags[env.owned] is True and flags["seeded-case-1973"] is False
-    env.state["user"] = OTHER
-    flags = {c["case_id"]: c["can_delete"] for c in env.client.get("/api/v1/cases/").json()}
-    assert not any(flags.values())
+def test_list_shows_delete_for_every_judgment_to_any_signed_in_user(env):
+    for user in (OWNER, OTHER, ADMIN):
+        env.state["user"] = user
+        flags = {c["case_id"]: c["can_delete"] for c in env.client.get("/api/v1/cases/").json()}
+        assert flags and all(flags.values())
 
 
 def test_unauthenticated_delete_is_rejected(env):
