@@ -3,8 +3,10 @@ Handles uploaded PDF/DOCX/TXT documents, extracts text, chunks, and embeds.
 """
 
 import asyncio
+import bisect
 import re
 import uuid
+from pathlib import Path
 
 from dateutil import parser as date_parser
 from loguru import logger
@@ -106,7 +108,7 @@ class DocumentProcessor:
         try:
             run.enter("extracting")
             _upload_status[task_id] = {**base, "status": "extracting"}
-            text = await self._extract_text(content, content_type, filename)
+            text, page_starts = await self._extract_text(content, content_type, filename)
             run.text_chars = len(text)
             if not text.strip():
                 raise _UserFacingError(
@@ -123,6 +125,9 @@ class DocumentProcessor:
             chunks = chunker.chunk_legal(
                 text, {"case_id": doc_id, "case_name": case_name}
             )
+
+            if page_starts:
+                self._assign_pages(chunks, text, page_starts)
 
             run.chunks = len(chunks)
             run.enter("extracting_entities")
@@ -220,6 +225,13 @@ class DocumentProcessor:
                 await case_svc.add_chunks(case.id, chunks, ids)
                 await db.commit()
 
+            # Keep the original file so "View Source" can open it with the
+            # cited passage highlighted. Best effort: research works without it.
+            try:
+                await loop.run_in_executor(None, lambda: self._save_original(doc_id, filename, content))
+            except OSError as e:
+                logger.warning(f"Could not store original file for {doc_id}: {e}")
+
             run.finish()
             upload_estimator.record(run)
             _upload_runs.pop(task_id, None)
@@ -305,7 +317,9 @@ class DocumentProcessor:
 
     async def _extract_text(
         self, content: bytes, content_type: str, filename: str
-    ) -> str:
+    ) -> tuple[str, list[int] | None]:
+        """Returns (text, start offset of each PDF page within that text —
+        None for non-PDF files)."""
         loop = asyncio.get_event_loop()
 
         if content_type == "application/pdf" or filename.endswith(".pdf"):
@@ -314,16 +328,45 @@ class DocumentProcessor:
             "application/msword",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ) or filename.endswith((".doc", ".docx")):
-            return await loop.run_in_executor(None, self._extract_docx, content)
-        return content.decode("utf-8", errors="replace")
+            return await loop.run_in_executor(None, self._extract_docx, content), None
+        return content.decode("utf-8", errors="replace"), None
 
-    def _extract_pdf(self, content: bytes) -> str:
+    def _extract_pdf(self, content: bytes) -> tuple[str, list[int]]:
         import io
 
         from pypdf import PdfReader
 
         reader = PdfReader(io.BytesIO(content))
-        return "\n".join(page.extract_text() or "" for page in reader.pages)
+        pages = [page.extract_text() or "" for page in reader.pages]
+        starts, offset = [], 0
+        for page_text in pages:
+            starts.append(offset)
+            offset += len(page_text) + 1  # the "\n" joining pages
+        return "\n".join(pages), starts
+
+    @staticmethod
+    def _assign_pages(chunks: list[tuple[str, dict]], text: str, page_starts: list[int]) -> None:
+        """Sets each passage's 1-based PDF page (where it starts), so
+        citations can say "Page 4"."""
+        for chunk_text, meta in chunks:
+            start = meta.get("start_char", -1)
+            if start is None or start < 0:
+                start = max(text.find(chunk_text[:80]), 0)
+            meta["page_number"] = bisect.bisect_right(page_starts, start)
+
+    @staticmethod
+    def original_path(case_id: str) -> Path | None:
+        """Stored original file of an uploaded judgment, if there is one."""
+        folder = Path(settings.UPLOAD_DIR)
+        matches = sorted(folder.glob(f"{case_id}.*")) if folder.is_dir() else []
+        return matches[0] if matches else None
+
+    @staticmethod
+    def _save_original(case_id: str, filename: str, content: bytes) -> None:
+        folder = Path(settings.UPLOAD_DIR)
+        folder.mkdir(parents=True, exist_ok=True)
+        ext = Path(filename).suffix.lower()
+        (folder / f"{case_id}{ext if ext in ('.pdf', '.docx', '.txt') else '.bin'}").write_bytes(content)
 
     def _extract_docx(self, content: bytes) -> str:
         import io

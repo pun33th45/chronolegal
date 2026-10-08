@@ -216,7 +216,8 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     # Storage
-    UPLOAD_DIR: str = "/data/uploads"
+    # Original uploaded judgment files (kept so "View Source" can show the PDF).
+    UPLOAD_DIR: str = "./uploads"
     MAX_UPLOAD_SIZE_MB: int = 50
 
     # Monitoring

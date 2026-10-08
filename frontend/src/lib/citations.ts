@@ -12,11 +12,12 @@ export function yearFrom(value: string | null | undefined): string | null {
   return m ? m[1] : null
 }
 
-/** Case Viewer URL that opens the exact cited passage, when known. */
-export function sourceHref(citation: Pick<Citation, 'case_id' | 'chunk_id'>): string | null {
+/** Source view of the exact cited passage: the original PDF with the passage
+ * highlighted (falls back to the judgment text when no PDF was kept). */
+export function sourceHref(citation: Pick<Citation, 'case_id' | 'chunk_id' | 'case_name'>): string | null {
   if (!citation.case_id) return null
   const idx = chunkIndexFromId(citation.chunk_id)
-  return idx === null
-    ? `/cases/${citation.case_id}`
-    : `/cases/${citation.case_id}?passage=${idx}`
+  if (idx === null) return `/cases/${citation.case_id}`
+  const name = citation.case_name ? `&name=${encodeURIComponent(citation.case_name)}` : ''
+  return `/cases/${citation.case_id}/source?passage=${idx}${name}`
 }

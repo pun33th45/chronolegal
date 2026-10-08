@@ -1,6 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi.responses import FileResponse
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -158,6 +159,36 @@ async def get_case_passage(
     )
 
 
+_MEDIA_TYPES = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+
+@router.get("/{case_id}/file")
+async def get_case_file(
+    case_id: str,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """The original uploaded file, so a citation can be checked against the
+    judgment itself. 404 for seeded cases and uploads made before files were
+    kept."""
+    from app.services.ai.document_processor import DocumentProcessor
+
+    if not await CaseService(db).get_by_case_id(case_id):
+        raise HTTPException(status_code=404, detail="Case not found")
+    path = DocumentProcessor.original_path(case_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Original file not available")
+    return FileResponse(
+        path,
+        media_type=_MEDIA_TYPES.get(path.suffix, "application/octet-stream"),
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
 @router.get("/{case_id}/similar", response_model=list[SimilarCaseResult])
 async def get_similar_cases(
     case_id: str,
@@ -254,6 +285,16 @@ async def delete_case(
             detail="Unable to delete this judgment. Please try again.",
         )
     logger.info(f"Deleted judgment case_id={case_id}")
+
+    # Its stored original file goes with it (best effort, after the commit).
+    from app.services.ai.document_processor import DocumentProcessor
+
+    original = DocumentProcessor.original_path(case_id)
+    if original is not None:
+        try:
+            original.unlink()
+        except OSError as e:
+            logger.warning(f"Could not remove original file for case_id={case_id}: {e}")
 
     # The RAG answer cache is keyed by a hash of (query, filters) — a
     # question identical to one asked before this deletion would otherwise
