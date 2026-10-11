@@ -46,10 +46,16 @@ async def get_current_user(
     except ValueError:
         raise credentials_exception
 
-    svc = UserService(db)
-    user = await svc.get_by_id(user_id)
-    if not user:
-        raise credentials_exception
+    from app.core import user_cache
+
+    # Cached for up to 60 s (see app/core/user_cache.py), saving the users
+    # lookup round trip on most requests.
+    user = await user_cache.get_attached(user_id, db)
+    if user is None:
+        user = await UserService(db).get_by_id(user_id)
+        if not user:
+            raise credentials_exception
+        user_cache.put(user)
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
     return user

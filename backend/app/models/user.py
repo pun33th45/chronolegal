@@ -27,6 +27,11 @@ class User(Base, UUIDMixin, TimestampMixin):
         String(255), unique=True, nullable=True, index=True
     )
 
+    @property
+    def google_connected(self) -> bool:
+        """A Google account is linked for sign-in (no column of its own)."""
+        return self.google_subject_id is not None
+
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

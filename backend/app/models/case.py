@@ -69,6 +69,10 @@ class LegalCase(Base, UUIDMixin, TimestampMixin):
         "CaseChunk",
         back_populates="case",
         cascade="all, delete-orphan",
+        # Chunks are removed by the database's ON DELETE CASCADE in the same
+        # statement; without this the ORM would first SELECT every chunk and
+        # delete them row by row (seconds for a long judgment).
+        passive_deletes=True,
         lazy="select",
     )
 

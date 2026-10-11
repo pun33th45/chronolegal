@@ -42,8 +42,18 @@ class Settings(BaseSettings):
     POSTGRES_USER: str = "chronolegal_user"
     POSTGRES_PASSWORD: str = "chronolegal_password"
     DATABASE_URL: str = ""
-    DATABASE_POOL_SIZE: int = 10
-    DATABASE_MAX_OVERFLOW: int = 20
+    # Supabase's session pooler allows 15 clients for this project, shared by
+    # every process using it (this backend, scripts, migrations). 5 + 3 leaves
+    # 7 slots free; going over fails with EMAXCONNSESSION. No request needs
+    # more than one connection.
+    DATABASE_POOL_SIZE: int = 5
+    DATABASE_MAX_OVERFLOW: int = 3
+    # Opening a connection to the pooler takes 6-10 s from this backend (one
+    # query round trip is ~0.45 s), so connections are opened at startup and
+    # kept in use rather than reopened on demand.
+    DATABASE_POOL_WARM: int = 3  # connections opened at startup
+    DATABASE_KEEPALIVE_SECONDS: int = 60  # ping idle pooled connections; 0 = off
+    DATABASE_POOL_RECYCLE: int = 1800  # replace connections older than this
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
@@ -187,10 +197,17 @@ class Settings(BaseSettings):
     # metadata filter, so retrieving a wider pre-rerank set costs little and
     # gives the cross-encoder more real candidates to choose from — matters
     # once a judgment has more chunks than TOP_K_RETRIEVAL would otherwise
-    # let through.
-    TOP_K_RETRIEVAL_SCOPED: int = 50
+    # let through. Sized so a typical judgment is reranked in full: with 50,
+    # dense retrieval ranked D.K. Basu's arrest-safeguard passages 56th and
+    # 73rd of 186 for a plain question, the cross-encoder never saw them and
+    # the answer was refused. Chroma returns min(n, chunks in the case), and
+    # the bound caps rerank cost for very large judgments.
+    TOP_K_RETRIEVAL_SCOPED: int = 200
     TOP_K_RERANKED: int = 5
     SIMILARITY_THRESHOLD: float = 0.6
+    # Search page: the LLM query rewrite (median ~0.6 s, up to ~2.4 s cold)
+    # is abandoned after this and the original query is used alone.
+    QUERY_REWRITE_TIMEOUT_SECONDS: float = 1.5
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
     # Hybrid search (BM25 + dense fused with Reciprocal Rank Fusion)
@@ -232,6 +249,14 @@ class Settings(BaseSettings):
     # this to skip that download entirely. Defaults to False so normal
     # deployments still get the first-request latency benefit of warmup.
     SKIP_MODEL_WARMUP: bool = False
+
+    # Demo-data bootstrap at startup (CHROMA_MODE=embedded only): seeds the
+    # sample judgments from database/seeds/01_sample_cases.sql into an empty
+    # legal_cases table, and re-embeds every case (resetting is_embedded) when
+    # the vector collection is empty. Off unless explicitly enabled: on a real
+    # database an empty table or an empty collection is not a reason to insert
+    # demo data or rewrite existing rows.
+    DEMO_DATA_SEEDING_ENABLED: bool = False
 
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> "Settings":

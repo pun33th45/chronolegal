@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
@@ -65,6 +65,19 @@ class CaseService:
         )
         return result.scalar_one_or_none()
 
+    async def get_db_id(self, case_id: str) -> uuid.UUID | None:
+        """Primary key only — for endpoints that just need to know the case
+        exists, without loading its (up to ~400KB) full text."""
+        result = await self.db.execute(select(LegalCase.id).where(LegalCase.case_id == case_id))
+        return result.scalar_one_or_none()
+
+    async def get_summary_by_case_id(self, case_id: str) -> LegalCase | None:
+        """The case without its full text (headers, lists, inspectors)."""
+        result = await self.db.execute(
+            select(LegalCase).options(defer(LegalCase.full_text)).where(LegalCase.case_id == case_id)
+        )
+        return result.scalar_one_or_none()
+
     async def get_by_db_id(self, db_id: uuid.UUID) -> LegalCase | None:
         result = await self.db.execute(select(LegalCase).where(LegalCase.id == db_id))
         return result.scalar_one_or_none()
@@ -79,11 +92,14 @@ class CaseService:
         act: str | None = None,
         q: str | None = None,
         sort_by: str | None = None,
+        uploaded_by: uuid.UUID | None = None,
     ) -> list[LegalCase]:
         # The list response (LegalCaseSummary) never includes full_text, and a
         # single judgment can be ~400KB: loading it here pulled megabytes per
         # Knowledge Base page from the database for nothing.
         query = select(LegalCase).options(defer(LegalCase.full_text))
+        if uploaded_by:
+            query = query.where(self._uploaded_by(uploaded_by))
         if court:
             query = query.where(LegalCase.court == court)
         if date_from:
@@ -122,6 +138,41 @@ class CaseService:
         result = await self.db.execute(query)
         return list(result.scalars().all())
 
+    @staticmethod
+    def _uploaded_by(user_id: uuid.UUID):
+        """Judgments this user uploaded: uploads are id'd
+        "upload_{user_id}_{task}" (document_processor.py) — the existing
+        ownership record, there is no separate owner column."""
+        return LegalCase.case_id.startswith(f"upload_{user_id}_", autoescape=True)
+
+    async def get_stats(self) -> dict:
+        """Corpus overview for the dashboard in one query: totals, distinct
+        courts (excluding the upload placeholder), judgment-date range and
+        when the latest judgment was indexed. No full text, no vector store."""
+        court = func.lower(func.trim(LegalCase.court))
+        row = (
+            await self.db.execute(
+                select(
+                    func.count(LegalCase.id),
+                    func.count(func.distinct(LegalCase.court)).filter(
+                        LegalCase.court.isnot(None), court != "uploaded document", court != ""
+                    ),
+                    func.min(LegalCase.judgment_date),
+                    func.max(LegalCase.judgment_date),
+                    func.max(LegalCase.created_at),
+                    func.coalesce(func.sum(LegalCase.chunk_count), 0),
+                )
+            )
+        ).one()
+        return {
+            "total_judgments": row[0],
+            "courts": row[1],
+            "earliest_judgment_date": row[2],
+            "latest_judgment_date": row[3],
+            "last_indexed_at": row[4],
+            "total_passages": int(row[5] or 0),
+        }
+
     async def count_cases(
         self,
         court: str | None = None,
@@ -129,8 +180,11 @@ class CaseService:
         date_to: date | None = None,
         act: str | None = None,
         q: str | None = None,
+        uploaded_by: uuid.UUID | None = None,
     ) -> int:
         query = select(func.count(LegalCase.id))
+        if uploaded_by:
+            query = query.where(self._uploaded_by(uploaded_by))
         if court:
             query = query.where(LegalCase.court == court)
         if date_from:
@@ -149,16 +203,22 @@ class CaseService:
         case_db_id: uuid.UUID,
         page: int = 1,
         page_size: int = 20,
+        q: str | None = None,
     ) -> list[CaseChunk]:
         offset = (page - 1) * page_size
+        query = select(CaseChunk).where(CaseChunk.case_id == case_db_id)
+        if q:
+            query = query.where(CaseChunk.content.ilike(f"%{q}%"))
         result = await self.db.execute(
-            select(CaseChunk)
-            .where(CaseChunk.case_id == case_db_id)
-            .order_by(CaseChunk.chunk_index)
-            .offset(offset)
-            .limit(page_size)
+            query.order_by(CaseChunk.chunk_index).offset(offset).limit(page_size)
         )
         return list(result.scalars().all())
+
+    async def count_chunks(self, case_db_id: uuid.UUID, q: str | None = None) -> int:
+        query = select(func.count(CaseChunk.id)).where(CaseChunk.case_id == case_db_id)
+        if q:
+            query = query.where(CaseChunk.content.ilike(f"%{q}%"))
+        return (await self.db.execute(query)).scalar_one() or 0
 
     async def get_chunk_by_index(
         self, case_db_id: uuid.UUID, chunk_index: int
@@ -188,6 +248,31 @@ class CaseService:
             .limit(limit)
         )
         return list(result.scalars().all())
+
+    async def get_filter_options(self) -> dict[str, list[str]]:
+        """The four get_distinct_* lists below in ONE round trip (~0.45 s
+        each to Supabase from this backend; the queries take ~1 ms)."""
+        row = (
+            await self.db.execute(
+                text(
+                    """
+                    SELECT
+                      ARRAY(SELECT DISTINCT court FROM legal_cases
+                            WHERE court IS NOT NULL AND court <> '' ORDER BY court) AS courts,
+                      ARRAY(SELECT v FROM (SELECT DISTINCT unnest(judges) AS v FROM legal_cases
+                                           WHERE judges IS NOT NULL) t
+                            WHERE v IS NOT NULL AND v <> '' ORDER BY v LIMIT 500) AS judges,
+                      ARRAY(SELECT v FROM (SELECT DISTINCT unnest(acts) AS v FROM legal_cases
+                                           WHERE acts IS NOT NULL) t
+                            WHERE v IS NOT NULL AND v <> '' ORDER BY v LIMIT 500) AS acts,
+                      ARRAY(SELECT DISTINCT decision_type FROM legal_cases
+                            WHERE decision_type IS NOT NULL AND decision_type <> ''
+                            ORDER BY decision_type) AS decision_types
+                    """
+                )
+            )
+        ).mappings().one()
+        return {k: list(row[k] or []) for k in ("courts", "judges", "acts", "decision_types")}
 
     async def get_distinct_courts(self) -> list[str]:
         result = await self.db.execute(

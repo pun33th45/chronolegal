@@ -1,6 +1,6 @@
 import time
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.endpoints.auth import get_current_user
@@ -15,6 +15,7 @@ router = APIRouter()
 @router.post("/", response_model=SearchResponse)
 async def semantic_search(
     payload: SearchRequest,
+    background_tasks: BackgroundTasks,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -28,14 +29,16 @@ async def semantic_search(
     )
     latency_ms = int((time.perf_counter() - start) * 1000)
 
-    # Log the search
-    log_svc = SearchLogService(db)
-    await log_svc.log(
+    # Logged after the response is sent, in its own session (failures are
+    # logged, never surfaced): the request itself then makes no writes.
+    top = results.results[0] if results.results else None
+    background_tasks.add_task(
+        SearchLogService.log_in_background,
         user_id=current_user.id,
         query=payload.query,
         rewritten_query=results.rewritten_query,
         result_count=results.total_results,
-        top_score=results.results[0].similarity_score if results.results else None,
+        top_score=(top.relevance_score if top.relevance_score is not None else top.similarity_score) if top else None,
         latency_ms=latency_ms,
         search_type=payload.search_type,
     )
@@ -62,10 +65,11 @@ async def get_available_filters(
 ):
     from app.services.legal.case_service import CaseService
 
-    svc = CaseService(db)
-    return {
-        "courts": await svc.get_distinct_courts(),
-        "judges": await svc.get_distinct_judges(),
-        "acts": await svc.get_distinct_acts(),
-        "decision_types": await svc.get_distinct_decision_types(),
-    }
+    from app.services.legal import filter_cache
+
+    cached = filter_cache.get()
+    if cached is not None:
+        return cached
+    options = await CaseService(db).get_filter_options()
+    filter_cache.put(options)
+    return options
