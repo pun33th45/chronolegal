@@ -30,6 +30,7 @@ const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
 const AdminPage = lazy(() => import('@/pages/AdminPage'))
 // pdf.js is only loaded when a source PDF is opened.
 const SourceViewerPage = lazy(() => import('@/pages/SourceViewerPage'))
+const IndexInspectorPage = lazy(() => import('@/pages/IndexInspectorPage'))
 
 function PageFallback() {
   return (
@@ -75,6 +76,10 @@ export default function App() {
           >
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="knowledge-base" element={<KnowledgeBasePage />} />
+            <Route
+              path="knowledge-base/:caseId/chunks"
+              element={<Suspense fallback={<PageFallback />}><IndexInspectorPage /></Suspense>}
+            />
             <Route path="chat" element={<ChatPage />} />
             <Route path="chat/:conversationId" element={<ChatPage />} />
             <Route path="search" element={<SearchPage />} />

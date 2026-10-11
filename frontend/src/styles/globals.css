@@ -14,7 +14,8 @@
        reads as legal gold/brass used sparingly for primary actions and
        active state, not a dominant UI color. */
     --primary: 40 68% 45%;
-    --primary-foreground: 0 0% 100%;
+    /* Navy on the gold primary: 5.71:1 (WCAG AA). White was 2.96:1. */
+    --primary-foreground: 224 61% 15%;
     --secondary: 210 16% 94%;
     --secondary-foreground: 222 47% 16%;
     --muted: 210 14% 95%;
@@ -138,4 +139,17 @@
   background: linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent);
   animation: shimmer 2s infinite;
   transform: translateX(-100%);
+}
+
+/* Honour the OS "reduce motion" setting for CSS transitions/animations too
+   (framer-motion is handled by <MotionConfig reducedMotion="user">). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

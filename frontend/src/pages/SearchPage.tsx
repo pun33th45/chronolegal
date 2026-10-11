@@ -9,12 +9,12 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { EmptyState } from '@/components/ui/EmptyState'
 import type { SearchFilters, SearchResult } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
+import { getDefaultResults } from '@/lib/preferences'
+import { BAND_CLASS, relevanceBand } from '@/lib/relevance'
 
-const SEARCH_TYPES = [
-  { value: 'hybrid', label: 'Hybrid' },
-  { value: 'semantic', label: 'Semantic' },
-  { value: 'keyword', label: 'Keyword' },
-]
+// The backend has one retrieval mode (semantic + rerank); the Hybrid /
+// Semantic / Keyword selector is hidden until keyword search exists.
+const SEARCH_TYPE = 'hybrid'
 
 type SearchOptions = { topK: number; searchType: string; filters: SearchFilters }
 
@@ -24,18 +24,33 @@ export default function SearchPage() {
   // submitted.
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuery = (searchParams.get('q') ?? '').trim()
+  // ?court= (e.g. from the Dashboard's filter) travels with the query.
+  const urlCourt = (searchParams.get('court') ?? '').trim()
   const [query, setQuery] = useState(urlQuery)
-  const [searchType, setSearchType] = useState('hybrid')
-  const [showFilters, setShowFilters] = useState(false)
-  const [filters, setFilters] = useState<SearchFilters>({})
-  const [topK, setTopK] = useState(10)
+  const [showFilters, setShowFilters] = useState(!!urlCourt)
+  const [filters, setFilters] = useState<SearchFilters>(() => (urlCourt ? { court: urlCourt } : {}))
+  // Default from Settings → Research preferences (saved on this browser).
+  const [topK, setTopK] = useState(getDefaultResults)
   // Options as they were when Search was last pressed — editing the filters
   // alone doesn't re-run the search, matching the original behaviour.
-  const [submitted, setSubmitted] = useState<SearchOptions>({ topK: 10, searchType: 'hybrid', filters: {} })
+  const [submitted, setSubmitted] = useState<SearchOptions>(() => ({
+    topK: getDefaultResults(),
+    searchType: SEARCH_TYPE,
+    filters: urlCourt ? { court: urlCourt } : {},
+  }))
 
   useEffect(() => {
     setQuery(urlQuery)
   }, [urlQuery])
+
+  // Back/forward or a new hand-off can change ?court= under us.
+  useEffect(() => {
+    const court = urlCourt || null
+    setFilters((f) => ((f.court || '') === urlCourt ? f : { ...f, court }))
+    setSubmitted((s) =>
+      (s.filters.court || '') === urlCourt ? s : { ...s, filters: { ...s.filters, court } },
+    )
+  }, [urlCourt])
 
   const { data: filterOptions } = useQuery({
     queryKey: ['search', 'filters'],
@@ -67,13 +82,13 @@ export default function SearchPage() {
     e.preventDefault()
     const q = query.trim()
     if (!q) return
-    const next = { topK, searchType, filters }
+    const next = { topK, searchType: SEARCH_TYPE, filters }
     if (q === urlQuery && JSON.stringify(next) === JSON.stringify(submitted)) {
       search.refetch() // same search pressed again: run it again
       return
     }
     setSubmitted(next)
-    setSearchParams({ q })
+    setSearchParams(filters.court ? { q, court: filters.court } : { q })
   }
 
   return (
@@ -92,21 +107,14 @@ export default function SearchPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               type="text"
+              data-primary-search
+              aria-label="Search legal judgments"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search legal judgments semantically..."
               className="w-full pl-11 pr-4 py-3 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
             />
           </div>
-          <select
-            value={searchType}
-            onChange={(e) => setSearchType(e.target.value)}
-            className="px-3 py-2 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            {SEARCH_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>{t.label}</option>
-            ))}
-          </select>
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
@@ -234,6 +242,8 @@ export default function SearchPage() {
 
 function SearchResultCard({ result, rank }: { result: SearchResult; rank: number }) {
   const [expanded, setExpanded] = useState(false)
+  // Results arrive ordered by relevance_score; shown as a band (see lib/relevance).
+  const band = relevanceBand(result.relevance_score)
 
   return (
     <motion.div
@@ -286,12 +296,12 @@ function SearchResultCard({ result, rank }: { result: SearchResult; rank: number
           </div>
         </div>
 
-        <div className="text-right flex-shrink-0">
-          <div className="text-sm font-semibold text-primary">
-            {(result.similarity_score * 100).toFixed(0)}%
+        {band && (
+          <div className="text-right flex-shrink-0" data-relevance={band}>
+            <div className={cn('text-sm font-semibold', BAND_CLASS[band])}>{band}</div>
+            <div className="text-xs text-muted-foreground">relevance</div>
           </div>
-          <div className="text-xs text-muted-foreground">match</div>
-        </div>
+        )}
       </div>
     </motion.div>
   )

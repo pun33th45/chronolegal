@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/store/authStore'
 import type {
+  CaseStats,
   AdminStats,
   AnalyticsDashboard,
   CaseChunk,
@@ -19,6 +20,9 @@ import type {
   TimelineEvent,
   TokenResponse,
   User,
+  ChunkVector,
+  RetrievalResult,
+  IndexInfo,
 } from '@/types'
 
 // VITE_API_URL is the backend's public origin (e.g. the Render service URL);
@@ -159,13 +163,35 @@ export const casesApi = {
   count: (params?: Record<string, unknown>) =>
     api.get<{ total: number }>('/cases/count', { params }).then((r) => r.data.total),
 
+  /** Corpus overview for the dashboard (one fast query). */
+  stats: () => api.get<CaseStats>('/cases/stats').then((r) => r.data),
+
   get: (caseId: string) =>
     api.get<LegalCase>(`/cases/${caseId}`).then((r) => r.data),
 
-  getChunks: (caseId: string, page = 1, page_size = 20) =>
+  getChunks: (caseId: string, page = 1, page_size = 20, q?: string) =>
     api
-      .get<CaseChunk[]>(`/cases/${caseId}/chunks`, { params: { page, page_size } })
+      .get<CaseChunk[]>(`/cases/${caseId}/chunks`, { params: { page, page_size, q: q || undefined } })
       .then((r) => r.data),
+
+  countChunks: (caseId: string, q?: string) =>
+    api
+      .get<{ total: number }>(`/cases/${caseId}/chunks/count`, { params: { q: q || undefined } })
+      .then((r) => r.data.total),
+
+  /** Case metadata without the full judgment text. */
+  getSummary: (caseId: string) =>
+    api.get<LegalCaseSummary>(`/cases/${caseId}/summary`).then((r) => r.data),
+
+  /** One passage's stored embedding (read-only). */
+  getVector: (caseId: string, chunkIndex: number) =>
+    api.get<ChunkVector>(`/cases/${caseId}/chunks/${chunkIndex}/vector`).then((r) => r.data),
+
+  /** Passages the real case-scoped retrieval returns for a question. */
+  retrieve: (caseId: string, question: string, top_k = 5) =>
+    api.post<RetrievalResult>(`/cases/${caseId}/retrieve`, { question, top_k }).then((r) => r.data),
+
+  indexInfo: () => api.get<IndexInfo>('/cases/index-info').then((r) => r.data),
 
   /** The original uploaded file (404 when none was kept). */
   getFile: (caseId: string) =>

@@ -1,8 +1,10 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
   BarChart3,
   Bot,
+  ChevronsUpDown,
   FileUp,
   GitCompareArrows,
   Home,
@@ -16,16 +18,17 @@ import {
 import { cn } from '@/utils/cn'
 import { useAuthStore } from '@/store/authStore'
 import { Avatar } from '@/components/ui/Avatar'
+import { titleCase } from '@/lib/caseMeta'
 
 const NAV_GROUPS = [
   {
     label: 'Research',
     items: [
       { to: '/dashboard', icon: Home, label: 'Dashboard' },
-      { to: '/knowledge-base', icon: Library, label: 'Knowledge Base' },
+      { to: '/knowledge-base', icon: Library, label: 'Browse Library' },
       { to: '/chat', icon: Bot, label: 'Legal AI Chat' },
       { to: '/compare', icon: GitCompareArrows, label: 'Compare Cases' },
-      { to: '/search', icon: Search, label: 'Search Cases' },
+      { to: '/search', icon: Search, label: 'Search' },
     ],
   },
   {
@@ -38,10 +41,8 @@ const NAV_GROUPS = [
   },
 ]
 
-const BOTTOM_ITEMS = [
-  { to: '/settings', icon: Settings, label: 'Settings' },
-  { to: '/profile', icon: User, label: 'Profile' },
-]
+const MENU_ITEM =
+  'flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground outline-none transition-colors duration-150 data-[highlighted]:bg-accent'
 
 interface SidebarProps {
   open: boolean
@@ -57,6 +58,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     logout()
     navigate('/login')
   }
+
+  const displayName = titleCase(user?.full_name || user?.username || '')
 
   return (
     <>
@@ -101,7 +104,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         </div>
 
         {/* Main nav */}
-        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto no-scrollbar">
+        <nav aria-label="Main" className="flex-1 px-3 py-4 space-y-5 overflow-y-auto no-scrollbar">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               <p className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">
@@ -138,36 +141,47 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           )}
         </nav>
 
-        {/* Bottom */}
-        <div className="p-3 border-t border-border space-y-1">
-          {BOTTOM_ITEMS.map((item) => (
-            <NavItem
-              key={item.to}
-              to={item.to}
-              icon={item.icon}
-              label={item.label}
-              active={location.pathname === item.to}
-              onClick={onClose}
-            />
-          ))}
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-          >
-            <LogOut className="w-4 h-4" />
-            Sign Out
-          </button>
-        </div>
-
-        {/* User info */}
-        <div className="p-4 border-t border-border">
-          <div className="flex items-center gap-3">
-            <Avatar name={user?.full_name || user?.username} />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.full_name || user?.username}</p>
-              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
-            </div>
-          </div>
+        {/* Account menu: Profile, Settings, Sign Out */}
+        <div className="p-3 border-t border-border">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger
+              aria-label={`Account menu for ${displayName || 'your account'}`}
+              className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=open]:bg-accent"
+            >
+              <Avatar name={displayName || undefined} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
+                <span className="block truncate text-xs text-muted-foreground">{user?.email}</span>
+              </span>
+              <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                side="top"
+                align="start"
+                sideOffset={6}
+                className="z-[60] w-[var(--radix-dropdown-menu-trigger-width)] min-w-[12rem] rounded-lg border border-border bg-card p-1 shadow-lg"
+              >
+                <DropdownMenu.Item asChild className={MENU_ITEM}>
+                  <Link to="/profile" onClick={onClose}>
+                    <User className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    Profile
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item asChild className={MENU_ITEM}>
+                  <Link to="/settings" onClick={onClose}>
+                    <Settings className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    Settings
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-border" />
+                <DropdownMenu.Item onSelect={handleLogout} className={cn(MENU_ITEM, 'text-destructive data-[highlighted]:bg-destructive/10')}>
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Sign Out
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         </div>
       </aside>
     </>
@@ -188,25 +202,26 @@ function NavItem({
   onClick?: () => void
 }) {
   return (
-    <Link to={to} onClick={onClick}>
-      <div
-        className={cn(
-          'relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
-          active
-            ? 'bg-primary/15 text-primary font-medium'
-            : 'text-muted-foreground hover:text-foreground hover:bg-accent',
-        )}
-      >
-        {active && (
-          <motion.div
-            layoutId="sidebar-active"
-            className="absolute left-0 w-0.5 h-6 bg-primary rounded-r-full"
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-          />
-        )}
-        <Icon className="w-4 h-4 flex-shrink-0" />
-        {label}
-      </div>
+    <Link
+      to={to}
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        active
+          ? 'bg-primary/15 text-primary font-medium'
+          : 'text-muted-foreground hover:text-foreground hover:bg-accent',
+      )}
+    >
+      {active && (
+        <motion.div
+          layoutId="sidebar-active"
+          className="absolute left-0 w-0.5 h-6 bg-primary rounded-r-full"
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+        />
+      )}
+      <Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+      {label}
     </Link>
   )
 }

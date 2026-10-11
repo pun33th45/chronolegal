@@ -13,6 +13,8 @@ export interface User {
   is_admin: boolean
   last_login_at: string | null
   created_at: string
+  /** A Google account is linked for sign-in. */
+  google_connected?: boolean
 }
 
 export interface TokenResponse {
@@ -123,7 +125,8 @@ export interface SearchResult {
   summary?: string | null
   decision_type?: string | null
   similarity_score: number
-  score?: number
+  /** Reranker score (0–1): results are ordered by it; shown as a band. */
+  relevance_score?: number | null
   rank: number
   highlights: string[]
   chunk_id: string | null
@@ -170,6 +173,16 @@ export interface LegalCase {
   can_delete?: boolean
 }
 
+/** GET /cases/stats — corpus overview for the dashboard. */
+export interface CaseStats {
+  total_judgments: number
+  courts: number
+  earliest_judgment_date: string | null
+  latest_judgment_date: string | null
+  last_indexed_at: string | null
+  total_passages: number
+}
+
 export interface LegalCaseSummary {
   id: string
   case_id: string
@@ -197,6 +210,39 @@ export interface CaseChunk {
   start_char: number | null
   end_char: number | null
   chroma_id: string | null
+}
+
+export interface ChunkVector {
+  chunk_index: number
+  dimensions: number
+  l2_norm: number
+  min: number
+  max: number
+  values: number[]
+}
+
+export interface RetrievalResult {
+  question: string
+  threshold: number
+  latency_ms: number
+  results: { chunk_index: number; page_number: number | null; relevance: number; excerpt: string }[]
+}
+
+export interface IndexInfo {
+  embedding_provider: string
+  embedding_model: { name: string; verified: string }
+  embedding_dimensions: number | null
+  normalization: string | null
+  vector_store: string
+  distance_metric: string | null
+  total_vectors: number
+  chunking: string
+  chunk_size: number
+  chunk_overlap: number
+  hybrid_search: boolean
+  reranker_model: string
+  evidence_threshold: number
+  case_retrieval_pool: number
 }
 
 export interface CasePassage {
