@@ -330,3 +330,21 @@ def test_forged_return_origin_in_cookie_is_not_trusted(two_frontends):
     assert _allowed_frontend_origin("https://evil.example") is None
     assert _allowed_frontend_origin("http://localhost:5173/") == "http://localhost:5173"
     assert g.return_origin_from_state_cookie("not-a-jwt") is None
+
+
+def test_user_read_reports_google_connection_without_exposing_the_id():
+    import uuid
+    from datetime import datetime, timezone
+
+    from app.models.user import User
+    from app.schemas.user import UserRead
+
+    def user(subject):
+        return User(id=uuid.uuid4(), email="a@b.co", username="abc", hashed_password="x",
+                    is_active=True, is_verified=True, is_admin=False, google_subject_id=subject,
+                    created_at=datetime.now(timezone.utc))
+
+    linked = UserRead.model_validate(user("google-sub-123")).model_dump()
+    assert linked["google_connected"] is True and "google_subject_id" not in linked
+    assert "google-sub-123" not in str(linked)
+    assert UserRead.model_validate(user(None)).google_connected is False

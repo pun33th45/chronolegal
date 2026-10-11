@@ -1,6 +1,9 @@
+import asyncio
 import json
+import socket
 import time
 from typing import Any
+from urllib.parse import urlparse
 
 import redis.asyncio as aioredis
 from redis.exceptions import ConnectionError as RedisConnectionError
@@ -49,8 +52,59 @@ _redis_down_until = 0.0
 _CONNECTION_ERRORS = (RedisConnectionError, RedisTimeoutError, OSError)
 
 
+# Set at startup when REDIS_URL's host has no DNS entry (e.g. the default
+# Docker service name "redis" on a machine without Docker). Then Redis is not
+# tried on any request at all — a failed lookup costs ~2.7 s on Windows, and
+# the 5-minute retry above put that on the first request after every window.
+# watch_redis_host() re-checks in the background instead.
+_host_unresolvable = False
+REDIS_HOST_RECHECK_SECONDS = 1800.0
+
+
 def _redis_available() -> bool:
-    return time.monotonic() >= _redis_down_until
+    return not _host_unresolvable and time.monotonic() >= _redis_down_until
+
+
+def _redis_host_port() -> tuple[str, int]:
+    u = urlparse(settings.REDIS_URL)
+    return u.hostname or "", u.port or 6379
+
+
+async def redis_host_resolves(timeout: float = 10.0) -> bool:
+    host, port = _redis_host_port()
+    if not host:
+        return False
+    try:
+        await asyncio.wait_for(asyncio.get_running_loop().getaddrinfo(host, port), timeout)
+        return True
+    except (socket.gaierror, OSError, asyncio.TimeoutError):
+        return False
+
+
+def mark_redis_host_unresolvable() -> None:
+    """One clear warning at startup (only the host is named — the URL may
+    carry a password); requests then use the in-process cache only."""
+    global _host_unresolvable
+    _host_unresolvable = True
+    host, port = _redis_host_port()
+    logger.warning(
+        f"Redis host '{host}:{port}' does not resolve. Caching falls back to this "
+        "process's memory and Redis is not tried on requests (re-checked in the "
+        f"background every {int(REDIS_HOST_RECHECK_SECONDS // 60)} min). Fine for a "
+        "single local process; production needs a reachable Redis — see "
+        "docs/deployment.md, 'Redis'."
+    )
+
+
+async def watch_redis_host(interval: float = REDIS_HOST_RECHECK_SECONDS) -> None:
+    """Background task: once the host resolves again, Redis is used again."""
+    global _host_unresolvable, _redis_down_until
+    while _host_unresolvable:
+        await asyncio.sleep(interval)
+        if await redis_host_resolves():
+            _host_unresolvable = False
+            _redis_down_until = 0.0
+            logger.info("Redis host now resolves; using Redis again")
 
 
 def _note_failure(exc: Exception) -> None:

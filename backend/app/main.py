@@ -14,10 +14,16 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.api.v1.router import api_router
 from app.api.websocket import router as ws_router
 from app.core.config import settings
-from app.core.database import run_migrations
+from app.core.database import keep_pool_warm, run_migrations, warm_pool
 from app.core.exceptions import AppException
 from app.core.logging import setup_logging
-from app.core.redis import close_redis, get_redis
+from app.core.redis import (
+    close_redis,
+    get_redis,
+    mark_redis_host_unresolvable,
+    redis_host_resolves,
+    watch_redis_host,
+)
 from app.middleware.rate_limit import limiter
 from app.middleware.security import SecurityMiddleware
 
@@ -53,7 +59,16 @@ async def _ensure_demo_data_ready(session_factory=None) -> None:
     session_factory defaults to the app's real AsyncSessionLocal; tests
     inject one bound to an isolated per-test engine instead (the global
     engine is a process-wide singleton bound to whichever event loop first
-    used it, which breaks under pytest-asyncio's per-test event loops)."""
+    used it, which breaks under pytest-asyncio's per-test event loops).
+
+    Does nothing unless DEMO_DATA_SEEDING_ENABLED is true; the check is here
+    rather than at the call site so no caller can bypass it."""
+    if not settings.DEMO_DATA_SEEDING_ENABLED:
+        logger.info(
+            "Demo data bootstrap disabled (DEMO_DATA_SEEDING_ENABLED is not set)"
+        )
+        return
+
     from sqlalchemy import text as sa_text
 
     from app.core.database import AsyncSessionLocal
@@ -112,21 +127,34 @@ async def lifespan(app: FastAPI):
     await run_migrations()
     logger.info("Database migrations applied")
 
+    warm = await warm_pool(settings.DATABASE_POOL_WARM)
+    logger.info(f"Database pool warmed: {warm}/{settings.DATABASE_POOL_WARM} connections")
+    keepalive = (
+        asyncio.create_task(keep_pool_warm(settings.DATABASE_KEEPALIVE_SECONDS))
+        if settings.DATABASE_KEEPALIVE_SECONDS > 0
+        else None
+    )
+
     if settings.CHROMA_MODE == "embedded":
         try:
             await _ensure_demo_data_ready()
         except Exception as exc:
             logger.warning(f"Demo data bootstrap failed (non-fatal): {exc}")
 
-    try:
-        redis = await get_redis()
-        await redis.ping()
-        logger.info("Redis connection verified")
-    except Exception as e:
-        from app.core.redis import _note_failure
+    redis_watch = None
+    if not await redis_host_resolves():
+        mark_redis_host_unresolvable()
+        redis_watch = asyncio.create_task(watch_redis_host())
+    else:
+        try:
+            redis = await get_redis()
+            await redis.ping()
+            logger.info("Redis connection verified")
+        except Exception as e:
+            from app.core.redis import _note_failure
 
-        _note_failure(e)  # open the cache circuit breaker before the first request
-        logger.warning(f"Redis not available: {e}")
+            _note_failure(e)  # open the cache circuit breaker before the first request
+            logger.warning(f"Redis not available: {e}")
 
     if settings.SKIP_MODEL_WARMUP:
         logger.info("Skipping model warmup (SKIP_MODEL_WARMUP=true)")
@@ -135,6 +163,9 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    for task in (keepalive, redis_watch):
+        if task:
+            task.cancel()
     await close_redis()
     logger.info("ChronoLegal shutdown complete")
 

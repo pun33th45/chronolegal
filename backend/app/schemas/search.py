@@ -2,6 +2,8 @@ from datetime import date
 
 from pydantic import BaseModel, Field
 
+from app.schemas.case import Bench
+
 
 class SearchFilters(BaseModel):
     court: str | None = None
@@ -26,11 +28,16 @@ class SearchResult(BaseModel):
     case_id: str
     case_name: str
     court: str | None = None
-    judges: list[str] | None = None
+    judges: Bench = None
     judgment_date: str | None = None
     acts: list[str] | None = None
     chunk_content: str
+    # 1 - cosine distance from the vector search. Kept for compatibility;
+    # results are NOT ordered by it.
     similarity_score: float
+    # The cross-encoder reranker's 0-1 score: results are ordered by it
+    # (highest first) and it is the score the UI shows (as High/Medium/Low).
+    relevance_score: float | None = None
     rank: int
     highlights: list[str] = []
     chunk_id: str | None = None

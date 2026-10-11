@@ -36,6 +36,9 @@ class UserRead(UserBase):
     avatar_url: str | None
     last_login_at: datetime | None
     created_at: datetime
+    # Whether a Google account is linked (User.google_connected); the Google
+    # account id itself is never exposed.
+    google_connected: bool = False
 
     model_config = {"from_attributes": True}
 

@@ -21,82 +21,91 @@ class AnalyticsService:
         self.db = db
 
     async def get_dashboard(self) -> AnalyticsDashboard:
-        """Same figures as before, fetched with far fewer sequential round
-        trips: Supabase is ~300ms away per round trip from this backend, and
-        this used to run ~15 queries one after another (6-10s). The scalar
-        figures now come from one query, and the independent list queries
-        run concurrently, each on its own pooled connection."""
+        """Every dashboard figure in ONE SQL statement on the request's own
+        connection. Supabase is ~0.45 s away per round trip from this backend
+        and the queries themselves take ~2 ms, so round trips are the whole
+        cost. The previous version ran 6 list queries on 6 extra pooled
+        connections in parallel, and each new connection to the pooler costs
+        6-10 s to open (and uses one of its 15 client slots)."""
         import asyncio
 
-        from app.core.database import AsyncSessionLocal
-
-        async def in_own_session(method, **kwargs):
-            async with AsyncSessionLocal() as session:
-                return await getattr(AnalyticsService(session), method)(**kwargs)
-
         embedder = EmbeddingService()
-        (
-            scalars,
-            top_acts,
-            top_courts,
-            top_judges,
-            top_keywords,
-            case_trends,
-            decision_types,
-            total_embeddings,
-        ) = await asyncio.gather(
-            self._dashboard_scalars(),
-            in_own_session("get_top_acts", limit=10),
-            in_own_session("get_top_courts", limit=10),
-            in_own_session("get_top_judges", limit=10),
-            in_own_session("get_top_keywords", limit=20),
-            # The corpus is historical (landmark judgments from the 1970s
-            # on), so the dashboard timeline covers every recorded year.
-            in_own_session("get_case_trends", years=None),
-            in_own_session("get_decision_type_stats"),
-            embedder.get_collection_count(),
+        d, total_embeddings = await asyncio.gather(
+            self._dashboard_queries(), embedder.get_collection_count()
         )
+        total = d["total_cases"]
+
+        def pct(n: int) -> float:
+            return round(n / total * 100, 2) if total else 0
 
         return AnalyticsDashboard(
-            total_cases=scalars.total_cases,
+            total_cases=total,
             total_embeddings=total_embeddings,
-            total_users=scalars.total_users,
-            total_searches=scalars.total_searches,
-            top_acts=top_acts,
-            top_courts=top_courts,
-            top_judges=top_judges,
-            top_keywords=top_keywords,
-            case_trends=case_trends,
-            decision_types=decision_types,
-            cases_without_court=scalars.cases_without_court,
-            cases_without_date=scalars.cases_without_date,
-            avg_text_length=float(scalars.avg_text_length or 0),
-            avg_search_latency_ms=float(scalars.avg_latency or 0),
+            total_users=d["total_users"],
+            total_searches=d["total_searches"],
+            top_acts=[TopItem(name=n, count=c) for n, c in d["top_acts"]],
+            top_courts=[CourtDistribution(court=n, count=c, percentage=pct(c)) for n, c in d["top_courts"]],
+            top_judges=[TopItem(name=n, count=c) for n, c in d["top_judges"]],
+            top_keywords=[TopItem(name=n, count=c) for n, c in d["top_keywords"]],
+            # The corpus is historical (landmark judgments from the 1970s
+            # on), so the dashboard timeline covers every recorded year.
+            case_trends=[CaseTrend(year=y, count=c) for y, c in d["case_trends"]],
+            decision_types=[
+                DecisionTypeStats(decision_type=n, count=c, percentage=pct(c)) for n, c in d["decision_types"]
+            ],
+            cases_without_court=d["cases_without_court"],
+            cases_without_date=d["cases_without_date"],
+            avg_text_length=float(d["avg_text_length"] or 0),
+            avg_search_latency_ms=float(d["avg_latency"] or 0),
             storage_used_mb=0.0,
         )
 
-    async def _dashboard_scalars(self):
-        """All single-number dashboard figures in one round trip."""
-        result = await self.db.execute(
-            text(
-                """
-                SELECT
-                  (SELECT COUNT(*) FROM legal_cases) AS total_cases,
-                  (SELECT COUNT(*) FROM users) AS total_users,
-                  (SELECT COUNT(*) FROM search_logs) AS total_searches,
-                  (SELECT COUNT(*) FROM legal_cases
-                     WHERE court IS NULL OR court = :unknown_court) AS cases_without_court,
-                  (SELECT COUNT(*) FROM legal_cases
-                     WHERE judgment_date IS NULL) AS cases_without_date,
-                  (SELECT AVG(text_length) FROM legal_cases
-                     WHERE text_length IS NOT NULL) AS avg_text_length,
-                  (SELECT AVG(latency_ms) FROM search_logs
-                     WHERE latency_ms IS NOT NULL) AS avg_latency
-                """
-            ),
-            {"unknown_court": UNKNOWN_COURT},
-        )
-        return result.one()
+    # Same filters and ordering as get_top_acts/get_top_courts/... below
+    # (kept for their own endpoints); lists come back as [[name, count], ...].
+    _DASHBOARD_SQL = """
+        SELECT
+          (SELECT COUNT(*) FROM legal_cases) AS total_cases,
+          (SELECT COUNT(*) FROM users) AS total_users,
+          (SELECT COUNT(*) FROM search_logs) AS total_searches,
+          (SELECT COUNT(*) FROM legal_cases
+             WHERE court IS NULL OR court = :unknown_court) AS cases_without_court,
+          (SELECT COUNT(*) FROM legal_cases WHERE judgment_date IS NULL) AS cases_without_date,
+          (SELECT AVG(text_length) FROM legal_cases WHERE text_length IS NOT NULL) AS avg_text_length,
+          (SELECT AVG(latency_ms) FROM search_logs WHERE latency_ms IS NOT NULL) AS avg_latency,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT unnest(acts) AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE acts IS NOT NULL GROUP BY v ORDER BY cnt DESC, v LIMIT 10) t) AS top_acts,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT court AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE court IS NOT NULL AND court <> :unknown_court
+                   GROUP BY v ORDER BY cnt DESC, v LIMIT 10) t) AS top_courts,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT unnest(judges) AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE judges IS NOT NULL GROUP BY v ORDER BY cnt DESC, v LIMIT 10) t) AS top_judges,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT unnest(keywords) AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE keywords IS NOT NULL GROUP BY v ORDER BY cnt DESC, v LIMIT 20) t) AS top_keywords,
+          (SELECT COALESCE(json_agg(json_build_array(y, cnt) ORDER BY y), '[]')
+             FROM (SELECT EXTRACT(YEAR FROM judgment_date)::int AS y, COUNT(*) AS cnt FROM legal_cases
+                   WHERE judgment_date IS NOT NULL GROUP BY y) t) AS case_trends,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT decision_type AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE decision_type IS NOT NULL GROUP BY v) t) AS decision_types
+    """
+    _DASHBOARD_LISTS = ("top_acts", "top_courts", "top_judges", "top_keywords", "case_trends", "decision_types")
+
+    async def _dashboard_queries(self) -> dict:
+        """All dashboard figures in one round trip, as a plain dict."""
+        import json
+
+        row = (
+            await self.db.execute(text(self._DASHBOARD_SQL), {"unknown_court": UNKNOWN_COURT})
+        ).mappings().one()
+        d = dict(row)
+        for key in self._DASHBOARD_LISTS:
+            if isinstance(d[key], str):  # asyncpg returns json as text
+                d[key] = json.loads(d[key])
+        return d
 
     async def get_top_acts(self, limit: int = 20) -> list[TopItem]:
         result = await self.db.execute(

@@ -3,9 +3,11 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse
 from loguru import logger
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.endpoints.auth import get_current_user
+from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.case import (
     CaseChunkRead,
@@ -35,11 +37,13 @@ async def list_cases(
     act: str | None = None,
     q: str | None = Query(default=None, description="Case name search"),
     sort_by: str | None = Query(default=None, pattern="^(recent|name|chunks)$"),
+    mine: bool = Query(default=False, description="Only judgments uploaded by the current user"),
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     svc = CaseService(db)
     cases = await svc.list_cases(
+        uploaded_by=current_user.id if mine else None,
         page=page,
         page_size=page_size,
         court=court,
@@ -64,14 +68,35 @@ async def count_cases(
     date_to: date | None = None,
     act: str | None = None,
     q: str | None = None,
+    mine: bool = Query(default=False, description="Only judgments uploaded by the current user"),
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     svc = CaseService(db)
     total = await svc.count_cases(
-        court=court, date_from=date_from, date_to=date_to, act=act, q=q
+        court=court, date_from=date_from, date_to=date_to, act=act, q=q,
+        uploaded_by=current_user.id if mine else None,
     )
     return {"total": total}
+
+
+@router.get("/stats")
+async def get_case_stats(
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lightweight corpus overview for the dashboard (one query)."""
+    return await CaseService(db).get_stats()
+
+
+@router.get("/index-info")
+async def get_index_info(current_user=Depends(get_current_user)):
+    """Read-only facts about the search index (Index Inspector page)."""
+    import asyncio
+
+    from app.services.ai.index_info import index_info
+
+    return await asyncio.get_event_loop().run_in_executor(None, index_info)
 
 
 @router.get("/{case_id}", response_model=LegalCaseRead)
@@ -94,14 +119,121 @@ async def get_case_chunks(
     case_id: str,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
+    q: str | None = Query(default=None, max_length=200, description="Filter passages containing this text"),
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     svc = CaseService(db)
-    case = await svc.get_by_case_id(case_id)
+    db_id = await svc.get_db_id(case_id)
+    if not db_id:
+        raise HTTPException(status_code=404, detail="Case not found")
+    return await svc.get_chunks(db_id, page=page, page_size=page_size, q=q or None)
+
+
+@router.get("/{case_id}/chunks/count")
+async def count_case_chunks(
+    case_id: str,
+    q: str | None = Query(default=None, max_length=200),
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    svc = CaseService(db)
+    db_id = await svc.get_db_id(case_id)
+    if not db_id:
+        raise HTTPException(status_code=404, detail="Case not found")
+    return {"total": await svc.count_chunks(db_id, q=q or None)}
+
+
+@router.get("/{case_id}/summary", response_model=LegalCaseSummary)
+async def get_case_summary(
+    case_id: str,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Case metadata without the full judgment text."""
+    case = await CaseService(db).get_summary_by_case_id(case_id)
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
-    return await svc.get_chunks(case.id, page=page, page_size=page_size)
+    return LegalCaseSummary.model_validate(case).model_copy(
+        update={"can_delete": _can_delete(case.case_id, current_user)}
+    )
+
+
+@router.get("/{case_id}/chunks/{chunk_index}/vector")
+async def get_chunk_vector(
+    case_id: str,
+    chunk_index: int,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """The stored embedding of one passage, read-only, straight from the
+    vector index (loaded only when the user opens it)."""
+    import asyncio
+    import math
+
+    from app.services.ai.embedding_service import get_collection
+
+    if chunk_index < 0 or not await CaseService(db).get_db_id(case_id):
+        raise HTTPException(status_code=404, detail="Case not found")
+    found = await asyncio.get_event_loop().run_in_executor(
+        None,
+        lambda: get_collection().get(ids=[f"{case_id}__chunk_{chunk_index}"], include=["embeddings"]),
+    )
+    embeddings = found.get("embeddings")
+    if embeddings is None or len(embeddings) == 0:
+        raise HTTPException(status_code=404, detail="No vector stored for this passage")
+    values = [float(v) for v in embeddings[0]]
+    return {
+        "chunk_index": chunk_index,
+        "dimensions": len(values),
+        "l2_norm": round(math.sqrt(sum(v * v for v in values)), 6),
+        "min": round(min(values), 6),
+        "max": round(max(values), 6),
+        "values": [round(v, 6) for v in values],
+    }
+
+
+class RetrieveRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    top_k: int = Field(default=5, ge=1, le=10)
+
+
+@router.post("/{case_id}/retrieve")
+async def retrieve_case_passages(
+    case_id: str,
+    payload: RetrieveRequest,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Which passages of this judgment the real retrieval pipeline returns for
+    a question (the same case-scoped path Compare uses: query rewrite, dense
+    retrieval with the question and the rewrite, BM25 fusion, cross-encoder
+    rerank). No answer is generated."""
+    import time
+
+    from app.services.ai.rag_pipeline import RAGPipeline
+
+    case = await CaseService(db).get_summary_by_case_id(case_id)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    start = time.perf_counter()
+    passages = await RAGPipeline()._case_evidence(
+        payload.question, case.case_id, case.case_name, payload.top_k
+    )
+    return {
+        "question": payload.question,
+        "threshold": settings.SIMILARITY_THRESHOLD,
+        "latency_ms": int((time.perf_counter() - start) * 1000),
+        "results": [
+            {
+                "chunk_index": meta.get("chunk_index"),
+                "page_number": meta.get("page_number"),
+                "relevance": round(float(score), 4),  # cross-encoder score, 0–1
+                "excerpt": doc[:400],
+            }
+            for doc, meta, score in passages
+        ],
+    }
 
 
 @router.get("/{case_id}/passages/{chunk_index}", response_model=CasePassageRead)
@@ -118,11 +250,11 @@ async def get_case_passage(
     import asyncio
 
     svc = CaseService(db)
-    case = await svc.get_by_case_id(case_id)
-    if not case:
+    db_id = await svc.get_db_id(case_id)
+    if not db_id:
         raise HTTPException(status_code=404, detail="Case not found")
 
-    chunk = await svc.get_chunk_by_index(case.id, chunk_index)
+    chunk = await svc.get_chunk_by_index(db_id, chunk_index)
     if chunk is not None:
         return CasePassageRead(
             chunk_index=chunk.chunk_index,
@@ -177,7 +309,7 @@ async def get_case_file(
     kept."""
     from app.services.ai.document_processor import DocumentProcessor
 
-    if not await CaseService(db).get_by_case_id(case_id):
+    if not await CaseService(db).get_db_id(case_id):
         raise HTTPException(status_code=404, detail="Case not found")
     path = DocumentProcessor.original_path(case_id)
     if path is None:
@@ -199,7 +331,7 @@ async def get_similar_cases(
     from app.services.ai.search_service import SearchService
 
     svc = CaseService(db)
-    case = await svc.get_by_case_id(case_id)
+    case = await svc.get_summary_by_case_id(case_id)
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
 
@@ -229,9 +361,17 @@ async def delete_case(
     a no-op when nothing matches.
     """
     import asyncio
+    import time
+
+    t0 = time.perf_counter()
+    marks: dict[str, float] = {}
+
+    def mark(stage: str) -> None:
+        marks[stage] = round((time.perf_counter() - t0) * 1000 - sum(marks.values()), 1)
 
     svc = CaseService(db)
-    case = await svc.get_by_case_id(case_id)
+    case = await svc.get_summary_by_case_id(case_id)  # full text isn't needed to delete
+    mark("lookup")
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
 
@@ -246,6 +386,7 @@ async def delete_case(
     try:
         await svc.delete_case(case)
         await db.flush()
+        mark("db_delete")
     except Exception as e:
         await db.rollback()
         logger.error(f"Postgres deletion failed for case_id={case_id}: {e}")
@@ -260,6 +401,7 @@ async def delete_case(
         await loop.run_in_executor(
             None, lambda: collection.delete(where={"case_id": case_id})
         )
+        mark("chroma_delete")
     except Exception as e:
         await db.rollback()
         logger.error(
@@ -273,6 +415,7 @@ async def delete_case(
 
     try:
         await db.commit()
+        mark("commit")
     except Exception as e:
         await db.rollback()
         logger.error(
@@ -306,5 +449,7 @@ async def delete_case(
     from app.core.redis import cache
 
     await cache.delete_pattern("rag:*")
+    mark("file_and_cache")
+    logger.info(f"Delete timing for case_id={case_id} (ms): {marks}, total={sum(marks.values()):.1f}")
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)

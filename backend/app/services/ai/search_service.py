@@ -1,15 +1,47 @@
 """
-Hybrid search: semantic (ChromaDB) + keyword (BM25) with fusion.
+Semantic search over indexed passages: the query (and an LLM rewrite of it)
+is embedded and matched in ChromaDB, then a cross-encoder reranks the
+candidates. There is no keyword/BM25 stage — the request's search_type is
+recorded but does not change retrieval.
+
+Results are ordered by relevance_score (the reranker's 0-1 score), which is
+the score the UI shows; similarity_score (1 - cosine distance from the
+vector search) is kept for API compatibility.
 """
 
 import asyncio
 import time
 
+from loguru import logger
+
+from app.core.config import settings
 from app.core.redis import cache
 from app.schemas.search import SearchFilters, SearchResponse, SearchResult
 from app.services.ai.embedding_service import EmbeddingService
 from app.services.ai.query_rewriter import rewrite_query
 from app.services.ai.reranker import Reranker
+
+
+# Query-rewrite outcomes since this process started. A timeout or failure
+# means the search ran on the original query alone. Each timeout is logged
+# with the running rate, and a summary line every REWRITE_STATS_LOG_EVERY
+# searches, so the rate can be followed over time in the logs.
+REWRITE_STATS = {"searches": 0, "timeouts": 0, "errors": 0}
+REWRITE_STATS_LOG_EVERY = 100
+
+
+def _record_rewrite(outcome: str) -> None:
+    if outcome != "ok":
+        REWRITE_STATS[outcome] += 1
+    n, t, e = REWRITE_STATS["searches"], REWRITE_STATS["timeouts"], REWRITE_STATS["errors"]
+    summary = f"{t} timeouts ({t / n:.1%}), {e} errors in {n} searches since start"
+    if outcome == "timeouts":
+        logger.warning(
+            f"Query rewrite timed out after {settings.QUERY_REWRITE_TIMEOUT_SECONDS}s; "
+            f"searched with the original query only — {summary}"
+        )
+    if n % REWRITE_STATS_LOG_EVERY == 0:
+        logger.info(f"Query rewrite stats: {summary}")
 
 
 class SearchService:
@@ -38,7 +70,6 @@ class SearchService:
     ) -> SearchResponse:
         start = time.perf_counter()
 
-        rewritten = await rewrite_query(query)
         chroma_where = self._filters_to_chroma(filters)
         n_results = min(top_k * 3, 50)
 
@@ -47,13 +78,19 @@ class SearchService:
         # case names) that drags the mean-pooled query vector toward the
         # largest judgments, pushing the genuinely matching case out of the
         # candidate pool entirely; the original wording keeps it in.
-        queries = [query] if rewritten == query else [query, rewritten]
-        raws = await asyncio.gather(
-            *(
-                self.embedder.similarity_search(query=q, n_results=n_results, where=chroma_where)
-                for q in queries
-            )
+        # The original query's retrieval runs while the rewrite LLM call is
+        # in flight, and a slow rewrite is abandoned after
+        # QUERY_REWRITE_TIMEOUT_SECONDS — the search then uses the original
+        # query alone.
+        original = asyncio.create_task(
+            self.embedder.similarity_search(query=query, n_results=n_results, where=chroma_where)
         )
+        rewritten = await self._rewrite_or_original(query)
+        raws = [await original]
+        if rewritten != query:
+            raws.append(
+                await self.embedder.similarity_search(query=rewritten, n_results=n_results, where=chroma_where)
+            )
         documents, metadatas, distances = self._merge_candidates(raws)
 
         if not documents:
@@ -87,6 +124,7 @@ class SearchService:
                     acts=None,
                     chunk_content=documents[orig_idx],
                     similarity_score=round(semantic_score, 4),
+                    relevance_score=round(float(rerank_score), 4),
                     rank=rank + 1,
                     chunk_id=f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
                 )
@@ -101,6 +139,26 @@ class SearchService:
             latency_ms=int((time.perf_counter() - start) * 1000),
             filters_applied=filters,
         )
+
+    @staticmethod
+    async def _rewrite_or_original(query: str) -> str:
+        """The LLM rewrite of `query`, or `query` itself if the rewrite takes
+        longer than QUERY_REWRITE_TIMEOUT_SECONDS or fails. Outcomes are
+        counted (REWRITE_STATS) and logged with the running rate."""
+        REWRITE_STATS["searches"] += 1
+        outcome = "ok"
+        try:
+            return await asyncio.wait_for(
+                rewrite_query(query), timeout=settings.QUERY_REWRITE_TIMEOUT_SECONDS
+            )
+        except asyncio.TimeoutError:
+            outcome = "timeouts"
+        except Exception as e:  # rewrite_query handles its own errors; belt and braces
+            outcome = "errors"
+            logger.warning(f"Query rewrite failed ({type(e).__name__}); using the original query")
+        finally:
+            _record_rewrite(outcome)
+        return query
 
     async def get_suggestions(self, prefix: str, limit: int = 5) -> list[str]:
         cache_key = f"suggest:{prefix.lower()}"

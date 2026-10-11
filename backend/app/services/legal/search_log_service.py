@@ -1,5 +1,6 @@
 import uuid
 
+from loguru import logger
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -33,6 +34,21 @@ class SearchLogService:
         )
         self.db.add(entry)
         await self.db.flush()
+
+    @staticmethod
+    async def log_in_background(**fields) -> None:
+        """Write one search_logs row in its own session — run after the
+        search response has been sent, so the user never waits on it (an
+        INSERT + COMMIT is ~1 s of round trips to Supabase). Never raises:
+        a failed write is logged, the search itself already succeeded."""
+        from app.core.database import AsyncSessionLocal
+
+        try:
+            async with AsyncSessionLocal() as db:
+                await SearchLogService(db).log(**fields)
+                await db.commit()
+        except Exception as e:
+            logger.error(f"search_logs write failed ({type(e).__name__}): {e}")
 
     async def get_all(self, page: int = 1, page_size: int = 50) -> list[SearchLog]:
         offset = (page - 1) * page_size

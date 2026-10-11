@@ -70,6 +70,12 @@ def env():
             entry = store.get(case_id)
             return entry["case"] if entry else None
 
+        get_summary_by_case_id = get_by_case_id
+
+        async def get_db_id(self, case_id):
+            entry = store.get(case_id)
+            return entry["case"].id if entry else None
+
         async def delete_case(self, case):
             self.db.pending.append(case.case_id)
 
@@ -163,3 +169,13 @@ def test_unauthenticated_delete_is_rejected(env):
     r = env.client.delete(f"/api/v1/cases/{env.owned}")
     assert r.status_code == 401
     assert env.owned in env.store
+
+
+def test_chunks_are_deleted_by_the_database_cascade_not_row_by_row():
+    """Deleting a judgment must not SELECT and delete every chunk through the
+    ORM (seconds for a long judgment); the FK's ON DELETE CASCADE does it."""
+    from app.models.case import CaseChunk, LegalCase
+
+    assert LegalCase.chunks.property.passive_deletes is True
+    fk = next(iter(CaseChunk.__table__.c.case_id.foreign_keys))
+    assert fk.ondelete == "CASCADE"

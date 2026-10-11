@@ -486,7 +486,8 @@ class RAGPipeline:
         """A case_id filter already narrows Chroma's search to one
         judgment's own chunks, so retrieving a wider pre-rerank candidate
         pool there is cheap and lets the cross-encoder see more of that
-        judgment's real content instead of an arbitrary top-12 cutoff."""
+        judgment's real content instead of an arbitrary top-12 cutoff — for
+        judgments up to TOP_K_RETRIEVAL_SCOPED chunks, all of it."""
         if filters and filters.get("case_id"):
             return settings.TOP_K_RETRIEVAL_SCOPED
         return settings.TOP_K_RETRIEVAL
