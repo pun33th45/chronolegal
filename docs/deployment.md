@@ -12,6 +12,29 @@ ChronoLegal ships as a fully Dockerised stack. Production deployment is a three-
 
 ---
 
+## Before launch
+
+Known gaps to close before real users rely on this deployment:
+
+- [ ] **Real Redis in production** — or make token refresh not depend on it.
+  Without a reachable Redis the refresh-token denylist fails closed, so every
+  refresh is rejected and users are signed out hourly (when the 60-minute
+  access token expires). See "Redis" below.
+- [ ] **Re-calibrate the relevance cut-offs** (High ≥ 0.8, Medium ≥ 0.2 in
+  `frontend/src/lib/relevance.ts`) once 20–30 judgments are indexed — they
+  were calibrated on a single-judgment corpus. Re-run
+  `backend/scripts/calibrate_relevance.py` with on/off-topic queries suited
+  to the new corpus.
+- [ ] **Consider moving the database region near users.** Each database round
+  trip to the current Supabase region (ap-southeast-2, Sydney) takes
+  ~0.45–0.5 s from India and is over 95% of most requests' time; server-side
+  query work is a few milliseconds.
+- [ ] **Add keyword / hybrid search.** Retrieval is semantic + rerank only;
+  the Hybrid / Semantic / Keyword selector is hidden until keyword (BM25)
+  search exists.
+
+---
+
 ## Server Requirements
 
 | Resource | Minimum | Recommended |
@@ -292,6 +315,78 @@ both schema and data survive) and `backend/tests/unit/test_backup_retention.py`
 (retention edge cases: zero/one/multiple backups, and the guarantee that the
 newest backup is never deleted).
 
+Those scripts target the docker-compose `postgres` service only. For a remote
+database such as Supabase, use `scripts/backup/backup_supabase.sh` (below).
+
+### Backing up a Supabase database
+
+The free Supabase plan keeps **no restorable backups**, so back the database up
+yourself. `scripts/backup/backup_supabase.sh` runs the host's `pg_dump`
+(read-only) and writes a custom-format archive of the `public` schema —
+ChronoLegal's tables plus `alembic_version`; Supabase's own `auth`/`storage`
+schemas are not included. It never restores anything and never prints the
+connection URL.
+
+Prerequisites: the PostgreSQL client tools (`pg_dump`, `pg_restore`) at the
+same or a newer major version than the server (Supabase dashboard →
+Settings → Infrastructure shows the Postgres version).
+
+```bash
+# libpq URL: Supabase dashboard → Connect → Session pooler (port 5432).
+# Not the app's postgresql+asyncpg:// URL, and not port 6543.
+export CHRONOLEGAL_BACKUP_DATABASE_URL='postgresql://USER:PASSWORD@HOST:5432/postgres'
+bash scripts/backup/backup_supabase.sh          # → backups/supabase/chronolegal_supabase_<UTC>.dump
+unset CHRONOLEGAL_BACKUP_DATABASE_URL
+```
+
+The script exits non-zero and leaves no file if `pg_dump` fails, the dump is
+empty, or `pg_restore --list` cannot read it. Keep copies off this machine
+(`backups/` is local only).
+
+**Verify a backup** (reads the file only):
+```bash
+pg_restore --list backups/supabase/chronolegal_supabase_<UTC>.dump | grep -E "TABLE (DATA )?public"
+```
+
+**Restore** — always into a new, empty database or Supabase project first,
+check it, then point the app at it. Never restore over the live database
+without a fresh backup of it:
+```bash
+pg_restore --no-owner --no-privileges --dbname='postgresql://USER:PASSWORD@NEW_HOST:5432/postgres' \
+  backups/supabase/chronolegal_supabase_<UTC>.dump
+```
+Afterwards confirm `SELECT version_num FROM alembic_version` is the expected
+head and the table row counts look right. Chroma vectors live outside
+PostgreSQL (see "ChromaDB" below) and are not part of this backup.
+
+### Backfills (data fixes for already-indexed judgments)
+
+Three scripts in `backend/scripts/` correct judgments indexed before the
+matching extraction fix. Each is a **dry run by default** (prints what would
+change, writes nothing) and writes only with `--apply`. Run them from
+`backend/`, in this order, and preview each one first:
+
+1. **Back up both stores.** PostgreSQL with `scripts/backup/backup_supabase.sh`
+   (above). Chroma: stop the backend, then copy the whole
+   `CHROMA_PERSIST_DIRECTORY` folder (e.g. `backend/chroma_data`) somewhere
+   safe.
+2. **Judgment dates** — `scripts/backfill_judgment_dates.py`: decision date from
+   the judgment's own header / "Decided on" / signature block instead of the
+   first date found in the text.
+3. **Judges** — `scripts/backfill_judges.py`: strips honorifics and merges
+   duplicate mentions of one judge (e.g. "Dr. Anand, J." into "A.S. Anand").
+4. **Passage dates** — `scripts/backfill_chunk_dates.py`: copies each case
+   record's date (as `YYYY-MM-DD`) into its Chroma vectors' `date` metadata,
+   without re-embedding. It reads the case records, so it must run **after**
+   step 2. Keep the backend stopped while it runs with `--apply` (embedded
+   Chroma must not be written by two processes at once).
+
+```bash
+.venv/Scripts/python.exe scripts/backfill_judgment_dates.py           # preview
+.venv/Scripts/python.exe scripts/backfill_judgment_dates.py --apply   # write
+# …then the same for backfill_judges.py and backfill_chunk_dates.py
+```
+
 ### Creating a backup
 ```bash
 make backup
@@ -413,6 +508,33 @@ re-copied rather than silently accepted.
 mechanism, not a working destination. You must point `OFFHOST_BACKUP_HOST`/
 `OFFHOST_BACKUP_PATH` at real infrastructure you control before off-host
 replication is actually happening.
+
+---
+
+## Redis
+
+The backend reads `REDIS_URL`; when it is not set, the URL is built from
+`REDIS_HOST` (default `redis`, the docker-compose service name),
+`REDIS_PORT`, `REDIS_PASSWORD` and `REDIS_DB`. There is no setting that turns
+Redis off — so on a machine without that host (e.g. local development
+outside Docker) the backend logs one warning at startup:
+
+```
+Redis host 'redis:6379' does not resolve. Caching falls back to this process's memory …
+```
+
+and then never tries Redis on a request (a failed lookup costs ~2.7 s on
+Windows); it re-checks in the background every 30 minutes and switches back
+once the host resolves. That is fine for a single local process.
+
+**Production needs a reachable Redis.** Point `REDIS_URL` (or `REDIS_HOST`
+and friends) at a real instance. Without one:
+
+- caches (query rewrites, query embeddings, suggestions) are per process, so
+  each worker warms its own and nothing survives a restart;
+- the refresh-token denylist fails closed, so every token refresh is
+  rejected and users must sign in again when their access token expires
+  (60 minutes) — and revocations cannot be shared between workers.
 
 ---
 
