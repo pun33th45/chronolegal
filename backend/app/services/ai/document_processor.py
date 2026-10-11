@@ -8,13 +8,14 @@ import re
 import uuid
 from pathlib import Path
 
-from dateutil import parser as date_parser
 from loguru import logger
 
 from app.core.config import settings
 from app.schemas.case import UNKNOWN_COURT
 from app.services.ai.chunker import LegalChunker
 from app.services.ai.embedding_service import EmbeddingService
+from app.services.ai.judge_names import normalize_judges
+from app.services.ai.judgment_date import extract_judgment_date
 from app.services.ai.ner_service import NERService
 from app.services.ai.upload_estimator import UploadRun, file_kind, upload_estimator
 
@@ -146,16 +147,19 @@ class DocumentProcessor:
             # empty *parsed* result after that internal retry usually means
             # the judgment really has nothing extractable, not a fluke.
             court = entities.courts[0] if entities.courts else UNKNOWN_COURT
-            raw_date = entities.dates[0] if entities.dates else None
-            judgment_date = None
-            if raw_date:
-                try:
-                    judgment_date = date_parser.parse(raw_date, fuzzy=True).date()
-                except (ValueError, OverflowError):
-                    judgment_date = None
+            # The decision date as stated by the court (header, "Decided on",
+            # signature block), falling back to the first date NER found.
+            found_date = extract_judgment_date(text, entities.dates)
+            judgment_date = found_date.value if found_date else None
+            raw_date = found_date.raw if found_date else (entities.dates[0] if entities.dates else None)
+            # ISO YYYY-MM-DD when known: citations, the Search page and the
+            # browser's Date parser all read it (raw forms like "26th August
+            # 1986" or day-first "18/12/1996" don't parse). Same as
+            # scripts/backfill_chunk_dates.py.
+            chunk_date = judgment_date.isoformat() if judgment_date else (raw_date or "")
             for _, meta in chunks:
                 meta["court"] = court
-                meta["date"] = raw_date or ""
+                meta["date"] = chunk_date
 
             run.enter("embedding")
             _upload_status[task_id] = {
@@ -214,12 +218,14 @@ class DocumentProcessor:
                     court=court,
                     source_file=filename,
                 )
-                case.judges = entities.judges or None
+                case.judges = normalize_judges(entities.judges) or None
                 case.acts = entities.acts or None
                 case.sections = entities.sections or None
                 case.parties = entities.parties or None
                 case.judgment_date = judgment_date
                 case.date_raw = raw_date
+                if found_date:
+                    case.extra_metadata = {"judgment_date_source": found_date.source}
                 case.is_embedded = True
                 case.chunk_count = len(chunks)
                 await case_svc.add_chunks(case.id, chunks, ids)

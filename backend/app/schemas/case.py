@@ -1,7 +1,15 @@
 import uuid
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
+
+from app.services.ai.judge_names import normalize_judges
+
+# The bench as shown to users: honorifics stripped, duplicate mentions of one
+# judge merged ("Dr. Anand, J." + "A.S. Anand"). Stored values are untouched
+# until scripts/backfill_judges.py is applied.
+Bench = Annotated[list[str] | None, AfterValidator(lambda v: None if v is None else (normalize_judges(v) or None))]
 
 
 class LegalEntityExtraction(BaseModel):
@@ -55,7 +63,7 @@ class LegalCaseSummary(BaseModel):
     case_id: str
     case_name: str
     court: str | None = None
-    judges: list[str] | None = None
+    judges: Bench = None
     judgment_date: date | None = None
     acts: list[str] | None = None
     decision_type: str | None = None
@@ -96,7 +104,7 @@ class LegalCaseRead(BaseModel):
     parties: list[str] | None = None
     court: str | None = None
     bench: str | None = None
-    judges: list[str] | None = None
+    judges: Bench = None
     judgment_date: date | None = None
     acts: list[str] | None = None
     sections: list[str] | None = None
