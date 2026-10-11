@@ -43,3 +43,40 @@ export function formatJudgmentDate(judgmentDate: string | null | undefined): str
     ? null
     : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
 }
+
+/**
+ * Display-only title case for people's names ("puneeth raj yadav" →
+ * "Puneeth Raj Yadav"). Only first letters are raised; the rest of each word
+ * is left as typed, so "McDonald" or "A.S." are unchanged. Never stored.
+ */
+export function titleCase(name: string | null | undefined): string {
+  return (name ?? '')
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(' ')
+}
+
+/** "Just now", "5 min ago", "3 h ago", "Yesterday", "4 days ago", or a short date. */
+export function relativeTime(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const then = new Date(iso).getTime()
+  if (Number.isNaN(then)) return ''
+  const mins = Math.round((Date.now() - then) / 60_000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins} min ago`
+  const hours = Math.round(mins / 60)
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.round(hours / 24)
+  if (days < 7) return days === 1 ? 'Yesterday' : `${days} days ago`
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** "1978 – 2020", "1996", or null when no judgment dates are recorded. */
+export function yearRange(from: string | null | undefined, to: string | null | undefined): string | null {
+  const a = yearOf(from)
+  const b = yearOf(to)
+  if (!a && !b) return null
+  if (!a || !b || a === b) return a ?? b
+  return `${a} – ${b}`
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -24,7 +24,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { cn } from '@/utils/cn'
-import type { CasePassage, LegalEntities, SummaryType } from '@/types'
+import type { CasePassage, LegalCase, LegalCaseSummary, LegalEntities, SummaryType } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
 
 const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
@@ -91,10 +91,14 @@ export default function CaseViewerPage() {
   const [activeTab, setActiveTab] = useState<ViewerTab>('judgment')
   const [summaryType, setSummaryType] = useState<SummaryType>('concise')
 
-  const { data: caseData, isLoading, isError, refetch } = useQuery({
+  const qc = useQueryClient()
+  const { data: caseData, isLoading, isError, refetch, isPlaceholderData } = useQuery({
     queryKey: ['case', caseId],
     queryFn: () => casesApi.get(caseId!),
     enabled: !!caseId,
+    // Opened from a list: show its header straight away from the cached
+    // summary while the full text (the slow part) loads.
+    placeholderData: () => cachedSummary(qc, caseId),
   })
 
   const summaryMutation = useMutation({
@@ -293,7 +297,11 @@ export default function CaseViewerPage() {
 
             {/* Document body — a real reflowed document, not a code block */}
             <div className="px-8 py-8">
-              {paragraphs.length > 0 ? (
+              {isPlaceholderData ? (
+                <div className="max-w-[72ch] mx-auto space-y-4" aria-busy="true" aria-label="Loading judgment text">
+                  {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-16 rounded" />)}
+                </div>
+              ) : paragraphs.length > 0 ? (
                 <div className="max-w-[72ch] mx-auto space-y-4">
                   {paragraphs.map((para, i) => (
                     <p
@@ -685,4 +693,16 @@ function Field({
       </p>
     </div>
   )
+}
+
+/** A judgment's summary from any cached list (Knowledge Base, Dashboard, Profile). */
+function cachedSummary(qc: QueryClient, caseId: string | undefined): LegalCase | undefined {
+  if (!caseId) return undefined
+  for (const prefix of [['knowledge-base'], ['cases']]) {
+    for (const [, list] of qc.getQueriesData<LegalCaseSummary[]>({ queryKey: prefix })) {
+      const hit = Array.isArray(list) ? list.find((c) => c.case_id === caseId) : undefined
+      if (hit) return { ...hit, full_text: '' } as LegalCase
+    }
+  }
+  return undefined
 }

@@ -1,51 +1,64 @@
-import { useLocation } from 'react-router-dom'
-import { Menu } from 'lucide-react'
-import { useAuthStore } from '@/store/authStore'
-import { Avatar } from '@/components/ui/Avatar'
-
-const PAGE_TITLES: Record<string, string> = {
-  '/dashboard': 'Dashboard',
-  '/knowledge-base': 'Knowledge Base',
-  '/chat': 'Legal AI Chat',
-  '/search': 'Search Cases',
-  '/upload': 'Upload Judgment',
-  '/analytics': 'Analytics',
-  '/cases': 'Case Viewer',
-  '/admin': 'Admin Panel',
-  '/settings': 'Settings',
-  '/profile': 'Profile',
-}
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Menu, Search } from 'lucide-react'
+import { SEARCH_SHORTCUT_LABEL } from '@/hooks/useSearchShortcut'
 
 interface HeaderProps {
   onMenuClick: () => void
 }
 
+/**
+ * Top bar: drawer toggle (mobile) and a global judgment search that hands off
+ * to /search?q=. Identity lives in the sidebar's account menu, and the page's
+ * own heading names the page, so neither is repeated here.
+ */
 export default function Header({ onMenuClick }: HeaderProps) {
   const location = useLocation()
-  const { user } = useAuthStore()
-
-  const title = Object.entries(PAGE_TITLES).find(([path]) =>
-    location.pathname.startsWith(path),
-  )?.[1] ?? 'ChronoLegal'
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  // The Search page has its own, fuller search box.
+  const showSearch = !location.pathname.startsWith('/search')
 
   return (
-    <header className="h-14 border-b border-border flex items-center justify-between px-4 md:px-6 bg-card/50 backdrop-blur-sm flex-shrink-0">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onMenuClick}
-          aria-label="Open navigation menu"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+    <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-border bg-card/50 px-4 backdrop-blur-sm md:px-6">
+      <button
+        type="button"
+        onClick={onMenuClick}
+        aria-label="Open navigation menu"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+      >
+        <Menu className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      {showSearch && (
+        <form
+          role="search"
+          className="relative w-full max-w-md"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const q = query.trim()
+            if (!q) return
+            setQuery('')
+            navigate(`/search?${new URLSearchParams({ q }).toString()}`)
+          }}
         >
-          <Menu className="w-4 h-4" />
-        </button>
-        <h1 className="text-sm font-semibold text-foreground">{title}</h1>
-      </div>
-      <div className="flex items-center gap-2.5">
-        <span className="hidden md:block text-sm text-muted-foreground">
-          {user?.full_name || user?.username}
-        </span>
-        <Avatar name={user?.full_name || user?.username} />
-      </div>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            data-global-search
+            aria-label="Search judgments"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search judgments…"
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-9 w-full rounded-lg border border-input bg-background pl-9 pr-16 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground sm:block">
+            {SEARCH_SHORTCUT_LABEL}
+          </kbd>
+        </form>
+      )}
     </header>
   )
 }

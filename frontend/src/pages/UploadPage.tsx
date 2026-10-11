@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, FileText, FileUp, Loader2, X, XCircle } from 'lucide-react'
 import { casesApi, documentsApi, type UploadStatus } from '@/services/api'
+import { insertNewCase, recordUploadCompleted } from '@/lib/caseCache'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { displayCaseName, courtLabel, formatCount, yearOf } from '@/lib/caseMeta'
@@ -196,6 +197,7 @@ export default function UploadPage() {
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const qc = useQueryClient()
   const isDone = status?.status === 'done'
   // Rough pre-upload estimate from size/type only (backend-calibrated).
   const { data: preEstimate } = useQuery({
@@ -210,6 +212,13 @@ export default function UploadPage() {
     queryFn: () => casesApi.get(status!.case_id!),
     enabled: isDone && !!status?.case_id,
   })
+  // The new judgment's record (already fetched for the panel below) goes
+  // straight into the cached "most recent" lists, without its full text.
+  useEffect(() => {
+    if (!newCase) return
+    const summary = { ...newCase, full_text: undefined }
+    insertNewCase(qc, summary)
+  }, [newCase, qc])
 
   function stopPolling() {
     if (pollRef.current) {
@@ -239,6 +248,8 @@ export default function UploadPage() {
           setStatus(s)
           if (s.status === 'done' || s.status === 'failed') {
             stopPolling()
+            // Totals change by exactly this judgment; lists refresh when shown.
+            if (s.status === 'done') recordUploadCompleted(qc, s.chunk_count ?? s.chunks ?? 0)
             setUploading(false)
             return true
           }

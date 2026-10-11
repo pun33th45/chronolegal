@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import {
   BotMessageSquare,
@@ -30,6 +30,7 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MetricCard, MetricCardSkeleton } from '@/components/ui/MetricCard'
 import { displayCaseName, courtLabel, formatCount, yearOf } from '@/lib/caseMeta'
+import { reconcileAfterMutation, removeCaseOptimistically, restoreSnapshot } from '@/lib/caseCache'
 import type { LegalCaseSummary } from '@/types'
 
 const PAGE_SIZE = 10
@@ -71,6 +72,7 @@ export default function KnowledgeBasePage() {
   } = useQuery({
     queryKey: ['knowledge-base', listParams],
     queryFn: () => casesApi.list(listParams),
+    staleTime: 30_000, // cached list shows at once; refreshed in the background when older
     // Keep showing the current results while a new search/filter/page
     // request is in flight (DB round trips here can take several real
     // seconds) instead of clearing to a full skeleton grid on every
@@ -81,6 +83,7 @@ export default function KnowledgeBasePage() {
   const { data: totalCount } = useQuery({
     queryKey: ['knowledge-base-count', { q: listParams.q, court: listParams.court }],
     queryFn: () => casesApi.count({ q: listParams.q, court: listParams.court }),
+    staleTime: 30_000,
     placeholderData: keepPreviousData,
   })
 
@@ -90,7 +93,7 @@ export default function KnowledgeBasePage() {
   const { data: stats } = useQuery({
     queryKey: ['analytics', 'dashboard'],
     queryFn: analyticsApi.dashboard,
-    staleTime: 60_000,
+    staleTime: 60_000, // corpus totals: refreshed in the background after a minute
   })
 
   const { data: filters } = useQuery({
@@ -99,50 +102,49 @@ export default function KnowledgeBasePage() {
     staleTime: 5 * 60_000,
   })
 
-  const [chunksCase, setChunksCase] = useState<LegalCaseSummary | null>(null)
   const [deleteCase, setDeleteCase] = useState<LegalCaseSummary | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const deletingRef = useRef(false)
+  // Deletes the server hasn't confirmed yet. A list refetched meanwhile could
+  // still contain them (the server commits last), so they stay hidden.
+  const pendingRef = useRef(new Set<string>())
 
   async function confirmDelete() {
-    // Ref, not state: blocks a second click that lands before re-render.
-    if (!deleteCase || deletingRef.current) return
-    deletingRef.current = true
-    setIsDeleting(true)
-    const deletedId = deleteCase.case_id
+    const target = deleteCase
+    if (!target || pendingRef.current.has(target.case_id)) return
+    pendingRef.current.add(target.case_id)
+    // Optimistic: the judgment disappears and every count drops by exactly
+    // what it contributed, before the server has finished.
+    const snapshot = await removeCaseOptimistically(qc, target)
+    setDeleteCase(null)
+    // Deleting the last judgment on a later page would otherwise leave an
+    // empty page that reads as "no judgments at all".
+    if (page > 1 && cases?.length === 1) setPage((p) => p - 1)
+    // Compact, non-blocking: the card is already gone; this reports the
+    // server's answer when it arrives.
+    const toastId = toast.loading('Deleting…')
     try {
-      await casesApi.delete(deletedId)
-      // Remove it from every cached Knowledge Base page right away, then
-      // refetch lists, counts and statistics in the background.
-      qc.setQueriesData<LegalCaseSummary[]>({ queryKey: ['knowledge-base'] }, (old) =>
-        old?.filter((c) => c.case_id !== deletedId),
-      )
-      // Deleting the last judgment on a later page would otherwise leave an
-      // empty page that reads as "no judgments at all".
-      if (page > 1 && cases?.length === 1) setPage((p) => p - 1)
-      setDeleteCase(null)
-      toast.success('Judgment deleted successfully.')
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['knowledge-base'] }),
-        qc.invalidateQueries({ queryKey: ['knowledge-base-count'] }),
-        qc.invalidateQueries({ queryKey: ['analytics', 'dashboard'] }),
-        qc.invalidateQueries({ queryKey: ['cases'] }),
-      ])
+      await casesApi.delete(target.case_id)
+      pendingRef.current.delete(target.case_id)
+      toast.success('Judgment deleted.', { id: toastId })
+      // Back-fill the visible page; everything else refreshes when next shown.
+      if (pendingRef.current.size === 0) reconcileAfterMutation(qc, [['knowledge-base'], ['knowledge-base-count']])
     } catch (err: unknown) {
+      pendingRef.current.delete(target.case_id)
       const status = (err as { response?: { status?: number } })?.response?.status
-      if (status === 403) {
-        toast.error('Only the account that uploaded this judgment can delete it.')
-      } else if (status === 404) {
-        toast.error('This judgment no longer exists.')
-        setDeleteCase(null)
-        qc.invalidateQueries({ queryKey: ['knowledge-base'] })
-      } else {
-        // Modal stays open so the user can retry; nothing was deleted.
-        toast.error('Unable to delete this judgment. Please try again.')
+      if (status === 404) {
+        // Already gone on the server: keep it removed and resync.
+        toast.success('This judgment had already been deleted.', { id: toastId })
+        reconcileAfterMutation(qc, [['knowledge-base'], ['knowledge-base-count']])
+        return
       }
-    } finally {
-      deletingRef.current = false
-      setIsDeleting(false)
+      // Nothing was deleted on the server: put it back exactly as it was.
+      restoreSnapshot(qc, snapshot)
+      if (pendingRef.current.size > 0) reconcileAfterMutation(qc, [['knowledge-base'], ['knowledge-base-count']])
+      toast.error(
+        status === 403
+          ? 'You don’t have permission to delete this judgment.'
+          : 'Unable to delete this judgment. Your knowledge base was not changed.',
+        { id: toastId },
+      )
     }
   }
 
@@ -265,11 +267,10 @@ export default function KnowledgeBasePage() {
       ) : (
         <>
           <div className="space-y-3">
-            {cases.map((c) => (
+            {cases.filter((c) => !pendingRef.current.has(c.case_id)).map((c) => (
               <JudgmentCard
                 key={c.case_id}
                 caseData={c}
-                onViewChunks={() => setChunksCase(c)}
                 onDelete={() => setDeleteCase(c)}
               />
             ))}
@@ -304,13 +305,10 @@ export default function KnowledgeBasePage() {
         </>
       )}
 
-      {/* Chunk Explorer */}
-      <ChunkExplorerModal caseData={chunksCase} onClose={() => setChunksCase(null)} />
-
       {/* Delete confirmation */}
       <Modal
         open={!!deleteCase}
-        onClose={() => { if (!isDeleting) setDeleteCase(null) }}
+        onClose={() => setDeleteCase(null)}
         title="Delete judgment?"
         description="This will remove the judgment and its indexed passages from your knowledge base. This action cannot be undone."
         size="sm"
@@ -327,11 +325,11 @@ export default function KnowledgeBasePage() {
               </p>
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setDeleteCase(null)} disabled={isDeleting}>
+              <Button variant="secondary" size="sm" onClick={() => setDeleteCase(null)}>
                 Cancel
               </Button>
-              <Button variant="destructive" size="sm" onClick={confirmDelete} loading={isDeleting} disabled={isDeleting}>
-                {isDeleting ? 'Deleting…' : 'Delete Judgment'}
+              <Button variant="destructive" size="sm" onClick={confirmDelete}>
+                Delete Judgment
               </Button>
             </div>
           </div>
@@ -343,11 +341,9 @@ export default function KnowledgeBasePage() {
 
 function JudgmentCard({
   caseData,
-  onViewChunks,
   onDelete,
 }: {
   caseData: LegalCaseSummary
-  onViewChunks: () => void
   onDelete: () => void
 }) {
   return (
@@ -415,9 +411,9 @@ function JudgmentCard({
               Compare
             </Button>
           </Link>
-          <Button variant="ghost" size="sm" onClick={onViewChunks}>
-            Chunks
-          </Button>
+          <Link to={`/knowledge-base/${caseData.case_id}/chunks`}>
+            <Button variant="ghost" size="sm">Chunks</Button>
+          </Link>
           {/* Shown only when the backend says this user may delete it
               (uploader or admin) — never an action that would just 403. */}
           {caseData.can_delete && (
@@ -436,97 +432,5 @@ function JudgmentCard({
         </div>
       </div>
     </motion.div>
-  )
-}
-
-function ChunkExplorerModal({
-  caseData,
-  onClose,
-}: {
-  caseData: LegalCaseSummary | null
-  onClose: () => void
-}) {
-  const [page, setPage] = useState(1)
-
-  useEffect(() => {
-    if (caseData) setPage(1)
-  }, [caseData])
-
-  const { data: chunks, isLoading } = useQuery({
-    queryKey: ['case-chunks', caseData?.case_id, page],
-    queryFn: () => casesApi.getChunks(caseData!.case_id, page, 10),
-    enabled: !!caseData,
-  })
-
-  const totalPages = caseData ? Math.max(1, Math.ceil(caseData.chunk_count / 10)) : 1
-
-  return (
-    <Modal
-      open={!!caseData}
-      onClose={onClose}
-      title="Indexed Chunks"
-      description={caseData ? `${displayCaseName(caseData.case_name)} — split into ${formatCount(caseData.chunk_count)} passages and indexed for retrieval.` : undefined}
-      size="lg"
-    >
-      <div className="space-y-3 max-h-[60vh] overflow-y-auto">
-        {isLoading ? (
-          Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-16 rounded-lg" />)
-        ) : chunks && chunks.length > 0 ? (
-          <AnimatePresence mode="popLayout">
-            {chunks.map((chunk) => (
-              <motion.div
-                key={chunk.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="rounded-lg border border-border p-3 text-sm"
-              >
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-xs font-semibold text-primary">
-                    Passage {chunk.chunk_index + 1}
-                  </span>
-                  <Link
-                    to={`/cases/${caseData!.case_id}?passage=${chunk.chunk_index}`}
-                    className="text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    Open in judgment →
-                  </Link>
-                </div>
-                <p className="text-foreground/80 text-xs leading-relaxed line-clamp-4">
-                  {chunk.content}
-                </p>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        ) : (
-          <p className="text-sm text-muted-foreground py-6 text-center">No chunks found.</p>
-        )}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-3 mt-3 border-t border-border">
-          <p className="text-xs text-muted-foreground">
-            Page {page} of {totalPages}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            >
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      )}
-    </Modal>
   )
 }

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
 import type { SearchResult } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
+import { relevanceBand } from '@/lib/relevance'
 
 interface SearchResultCardProps {
   result: SearchResult
@@ -16,7 +17,7 @@ interface SearchResultCardProps {
 export function SearchResultCard({ result, rank, className }: SearchResultCardProps) {
   const [expanded, setExpanded] = useState(false)
   const dateStr = result.judgment_date ?? result.decision_date
-  const matchScore = result.score ?? result.similarity_score
+  const band = relevanceBand(result.relevance_score)
   const excerpt = result.chunk_text ?? result.chunk_content
 
   return (
@@ -31,9 +32,9 @@ export function SearchResultCard({ result, rank, className }: SearchResultCardPr
             <h3 className="text-base font-semibold text-foreground leading-tight">
               {displayCaseName(result.case_name)}
             </h3>
-            {matchScore !== undefined && (
+            {band && (
               <Badge variant="gold" className="shrink-0">
-                {Math.round(matchScore * 100)}% match
+                {band} relevance
               </Badge>
             )}
           </div>

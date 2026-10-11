@@ -221,8 +221,9 @@ export default function ChatPage() {
         navigate(`/chat/${convId}`, { replace: true })
       }
 
-      await qc.invalidateQueries({ queryKey: ['conversations'] })
-      await refetchConv()
+      // The streamed answer stays on screen until the saved conversation
+      // replaces it; refresh the sidebar list and the thread in parallel.
+      await Promise.all([qc.invalidateQueries({ queryKey: ['conversations'] }), refetchConv()])
     } catch (err) {
       const timedOut = controller.signal.aborted && !sawAnyChunk
       const message = timedOut
@@ -254,20 +255,24 @@ export default function ChatPage() {
     if (!convPendingDelete || isDeletingConv) return
     const { id } = convPendingDelete
     setIsDeletingConv(true)
+    // Optimistic: it leaves every cached conversation list at once; the
+    // server stays authoritative and a failure puts it back.
+    await qc.cancelQueries({ queryKey: ['conversations'] })
+    const snapshot = qc.getQueriesData({ queryKey: ['conversations'] })
+    qc.setQueriesData<unknown>({ queryKey: ['conversations'] }, (old: unknown) =>
+      Array.isArray(old) ? old.filter((c: { id?: string }) => c.id !== id) : old,
+    )
+    setConvPendingDelete(null)
+    if (id === activeConvId) {
+      setActiveConvId(null)
+      navigate('/chat')
+    }
     try {
       await chatApi.deleteConversation(id)
-      setConvPendingDelete(null)
-      if (id === activeConvId) {
-        setActiveConvId(null)
-        navigate('/chat')
-      }
-      await qc.invalidateQueries({ queryKey: ['conversations'] })
+      qc.invalidateQueries({ queryKey: ['conversations'], refetchType: 'none' })
     } catch {
-      // Leave the modal open with the conversation intact so the user can
-      // retry — the delete request can take several seconds (remote DB
-      // round trip), and silently closing on failure previously made a
-      // real error look identical to a successful delete.
-      toast.error('Failed to delete conversation. Please try again.')
+      for (const [key, data] of snapshot) qc.setQueryData(key, data)
+      toast.error('Couldn’t delete the conversation. It has been restored — please try again.')
     } finally {
       setIsDeletingConv(false)
     }
