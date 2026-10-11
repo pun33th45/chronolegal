@@ -18,9 +18,17 @@ import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.config import settings
 from app.main import _ensure_demo_data_ready
 from app.models.case import LegalCase
 from app.services.ai.embedding_service import EmbeddingService
+
+
+@pytest.fixture(autouse=True)
+def _demo_bootstrap_enabled(monkeypatch):
+    # The bootstrap is off by default (DEMO_DATA_SEEDING_ENABLED); these tests
+    # exercise it, so they opt in explicitly.
+    monkeypatch.setattr(settings, "DEMO_DATA_SEEDING_ENABLED", True)
 
 
 @pytest_asyncio.fixture

@@ -72,6 +72,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-client
 
+      # Marks the disposable CI service database as safe to wipe. The test
+      # guard (tests/_db_guard.py) refuses all DDL on any database without
+      # this table. Targets only the job's own postgres service container.
+      - name: Mark the CI service database as a disposable test database
+        env:
+          PGPASSWORD: chronolegal
+        run: |
+          psql -h localhost -p 5432 -U chronolegal -d chronolegal_test -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS public.chronolegal_test_sentinel ();"
+
       - name: Lint (black)
         run: black --check app/ tests/
 
@@ -87,8 +96,12 @@ jobs:
 
       - name: Run tests
         env:
-          DATABASE_URL: postgresql+asyncpg://chronolegal:chronolegal@localhost:5432/chronolegal_test
-          REDIS_URL: redis://localhost:6379/0
+          # Explicit opt-in to database tests against the job's disposable
+          # service containers. DATABASE_URL is deliberately NOT set: the test
+          # guard never falls back to it.
+          CHRONOLEGAL_TEST_DATABASE: "1"
+          TEST_DATABASE_URL: postgresql+asyncpg://chronolegal:chronolegal@localhost:5432/chronolegal_test
+          TEST_REDIS_URL: redis://localhost:6379/0
           SECRET_KEY: "ci-test-secret-key-not-for-production"
           JWT_SECRET_KEY: ci-test-secret-key-not-for-production
           LLM_PROVIDER: ollama
@@ -440,7 +453,7 @@ jobs:
         run: |
           docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T backend \
             alembic current | tee /tmp/alembic-current.txt
-          grep -q "0002 (head)" /tmp/alembic-current.txt \
+          grep -q "0003 (head)" /tmp/alembic-current.txt \
             || (echo "Backend is not at the expected head revision" && exit 1)
 
       - name: Verify frontend is served through nginx
