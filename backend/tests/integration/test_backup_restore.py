@@ -28,21 +28,19 @@ import sqlalchemy as sa
 from alembic import command as alembic_command
 from alembic.config import Config as AlembicConfig
 from sqlalchemy import inspect
-from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.models  # noqa: F401 — registers all models on Base.metadata
-from app.core.config import settings
 from app.core.database import Base
+from tests.integration import _admin_db as _admin
 
-# DATABASE_URL, not the separate POSTGRES_HOST/PORT/USER settings fields, is
-# the actual connection target the app (and this test) uses — in CI those
-# fields still default to "postgres" (the docker-compose service name),
-# while DATABASE_URL is explicitly overridden to localhost:5432 for the
-# GH Actions Postgres service. Parsing the real target from DATABASE_URL
-# keeps pg_dump/pg_restore pointed at the same server everything else here
-# actually connects to.
-_PG_URL = make_url(settings.DATABASE_URL)
+
+# pg_dump/pg_restore connect to the validated TEST_DATABASE_URL's server
+# (resolved lazily, so collecting this module never touches configuration
+# and a test without the opt-in is skipped before anything connects).
+def _pg_url():
+    return _admin.test_server()
+
 
 pytestmark = pytest.mark.skipif(
     shutil.which("pg_dump") is None or shutil.which("pg_restore") is None,
@@ -64,50 +62,38 @@ _TIMESTAMPED_TABLES = (
 )
 
 
-def _base_url() -> str:
-    return settings.DATABASE_URL.rsplit("/", 1)[0]
-
-
 def _db_url(name: str) -> str:
-    return f"{_base_url()}/{name}"
+    # Derived only from the validated TEST_DATABASE_URL — never the app's
+    # DATABASE_URL (see tests/integration/_admin_db.py).
+    return _admin.db_url(name)
 
 
 def _pg_env() -> dict:
     env = os.environ.copy()
-    env["PGPASSWORD"] = _PG_URL.password or ""
+    env["PGPASSWORD"] = _pg_url().password or ""
     return env
 
 
 def _conn_args(db_name: str) -> list:
+    url = _pg_url()
     return [
         "-h",
-        _PG_URL.host,
+        url.host,
         "-p",
-        str(_PG_URL.port),
+        str(url.port or 5432),
         "-U",
-        _PG_URL.username,
+        url.username,
         "-d",
         db_name,
     ]
 
 
 async def _create_disposable_db(db_name: str) -> None:
-    admin_engine = create_async_engine(
-        _db_url("postgres"), isolation_level="AUTOCOMMIT"
-    )
-    async with admin_engine.connect() as conn:
-        await conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
-        await conn.execute(sa.text(f'CREATE DATABASE "{db_name}"'))
-    await admin_engine.dispose()
+    await _admin.create_disposable_db(db_name)
 
 
 async def _drop_disposable_db(db_name: str) -> None:
-    admin_engine = create_async_engine(
-        _db_url("postgres"), isolation_level="AUTOCOMMIT"
-    )
-    async with admin_engine.connect() as conn:
-        await conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
-    await admin_engine.dispose()
+    await _admin.drop_disposable_db(db_name)
 
 
 def _run_alembic_upgrade_head(db_name: str) -> None:
@@ -286,7 +272,7 @@ async def test_backup_restore_round_trip_preserves_schema_and_data(tmp_path):
                         sa.text("SELECT version_num FROM alembic_version")
                     )
                 assert (
-                    version == "0002"
+                    version == "0003"
                 ), "restored database is not at the expected head revision"
 
                 # --- Data survived ---

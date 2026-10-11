@@ -24,15 +24,14 @@ import os
 
 import pytest
 import pytest_asyncio
-import sqlalchemy as sa
 from alembic import command as alembic_command
 from alembic.config import Config as AlembicConfig
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.models  # noqa: F401 — registers all models on Base.metadata
-from app.core.config import settings
 from app.core.database import Base
+from tests.integration import _admin_db as _admin
 
 # Every table in 0001_initial.py has created_at/updated_at via TimestampMixin.
 _TIMESTAMPED_TABLES = (
@@ -50,12 +49,10 @@ _EXISTING_DB = "chronolegal_migration_test_existing"
 _DOWNGRADE_DB = "chronolegal_migration_test_downgrade"
 
 
-def _base_url() -> str:
-    return settings.DATABASE_URL.rsplit("/", 1)[0]
-
-
 def _db_url(name: str) -> str:
-    return f"{_base_url()}/{name}"
+    # Derived only from the validated TEST_DATABASE_URL — never the app's
+    # DATABASE_URL (see tests/integration/_admin_db.py).
+    return _admin.db_url(name)
 
 
 def _run_alembic(command_fn, target: str, db_name: str) -> None:
@@ -79,22 +76,11 @@ def _run_alembic(command_fn, target: str, db_name: str) -> None:
 
 
 async def _create_disposable_db(db_name: str) -> None:
-    admin_engine = create_async_engine(
-        _db_url("postgres"), isolation_level="AUTOCOMMIT"
-    )
-    async with admin_engine.connect() as conn:
-        await conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
-        await conn.execute(sa.text(f'CREATE DATABASE "{db_name}"'))
-    await admin_engine.dispose()
+    await _admin.create_disposable_db(db_name)
 
 
 async def _drop_disposable_db(db_name: str) -> None:
-    admin_engine = create_async_engine(
-        _db_url("postgres"), isolation_level="AUTOCOMMIT"
-    )
-    async with admin_engine.connect() as conn:
-        await conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
-    await admin_engine.dispose()
+    await _admin.drop_disposable_db(db_name)
 
 
 async def _reflect_columns(engine, table_name: str):

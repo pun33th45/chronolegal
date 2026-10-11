@@ -217,15 +217,36 @@ docker compose exec postgres psql -U chronolegal -d chronolegal
 ```
 
 ### Running Backend Tests
+
+Never run tests inside the running backend container: its `DATABASE_URL` is the
+application database, and the API/integration tests create and **drop** tables.
+
 ```bash
-# Full test suite with coverage
+# Unit tests only (default; no database, no Redis)
 make test
+```
 
-# Specific test file
-docker compose exec backend pytest tests/api/test_auth.py -v
+Tests in `tests/api` and `tests/integration` need a real PostgreSQL. They are
+skipped unless you opt in with a **separate, disposable local** database. The
+test guard (`backend/tests/_db_guard.py`) never falls back to `DATABASE_URL`,
+refuses Supabase/pooler hosts, non-local hosts, the application's own database,
+production, and database names without `test`, and refuses all DDL on a
+database that has no `public.chronolegal_test_sentinel` table.
 
-# Unit tests only
-docker compose exec backend pytest tests/unit/ -v
+```bash
+# 1. A throwaway local PostgreSQL, used only for tests
+docker run -d --name chronolegal-test-db -p 5433:5432 \
+  -e POSTGRES_USER=chronolegal -e POSTGRES_PASSWORD=chronolegal \
+  -e POSTGRES_DB=chronolegal_test postgres:16-alpine
+
+# 2. Mark it (once) as safe to wipe
+docker exec chronolegal-test-db psql -U chronolegal -d chronolegal_test \
+  -c "CREATE TABLE IF NOT EXISTS public.chronolegal_test_sentinel ();"
+
+# 3. Opt in and run
+export CHRONOLEGAL_TEST_DATABASE=1
+export TEST_DATABASE_URL=postgresql+asyncpg://chronolegal:chronolegal@localhost:5433/chronolegal_test
+make test-db
 ```
 
 ### Linting

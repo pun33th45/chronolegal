@@ -24,37 +24,24 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.core.database as db_module
-from app.core.config import settings
 from app.core.database import run_migrations
+from tests.integration import _admin_db as _admin
 
 _DB_NAME = "chronolegal_migration_race_test"
 
 
-def _base_url() -> str:
-    return settings.DATABASE_URL.rsplit("/", 1)[0]
-
-
 def _db_url(name: str) -> str:
-    return f"{_base_url()}/{name}"
+    # Derived only from the validated TEST_DATABASE_URL — never the app's
+    # DATABASE_URL (see tests/integration/_admin_db.py).
+    return _admin.db_url(name)
 
 
 async def _create_disposable_db(db_name: str) -> None:
-    admin_engine = create_async_engine(
-        _db_url("postgres"), isolation_level="AUTOCOMMIT"
-    )
-    async with admin_engine.connect() as conn:
-        await conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
-        await conn.execute(sa.text(f'CREATE DATABASE "{db_name}"'))
-    await admin_engine.dispose()
+    await _admin.create_disposable_db(db_name)
 
 
 async def _drop_disposable_db(db_name: str) -> None:
-    admin_engine = create_async_engine(
-        _db_url("postgres"), isolation_level="AUTOCOMMIT"
-    )
-    async with admin_engine.connect() as conn:
-        await conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
-    await admin_engine.dispose()
+    await _admin.drop_disposable_db(db_name)
 
 
 @pytest.mark.asyncio
@@ -84,7 +71,7 @@ async def test_concurrent_run_migrations_does_not_race(monkeypatch):
             version = await conn.scalar(
                 sa.text("SELECT version_num FROM alembic_version")
             )
-        assert version == "0002"
+        assert version == "0003"
 
         def _table_names(sync_conn):
             return set(sa.inspect(sync_conn).get_table_names())

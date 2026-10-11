@@ -2,7 +2,7 @@
 # ChronoLegal - Makefile
 # =============================================================================
 
-.PHONY: help setup dev prod down logs test lint clean data-pipeline test-e2e test-perf backup restore
+.PHONY: help setup dev prod down logs test test-db lint clean data-pipeline test-e2e test-perf backup restore
 
 help:
 	@echo "ChronoLegal Make targets:"
@@ -11,7 +11,8 @@ help:
 	@echo "  make prod          - Start production stack"
 	@echo "  make down          - Stop all containers"
 	@echo "  make logs          - Follow container logs"
-	@echo "  make test          - Run backend tests"
+	@echo "  make test          - Run backend unit tests (no database, no Redis)"
+	@echo "  make test-db       - Run the full suite against an isolated test database"
 	@echo "  make lint          - Run linters"
 	@echo "  make clean         - Remove containers and volumes"
 	@echo "  make data-pipeline - Download, preprocess and embed dataset"
@@ -41,8 +42,23 @@ down:
 logs:
 	docker compose logs -f
 
+# Unit tests only, in the local backend environment (never inside the running
+# backend container, whose DATABASE_URL is the application database). The
+# test guard (backend/tests/_db_guard.py) also points the process at
+# unroutable database/Redis URLs unless database tests are explicitly enabled.
 test:
-	docker compose exec backend pytest --cov=app --cov-report=term-missing
+	cd backend && CHRONOLEGAL_TEST_DATABASE= python -m pytest tests/unit --cov=app --cov-report=term-missing
+
+# Full suite, including tests that create and drop tables. Requires an
+# explicitly configured, disposable local PostgreSQL test database (see
+# docs/installation.md). Refuses to run without CHRONOLEGAL_TEST_DATABASE=1 and
+# TEST_DATABASE_URL; the guard then validates the target before any DDL.
+test-db:
+	@if [ "$$CHRONOLEGAL_TEST_DATABASE" != "1" ] || [ -z "$$TEST_DATABASE_URL" ]; then \
+		echo "Refusing: set CHRONOLEGAL_TEST_DATABASE=1 and TEST_DATABASE_URL to a disposable local test database (see docs/installation.md)."; \
+		exit 1; \
+	fi
+	cd backend && python -m pytest --cov=app --cov-report=term-missing
 
 lint:
 	docker compose exec backend black . && isort . && flake8 .
