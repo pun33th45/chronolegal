@@ -87,7 +87,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         {/* Logo — the sidebar is too narrow for the full horizontal
             lockup, so just the icon mark is used, paired with a compact
             text wordmark (same treatment as before, new asset). */}
-        <div className="px-5 py-5 border-b border-border">
+        {/* Same height as the header (h-14) so the two bottom borders form one line. */}
+        <div className="h-14 flex-shrink-0 flex items-center px-5 border-b border-border">
           <Link to="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
             <img
               src="/chronolegal-mark.png"
