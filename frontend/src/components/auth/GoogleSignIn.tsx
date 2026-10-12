@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { authApi } from '@/services/api'
 import { Spinner } from '@/components/ui/Spinner'
+import { rememberNext } from '@/lib/returnTo'
 
 // User-facing messages for the fixed error codes the backend's Google
 // callback can return in ?oauth_error= (see auth.py / google_auth_service.py).
@@ -33,52 +34,76 @@ function GoogleLogo() {
   )
 }
 
+/** Quiet divider between Google and the email form. */
+export function AuthDivider({ label }: { label: string }) {
+  return (
+    <div className="my-6 flex items-center gap-3" role="separator" aria-label={label}>
+      <div className="h-px flex-1 bg-[#E6DFD1]" />
+      <span className="text-[12px] text-[#8B93A3]">{label}</span>
+      <div className="h-px flex-1 bg-[#E6DFD1]" />
+    </div>
+  )
+}
+
 /**
- * "──── or ────" divider plus a "Continue with Google" button, styled to
- * Google's light-theme branding (white fill, #747775 outline, multicolor G)
- * at the same height as the form's primary button.
+ * The primary sign-in action: full width, first, with Google's light-theme
+ * branding (white fill, multicolor G) and extra weight from its size and
+ * shadow. Shows a loading state while the browser leaves for Google; if the
+ * user comes back with the Back button (page restored from the bfcache) the
+ * button resets. Before leaving it remembers where the user was heading, so
+ * the callback can return them there.
  *
- * Google sign-in is a known, permanent part of this product, so the button
- * is shown by default (while the `/auth/providers` check is loading, and
- * even if that check fails outright — e.g. the backend is temporarily
- * unreachable). It's hidden only on the one signal that actually means
- * "this deployment doesn't offer Google sign-in": a *successful* response
- * that explicitly says `google: false`. That keeps a flaky or cold-started
- * backend from silently erasing a core sign-in option.
+ * Shown by default — while /auth/providers loads and even if that check
+ * fails (a cold backend must not erase a core sign-in option); hidden only
+ * when the backend explicitly says google: false. Returns null then, and the
+ * caller drops its divider (see useGoogleAvailable).
  */
-export function GoogleSignInSection() {
+export function GoogleSignInButton({ label = 'Continue with Google', next }: { label?: string; next?: string | null }) {
   const [redirecting, setRedirecting] = useState(false)
-  const { data, isSuccess, isError } = useQuery({
-    queryKey: ['auth-providers'],
-    queryFn: authApi.providers,
-    staleTime: Infinity,
-    retry: false,
-  })
+  const { isError } = useProviders()
 
-  if (isSuccess && !data?.google) return null
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => e.persisted && setRedirecting(false)
+    window.addEventListener('pageshow', reset)
+    return () => window.removeEventListener('pageshow', reset)
+  }, [])
 
+  if (!useGoogleAvailable()) return null
   return (
     <>
-      <div className="flex items-center gap-4 my-6" role="separator">
-        <div className="h-px flex-1 bg-[#E6DFD1]" />
-        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8B93A3]">or</span>
-        <div className="h-px flex-1 bg-[#E6DFD1]" />
-      </div>
       <a
         href={authApi.googleSignInUrl}
-        onClick={() => setRedirecting(true)}
+        onClick={(e) => {
+          if (redirecting) {
+            e.preventDefault()
+            return
+          }
+          rememberNext(next ?? null)
+          setRedirecting(true)
+        }}
         aria-disabled={redirecting}
+        aria-busy={redirecting}
         aria-describedby={isError ? 'google-signin-status' : undefined}
-        className="w-full h-12 inline-flex items-center justify-center gap-3 rounded-md border border-[#D9D3C7] bg-white text-[#1F1F1F] text-[15px] font-medium hover:border-[#C4BCAD] hover:bg-[#FBFAF7] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C8A951]/40 focus-visible:border-legal-navy transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-70"
+        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-md border border-[#CFC7B8] bg-white text-[15px] font-semibold text-[#1F1F1F] shadow-[0_1px_2px_rgba(15,27,61,0.06),0_4px_12px_-4px_rgba(15,27,61,0.12)] transition-[background-color,border-color,box-shadow] duration-150 hover:border-[#B9B09F] hover:bg-[#FBFAF7] hover:shadow-[0_1px_2px_rgba(15,27,61,0.08),0_6px_16px_-4px_rgba(15,27,61,0.16)] focus-visible:border-legal-navy focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C8A951]/40 aria-disabled:cursor-progress aria-disabled:opacity-80"
       >
         {redirecting ? <Spinner size="sm" /> : <GoogleLogo />}
-        {redirecting ? 'Connecting to Google…' : 'Continue with Google'}
+        {redirecting ? 'Connecting to Google…' : label}
       </a>
       {isError && (
-        <p id="google-signin-status" className="mt-3 text-[13px] text-center text-muted-foreground">
-          Google sign-in may be temporarily unavailable.
+        <p id="google-signin-status" className="mt-2.5 text-center text-[13px] text-muted-foreground">
+          Google sign-in may be temporarily unavailable — you can also use email below.
         </p>
       )}
     </>
   )
+}
+
+function useProviders() {
+  return useQuery({ queryKey: ['auth-providers'], queryFn: authApi.providers, staleTime: Infinity, retry: false })
+}
+
+/** False only when the backend explicitly reports Google sign-in is off. */
+export function useGoogleAvailable(): boolean {
+  const { data, isSuccess } = useProviders()
+  return !(isSuccess && !data?.google)
 }

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { authApi } from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
 import { Spinner } from '@/components/ui/Spinner'
+import { takeRememberedNext } from '@/lib/returnTo'
 
 /**
  * Landing point after the backend's Google callback. The backend sends only a
@@ -35,7 +36,8 @@ export default function GoogleCallbackPage() {
       .then((data) => {
         setTokens(data.access_token, data.refresh_token, data.user)
         toast.success('Welcome to ChronoLegal!')
-        navigate('/dashboard', { replace: true })
+        // The page the user was heading to before leaving for Google.
+        navigate(takeRememberedNext() ?? '/dashboard', { replace: true })
       })
       .catch(() => navigate('/login?oauth_error=expired', { replace: true }))
   }, [navigate, setTokens])

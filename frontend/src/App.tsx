@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Spinner } from '@/components/ui/Spinner'
 
 // Pages
 import LandingPage from '@/pages/LandingPage'
+import { AuthLayout } from '@/components/auth/AuthLayout'
+import { loginPathFor, safeNext } from '@/lib/returnTo'
 import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
 import GoogleCallbackPage from '@/pages/GoogleCallbackPage'
@@ -42,12 +44,15 @@ function PageFallback() {
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore()
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />
+  const location = useLocation()
+  // Remember the page so sign-in can return here.
+  return isAuthenticated ? <>{children}</> : <Navigate to={loginPathFor(location.pathname + location.search)} replace />
 }
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore()
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <>{children}</>
+  const [params] = useSearchParams()
+  return isAuthenticated ? <Navigate to={safeNext(params.get('next')) ?? '/dashboard'} replace /> : <>{children}</>
 }
 
 export default function App() {
@@ -57,14 +62,11 @@ export default function App() {
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<LandingPage />} />
-          <Route
-            path="/login"
-            element={<PublicRoute><LoginPage /></PublicRoute>}
-          />
-          <Route
-            path="/register"
-            element={<PublicRoute><RegisterPage /></PublicRoute>}
-          />
+          {/* One layout for both, so switching keeps the brand panel and only the form changes. */}
+          <Route element={<PublicRoute><AuthLayout /></PublicRoute>}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
           <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
           <Route path="/privacy" element={<LegalPage kind="privacy" />} />
           <Route path="/terms" element={<LegalPage kind="terms" />} />

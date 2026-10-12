@@ -3,26 +3,20 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { authApi } from '@/services/api'
 import { Button } from '@/components/ui/Button'
-import { GoogleSignInSection, googleErrorMessage } from '@/components/auth/GoogleSignIn'
+import { AuthDivider, GoogleSignInButton, googleErrorMessage, useGoogleAvailable } from '@/components/auth/GoogleSignIn'
 import {
-  AUTH_PRIMARY_BUTTON,
+  AUTH_SECONDARY_BUTTON,
+  AUTH_SWITCH_LINK,
   AuthField,
   AuthHeading,
-  AuthLayout,
   FormAlert,
   PasswordToggle,
   validateFields,
   type FieldMessages,
 } from '@/components/auth/AuthLayout'
 import { getAuthErrorMessage } from '@/lib/authErrors'
+import { safeNext, takeRememberedNext } from '@/lib/returnTo'
 import toast from 'react-hot-toast'
-
-const STEPS = [
-  { label: 'Judgment', detail: 'The source text' },
-  { label: 'Knowledge Base', detail: 'Indexed passages' },
-  { label: 'Retrieved Evidence', detail: 'What the case says' },
-  { label: 'Grounded Answer', detail: 'Cited to the record' },
-]
 
 const FIELD_MESSAGES: FieldMessages = {
   email: {
@@ -41,6 +35,9 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<{ title: string; message: string } | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
+  // The page the user was trying to open (ProtectedRoute sets ?next=).
+  const next = safeNext(searchParams.get('next'))
+  const googleAvailable = useGoogleAvailable()
   // Set when Google sign-in matched an existing email/password account: the
   // user confirms that account's password once to link Google to it.
   const [googleLink, setGoogleLink] = useState<{ code: string; email: string } | null>(null)
@@ -49,7 +46,12 @@ export default function LoginPage() {
     const oauthError = searchParams.get('oauth_error')
     if (oauthError) {
       setFormError({ title: "Couldn't sign in with Google", message: googleErrorMessage(oauthError) })
-      setSearchParams({}, { replace: true })
+      const keep = new URLSearchParams(searchParams)
+      keep.delete('oauth_error')
+      // Google failed: keep the page the user was heading to for an email sign-in.
+      const remembered = takeRememberedNext()
+      if (remembered && !keep.get('next')) keep.set('next', remembered)
+      setSearchParams(keep, { replace: true })
     }
   }, [searchParams, setSearchParams])
 
@@ -89,7 +91,7 @@ export default function LoginPage() {
         : await authApi.login(form.email, form.password)
       setTokens(data.access_token, data.refresh_token, data.user)
       toast.success(googleLink ? 'Google account linked. Welcome back!' : 'Welcome back!')
-      navigate('/dashboard')
+      navigate(next ?? '/dashboard', { replace: true })
     } catch (err: unknown) {
       setFormError({
         title: googleLink ? "Couldn't link your account" : "Couldn't sign you in",
@@ -105,17 +107,14 @@ export default function LoginPage() {
     }
   }
 
+  const registerHref = next ? `/register?next=${encodeURIComponent(next)}` : '/register'
+
   return (
-    <AuthLayout
-      eyebrow="Legal Research Platform"
-      headline={['Legal research,', 'grounded in the law.']}
-      description="Search judgments, retrieve the evidence that matters, and research with answers grounded in the cases you provide."
-      steps={STEPS}
-    >
+    <>
       <AuthHeading
         eyebrow="Welcome back"
-        title="Continue your research."
-        description="Sign in to return to your legal research workspace."
+        title="Sign in to ChronoLegal"
+        description="Continue your research where you left off."
       />
 
       {googleLink && (
@@ -128,7 +127,14 @@ export default function LoginPage() {
 
       {formError && <FormAlert title={formError.title} message={formError.message} />}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      {!googleLink && googleAvailable && (
+        <>
+          <GoogleSignInButton next={next} />
+          <AuthDivider label="or sign in with email" />
+        </>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <AuthField
           id="email"
           label="Email"
@@ -156,12 +162,14 @@ export default function LoginPage() {
           trailing={<PasswordToggle visible={showPass} onToggle={() => setShowPass(!showPass)} />}
         />
 
-        <Button type="submit" size="lg" loading={loading} disabled={loading} className={AUTH_PRIMARY_BUTTON}>
-          {loading ? (googleLink ? 'Linking account…' : 'Signing in…') : googleLink ? 'Link Google & Sign In' : 'Sign In'}
-        </Button>
+        <div className="pt-1">
+          <Button type="submit" loading={loading} disabled={loading} className={AUTH_SECONDARY_BUTTON}>
+            {loading ? (googleLink ? 'Linking account…' : 'Signing in…') : googleLink ? 'Link Google & Sign In' : 'Sign In'}
+          </Button>
+        </div>
       </form>
 
-      {googleLink ? (
+      {googleLink && (
         <button
           type="button"
           onClick={() => {
@@ -170,23 +178,19 @@ export default function LoginPage() {
             setFieldErrors({})
             setFormError(null)
           }}
-          className="mt-5 w-full rounded-md py-2 text-center text-sm text-muted-foreground transition-colors hover:text-legal-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60"
+          className="mt-4 w-full rounded-md py-2 text-center text-sm text-muted-foreground transition-colors hover:text-legal-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60"
         >
           Cancel linking
         </button>
-      ) : (
-        <GoogleSignInSection />
       )}
 
-      <p className="mt-10 border-t border-[#ECE6DA] pt-6 text-sm text-muted-foreground">
-        Don't have an account?{' '}
-        <Link
-          to="/register"
-          className="inline-block py-1.5 font-medium text-legal-navy underline decoration-[#C8A951] decoration-1 underline-offset-4 transition-colors hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60 rounded-sm"
-        >
-          Create account
+      <p className="mt-8 border-t border-[#ECE6DA] pt-6 text-center text-sm text-muted-foreground">
+        New to ChronoLegal?{' '}
+        <Link to={registerHref} className={AUTH_SWITCH_LINK}>
+          Create an account
         </Link>
       </p>
-    </AuthLayout>
+    </>
   )
 }
+
