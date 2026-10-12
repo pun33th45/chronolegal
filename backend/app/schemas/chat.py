@@ -16,6 +16,10 @@ class Citation(BaseModel):
     court: str | None = None
     date: str | None = None
     acts: list[str] | None = None
+    # Compare only: what the passage was selected to show ("facts",
+    # "decision", "your question", …). Role-picked passages have no question
+    # score, so the UI shows this instead of a relevance percentage.
+    selected_for: str | None = None
 
 
 class RelatedCase(BaseModel):
