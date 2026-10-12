@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
+import { QueryDevtoolsShortcut } from './components/dev/QueryDevtoolsShortcut'
 import './styles/globals.css'
 
 const queryClient = new QueryClient({
@@ -35,7 +35,8 @@ createRoot(document.getElementById('root')!).render(
           error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
         }}
       />
-      <ReactQueryDevtools initialIsOpen={false} />
+      {/* Dev only, no floating launcher: Ctrl+Shift+D toggles the panel. */}
+      <QueryDevtoolsShortcut />
     </QueryClientProvider>
   </StrictMode>,
 )

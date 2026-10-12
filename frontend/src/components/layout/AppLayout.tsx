@@ -4,10 +4,12 @@ import { MotionConfig } from 'framer-motion'
 import { useSearchShortcut } from '@/hooks/useSearchShortcut'
 import Sidebar from './Sidebar'
 import Header from './Header'
+import { ChatFab } from './ChatFab'
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
+  const onChat = location.pathname === '/chat' || location.pathname.startsWith('/chat/')
   useSearchShortcut()
 
   // Close the mobile drawer whenever the route changes
@@ -22,12 +24,19 @@ export default function AppLayout() {
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
           <Header onMenuClick={() => setSidebarOpen(true)} />
-          {/* Below md, room at the bottom so a floating corner button (the dev
-              server's query devtools today) never covers the last links,
-              plus the device's safe area (home indicator). */}
-          <main className="flex-1 overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+          {/* Room at the bottom (plus the device's safe area) so the floating
+              Legal AI Chat button never covers the last links or rows. The
+              chat page has no button and keeps its composer at the bottom. */}
+          <main
+            className={
+              onChat
+                ? 'flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]'
+                : 'flex-1 overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
+            }
+          >
             <Outlet />
           </main>
+          <ChatFab />
         </div>
       </div>
     </MotionConfig>
