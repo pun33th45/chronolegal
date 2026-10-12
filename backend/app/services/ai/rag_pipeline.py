@@ -21,7 +21,10 @@ from app.services.ai.llm_provider import generate_text, stream_text
 from app.services.ai.prompt_templates import (
     CASE_COMPARE_SYSTEM,
     CASE_COMPARE_USER,
-    COMPARE_INSUFFICIENT,
+    COMPARE_GENERAL_QUESTION,
+    COMPARE_NO_TEXT,
+    COMPARE_RETRY_REMINDER,
+    COMPARE_TRY_SPECIFIC,
     LEGAL_QA_SYSTEM,
     LEGAL_QA_USER,
 )
@@ -393,81 +396,113 @@ class RAGPipeline:
         self,
         case_a: dict[str, str],
         case_b: dict[str, str],
-        question: str,
-        top_k_per_case: int = 3,
+        question: str | None,
     ) -> RAGResult:
-        """Grounded comparison of two indexed judgments. Evidence is
-        retrieved separately from each case, and each case must pass the same
-        SIMILARITY_THRESHOLD evidence gate as normal research — if either
-        side lacks evidence, no comparison is generated."""
+        """Grounded comparison of two indexed judgments.
+
+        Each judgment contributes representative passages (title page, facts,
+        issue, reasoning, decision, directions — see compare_evidence) plus,
+        for a specific question, passages that match it. No relevance gate is
+        applied to the whole judgment: a broad question matches no single
+        passage, and gating on it refused every broad comparison. The only
+        "no evidence" outcome is a judgment with no indexed text."""
+        from app.services.ai import compare_evidence as ce
+
         start = time.perf_counter()
-        evidence = []
-        for case in (case_a, case_b):
-            passages = await self._case_evidence(
-                question, case["case_id"], case["case_name"], top_k_per_case
+
+        async def evidence_for(case: dict[str, str]) -> list[ce.Passage]:
+            chunks = await ce.load_chunks(self.embedder.collection, case["case_id"])
+            passages = await ce.representative_passages(case["case_id"], chunks, self.embedder, self.reranker)
+            if question and passages:
+                scored = await self._case_evidence(question, case["case_id"], case["case_name"], 8)
+                extra = ce.question_passages(scored, {p.chunk_index for p in passages})
+                passages = sorted(passages + extra, key=lambda p: p.chunk_index)
+            logger.info(
+                f"Compare evidence case_id={case['case_id']}: "
+                + ", ".join(f"#{p.chunk_index} {p.aspect}" + (f" ({p.score:.3f})" if p.score is not None else "") for p in passages)
             )
-            best = max((score for _, _, score in passages), default=0.0)
-            if best < settings.SIMILARITY_THRESHOLD:
-                logger.info(
-                    f"Compare: insufficient evidence in case_id={case['case_id']} "
-                    f"(best rerank score {best:.3f})"
-                )
-                return RAGResult(
-                    answer=COMPARE_INSUFFICIENT,
-                    citations=[],
-                    sufficient_context=False,
-                    context_used=False,
-                    latency_ms=int((time.perf_counter() - start) * 1000),
-                )
-            evidence.append((case, passages))
+            return passages
+
+        evidence = await asyncio.gather(evidence_for(case_a), evidence_for(case_b))
+        empty = [c["case_name"] for c, ev in zip((case_a, case_b), evidence) if not ev]
+        if empty:
+            return RAGResult(
+                answer=COMPARE_NO_TEXT.format(names=" and ".join(f"“{n}”" for n in empty)),
+                citations=[], sufficient_context=False, context_used=False,
+                latency_ms=int((time.perf_counter() - start) * 1000),
+            )
 
         context_parts: list[str] = []
         citations: list[Citation] = []
-        for label, (case, passages) in zip(("Case A", "Case B"), evidence):
-            for doc, meta, score in passages:
+        doc_case: dict[int, str] = {}
+        for label, case, passages in zip(("Case A", "Case B"), (case_a, case_b), evidence):
+            for p in passages:
                 n = len(citations) + 1
-                context_parts.append(
-                    f"[Document {n}] ({label}: {case['case_name']})\n{doc}\n"
-                )
+                doc_case[n] = case["case_id"]
+                context_parts.append(f"[Document {n}] ({label}: {case['case_name']} — {p.aspect})\n{p.text}\n")
                 citations.append(
                     Citation(
                         rank=n,
                         case_id=case["case_id"],
                         case_name=case["case_name"],
-                        chunk_id=f"{case['case_id']}__chunk_{meta.get('chunk_index', 0)}",
-                        page_number=meta.get("page_number"),
-                        content=doc[:500],
-                        similarity_score=round(score, 4),
-                        court=meta.get("court"),
-                        date=meta.get("date"),
+                        chunk_id=f"{case['case_id']}__chunk_{p.chunk_index}",
+                        page_number=p.meta.get("page_number"),
+                        content=p.text[:500],
+                        similarity_score=round(p.score, 4) if p.score is not None else 0.0,
+                        court=p.meta.get("court"),
+                        date=p.meta.get("date"),
+                        selected_for=p.aspect,
                     )
                 )
 
-        answer = await generate_text(
-            CASE_COMPARE_USER.format(
-                case_a=case_a["case_name"],
-                case_b=case_b["case_name"],
-                context="\n---\n".join(context_parts),
-                question=question,
-            ),
-            system_prompt=CASE_COMPARE_SYSTEM,
+        prompt = CASE_COMPARE_USER.format(
+            case_a=case_a["case_name"],
+            case_b=case_b["case_name"],
+            context="\n---\n".join(context_parts),
+            question=question or COMPARE_GENERAL_QUESTION,
         )
-        answer = self._strip_invalid_citations(answer.strip(), len(citations))
-        # Only a response that IS the refusal counts as one. The model may
-        # also use the sentence inside a single section (e.g. "How they
-        # relate") while still comparing both cases with citations — that
-        # partial answer must not be thrown away.
-        bare = answer.strip().strip('"').strip().lower()
-        sufficient = not bare.startswith(COMPARE_INSUFFICIENT.lower()[:60]) or len(bare) > len(
-            COMPARE_INSUFFICIENT
-        ) + 40
-        if not sufficient:
-            logger.info("Compare: model reported insufficient evidence in the retrieved passages")
+
+        def cited_cases(answer: str) -> set[str]:
+            nums = {int(n) for grp in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", answer) for n in grp.split(",")}
+            return {doc_case[n] for n in nums if n in doc_case}
+
+        def refused(answer: str) -> bool:
+            return bool(re.match(r"^\W*(?:i\s+(?:couldn'?t|could\s+not|cannot|can'?t)\s+find|there\s+(?:is|are)\s+not\s+enough)", answer.strip(), re.I))
+
+        def expand_ranges(answer: str) -> str:
+            # "[1-8]" / "[6‑8, 14–15]" -> "[1, 2, …, 8]": every cited passage explicit.
+            def one(m: re.Match) -> str:
+                parts = []
+                for piece in re.split(r"\s*,\s*", m.group(1)):
+                    r = re.match(r"^(\d+)\s*[-‐-―]\s*(\d+)$", piece)
+                    parts += [str(n) for n in range(int(r.group(1)), int(r.group(2)) + 1)] if r and int(r.group(1)) <= int(r.group(2)) <= int(r.group(1)) + 30 else [piece]
+                return "[" + ", ".join(parts) + "]"
+            return re.sub(r"\[(\d+(?:\s*[-‐-―]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-‐-―]\s*\d+)?)*)\]", one, answer)
+
+        answer = ""
+        for attempt in range(2):
+            reminder = "" if attempt == 0 else COMPARE_RETRY_REMINDER
+            answer = self._strip_invalid_citations(
+                expand_ranges((await generate_text(prompt + reminder, system_prompt=CASE_COMPARE_SYSTEM)).strip()), len(citations)
+            )
+            missing = {case_a["case_id"], case_b["case_id"]} - cited_cases(answer)
+            if not refused(answer) and not missing:
+                break
+            logger.info(
+                f"Compare attempt {attempt + 1}: "
+                + ("model declined" if refused(answer) else f"no citation from {len(missing)} judgment(s)")
+            )
+
+        if refused(answer) or not answer:
+            return RAGResult(
+                answer=COMPARE_TRY_SPECIFIC, citations=[], sufficient_context=False, context_used=False,
+                latency_ms=int((time.perf_counter() - start) * 1000),
+            )
         return RAGResult(
-            answer=answer if sufficient else COMPARE_INSUFFICIENT,
-            citations=citations if sufficient else [],
-            sufficient_context=sufficient,
-            context_used=sufficient,
+            answer=answer,
+            citations=citations,
+            sufficient_context=True,
+            context_used=True,
             latency_ms=int((time.perf_counter() - start) * 1000),
         )
 

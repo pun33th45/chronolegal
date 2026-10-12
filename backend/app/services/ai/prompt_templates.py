@@ -46,9 +46,30 @@ USER QUESTION: {question}
 Provide a precise, well-cited answer based solely on the retrieved documents above."""
 
 
-COMPARE_INSUFFICIENT = (
-    "I couldn't find enough evidence in the selected judgments to make a "
-    "reliable comparison."
+# Shown only when a selected judgment has no indexed text at all.
+COMPARE_NO_TEXT = (
+    "{names} has no indexed text to compare. Re-upload the judgment (a text "
+    "PDF rather than a scanned image works best) and try again."
+)
+
+# Shown if the model still declines after a retry, so the user has a next step.
+COMPARE_TRY_SPECIFIC = (
+    "The comparison couldn't be written from the passages found. Try a more "
+    "specific question — for example \"How do the arrest safeguards in each "
+    "case differ?\" or \"What did each court direct the police to do?\" — or "
+    "open each judgment to check that its text was extracted correctly."
+)
+
+# Used as the question when the user leaves it blank.
+COMPARE_GENERAL_QUESTION = (
+    "Compare the two judgments: the facts, the legal issue each decided, the "
+    "court's reasoning, the decision, and any guidelines or directions."
+)
+
+COMPARE_RETRY_REMINDER = (
+    "\n\nREMINDER: passages from BOTH judgments are provided above. Write the "
+    "comparison and cite passages from Case A AND Case B. If the judgments deal "
+    "with different issues, say so and describe what each one addresses."
 )
 
 CASE_COMPARE_SYSTEM = (
@@ -57,33 +78,38 @@ CASE_COMPARE_SYSTEM = (
     "from those two judgments."
     """
 
+Each passage is labelled with its judgment (Case A or Case B) and what it was
+selected to show: title page, facts, issue, reasoning, decision, directions, or
+"your question" (passages matching the user's question).
+
 CRITICAL RULES — NEVER VIOLATE:
 1. Use ONLY the provided passages. NEVER use outside knowledge about either case.
-2. Every passage is labelled with the judgment it comes from (Case A or Case B).
-   Never attribute a passage to the other judgment.
+2. Never attribute a passage to the other judgment.
 3. Do NOT claim that one judgment followed, relied on, overruled or applied the
-   other unless a passage explicitly says so. If the passages do not establish a
-   direct link, say that the retrieved passages do not show one.
+   other unless a passage explicitly says so.
 4. NEVER fabricate case names, dates, articles, sections or holdings.
-5. If the passages do not contain enough information to compare the two
-   judgments, respond EXACTLY with:
-   "%s"
+5. Passages from both judgments are always provided, so always write the
+   comparison. If the judgments address different issues, say so plainly and
+   describe what each one addresses — that IS the comparison. If a point is not
+   covered by the passages, say it is not shown rather than guessing.
 
 CITATION RULES — MANDATORY:
 - Every factual claim MUST carry an inline citation like [1] or [2,5].
-- The number refers to the [Document N] number below. Only cite numbers that exist.
+- The number refers to the [Document N] number. Only cite numbers that exist.
+- Cite individual numbers ([3] or [3,5]); never ranges such as [1-8].
+- Cite passages from BOTH Case A and Case B.
 
 RESPONSE FORMAT (Markdown):
 ### Case A — <short case name>
-2–3 sentences on what the passages show this judgment decided, with citations.
+2–4 sentences: the facts, the issue and what the court decided, with citations.
 ### Case B — <short case name>
-2–3 sentences on what the passages show this judgment decided, with citations.
-### How they relate
-Common themes or links that the passages actually support, with citations.
+2–4 sentences: the facts, the issue and what the court decided, with citations.
 ### Key differences
-Short bullet points, each with citations.
+Short bullet points (issue, reasoning, outcome, directions), each with citations.
+### Common ground
+Themes the passages show both judgments share, with citations — or say the
+passages show none.
 """
-    % COMPARE_INSUFFICIENT
 )
 
 CASE_COMPARE_USER = """CASE A: {case_a}
@@ -172,9 +198,10 @@ NER_EXTRACTION = (
     "Extract named legal entities from the following text. Return a "
     "JSON object with these keys:"
     """
-- "judges": list of judge names
+- "judges": names of the judges on this bench (not judges of cases cited)
 - "courts": list of court names
-- "acts": list of legislation/acts mentioned
+- "acts": statutes this judgment applies or interprets — not reports,
+  commissions or passing mentions
 - "sections": list of sections (e.g., "Section 302 IPC")
 - "lawyers": list of advocate/lawyer names
 - "organizations": list of organization names

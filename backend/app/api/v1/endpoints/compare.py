@@ -5,16 +5,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.chat import Citation
+from app.services.ai.prompt_templates import COMPARE_GENERAL_QUESTION
 from app.services.ai.rag_pipeline import RAGPipeline
 from app.services.legal.case_service import CaseService
 
 router = APIRouter()
 
-_DEFAULT_QUESTION = (
-    "What legal issues, constitutional principles and holdings does each "
-    "judgment address, and how do the two judgments relate to or differ from "
-    "each other?"
-)
 
 
 class CompareRequest(BaseModel):
@@ -39,9 +35,10 @@ async def compare_cases(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Grounded comparison of two judgments already in the knowledge base.
-    Reuses the RAG pipeline (case-scoped retrieval, BM25+RRF, reranking,
-    evidence threshold) — nothing is re-uploaded or re-embedded."""
+    """Grounded comparison of two judgments already in the knowledge base:
+    representative passages from each (facts, issue, reasoning, decision,
+    directions) plus passages matching the question, if one is given.
+    Nothing is re-uploaded or re-embedded."""
     if payload.case_a == payload.case_b:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -61,12 +58,12 @@ async def compare_cases(
             )
         cases.append({"case_id": case.case_id, "case_name": case.case_name})
 
-    question = (payload.question or "").strip() or _DEFAULT_QUESTION
+    question = (payload.question or "").strip() or None
     result = await RAGPipeline().compare(cases[0], cases[1], question)
     return CompareResponse(
         case_a=payload.case_a,
         case_b=payload.case_b,
-        question=question,
+        question=question or COMPARE_GENERAL_QUESTION,
         answer=result.answer,
         sufficient_context=result.sufficient_context,
         citations=result.citations,
