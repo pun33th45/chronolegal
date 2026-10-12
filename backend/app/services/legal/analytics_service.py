@@ -8,12 +8,28 @@ from app.schemas.case import UNKNOWN_COURT
 from app.schemas.analytics import (
     AdminStats,
     AnalyticsDashboard,
+    AnalyticsInsights,
     CaseTrend,
     CourtDistribution,
     DecisionTypeStats,
     TopItem,
 )
 from app.services.ai.embedding_service import EmbeddingService
+from app.services.legal import filter_cache
+from app.services.legal.analytics_insights import corpus_insights
+
+# Corpus-derived part of /analytics/insights (everything computed from
+# legal_cases). Cleared with the filter cache on any committed upload/delete;
+# other processes' writes show up within the TTL.
+CORPUS_CACHE_TTL_SECONDS = 300.0
+_corpus_cache: dict = {"value": None, "expires_at": 0.0}
+
+
+def _invalidate_corpus_cache() -> None:
+    _corpus_cache["value"] = None
+
+
+filter_cache.on_invalidate(_invalidate_corpus_cache)
 
 
 class AnalyticsService:
@@ -106,6 +122,139 @@ class AnalyticsService:
             if isinstance(d[key], str):  # asyncpg returns json as text
                 d[key] = json.loads(d[key])
         return d
+
+    # ─── /analytics/insights ────────────────────────────────────────────────
+
+    # Search activity, the user's own frequent queries and the user count:
+    # sent on every request (cheap, and changes with every search).
+    _ACTIVITY_SQL = """
+          (SELECT COUNT(*) FROM search_logs) AS total_searches,
+          (SELECT AVG(latency_ms) FROM search_logs WHERE latency_ms IS NOT NULL) AS avg_latency,
+          (SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)
+             FROM search_logs WHERE latency_ms IS NOT NULL) AS p95_latency,
+          (SELECT COALESCE(json_agg(json_build_array(d, cnt, lat) ORDER BY d), '[]')
+             FROM (SELECT to_char((created_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') AS d,
+                          COUNT(*) AS cnt, AVG(latency_ms) AS lat
+                   FROM search_logs WHERE created_at >= NOW() - INTERVAL '365 days'
+                   GROUP BY d) t) AS searches_by_day,
+          (SELECT COALESCE(json_agg(json_build_array(q, cnt) ORDER BY cnt DESC, q), '[]')
+             FROM (SELECT lower(btrim(query)) AS q, COUNT(*) AS cnt FROM search_logs
+                   WHERE user_id = CAST(:user_id AS uuid) AND btrim(query) <> ''
+                   GROUP BY q ORDER BY cnt DESC, q LIMIT 8) t) AS my_top_queries,
+          (SELECT COUNT(*) FROM users) AS total_users
+    """
+    # Everything derived from legal_cases; cached between requests.
+    _CORPUS_SQL = """,
+          (SELECT COUNT(*) FROM legal_cases) AS total_cases,
+          (SELECT COUNT(*) FROM legal_cases
+             WHERE court IS NULL OR court = :unknown_court) AS cases_without_court,
+          (SELECT COUNT(*) FROM legal_cases WHERE judgment_date IS NULL) AS cases_without_date,
+          (SELECT COUNT(DISTINCT court) FROM legal_cases
+             WHERE court IS NOT NULL AND court <> :unknown_court) AS courts_count,
+          (SELECT COUNT(DISTINCT v) FROM (SELECT unnest(acts) AS v FROM legal_cases) t) AS statutes_referenced,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT unnest(acts) AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE acts IS NOT NULL GROUP BY v ORDER BY cnt DESC, v LIMIT 10) t) AS top_acts,
+          (SELECT COALESCE(json_agg(json_build_array(v, cnt) ORDER BY cnt DESC, v), '[]')
+             FROM (SELECT court AS v, COUNT(*) AS cnt FROM legal_cases
+                   WHERE court IS NOT NULL AND court <> :unknown_court
+                   GROUP BY v ORDER BY cnt DESC, v LIMIT 10) t) AS top_courts,
+          (SELECT COALESCE(json_agg(json_build_array(y, cnt) ORDER BY y), '[]')
+             FROM (SELECT EXTRACT(YEAR FROM judgment_date)::int AS y, COUNT(*) AS cnt FROM legal_cases
+                   WHERE judgment_date IS NOT NULL GROUP BY y) t) AS case_trends,
+          (SELECT COALESCE(json_agg(json_build_array(
+                    id::text, case_name, decision_type, outcome, sections,
+                    extra_metadata->'constitutional_provisions',
+                    COALESCE(jsonb_typeof(extra_metadata->'directions') = 'object', false))), '[]')
+             FROM legal_cases) AS case_refs
+    """
+    _CORPUS_LISTS = ("top_acts", "top_courts", "case_trends", "case_refs")
+
+    async def get_insights(self, user_id, is_admin: bool) -> AnalyticsInsights:
+        """The whole Analytics page in ONE SQL statement (~0.45 s per round
+        trip to Supabase). The corpus block is left out while it is cached."""
+        import asyncio
+        import json
+        import time
+
+        from app.services.ai.search_service import REWRITE_STATS
+
+        corpus = _corpus_cache["value"] if time.monotonic() < _corpus_cache["expires_at"] else None
+        sql = "SELECT" + self._ACTIVITY_SQL + ("" if corpus else self._CORPUS_SQL)
+
+        async def run_sql():
+            params = {"user_id": str(user_id), "unknown_court": UNKNOWN_COURT}
+            return (await self.db.execute(text(sql), params)).mappings().one()
+
+        async def chunk_count() -> int:
+            # Indexed chunks are a System (admin) figure only.
+            return await EmbeddingService().get_collection_count() if is_admin else 0
+
+        row, indexed_chunks = await asyncio.gather(run_sql(), chunk_count())
+        d = dict(row)
+        for key in ("searches_by_day", "my_top_queries", *([] if corpus else self._CORPUS_LISTS)):
+            if isinstance(d[key], str):  # asyncpg returns json as text
+                d[key] = json.loads(d[key])
+
+        if corpus is None:
+            corpus = self._build_corpus(d)
+            _corpus_cache.update(value=corpus, expires_at=time.monotonic() + CORPUS_CACHE_TTL_SECONDS)
+
+        n, t = REWRITE_STATS["searches"], REWRITE_STATS["timeouts"]
+        system = (
+            {
+                "indexed_chunks": indexed_chunks,
+                "total_users": d["total_users"],
+                "rewrite_searches": n,
+                "rewrite_timeouts": t,
+                "rewrite_timeout_rate": round(t / n, 4) if n else None,
+            }
+            if is_admin
+            else None
+        )
+        return AnalyticsInsights(
+            **corpus,
+            research={
+                "total_searches": d["total_searches"],
+                "avg_latency_ms": float(d["avg_latency"]) if d["avg_latency"] is not None else None,
+                "p95_latency_ms": float(d["p95_latency"]) if d["p95_latency"] is not None else None,
+                "by_day": [
+                    {"day": day, "count": c, "avg_latency_ms": float(lat) if lat is not None else None}
+                    for day, c, lat in d["searches_by_day"]
+                ],
+                "my_top_queries": [{"name": q, "count": c} for q, c in d["my_top_queries"]],
+            },
+            system=system,
+        )
+
+    @staticmethod
+    def _build_corpus(d: dict) -> dict:
+        total = d["total_cases"]
+        years = [y for y, _ in d["case_trends"]]
+        cases = [
+            {
+                "id": cid, "name": name, "decision_type": dt, "outcome": oc,
+                "sections": secs or [], "articles": arts if isinstance(arts, list) else [],
+                "has_directions": bool(has_dir),
+            }
+            for cid, name, dt, oc, secs, arts, has_dir in d["case_refs"]
+        ]
+        return {
+            "total_cases": total,
+            "courts_count": d["courts_count"],
+            "year_from": min(years) if years else None,
+            "year_to": max(years) if years else None,
+            "statutes_referenced": d["statutes_referenced"],
+            "cases_without_court": d["cases_without_court"],
+            "cases_without_date": d["cases_without_date"],
+            "case_trends": [{"year": y, "count": c} for y, c in d["case_trends"]],
+            "top_courts": [
+                {"court": n, "count": c, "percentage": round(c / total * 100, 1) if total else 0}
+                for n, c in d["top_courts"]
+            ],
+            "top_acts": [{"name": n, "count": c} for n, c in d["top_acts"]],
+            **corpus_insights(cases),
+        }
 
     async def get_top_acts(self, limit: int = 20) -> list[TopItem]:
         result = await self.db.execute(

@@ -36,9 +36,20 @@ def put(value: dict[str, list[str]]) -> None:
     _expires_at = time.monotonic() + FILTER_CACHE_TTL_SECONDS
 
 
+# Other caches of legal_cases-derived data (the Analytics insights corpus
+# block) register here to be cleared on the same committed changes.
+_on_invalidate: list = []
+
+
+def on_invalidate(callback) -> None:
+    _on_invalidate.append(callback)
+
+
 def invalidate() -> None:
     global _value
     _value = None
+    for callback in _on_invalidate:
+        callback()
 
 
 @event.listens_for(Session, "after_flush")

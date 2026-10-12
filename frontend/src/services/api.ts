@@ -4,6 +4,7 @@ import type {
   CaseStats,
   AdminStats,
   AnalyticsDashboard,
+  AnalyticsInsights,
   CaseChunk,
   CasePassage,
   ChatRequest,
@@ -235,6 +236,9 @@ export const timelineApi = {
 export const analyticsApi = {
   dashboard: () =>
     api.get<AnalyticsDashboard>('/analytics/dashboard').then((r) => r.data),
+
+  insights: () =>
+    api.get<AnalyticsInsights>('/analytics/insights').then((r) => r.data),
 
   topActs: (limit = 20) =>
     api.get('/analytics/top-acts', { params: { limit } }).then((r) => r.data),

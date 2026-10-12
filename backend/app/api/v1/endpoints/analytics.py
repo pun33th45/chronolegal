@@ -5,6 +5,7 @@ from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.analytics import (
     AnalyticsDashboard,
+    AnalyticsInsights,
     CaseTrend,
     CourtDistribution,
     DecisionTypeStats,
@@ -21,7 +22,21 @@ async def get_analytics_dashboard(
     db: AsyncSession = Depends(get_db),
 ):
     svc = AnalyticsService(db)
-    return await svc.get_dashboard()
+    dashboard = await svc.get_dashboard()
+    if not current_user.is_admin:
+        dashboard.total_users = None  # a System figure: admins only
+    return dashboard
+
+
+@router.get("/insights", response_model=AnalyticsInsights)
+async def get_analytics_insights(
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Everything the Analytics page shows, in one request. `system`
+    (indexed chunks, users, rewrite timeouts) is filled for admins only."""
+    svc = AnalyticsService(db)
+    return await svc.get_insights(current_user.id, is_admin=bool(current_user.is_admin))
 
 
 @router.get("/top-acts", response_model=list[TopItem])
