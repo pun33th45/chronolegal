@@ -1,350 +1,293 @@
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { FileText, Layers, Search, Users } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { BookOpen, CalendarRange, Gauge, Landmark, Scale, Search, ServerCog, Timer, Users } from 'lucide-react'
 import { analyticsApi } from '@/services/api'
-import { Skeleton } from '@/components/ui/Skeleton'
-import { ErrorState } from '@/components/ui/ErrorState'
+import type { AnalyticsInsights } from '@/types'
+import { ChartCard } from '@/components/analytics/ChartCard'
+import { KpiCard } from '@/components/analytics/KpiCard'
+import { ProvisionGraph } from '@/components/analytics/ProvisionGraph'
+import { DonutChart, HBarChart, SearchActivityChart, TimelineChart, type DonutSlice } from '@/components/analytics/Charts'
+import {
+  NEUTRAL,
+  OUTCOME_COLORS,
+  SERIES,
+  buildSearchSeries,
+  buildTimeline,
+  fmt,
+  formatLatency,
+  plural,
+} from '@/components/analytics/chartData'
+import { INSIGHTS_KEY } from '@/lib/caseCache'
 import { cn } from '@/utils/cn'
-import type { AnalyticsDashboard } from '@/types'
 
-// ChronoLegal palette (tailwind.config.ts → colors.legal).
-const NAVY = '#0F1B3D'
-const GOLD = '#C8A951'
-
-const fmt = (n: number) => n.toLocaleString('en-IN')
-const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`
+type Status = 'loading' | 'error' | 'ready'
 
 export default function AnalyticsPage() {
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['analytics', 'dashboard'],
-    queryFn: analyticsApi.dashboard,
+  const query = useQuery({
+    queryKey: INSIGHTS_KEY,
+    queryFn: analyticsApi.insights,
+    staleTime: 60_000,
   })
+  const status: Status = query.isLoading ? 'loading' : query.isError || !query.data ? 'error' : 'ready'
+  const retry = () => void query.refetch()
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto space-y-10">
+    // pb-24 keeps the last row clear of the floating chat button.
+    <div className="p-4 sm:p-6 md:p-8 pb-24 md:pb-24 max-w-7xl mx-auto space-y-6">
       <header className="space-y-1.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-primary">Insights</p>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">Legal Analytics</h1>
         <p className="text-sm text-muted-foreground max-w-2xl">
-          Understand your legal corpus at a glance. Insights derived from the judgments indexed in ChronoLegal.
+          What your indexed judgments cover, how they connect, and how research on ChronoLegal is performing.
         </p>
       </header>
 
-      {isLoading ? (
-        <AnalyticsSkeleton />
-      ) : isError || !data ? (
-        <ErrorState description="Unable to load analytics right now." onRetry={() => refetch()} />
-      ) : (
-        <AnalyticsContent data={data} />
-      )}
+      <Kpis data={query.data} loading={status === 'loading'} />
+      <Corpus data={query.data} status={status} retry={retry} />
+      <Research data={query.data} status={status} retry={retry} />
+      {query.data?.system && <SystemSection system={query.data.system} />}
     </div>
   )
 }
 
-function AnalyticsContent({ data }: { data: AnalyticsDashboard }) {
-  const totalCases = data.total_cases
-  const decisionsRecorded = data.decision_types.reduce((sum, d) => sum + d.count, 0)
-  const chunksPerCase = totalCases > 0 ? Math.round(data.total_embeddings / totalCases) : null
+// ─── KPI row ─────────────────────────────────────────────────────────────────
+
+function Kpis({ data, loading }: { data?: AnalyticsInsights; loading: boolean }) {
+  const cumulative = useMemo(() => {
+    let run = 0
+    return (data?.case_trends ?? []).map((t) => (run += t.count))
+  }, [data])
+  const years =
+    data?.year_from == null ? '—' : data.year_from === data.year_to ? `${data.year_from}` : `${data.year_from}–${data.year_to}`
+  return (
+    <section aria-label="Key figures" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <KpiCard
+        loading={loading}
+        icon={BookOpen}
+        label="Judgments"
+        value={data ? fmt(data.total_cases) : '—'}
+        context="In the knowledge base"
+        spark={cumulative}
+      />
+      <KpiCard
+        loading={loading}
+        icon={Landmark}
+        label="Courts"
+        value={data ? fmt(data.courts_count) : '—'}
+        context={
+          data && data.cases_without_court > 0 ? `${fmt(data.cases_without_court)} without a recorded court` : 'Distinct courts'
+        }
+      />
+      <KpiCard
+        loading={loading}
+        icon={CalendarRange}
+        label="Years covered"
+        value={years}
+        context={
+          data && data.cases_without_date > 0
+            ? `${fmt(data.cases_without_date)} undated`
+            : data && data.case_trends.length
+              ? plural(data.case_trends.length, 'distinct year')
+              : 'No judgment dates yet'
+        }
+      />
+      <KpiCard
+        loading={loading}
+        icon={Scale}
+        label="Statutes referenced"
+        value={data ? fmt(data.statutes_referenced) : '—'}
+        context="Distinct Acts and Codes applied"
+      />
+    </section>
+  )
+}
+
+// ─── Corpus charts ───────────────────────────────────────────────────────────
+
+function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Status; retry: () => void }) {
+  const navigate = useNavigate()
+  const search = (q: string) => navigate(`/search?q=${encodeURIComponent(q)}`)
+  const total = data?.total_cases ?? 0
+  const timeline = useMemo(() => buildTimeline(data?.case_trends ?? []), [data])
+  const graph = data?.provision_graph
+  const caseNodes = graph?.nodes.filter((n) => n.type === 'case').length ?? 0
+
+  const courtSlices: DonutSlice[] = useMemo(() => {
+    if (!data) return []
+    // Up to four courts keep their own colour; the rest fold into "Other courts".
+    const named: DonutSlice[] = data.top_courts.slice(0, 4).map((c, i) => ({
+      name: c.court, count: c.count, percentage: c.percentage, color: SERIES[i],
+    }))
+    const rest = data.top_courts.slice(4).reduce((s, c) => s + c.count, 0)
+    const out = [...named]
+    if (rest) out.push({ name: 'Other courts', count: rest, percentage: (rest / total) * 100, color: NEUTRAL })
+    if (data.cases_without_court)
+      out.push({
+        name: 'Court not recorded',
+        count: data.cases_without_court,
+        percentage: (data.cases_without_court / total) * 100,
+        color: 'hsl(var(--muted))',
+      })
+    return out
+  }, [data, total])
+
+  const outcomeSlices: DonutSlice[] = (data?.outcomes ?? []).map((o) => ({
+    name: o.category, count: o.count, percentage: o.percentage, color: OUTCOME_COLORS[o.category] ?? NEUTRAL,
+  }))
+
+  const concepts = data?.top_concepts ?? []
+  const showConcepts = status !== 'ready' || concepts.length > 0
+  const yearWord = timeline.mode === 'decade' ? 'decade' : 'year'
+  // A timeline with only a few bars takes half the row (next to Outcomes) so
+  // it is never a wide, mostly empty axis; the cards below fill the grid.
+  const wideTimeline = timeline.buckets.length > 6
 
   return (
     <>
-      {/* ── Overview ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="overview-heading">
-        <SectionHeading id="overview-heading" title="Overview" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <StatCard index="01" icon={FileText} value={fmt(totalCases)} label="Total cases" context="Judgments in the knowledge base" />
-          <StatCard
-            index="02"
-            icon={Layers}
-            value={fmt(data.total_embeddings)}
-            label="Indexed chunks"
-            context={chunksPerCase !== null ? `≈ ${fmt(chunksPerCase)} per judgment` : 'Searchable passages'}
-          />
-          <StatCard index="03" icon={Users} value={fmt(data.total_users)} label="Total users" context="Registered accounts" />
-          <StatCard
-            index="04"
-            icon={Search}
-            value={fmt(data.total_searches)}
-            label="Case searches"
-            context={data.total_searches === 0 ? 'No research activity yet' : 'Queries run from Case Search'}
-          />
-        </div>
-      </section>
+      <ChartCard
+        title="Provision Overlap"
+        subtitle="Judgments linked by the constitutional articles and statutory provisions they cite. Shared provisions are gold."
+        status={status}
+        onRetry={retry}
+        empty={!graph || caseNodes === 0}
+        emptyMessage="No articles or provisions have been extracted yet. Upload more judgments to see how they connect."
+        skeletonHeight="h-72"
+        action={
+          graph && graph.shared.length > 0 ? (
+            <span className="hidden sm:inline-flex shrink-0 items-center rounded-full border border-legal-gold/50 bg-accent px-2.5 py-1 text-xs font-medium text-foreground">
+              {plural(graph.shared.length, 'shared provision')}
+            </span>
+          ) : undefined
+        }
+      >
+        {graph && <ProvisionGraph graph={graph} />}
+      </ChartCard>
 
-      {/* ── Corpus overview ──────────────────────────────────────────────── */}
-      <section aria-labelledby="corpus-heading">
-        <SectionHeading
-          id="corpus-heading"
-          title="Corpus Overview"
-          subtitle="When the judgments in your knowledge base were delivered."
-        />
-        <Panel>
-          <CaseVolume trends={data.case_trends} undated={data.cases_without_date} />
-        </Panel>
-      </section>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ChartCard
+          title="Timeline"
+          subtitle={timeline.mode === 'decade' ? 'Judgments delivered per decade.' : 'Judgments delivered per year.'}
+          status={status}
+          onRetry={retry}
+          empty={timeline.buckets.length === 0}
+          emptyMessage="No judgment dates have been recorded yet. Upload more judgments to see trends."
+          summary={timeline.buckets
+            .filter((b) => b.count > 0)
+            .map((b) => `${b.title}: ${plural(b.count, 'judgment')}`)
+            .join('; ')}
+          className={wideTimeline ? 'lg:col-span-2' : undefined}
+          action={
+            data && data.cases_without_date > 0 ? (
+              <span className="text-xs text-muted-foreground shrink-0">{fmt(data.cases_without_date)} undated</span>
+            ) : undefined
+          }
+        >
+          <TimelineChart timeline={timeline} compact={!wideTimeline} />
+          {timeline.buckets.length > 0 && timeline.buckets.length < 4 && (
+            <p className="text-xs text-muted-foreground mt-2">
+              {plural(timeline.buckets.filter((b) => b.count > 0).length, yearWord)} with judgments so far. Upload more
+              judgments to see trends over time.
+            </p>
+          )}
+        </ChartCard>
 
-      {/* ── Courts + outcomes ────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section aria-labelledby="courts-heading">
-          <SectionHeading id="courts-heading" title="Court Distribution" subtitle="Where the indexed judgments come from." />
-          <Panel>
-            {data.top_courts.length > 0 ? (
-              <DistributionList
-                items={data.top_courts.map((c) => ({
-                  label: c.court,
-                  value: c.count,
-                  detail: `${c.percentage.toFixed(1)}%`,
-                  tooltip: `${c.court}: ${plural(c.count, 'judgment')} (${c.percentage.toFixed(1)}% of all judgments)`,
-                }))}
-              />
-            ) : (
-              <EmptyNote>No court information has been recorded yet.</EmptyNote>
-            )}
-            {data.cases_without_court > 0 && (
-              <Footnote>
-                {plural(data.cases_without_court, 'uploaded judgment')} {data.cases_without_court === 1 ? 'has' : 'have'} no
-                recorded court and {data.cases_without_court === 1 ? 'is' : 'are'} not shown.
-              </Footnote>
-            )}
-          </Panel>
-        </section>
+        <ChartCard
+          title="Outcomes"
+          subtitle="How each judgment was disposed of."
+          status={status}
+          onRetry={retry}
+          empty={outcomeSlices.length === 0}
+          emptyMessage="No judgments yet. Upload judgments to see their outcomes."
+          summary={outcomeSlices.map((s) => `${s.name}: ${plural(s.count, 'judgment')}, ${s.percentage.toFixed(0)}%`).join('; ')}
+        >
+          <DonutChart slices={outcomeSlices} centerLabel={total === 1 ? 'judgment' : 'judgments'} />
+        </ChartCard>
 
-        <section aria-labelledby="outcomes-heading">
-          <SectionHeading id="outcomes-heading" title="Decision Outcomes" subtitle="How the judgments were disposed of." />
-          <Panel>
-            {data.decision_types.length > 0 ? (
-              <>
-                <DistributionList
-                  items={data.decision_types.map((d) => ({
-                    label: d.decision_type,
-                    value: d.count,
-                    detail: `${d.percentage.toFixed(1)}%`,
-                    tooltip: `${d.decision_type}: ${plural(d.count, 'judgment')} (${d.percentage.toFixed(1)}% of all judgments)`,
-                  }))}
-                />
-                <Footnote>
-                  Outcome recorded for {fmt(decisionsRecorded)} of {plural(totalCases, 'judgment')}; percentages are of all
-                  judgments.
-                </Footnote>
-              </>
-            ) : (
-              <EmptyNote>No decision outcomes have been recorded yet.</EmptyNote>
-            )}
-          </Panel>
-        </section>
+        <ChartCard
+          title="Courts"
+          subtitle="Where the indexed judgments come from."
+          status={status}
+          onRetry={retry}
+          empty={courtSlices.length === 0}
+          emptyMessage="No court information yet. Upload more judgments to see the court mix."
+          summary={courtSlices.map((s) => `${s.name}: ${plural(s.count, 'judgment')}, ${s.percentage.toFixed(0)}%`).join('; ')}
+        >
+          <DonutChart slices={courtSlices} centerLabel={total === 1 ? 'judgment' : 'judgments'} />
+        </ChartCard>
+
+        <ChartCard
+          title="Most-referenced Statutes"
+          subtitle="Share of judgments applying each Act or Code."
+          status={status}
+          onRetry={retry}
+          empty={(data?.top_acts.length ?? 0) === 0}
+          emptyMessage="No statutes have been extracted yet. Upload more judgments to see which laws they apply."
+          summary={data?.top_acts.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
+        >
+          {data && <HBarChart items={data.top_acts.slice(0, 8)} total={total} />}
+        </ChartCard>
+
+        <ChartCard
+          title="Constitutional Articles"
+          subtitle="Share of judgments citing each Article. Click a bar to search."
+          status={status}
+          onRetry={retry}
+          empty={(data?.top_articles.length ?? 0) === 0}
+          emptyMessage="No constitutional articles have been extracted yet."
+          summary={data?.top_articles.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
+          className={!wideTimeline && !showConcepts ? 'lg:col-span-2' : undefined}
+        >
+          {data && <HBarChart items={data.top_articles.slice(0, 8)} total={total} onSelect={search} />}
+        </ChartCard>
+
+        {showConcepts && (
+          <ChartCard
+            title="Top Legal Concepts"
+            subtitle="Articles and provisions cited most often. Click one to search for it."
+            status={status}
+            onRetry={retry}
+            className={wideTimeline ? 'lg:col-span-2' : undefined}
+            skeletonHeight="h-20"
+          >
+            <ConceptChips concepts={concepts.slice(0, 16)} total={total} onSelect={search} />
+          </ChartCard>
+        )}
       </div>
-
-      {/* ── Legal landscape ──────────────────────────────────────────────── */}
-      <section aria-labelledby="landscape-heading">
-        <SectionHeading
-          id="landscape-heading"
-          title="Legal Landscape"
-          subtitle="Legislation and legal concepts appearing across the indexed judgments."
-        />
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          <Panel className="lg:col-span-3">
-            <PanelTitle>Most referenced legislation</PanelTitle>
-            {data.top_acts.length > 0 ? (
-              <DistributionList
-                items={data.top_acts.slice(0, 8).map((a) => ({
-                  label: a.name,
-                  value: a.count,
-                  detail: plural(a.count, 'judgment'),
-                  tooltip: `${a.name}: referenced in ${plural(a.count, 'judgment')}`,
-                }))}
-              />
-            ) : (
-              <EmptyNote>No legislation references have been extracted yet.</EmptyNote>
-            )}
-          </Panel>
-          <Panel className="lg:col-span-2">
-            <PanelTitle>Top legal concepts</PanelTitle>
-            <KeywordCloud keywords={data.top_keywords.slice(0, 15)} />
-          </Panel>
-        </div>
-      </section>
-
-      {/* ── Insights ─────────────────────────────────────────────────────── */}
-      <CorpusInsights data={data} />
     </>
   )
 }
 
-// ─── Building blocks ─────────────────────────────────────────────────────────
-
-function SectionHeading({ id, title, subtitle }: { id: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mb-3">
-      <h2 id={id} className="text-sm font-semibold text-foreground">
-        {title}
-      </h2>
-      {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
-    </div>
-  )
-}
-
-function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm', className)}>{children}</div>
-}
-
-function PanelTitle({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-4">{children}</p>
-}
-
-function EmptyNote({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-muted-foreground py-6 text-center">{children}</p>
-}
-
-function Footnote({ children }: { children: React.ReactNode }) {
-  return <p className="text-[11px] text-muted-foreground mt-4 pt-3 border-t border-border">{children}</p>
-}
-
-function StatCard({
-  index,
-  icon: Icon,
-  value,
-  label,
-  context,
+function ConceptChips({
+  concepts,
+  total,
+  onSelect,
 }: {
-  index: string
-  icon: React.ElementType
-  value: string
-  label: string
-  context: string
+  concepts: AnalyticsInsights['top_concepts']
+  total: number
+  onSelect: (q: string) => void
 }) {
+  const max = Math.max(...concepts.map((c) => c.count), 1)
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
-        <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-          <Icon className="w-4 h-4 text-primary" />
-        </div>
-        <span className="text-[11px] font-medium text-muted-foreground/70 tabular-nums">{index}</span>
-      </div>
-      <p className="font-serif text-2xl sm:text-3xl font-bold text-foreground tabular-nums leading-none">{value}</p>
-      <p className="text-sm font-medium text-foreground mt-1.5">{label}</p>
-      <p className="text-xs text-muted-foreground mt-0.5">{context}</p>
-    </div>
-  )
-}
-
-type DistributionItem = { label: string; value: number; detail: string; tooltip: string }
-
-/** Readable horizontal bars: full labels (wrapping, never rotated), the
- *  largest value in gold, the rest in navy. */
-function DistributionList({ items }: { items: DistributionItem[] }) {
-  const max = Math.max(...items.map((i) => i.value), 1)
-  return (
-    <ul className="space-y-3.5">
-      {items.map((item, i) => (
-        <li key={item.label} title={item.tooltip}>
-          <div className="flex items-baseline justify-between gap-3 mb-1.5">
-            <span className="text-sm text-foreground leading-snug line-clamp-2 break-words">{item.label}</span>
-            <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-              <span className="font-semibold text-foreground">{fmt(item.value)}</span> · {item.detail}
-            </span>
-          </div>
-          <div className="h-2 rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full rounded-full transition-[width] duration-500"
-              style={{ width: `${Math.max((item.value / max) * 100, 3)}%`, backgroundColor: i === 0 ? GOLD : NAVY, opacity: i === 0 ? 1 : 0.8 }}
-            />
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function CaseVolume({ trends, undated }: { trends: AnalyticsDashboard['case_trends']; undated: number }) {
-  const dated = trends.reduce((sum, t) => sum + t.count, 0)
-  if (trends.length === 0) {
-    return <EmptyNote>No judgment dates have been recorded yet.</EmptyNote>
-  }
-
-  const first = trends[0].year
-  const last = trends[trends.length - 1].year
-  const peak = trends.reduce((a, b) => (b.count > a.count ? b : a))
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6">
-      {trends.length < 3 ? (
-        // Too few years for a meaningful trend — list them instead of a near-empty chart.
-        <div className="flex flex-col justify-center">
-          <ul className="space-y-2">
-            {trends.map((t) => (
-              <li key={t.year} className="flex items-center gap-3 text-sm">
-                <span className="font-serif font-semibold text-foreground tabular-nums w-12">{t.year}</span>
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: GOLD }} />
-                <span className="text-muted-foreground">{plural(t.count, 'judgment')}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground mt-4">
-            Your current corpus contains judgments from {plural(trends.length, 'year')}. Add more judgments to see corpus
-            growth over time.
-          </p>
-        </div>
-      ) : (
-        <div className="h-56 sm:h-64 -ml-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={trends} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
-              <XAxis dataKey="year" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} />
-              <Tooltip
-                cursor={{ fill: 'hsl(var(--accent))' }}
-                content={({ active, payload }) =>
-                  active && payload?.length ? (
-                    <div className="rounded-lg border border-border bg-card px-3 py-2 shadow-md text-xs">
-                      <p className="font-semibold text-foreground">{payload[0].payload.year}</p>
-                      <p className="text-muted-foreground">{plural(payload[0].payload.count, 'judgment')}</p>
-                    </div>
-                  ) : null
-                }
-              />
-              <Bar dataKey="count" fill={NAVY} radius={[4, 4, 0, 0]} maxBarSize={48} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-
-      <dl className="grid grid-cols-3 lg:grid-cols-1 gap-4 lg:border-l lg:border-border lg:pl-6 content-center">
-        <MiniStat label="Years covered" value={first === last ? `${first}` : `${first}–${last}`} />
-        <MiniStat label="Busiest year" value={`${peak.year}`} hint={plural(peak.count, 'judgment')} />
-        <MiniStat label="Dated judgments" value={fmt(dated)} hint={undated > 0 ? `${fmt(undated)} undated` : undefined} />
-      </dl>
-    </div>
-  )
-}
-
-function MiniStat({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div>
-      <dt className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</dt>
-      <dd className="font-serif text-lg font-semibold text-foreground tabular-nums">{value}</dd>
-      {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
-    </div>
-  )
-}
-
-function KeywordCloud({ keywords }: { keywords: AnalyticsDashboard['top_keywords'] }) {
-  if (keywords.length === 0) return <EmptyNote>No legal keywords available.</EmptyNote>
-  const max = Math.max(...keywords.map((k) => k.count), 1)
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {keywords.map((k) => {
-        const weight = k.count / max // 0–1: more frequent concepts read slightly larger
+    <ul className="flex flex-wrap gap-2" aria-label="Top legal concepts">
+      {concepts.map((c) => {
+        const top = c.count === max && max > 1
         return (
-          <li
-            key={k.name}
-            title={`${k.name}: ${plural(k.count, 'judgment')}`}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-foreground',
-              weight >= 0.99 ? 'border-legal-gold/60 bg-accent text-[13px] font-medium' : 'border-border bg-card text-xs',
-            )}
-          >
-            {k.name}
-            <span className="text-[10px] text-muted-foreground tabular-nums">{k.count}</span>
+          <li key={c.name}>
+            <button
+              type="button"
+              onClick={() => onSelect(c.name)}
+              title={`${c.name}: cited in ${c.count} of ${plural(total, 'judgment')}. Click to search.`}
+              aria-label={`Search for ${c.name}, cited in ${c.count} of ${plural(total, 'judgment')}`}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-foreground transition-colors',
+                'hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                top ? 'border-legal-gold/60 bg-accent text-[13px] font-medium' : 'border-border bg-card text-xs',
+              )}
+            >
+              {c.name}
+              <span className="text-[11px] text-muted-foreground tabular-nums">{c.count}</span>
+            </button>
           </li>
         )
       })}
@@ -352,60 +295,135 @@ function KeywordCloud({ keywords }: { keywords: AnalyticsDashboard['top_keywords
   )
 }
 
-function CorpusInsights({ data }: { data: AnalyticsDashboard }) {
-  const insights: { label: string; value: string; detail: string }[] = []
-  const topCourt = data.top_courts[0]
-  if (topCourt) insights.push({ label: 'Most represented court', value: topCourt.court, detail: plural(topCourt.count, 'judgment') })
-  const topAct = data.top_acts[0]
-  if (topAct) insights.push({ label: 'Most referenced legislation', value: topAct.name, detail: `Referenced in ${plural(topAct.count, 'judgment')}` })
-  // Only call a concept "most common" when it genuinely leads (not a tie at the top).
-  const [k1, k2] = data.top_keywords
-  if (k1 && (!k2 || k1.count > k2.count)) {
-    insights.push({ label: 'Most common legal concept', value: k1.name, detail: `Appears in ${plural(k1.count, 'judgment')}` })
-  }
-  if (data.case_trends.length > 0) {
-    const latest = data.case_trends[data.case_trends.length - 1]
-    insights.push({ label: 'Most recent judgment year', value: `${latest.year}`, detail: plural(latest.count, 'judgment') })
-  }
-  if (insights.length === 0) return null
+// ─── Research activity ───────────────────────────────────────────────────────
+
+function Research({ data, status, retry }: { data?: AnalyticsInsights; status: Status; retry: () => void }) {
+  const navigate = useNavigate()
+  const r = data?.research
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) // YYYY-MM-DD, IST like the backend
+  const points = useMemo(() => buildSearchSeries(r?.by_day ?? [], today), [r, today])
+  const topics = r?.my_top_queries ?? []
+  const maxTopic = Math.max(...topics.map((t) => t.count), 1)
 
   return (
-    <section aria-labelledby="insights-heading">
-      <SectionHeading id="insights-heading" title="Corpus Insights" subtitle="Derived directly from the figures above." />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {insights.map((i) => (
-          <div key={i.label} className="rounded-xl border border-border bg-card p-4 border-l-2 border-l-legal-gold">
-            <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{i.label}</p>
-            <p className="font-serif text-[15px] font-semibold text-foreground mt-1.5 leading-snug break-words">{i.value}</p>
-            <p className="text-xs text-muted-foreground mt-1">{i.detail}</p>
-          </div>
-        ))}
+    <section aria-labelledby="research-heading" className="space-y-3 pt-2">
+      <div>
+        <h2 id="research-heading" className="font-serif text-xl font-semibold text-foreground">
+          Research Activity
+        </h2>
+        <p className="text-xs text-muted-foreground mt-0.5">How Case Search is being used and how fast it answers.</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <ChartCard
+          title="Searches Over Time"
+          subtitle="All users, last 12 months."
+          status={status}
+          onRetry={retry}
+          empty={points.length === 0}
+          emptyMessage="No searches yet. Run a few searches from Case Search to see activity here."
+          className="lg:col-span-2"
+          summary={
+            r ? `${plural(r.total_searches, 'search', 'searches')} in total. ${points.filter((p) => p.count).map((p) => `${p.title}: ${p.count}`).join('; ')}` : undefined
+          }
+        >
+          <SearchActivityChart points={points} />
+        </ChartCard>
+
+        <ChartCard title="Response Time" subtitle="Case Search, end to end." status={status} onRetry={retry} skeletonHeight="h-40"
+          empty={!r || r.avg_latency_ms == null}
+          emptyMessage="Response times appear after the first search."
+        >
+          {r && (
+            <dl className="grid grid-cols-2 lg:grid-cols-1 gap-4">
+              <Metric icon={Timer} label="Average" value={formatLatency(r.avg_latency_ms)} />
+              <Metric icon={Gauge} label="95th percentile" value={formatLatency(r.p95_latency_ms)} hint="95% of searches answer faster" />
+              <Metric icon={Search} label="Total searches" value={fmt(r.total_searches)} />
+            </dl>
+          )}
+        </ChartCard>
+
+        <ChartCard
+          title="Your Frequent Searches"
+          subtitle="Your own most repeated queries. Click one to run it again."
+          status={status}
+          onRetry={retry}
+          empty={topics.length === 0}
+          emptyMessage="You haven’t searched yet. Your most frequent topics will appear here."
+          className="lg:col-span-3"
+          skeletonHeight="h-32"
+        >
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+            {topics.map((t) => (
+              <li key={t.name}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/search?q=${encodeURIComponent(t.name)}`)}
+                  className="group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                  aria-label={`Search again: ${t.name}, searched ${plural(t.count, 'time')}`}
+                >
+                  <span className="flex items-baseline justify-between gap-3 mb-1">
+                    <span className="text-sm text-foreground truncate group-hover:underline">{t.name}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums shrink-0">{plural(t.count, 'time')}</span>
+                  </span>
+                  <span className="block h-1.5 rounded-full bg-muted overflow-hidden" aria-hidden="true">
+                    <span
+                      className="block h-full rounded-full"
+                      style={{ width: `${(t.count / maxTopic) * 100}%`, backgroundColor: SERIES[0] }}
+                    />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </ChartCard>
       </div>
     </section>
   )
 }
 
-function AnalyticsSkeleton() {
+function Metric({ icon: Icon, label, value, hint }: { icon: React.ElementType; label: string; value: string; hint?: string }) {
   return (
-    <div className="space-y-10" aria-busy="true" aria-label="Loading analytics">
-      <div>
-        <Skeleton className="h-4 w-24 rounded mb-3" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-36 rounded-xl" />)}
-        </div>
+    <div className="flex items-start gap-3">
+      <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
       </div>
-      <div>
-        <Skeleton className="h-4 w-32 rounded mb-3" />
-        <Skeleton className="h-72 rounded-xl" />
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Skeleton className="h-52 rounded-xl" />
-        <Skeleton className="h-52 rounded-xl" />
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <Skeleton className="h-72 rounded-xl lg:col-span-3" />
-        <Skeleton className="h-72 rounded-xl lg:col-span-2" />
+      <div className="min-w-0">
+        <dt className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</dt>
+        <dd className="font-serif text-xl font-semibold text-foreground tabular-nums leading-tight">{value}</dd>
+        {hint && <dd className="text-[11px] text-muted-foreground">{hint}</dd>}
       </div>
     </div>
+  )
+}
+
+// ─── System (admins only; the backend sends `system` only to admins) ─────────
+
+function SystemSection({ system }: { system: NonNullable<AnalyticsInsights['system']> }) {
+  const rate = system.rewrite_timeout_rate
+  return (
+    <section aria-labelledby="system-heading" className="rounded-xl border border-dashed border-border bg-muted/30 p-4 sm:p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <ServerCog className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+        <h2 id="system-heading" className="text-sm font-semibold text-foreground">
+          System
+        </h2>
+        <span className="text-[11px] rounded-full bg-card border border-border px-2 py-0.5 text-muted-foreground">Admin only</span>
+      </div>
+      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Metric icon={BookOpen} label="Indexed chunks" value={fmt(system.indexed_chunks)} hint="Searchable passages in the vector index" />
+        <Metric icon={Users} label="Total users" value={fmt(system.total_users)} hint="Registered accounts" />
+        <Metric
+          icon={Timer}
+          label="Rewrite-timeout rate"
+          value={rate == null ? '—' : `${(rate * 100).toFixed(1)}%`}
+          hint={
+            system.rewrite_searches
+              ? `${fmt(system.rewrite_timeouts)} of ${plural(system.rewrite_searches, 'search', 'searches')} since the backend started`
+              : 'No searches since the backend started'
+          }
+        />
+      </dl>
+    </section>
   )
 }

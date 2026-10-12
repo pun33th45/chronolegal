@@ -8,14 +8,16 @@ import type { AnalyticsDashboard, CaseStats, LegalCaseSummary } from '@/types'
  * Cached lists of judgments live under ['knowledge-base', …] and ['cases', …]
  * (Dashboard "recent", Profile "mine"); counts under ['knowledge-base-count', …];
  * corpus totals under ['analytics', 'dashboard'] and the dashboard's
- * ['cases', 'stats'] (covered by the ['cases'] prefix for snapshots/staleness).
+ * ['cases', 'stats'] (covered by the ['cases'] prefix for snapshots/staleness);
+ * the Analytics page's charts under ['analytics', 'insights'] (marked stale).
  */
 
 const LIST_KEYS: QueryKey[] = [['knowledge-base'], ['cases']]
 const COUNT_KEY: QueryKey = ['knowledge-base-count']
 const STATS_KEY: QueryKey = ['analytics', 'dashboard']
 const CASE_STATS_KEY: QueryKey = ['cases', 'stats']
-const AFFECTED: QueryKey[] = [...LIST_KEYS, COUNT_KEY, STATS_KEY]
+export const INSIGHTS_KEY: QueryKey = ['analytics', 'insights']
+const AFFECTED: QueryKey[] = [...LIST_KEYS, COUNT_KEY, STATS_KEY, INSIGHTS_KEY]
 
 export type CacheSnapshot = [QueryKey, unknown][]
 

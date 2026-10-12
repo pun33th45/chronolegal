@@ -309,7 +309,8 @@ export interface SummaryResponse {
 export interface AnalyticsDashboard {
   total_cases: number
   total_embeddings: number
-  total_users: number
+  /** Admins only (null for everyone else). */
+  total_users: number | null
   total_searches: number
   top_acts: { name: string; count: number }[]
   top_courts: { court: string; count: number; percentage: number }[]
@@ -323,6 +324,57 @@ export interface AnalyticsDashboard {
   avg_text_length: number
   avg_search_latency_ms: number
   storage_used_mb: number
+}
+
+export type OutcomeCategory = 'Allowed' | 'Partly allowed' | 'Dismissed' | 'Disposed with directions' | 'Other'
+
+export interface ProvisionGraphNode {
+  id: string
+  type: 'case' | 'article' | 'section'
+  label: string
+  case_id?: string | null
+  /** Judgments citing this provision. */
+  count?: number | null
+  shared: boolean
+}
+
+/** GET /analytics/insights — everything the Analytics page shows, in one request. */
+export interface AnalyticsInsights {
+  total_cases: number
+  courts_count: number
+  year_from: number | null
+  year_to: number | null
+  statutes_referenced: number
+  cases_without_court: number
+  cases_without_date: number
+  case_trends: { year: number; count: number }[]
+  top_courts: { court: string; count: number; percentage: number }[]
+  outcomes: { category: OutcomeCategory; count: number; percentage: number }[]
+  top_acts: { name: string; count: number }[]
+  top_articles: { name: string; count: number }[]
+  top_provisions: { name: string; count: number }[]
+  top_concepts: { name: string; count: number }[]
+  provision_graph: {
+    nodes: ProvisionGraphNode[]
+    links: { source: string; target: string }[]
+    shared: { name: string; count: number }[]
+  }
+  research: {
+    total_searches: number
+    avg_latency_ms: number | null
+    p95_latency_ms: number | null
+    by_day: { day: string; count: number; avg_latency_ms: number | null }[]
+    /** The signed-in user's own most frequent searches. */
+    my_top_queries: { name: string; count: number }[]
+  }
+  /** Admins only — null for everyone else (enforced by the backend). */
+  system: {
+    indexed_chunks: number
+    total_users: number
+    rewrite_searches: number
+    rewrite_timeouts: number
+    rewrite_timeout_rate: number | null
+  } | null
 }
 
 export interface AdminStats {

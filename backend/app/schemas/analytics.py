@@ -43,7 +43,7 @@ class DecisionTypeStats(BaseModel):
 class AnalyticsDashboard(BaseModel):
     total_cases: int
     total_embeddings: int
-    total_users: int
+    total_users: int | None = None  # admins only
     total_searches: int
     top_acts: list[TopItem]
     top_courts: list[CourtDistribution]
@@ -72,3 +72,78 @@ class AdminStats(BaseModel):
     avg_latency_ms: float
     cache_hit_rate: float
     storage_used_mb: float
+
+
+# ─── GET /analytics/insights (the Analytics page, one request) ───────────────
+
+
+class OutcomeShare(BaseModel):
+    category: str  # Allowed | Partly allowed | Dismissed | Disposed with directions | Other
+    count: int
+    percentage: float  # of all judgments; the categories sum to 100
+
+
+class GraphNode(BaseModel):
+    id: str
+    type: str  # case | article | section
+    label: str
+    case_id: str | None = None
+    count: int | None = None  # judgments citing this provision
+    shared: bool = False
+
+
+class GraphLink(BaseModel):
+    source: str
+    target: str
+
+
+class ProvisionGraph(BaseModel):
+    nodes: list[GraphNode]
+    links: list[GraphLink]
+    shared: list[TopItem]  # provisions cited by 2+ judgments
+
+
+class SearchDay(BaseModel):
+    day: str  # YYYY-MM-DD (IST)
+    count: int
+    avg_latency_ms: float | None = None
+
+
+class ResearchActivity(BaseModel):
+    total_searches: int
+    avg_latency_ms: float | None = None
+    p95_latency_ms: float | None = None
+    by_day: list[SearchDay]
+    # The requesting user's own most frequent searches — other users' query
+    # text is never exposed.
+    my_top_queries: list[TopItem]
+
+
+class SystemStats(BaseModel):
+    """Admin only — None for everyone else."""
+
+    indexed_chunks: int
+    total_users: int
+    rewrite_searches: int  # searches since this backend process started
+    rewrite_timeouts: int
+    rewrite_timeout_rate: float | None = None  # 0-1, None before any search
+
+
+class AnalyticsInsights(BaseModel):
+    total_cases: int
+    courts_count: int
+    year_from: int | None = None
+    year_to: int | None = None
+    statutes_referenced: int
+    cases_without_court: int
+    cases_without_date: int
+    case_trends: list[CaseTrend]
+    top_courts: list[CourtDistribution]
+    outcomes: list[OutcomeShare]
+    top_acts: list[TopItem]
+    top_articles: list[TopItem]
+    top_provisions: list[TopItem]
+    top_concepts: list[TopItem]
+    provision_graph: ProvisionGraph
+    research: ResearchActivity
+    system: SystemStats | None = None
