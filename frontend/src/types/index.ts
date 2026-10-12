@@ -41,6 +41,8 @@ export interface Citation {
   year?: string | null
   acts: string[] | null
   decision_type?: string | null
+  /** Compare only: what the passage was selected to show (facts, decision, your question, …). */
+  selected_for?: string | null
 }
 
 export interface RelatedCase {
@@ -162,6 +164,13 @@ export interface LegalCase {
   headnotes: string | null
   decision_type: string | null
   outcome: string | null
+  /** Articles of the Constitution of India the judgment relies on. */
+  constitutional_provisions?: string[] | null
+  /** One-line statement of the main legal question (from the judgment text). */
+  core_issue?: string | null
+  /** Numbered directions / requirements / guidelines laid down, if any. */
+  directions?: string[] | null
+  directions_kind?: string | null
   text_length: number | null
   cited_cases: string[] | null
   citation_count: number

@@ -25,9 +25,10 @@ export function formatCount(n: number | null | undefined): string {
  * spaces. This only reformats the existing text; it never invents a title.
  */
 export function displayCaseName(name: string | null | undefined): string {
-  const n = (name ?? '').trim()
+  const n = (name ?? '').trim().replace(/\s+/g, ' ')
   if (!n) return 'Untitled judgment'
-  if (/\s/.test(n) || !/[_-]/.test(n)) return n
+  // "Arnesh Kumar vs  State of Bihar" -> "Arnesh Kumar v. State of Bihar"
+  if (/\s/.test(n) || !/[_-]/.test(n)) return n.replace(/\s(?:vs\.?|versus|v\/s\.?)\s/gi, ' v. ')
   return n
     .replace(/\.(pdf|docx?|txt)$/i, '')
     .split(/[_-]+/)
