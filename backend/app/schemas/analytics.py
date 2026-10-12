@@ -130,20 +130,32 @@ class SystemStats(BaseModel):
 
 
 class AnalyticsInsights(BaseModel):
-    total_cases: int
-    courts_count: int
+    """Every field belongs to one page section (see INSIGHT_SECTIONS). A
+    section whose data could not be computed is left None and its key is
+    listed in `errors`, so the rest of the page still renders."""
+
+    total_cases: int | None = None
+    courts_count: int | None = None
     year_from: int | None = None
     year_to: int | None = None
-    statutes_referenced: int
-    cases_without_court: int
-    cases_without_date: int
-    case_trends: list[CaseTrend]
-    top_courts: list[CourtDistribution]
-    outcomes: list[OutcomeShare]
-    top_acts: list[TopItem]
-    top_articles: list[TopItem]
-    top_provisions: list[TopItem]
-    top_concepts: list[TopItem]
-    provision_graph: ProvisionGraph
-    research: ResearchActivity
+    statutes_referenced: int | None = None
+    cases_without_court: int | None = None
+    cases_without_date: int | None = None
+    case_trends: list[CaseTrend] | None = None
+    top_courts: list[CourtDistribution] | None = None
+    outcomes: list[OutcomeShare] | None = None
+    top_acts: list[TopItem] | None = None
+    top_articles: list[TopItem] | None = None
+    top_provisions: list[TopItem] | None = None
+    top_concepts: list[TopItem] | None = None
+    provision_graph: ProvisionGraph | None = None
+    research: ResearchActivity | None = None
     system: SystemStats | None = None
+    errors: list[str] = []
+
+
+# Section keys used in AnalyticsInsights.errors (the frontend shows Try Again
+# on exactly these cards).
+INSIGHT_SECTIONS = (
+    "summary", "timeline", "courts", "statutes", "outcomes", "concepts", "provision_graph", "research", "system",
+)

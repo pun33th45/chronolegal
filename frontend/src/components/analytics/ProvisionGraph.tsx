@@ -33,7 +33,7 @@ function wrap(text: string, chars: number, lines: number): string[] {
  * cited by 2+ judgments are gold and listed first. Click a judgment to open
  * it, a provision to search for it; hover/focus highlights connections.
  */
-export function ProvisionGraph({ graph }: { graph: AnalyticsInsights['provision_graph'] }) {
+export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights['provision_graph']> }) {
   const navigate = useNavigate()
   const wrapRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(640)

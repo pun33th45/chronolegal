@@ -142,3 +142,45 @@ describe('AnalyticsPage', () => {
     expect(await screen.findByText('1996–2014')).toBeTruthy()
   })
 })
+
+describe('AnalyticsPage partial failures', () => {
+  it('shows Try Again only on the section that failed', async () => {
+    insights.mockResolvedValue({ ...TWO_JUDGMENTS, provision_graph: null, errors: ['provision_graph'] })
+    await renderPage()
+    const overlap = (await screen.findByRole('heading', { name: 'Provision Overlap' })).closest('section')!
+    expect(within(overlap).getByText('Couldn’t load this chart.')).toBeTruthy()
+    expect(screen.getAllByText('Couldn’t load this chart.')).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /Try Again/ })).toHaveLength(1)
+    // Everything else still renders from the same response.
+    const kpis = screen.getByRole('region', { name: 'Key figures' })
+    expect(within(kpis).getAllByText('2').length).toBeGreaterThan(0) // judgments (and statutes) shown as numbers
+    expect(within(kpis).getByText('1996–2014')).toBeTruthy()
+    expect(screen.getByText(/Code of Criminal Procedure, 1973: 2 of 2/)).toBeTruthy()
+    expect(screen.getByText('Disposed with directions')).toBeTruthy()
+  }, 20_000)
+
+  it('keeps the charts when only the key figures failed', async () => {
+    insights.mockResolvedValue({
+      ...TWO_JUDGMENTS, total_cases: null, courts_count: null, year_from: null, year_to: null,
+      statutes_referenced: null, cases_without_court: null, cases_without_date: null, errors: ['summary'],
+    })
+    await renderPage()
+    expect(await screen.findByText('Couldn’t load the key figures.')).toBeTruthy()
+    expect(screen.queryByText('Couldn’t load this chart.')).toBeNull()
+    expect(screen.getByText(/Code of Criminal Procedure, 1973: 2 of 2/)).toBeTruthy()
+  }, 20_000)
+
+  it('shows a retry for the admin System block without hiding the rest', async () => {
+    insights.mockResolvedValue({ ...TWO_JUDGMENTS, system: null, errors: ['system'] })
+    await renderPage()
+    expect(await screen.findByText('Couldn’t load the System figures.')).toBeTruthy()
+    expect(screen.queryByText('Couldn’t load this chart.')).toBeNull()
+  }, 20_000)
+
+  it('accepts a response from a backend without the errors field', async () => {
+    insights.mockResolvedValue(TWO_JUDGMENTS)
+    await renderPage()
+    expect(await screen.findByRole('heading', { name: 'Provision Overlap' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Try Again/ })).toBeNull()
+  }, 20_000)
+})

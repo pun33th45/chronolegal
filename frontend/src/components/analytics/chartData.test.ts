@@ -61,7 +61,7 @@ it('formats latency', () => {
   expect(formatLatency(2345)).toBe('2.3 s')
 })
 
-const GRAPH: AnalyticsInsights['provision_graph'] = {
+const GRAPH: NonNullable<AnalyticsInsights['provision_graph']> = {
   nodes: [
     { id: 'case:a', type: 'case', label: 'Arnesh Kumar v. State of Bihar', case_id: 'a', shared: false },
     { id: 'case:b', type: 'case', label: 'D.K. Basu v. State of West Bengal', case_id: 'b', shared: false },

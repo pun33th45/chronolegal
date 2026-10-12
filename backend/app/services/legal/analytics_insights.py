@@ -6,8 +6,10 @@ unit-tested directly.
                        whether the court issued directions/guidelines.
 * provision_label    — "Section 41 CrPC (incl. 41(1)(b))" -> "Section 41 CrPC",
                        so one provision is counted once however it was cited.
-* corpus_insights    — outcome shares, top articles / provisions, and the
-                       judgment <-> provision overlap graph.
+* outcome_shares, top_provisions, provision_graph
+                     — one Analytics section each, so the service can compute
+                       (and fail) them independently.
+* corpus_insights    — all three together.
 """
 
 import re
@@ -77,20 +79,21 @@ def _article_sort_key(label: str) -> tuple[int, str]:
     return (int(m.group(0)) if m else 10**6, label)
 
 
-def corpus_insights(cases: list[dict], *, top_n: int = 10, max_graph_cases: int = 24) -> dict:
-    """`cases`: [{id, name, decision_type, outcome, has_directions,
-    sections: [..], articles: [..]}]. Counts are numbers of judgments."""
+def outcome_shares(cases: list[dict]) -> list[dict]:
+    """Share of judgments in each outcome category; the shares sum to 100."""
     total = len(cases)
-
-    outcome_counts = Counter(
+    counts = Counter(
         classify_outcome(c.get("decision_type"), c.get("outcome"), bool(c.get("has_directions"))) for c in cases
     )
-    outcomes = [
-        {"category": cat, "count": outcome_counts[cat], "percentage": round(outcome_counts[cat] / total * 100, 1)}
+    return [
+        {"category": cat, "count": counts[cat], "percentage": round(counts[cat] / total * 100, 1)}
         for cat in OUTCOME_CATEGORIES
-        if outcome_counts[cat]
+        if counts[cat]
     ]
 
+
+def _provision_counts(cases: list[dict]):
+    """Per-judgment cleaned labels plus judgment counts per article / section."""
     per_case: list[tuple[dict, list[str], list[str]]] = []
     article_counts: Counter = Counter()
     section_counts: Counter = Counter()
@@ -99,18 +102,30 @@ def corpus_insights(cases: list[dict], *, top_n: int = 10, max_graph_cases: int 
         article_counts.update(arts)
         section_counts.update(secs)
         per_case.append((c, arts, secs))
+    return per_case, article_counts, section_counts
 
-    def ranked(counter: Counter) -> list[dict]:
-        items = sorted(counter.items(), key=lambda kv: (-kv[1], _article_sort_key(kv[0])))
-        return [{"name": n, "count": k} for n, k in items[:top_n]]
 
-    top_articles = ranked(article_counts)
-    top_provisions = ranked(section_counts)
-    concepts = ranked(article_counts + section_counts)
+def _ranked(counter: Counter, top_n: int) -> list[dict]:
+    items = sorted(counter.items(), key=lambda kv: (-kv[1], _article_sort_key(kv[0])))
+    return [{"name": n, "count": k} for n, k in items[:top_n]]
 
-    # Overlap graph: judgments that cite at least one provision, the most
-    # connected first. Provisions shared by 2+ judgments are always kept; for
-    # each judgment its top few own provisions are kept so it isn't bare.
+
+def top_provisions(cases: list[dict], *, top_n: int = 10) -> dict:
+    """Most-cited articles, statutory provisions, and both combined (concepts)."""
+    _, article_counts, section_counts = _provision_counts(cases)
+    return {
+        "top_articles": _ranked(article_counts, top_n),
+        "top_provisions": _ranked(section_counts, top_n),
+        "top_concepts": _ranked(article_counts + section_counts, top_n),
+    }
+
+
+def provision_graph(cases: list[dict], *, max_graph_cases: int = 24) -> dict:
+    """Judgment <-> provision overlap graph. Judgments that cite at least one
+    provision, the most connected first. Provisions shared by 2+ judgments are
+    always kept; for each judgment its top few own provisions are kept so it
+    isn't bare."""
+    per_case, article_counts, section_counts = _provision_counts(cases)
     kind_of = {**{s: "section" for s in section_counts}, **{a: "article" for a in article_counts}}
     usage = article_counts + section_counts
     linked = [(c, arts + secs) for c, arts, secs in per_case if arts or secs]
@@ -124,25 +139,27 @@ def corpus_insights(cases: list[dict], *, top_n: int = 10, max_graph_cases: int 
         own = [p for p in provs if usage[p] == 1][:per_judgment_own]
         keep.update(shared + own)
 
+    ordered = sorted(keep, key=lambda p: (-usage[p], _article_sort_key(p)))
     nodes = [
         {"id": f"case:{c['id']}", "type": "case", "label": c.get("name") or "Untitled judgment", "case_id": str(c["id"])}
         for c, _ in linked
     ]
     nodes += [
         {"id": f"prov:{p}", "type": kind_of.get(p, "section"), "label": p, "count": usage[p], "shared": usage[p] > 1}
-        for p in sorted(keep, key=lambda p: (-usage[p], _article_sort_key(p)))
+        for p in ordered
     ]
     links = [
         {"source": f"case:{c['id']}", "target": f"prov:{p}"} for c, provs in linked for p in provs if p in keep
     ]
-    shared = [
-        {"name": p, "count": usage[p]} for p in sorted(keep, key=lambda p: (-usage[p], _article_sort_key(p))) if usage[p] > 1
-    ]
+    shared = [{"name": p, "count": usage[p]} for p in ordered if usage[p] > 1]
+    return {"nodes": nodes, "links": links, "shared": shared}
 
+
+def corpus_insights(cases: list[dict], *, top_n: int = 10, max_graph_cases: int = 24) -> dict:
+    """`cases`: [{id, name, decision_type, outcome, has_directions,
+    sections: [..], articles: [..]}]. Counts are numbers of judgments."""
     return {
-        "outcomes": outcomes,
-        "top_articles": top_articles,
-        "top_provisions": top_provisions,
-        "top_concepts": concepts,
-        "provision_graph": {"nodes": nodes, "links": links, "shared": shared},
+        "outcomes": outcome_shares(cases),
+        **top_provisions(cases, top_n=top_n),
+        "provision_graph": provision_graph(cases, max_graph_cases=max_graph_cases),
     }

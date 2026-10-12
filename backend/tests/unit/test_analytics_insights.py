@@ -158,11 +158,18 @@ class FakeResult:
 
 
 class FakeDB:
-    def __init__(self, row):
-        self.row, self.statements = row, []
+    """`fail_on`: statements containing this text raise, like a broken query."""
+
+    def __init__(self, row, fail_on: str | None = None):
+        self.row, self.statements, self.fail_on, self.rollbacks = row, [], fail_on, 0
+
+    async def rollback(self):
+        self.rollbacks += 1
 
     async def execute(self, stmt, params=None):
         self.statements.append(str(stmt))
+        if self.fail_on and self.fail_on in str(stmt):
+            raise RuntimeError("simulated query failure")
         return FakeResult(self.row)
 
 
@@ -237,3 +244,83 @@ async def test_endpoint_uses_the_callers_admin_flag():
     admin = SimpleNamespace(id=uuid.uuid4(), is_admin=True)
     assert (await analytics_endpoint.get_analytics_insights(current_user=member, db=FakeDB(_row()))).system is None
     assert (await analytics_endpoint.get_analytics_insights(current_user=admin, db=FakeDB(_row()))).system is not None
+
+
+# ─── Non-admin access and partial failures ──────────────────────────────────
+
+ALL_CORPUS_FIELDS = (
+    "total_cases", "courts_count", "year_from", "year_to", "statutes_referenced", "case_trends", "top_courts",
+    "outcomes", "top_acts", "top_articles", "top_provisions", "top_concepts", "provision_graph",
+)
+
+
+@pytest.mark.asyncio
+async def test_non_admin_gets_every_section():
+    member = SimpleNamespace(id=uuid.uuid4(), is_admin=False)
+    out = await analytics_endpoint.get_analytics_insights(current_user=member, db=FakeDB(_row()))
+    assert out.errors == []
+    for field in ALL_CORPUS_FIELDS:
+        assert getattr(out, field) is not None, field
+    assert out.research is not None and out.research.total_searches == 5
+    assert out.system is None  # the only admin-only section
+    graph_cases = {n.label for n in out.provision_graph.nodes if n.type == "case"}
+    assert graph_cases == {ARNESH["name"], DK_BASU["name"]}
+    assert out.provision_graph.shared  # linked by shared provisions
+
+
+@pytest.mark.asyncio
+async def test_one_failing_section_does_not_break_the_response(monkeypatch):
+    def boom(cases, **kw):
+        raise ValueError("bad provision data")
+
+    monkeypatch.setattr(analytics_service, "provision_graph", boom)
+    db = FakeDB(_row())
+    out = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    assert out.errors == ["provision_graph"]
+    assert db.rollbacks == 0  # a section-building failure needs no rollback
+    assert out.provision_graph is None
+    assert out.total_cases == 2 and out.outcomes and out.top_acts and out.top_concepts and out.research
+    # A partial corpus is never cached: the next request recomputes it.
+    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    assert "case_refs" in db.statements[-1]
+
+
+@pytest.mark.asyncio
+async def test_one_bad_value_fails_only_its_section():
+    row = _row()
+    row["top_courts"] = [[None, 2]]  # a court name that can't be serialised
+    out = await AnalyticsService(FakeDB(row)).get_insights(uuid.uuid4(), is_admin=False)
+    assert out.errors == ["courts"]
+    assert out.top_courts is None and out.case_trends and out.top_acts and out.provision_graph
+
+
+@pytest.mark.asyncio
+async def test_failed_corpus_query_keeps_research_and_rolls_back():
+    db = FakeDB(_row(), fail_on="case_refs")
+    out = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    # combined failed -> activity alone (ok) -> corpus alone (failed); each
+    # failure is rolled back so the next statement can run.
+    assert len(db.statements) == 3 and db.rollbacks == 2
+    assert out.research is not None and out.research.total_searches == 5
+    assert set(out.errors) == set(AnalyticsService._CORPUS_SECTIONS)
+    assert out.total_cases is None and out.provision_graph is None
+
+
+@pytest.mark.asyncio
+async def test_failed_activity_query_keeps_corpus():
+    out = await AnalyticsService(FakeDB(_row(), fail_on="search_logs")).get_insights(uuid.uuid4(), is_admin=True)
+    assert out.research is None and out.system is None
+    assert set(out.errors) == {"research", "system"}
+    assert out.total_cases == 2 and out.provision_graph is not None
+
+
+@pytest.mark.asyncio
+async def test_admin_chunk_count_failure_only_fails_system(monkeypatch):
+    class Broken:
+        async def get_collection_count(self):
+            raise RuntimeError("chroma unavailable")
+
+    monkeypatch.setattr(analytics_service, "EmbeddingService", Broken)
+    out = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=True)
+    assert out.errors == ["system"] and out.system is None
+    assert out.research is not None and out.total_cases == 2
