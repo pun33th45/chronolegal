@@ -1,103 +1,109 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { MotionConfig, motion } from 'framer-motion'
 import { AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-// Shared presentation for the Login and Register pages: an editorial brand
-// panel beside the form on desktop, collapsing to a compact brand header on
-// tablet/mobile. Purely visual — all auth logic stays in the pages.
-
-export interface AuthStep {
-  label: string
-  detail: string
-}
-
-interface AuthLayoutProps {
-  eyebrow: string
-  headline: [string, string]
-  description: string
-  steps: AuthStep[]
-  children: ReactNode
-}
+// Shared shell for /login and /register: a layout route, so switching
+// between the two keeps the brand panel in place and only the form fades.
+// Purely visual — all auth logic stays in the pages.
 
 const LOGO_ALT = 'ChronoLegal — Legal Research Platform'
 
-// Primary auth action in deep navy, keeping gold to accents (eyebrows, focus
-// rings, numerals) on these pages.
-export const AUTH_PRIMARY_BUTTON =
-  'h-12 w-full rounded-md bg-legal-navy text-[15px] text-white hover:bg-legal-navy-light active:scale-[0.99] focus-visible:ring-offset-2 focus-visible:ring-[#C8A951]/70 disabled:opacity-80'
+// Both columns start their content at the same offset below their 4rem top
+// row, so the brand headline and the form heading line up; roughly centred on
+// tall screens, never closer than 1.5rem to the logo row on short ones.
+const CONTENT_OFFSET = 'max(1.5rem, calc((100vh - 44rem) / 2 - 4rem))'
 
-export function AuthLayout({ eyebrow, headline, description, steps, children }: AuthLayoutProps) {
+// Google is the primary sign-in; email/password is the quieter alternative.
+export const AUTH_SECONDARY_BUTTON =
+  'h-11 w-full rounded-md border border-legal-navy/70 bg-transparent text-[15px] font-medium text-legal-navy shadow-none hover:bg-legal-navy hover:text-white active:scale-[0.99] focus-visible:ring-offset-2 focus-visible:ring-[#C8A951]/70 disabled:opacity-70'
+
+// The "Create an account" / "Sign in" switch link under each form.
+export const AUTH_SWITCH_LINK =
+  'inline-block rounded-sm py-1.5 font-medium text-legal-navy underline decoration-[#C8A951] decoration-1 underline-offset-4 transition-colors hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60'
+
+const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.18, ease: 'easeOut' } } as const
+
+export function AuthLayout() {
+  const location = useLocation()
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-card lg:grid lg:grid-cols-[40%_minmax(0,1fr)] xl:grid-cols-[44%_minmax(0,1fr)]">
-        {/* Editorial panel (desktop). A warm "paper" surface rather than a
-            dark gradient, so the navy/gold logo sits on the light background
-            it was designed for. */}
-        <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col justify-between border-r border-[#E6DFD1] bg-[#F5F0E6] px-10 py-10 xl:px-16 xl:py-12">
-          <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-11 w-auto self-start object-contain" />
-
-          <div className="max-w-[440px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">{eyebrow}</p>
-            <h2 className="mt-4 font-serif text-[2rem] xl:text-[2.85rem] font-semibold leading-[1.12] text-legal-navy">
-              {headline[0]}
-              <br />
-              {headline[1]}
-            </h2>
-            <p className="mt-5 text-[15px] leading-relaxed text-[#4A5468]">{description}</p>
-
-            <ol className="mt-10 border-t border-[#E0D7C6]">
-              {steps.map((step, i) => (
-                <li key={step.label} className="flex items-baseline gap-5 border-b border-[#E0D7C6] py-3.5">
-                  <span className="w-6 shrink-0 font-serif text-sm tabular-nums text-[#8A6A1F]">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-legal-navy">
-                    {step.label}
-                  </span>
-                  <span className="ml-auto hidden xl:block text-[13px] text-[#6B7385]">{step.detail}</span>
-                </li>
-              ))}
-            </ol>
+      <motion.div {...fade} className="min-h-screen bg-card md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-cols-[44%_minmax(0,1fr)]">
+        <BrandPanel />
+        <main className="flex min-h-screen flex-col px-5 pb-12 sm:px-10">
+          {/* Logo above the form when the brand panel is hidden (< 768px). */}
+          <div className="flex h-16 items-center justify-center md:invisible">
+            <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-9 w-auto object-contain md:hidden" />
           </div>
-
-          <p className="font-serif text-[15px] text-[#4A5468]">Research with evidence. Not assumptions.</p>
-        </aside>
-
-        <main className="flex min-h-screen flex-col lg:min-h-0">
-          {/* Compact brand header (tablet/mobile) — logo, headline and one
-              sentence; the workflow detail is left to the desktop panel. */}
-          <header className="lg:hidden border-b border-[#E6DFD1] bg-[#F5F0E6] px-5 py-6 sm:px-10 sm:py-8">
-            <div className="mx-auto max-w-[420px]">
-              <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-8 w-auto object-contain" />
-              <p className="mt-5 font-serif text-xl sm:text-2xl font-semibold leading-snug text-legal-navy">
-                {headline[0]} {headline[1]}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5468]">{description}</p>
-            </div>
-          </header>
-
-          <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16">
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="w-full max-w-[420px]"
-            >
-              {children}
+          <div className="flex flex-1 justify-center" style={{ paddingTop: CONTENT_OFFSET }}>
+            <motion.div key={location.pathname} {...fade} className="w-full max-w-[400px]">
+              <Outlet />
             </motion.div>
           </div>
         </main>
-      </div>
+      </motion.div>
     </MotionConfig>
+  )
+}
+
+function BrandPanel() {
+  return (
+    <aside className="hidden md:flex md:sticky md:top-0 md:h-screen flex-col border-r border-[#E6DFD1] bg-[#F5F0E6] px-8 lg:px-12 xl:px-16">
+      <div className="flex h-16 shrink-0 items-center">
+        <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-10 w-auto object-contain" />
+      </div>
+      <div className="max-w-[460px]" style={{ paddingTop: CONTENT_OFFSET }}>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">Legal Research Platform</p>
+        <h2 className="mt-3 font-serif text-[1.75rem] lg:text-[2.25rem] xl:text-[2.6rem] font-semibold leading-[1.12] text-legal-navy">
+          Legal research,
+          <br />
+          grounded in the law.
+        </h2>
+        <p className="mt-4 text-[15px] leading-relaxed text-[#4A5468]">
+          Ask questions of the judgments you upload and get answers that cite the exact passages they come from.
+        </p>
+        <CitedAnswerPreview />
+        <p className="mt-6 font-serif text-[17px] italic text-legal-navy">Research with evidence. Not assumptions.</p>
+      </div>
+    </aside>
+  )
+}
+
+/** A small, static example of what an answer looks like: a question, a
+ *  short grounded answer and its citation. Content is from D.K. Basu v.
+ *  State of West Bengal (1996), requirements (1)–(3) for every arrest. */
+function CitedAnswerPreview() {
+  return (
+    <figure
+      aria-label="Example: a question and an answer citing D.K. Basu v. State of West Bengal, 1996"
+      className="mt-8 rounded-xl border border-[#E0D7C6] bg-white p-5 shadow-[0_1px_2px_rgba(15,27,61,0.04),0_8px_24px_-12px_rgba(15,27,61,0.12)]"
+    >
+      <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#8B93A3]">You asked</p>
+      <p className="mt-1.5 text-[15px] font-medium leading-snug text-legal-navy">
+        What must police do when they arrest someone?
+      </p>
+      <div className="my-4 h-px bg-[#EFE9DD]" />
+      <p className="text-[14px] leading-relaxed text-[#3B4456]">
+        Officers must carry clear identification, prepare an arrest memo attested by a witness, and let a friend or
+        relative know where the person is held.
+        <sup className="ml-0.5 rounded bg-[#C8A951]/20 px-1 text-[10px] font-semibold text-[#8A6A1F]">1</sup>
+      </p>
+      <figcaption className="mt-4 inline-flex max-w-full items-start gap-2 rounded-2xl border border-[#E0D7C6] bg-[#FBF8F1] py-1 pl-1 pr-3 text-[12px] leading-5 text-[#4A5468]">
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C8A951]/25 text-[10px] font-semibold text-[#8A6A1F]">1</span>
+        <span>
+          <span className="font-medium text-legal-navy">D.K. Basu v. State of West Bengal</span>, 1996
+        </span>
+      </figcaption>
+    </figure>
   )
 }
 
 export function AuthHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return (
-    <div className="mb-8">
+    <div className="mb-7">
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">{eyebrow}</p>
-      <h1 className="mt-3 font-serif text-[1.75rem] sm:text-[2rem] font-semibold leading-tight text-legal-navy">
+      <h1 className="mt-3 font-serif text-[1.75rem] lg:text-[2rem] font-semibold leading-tight text-legal-navy">
         {title}
       </h1>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{description}</p>
