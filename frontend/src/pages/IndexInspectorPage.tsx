@@ -133,8 +133,19 @@ function VectorView({ caseId, chunkIndex, info }: { caseId: string; chunkIndex: 
   )
 }
 
-function PassageDetail({ caseId, chunk, total, info, onClose }: {
-  caseId: string; chunk: CaseChunk | null; total: number; info: IndexInfo | undefined; onClose: () => void
+function Tile({ label, value, sub, mono }: { label: string; value: ReactNode; sub?: ReactNode; mono?: boolean }) {
+  return (
+    <div className="min-w-0 rounded-lg border border-border bg-card px-3.5 py-3">
+      <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className={`mt-1 min-w-0 text-sm font-medium text-foreground ${mono ? 'break-all font-mono text-xs' : 'break-words'}`}>{value}</dd>
+      {sub && <dd className="mt-0.5 break-all font-mono text-[11px] text-muted-foreground">{sub}</dd>}
+    </div>
+  )
+}
+
+function PassageDetail({ caseId, chunk, total, info, onClose, onNavigate }: {
+  caseId: string; chunk: CaseChunk | null; total: number; info: IndexInfo | undefined
+  onClose: () => void; onNavigate: (index: number) => void
 }) {
   const [showVector, setShowVector] = useState(false)
   useEffect(() => setShowVector(false), [chunk?.chunk_index])
@@ -144,73 +155,98 @@ function PassageDetail({ caseId, chunk, total, info, onClose }: {
     enabled: !!chunk,
     staleTime: 5 * 60_000,
   })
+  const index = chunk?.chunk_index ?? 0
+  const hasPrev = index > 0
+  const hasNext = index + 1 < total
+
+  // ← / → step through passages (ignored while typing in a field).
+  useEffect(() => {
+    if (!chunk) return
+    function onKey(e: KeyboardEvent) {
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
+      if (e.key === 'ArrowLeft' && hasPrev) onNavigate(index - 1)
+      if (e.key === 'ArrowRight' && hasNext) onNavigate(index + 1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [chunk, index, hasPrev, hasNext, onNavigate])
+
   if (!chunk) return null
   const chars = chunk.end_char != null && chunk.start_char != null && chunk.end_char > 0 ? chunk.end_char - chunk.start_char : chunk.content.length
+  const section = passage.data?.section_header || (passage.isLoading ? '…' : null)
+  const navButton = 'inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+
   return (
-    <Modal open onClose={onClose} title={`Passage ${pad(chunk.chunk_index + 1)}`}
-      description={`Chunk ${chunk.chunk_index + 1} of ${formatCount(total)}${chunk.page_number ? ` · Page ${chunk.page_number}` : ''}`} size="xl">
-      <div className="max-h-[70vh] space-y-6 overflow-y-auto pr-1">
-        <section>
-          <p className={`${LABEL} mb-2`}>Passage text</p>
-          <p className="whitespace-pre-line rounded-md border border-border bg-card px-4 py-3 text-sm leading-relaxed text-foreground">{chunk.content}</p>
-        </section>
-        <section className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <p className={`${LABEL} mb-2`}>Source & metadata</p>
-            <dl className="space-y-1.5 text-sm">
-              {[
-                ['Source page', chunk.page_number ?? 'Not recorded'],
-                ['Chunk index', `${chunk.chunk_index + 1} of ${formatCount(total)}`],
-                ['Characters', formatCount(chars)],
-                ['Section', passage.data?.section_header || (passage.isLoading ? '…' : 'None detected')],
-                ['Vector id', chunk.chroma_id ?? '—'],
-              ].map(([k, val]) => (
-                <div key={String(k)} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className={`min-w-0 break-all text-foreground ${k === 'Vector id' ? 'font-mono text-xs' : ''}`}>{val}</dd>
-                </div>
-              ))}
-            </dl>
+    <Modal
+      open
+      onClose={onClose}
+      size="2xl"
+      title={`Passage ${pad(index + 1)}`}
+      description={[chunk.page_number ? `Page ${chunk.page_number}` : null, `Chunk ${index + 1} of ${formatCount(total)}`, section && section !== '…' ? section : null].filter(Boolean).join(' · ')}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button type="button" className={navButton} disabled={!hasPrev} onClick={() => onNavigate(index - 1)} aria-label="Previous passage">
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /> Previous
+            </button>
+            <button type="button" className={navButton} disabled={!hasNext} onClick={() => onNavigate(index + 1)} aria-label="Next passage">
+              Next <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <span className="hidden text-[11px] text-muted-foreground sm:inline">or use ← →</span>
           </div>
-          <div>
-            <p className={`${LABEL} mb-2`}>Embedding</p>
-            <dl className="space-y-1.5 text-sm">
-              {[
-                ['Model', info?.embedding_model.name ?? '…'],
-                ['Dimensions', info?.embedding_dimensions ?? '…'],
-                ['Normalization', info?.normalization ?? '—'],
-                ['Distance', info?.distance_metric ? `${info.distance_metric} similarity` : '—'],
-              ].map(([k, val]) => (
-                <div key={String(k)} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="min-w-0 break-words text-foreground">{val}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <Link to={`/cases/${caseId}/source?passage=${index}`} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4">
+            View in source judgment <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      }
+    >
+      <div className="space-y-7">
+        <section aria-labelledby="passage-text-h">
+          <h3 id="passage-text-h" className={`${LABEL} mb-2`}>Passage text</h3>
+          <p className="whitespace-pre-line rounded-lg border border-border bg-card px-5 py-4 text-[15px] leading-7 text-foreground">{chunk.content}</p>
         </section>
-        <section>
+
+        <section aria-labelledby="passage-meta-h">
+          <h3 id="passage-meta-h" className={`${LABEL} mb-2`}>Source &amp; metadata</h3>
+          <dl className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+            <Tile label="Source page" value={chunk.page_number ?? 'Not recorded'} />
+            <Tile label="Position" value={`${formatCount(index + 1)} of ${formatCount(total)}`} />
+            <Tile label="Characters" value={formatCount(chars)} />
+            <Tile label="Section" value={section ?? 'None detected'} />
+          </dl>
+          <dl className="mt-2.5">
+            <Tile label="Vector id" value={chunk.chroma_id ?? '—'} mono />
+          </dl>
+        </section>
+
+        <section aria-labelledby="passage-emb-h">
+          <h3 id="passage-emb-h" className={`${LABEL} mb-2`}>Embedding</h3>
+          <dl className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+            <Tile label="Model" value={info ? shortModel(info) : '…'} sub={info?.embedding_model.name} />
+            <Tile label="Dimensions" value={info?.embedding_dimensions ? formatCount(info.embedding_dimensions) : '…'} />
+            <Tile label="Normalization" value={info?.normalization ?? '—'} />
+            <Tile label="Distance" value={info?.distance_metric ? `${info.distance_metric} similarity` : '—'} />
+          </dl>
+        </section>
+
+        <section aria-labelledby="passage-vec-h">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className={LABEL}>Embedding vector</p>
+            <h3 id="passage-vec-h" className={LABEL}>Embedding vector</h3>
             {!showVector && (
               <button type="button" onClick={() => setShowVector(true)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted">
-                <Binary className="h-3.5 w-3.5" /> View vector
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Binary className="h-3.5 w-3.5" aria-hidden="true" /> View vector
               </button>
             )}
           </div>
           {showVector ? (
-            <VectorView caseId={caseId} chunkIndex={chunk.chunk_index} info={info} />
+            <VectorView caseId={caseId} chunkIndex={index} info={info} />
           ) : (
             <p className="text-sm text-muted-foreground">The stored {info?.embedding_dimensions ?? ''}-dimensional vector for this passage is read from the index only when you open it.</p>
           )}
         </section>
-        <div className="flex justify-end">
-          <Link to={`/cases/${caseId}/source?passage=${chunk.chunk_index}`} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4">
-            View in source judgment <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
       </div>
     </Modal>
   )
@@ -474,7 +510,7 @@ export default function IndexInspectorPage() {
         )}
       </details>
 
-      <PassageDetail caseId={caseId} chunk={open} total={caseTotal} info={info.data} onClose={() => setOpen(null)} />
+      <PassageDetail caseId={caseId} chunk={open} total={caseTotal} info={info.data} onClose={() => setOpen(null)} onNavigate={openByIndex} />
     </div>
   )
 }
