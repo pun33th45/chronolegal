@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, AliasPath, BaseModel, Field
 
 from app.services.ai.judge_names import normalize_judges
 
@@ -114,6 +114,17 @@ class LegalCaseRead(BaseModel):
     headnotes: str | None = None
     decision_type: str | None = None
     outcome: str | None = None
+    # Read from extra_metadata (see app/services/ai/case_metadata.py).
+    constitutional_provisions: list[str] | None = Field(
+        default=None, validation_alias=AliasPath("extra_metadata", "constitutional_provisions")
+    )
+    core_issue: str | None = Field(default=None, validation_alias=AliasPath("extra_metadata", "core_issue"))
+    directions: list[str] | None = Field(
+        default=None, validation_alias=AliasPath("extra_metadata", "directions", "items")
+    )
+    directions_kind: str | None = Field(
+        default=None, validation_alias=AliasPath("extra_metadata", "directions", "kind")
+    )
     text_length: int | None = None
     cited_cases: list[str] | None = None
     citation_count: int = 0

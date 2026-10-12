@@ -14,7 +14,8 @@ from app.core.config import settings
 from app.schemas.case import UNKNOWN_COURT
 from app.services.ai.chunker import LegalChunker
 from app.services.ai.embedding_service import EmbeddingService
-from app.services.ai.judge_names import normalize_judges
+from app.services.ai.case_metadata import apply_case_metadata, extract_case_metadata, normalize_case_name, summarize_case
+from app.services.ai.llm_provider import generate_text
 from app.services.ai.judgment_date import extract_judgment_date
 from app.services.ai.ner_service import NERService
 from app.services.ai.upload_estimator import UploadRun, file_kind, upload_estimator
@@ -118,7 +119,7 @@ class DocumentProcessor:
                 )
 
             doc_id = f"upload_{user_id}_{task_id[:8]}"
-            case_name = self._detect_case_title(text) or filename.rsplit(".", 1)[0]
+            case_name = normalize_case_name(self._detect_case_title(text) or filename.rsplit(".", 1)[0])
 
             run.enter("chunking")
             _upload_status[task_id] = {**base, "status": "chunking"}
@@ -151,6 +152,10 @@ class DocumentProcessor:
             # signature block), falling back to the first date NER found.
             found_date = extract_judgment_date(text, entities.dates)
             judgment_date = found_date.value if found_date else None
+            # Bench, statutes, provisions, articles, directions and outcome are
+            # read from the FULL text (NER only sees the first 8,000 chars).
+            case_meta = extract_case_metadata(text, entities.judges)
+            core_issue, outcome = await summarize_case(text, case_meta, generate_text)
             raw_date = found_date.raw if found_date else (entities.dates[0] if entities.dates else None)
             # ISO YYYY-MM-DD when known: citations, the Search page and the
             # browser's Date parser all read it (raw forms like "26th August
@@ -218,14 +223,12 @@ class DocumentProcessor:
                     court=court,
                     source_file=filename,
                 )
-                case.judges = normalize_judges(entities.judges) or None
-                case.acts = entities.acts or None
-                case.sections = entities.sections or None
                 case.parties = entities.parties or None
                 case.judgment_date = judgment_date
                 case.date_raw = raw_date
                 if found_date:
                     case.extra_metadata = {"judgment_date_source": found_date.source}
+                apply_case_metadata(case, case_meta, core_issue, outcome)
                 case.is_embedded = True
                 case.chunk_count = len(chunks)
                 await case_svc.add_chunks(case.id, chunks, ids)
