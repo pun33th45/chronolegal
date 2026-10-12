@@ -32,7 +32,7 @@ export type Timeline = { mode: 'year' | 'decade'; buckets: TimelineBucket[] }
  *  - a long span with few distinct years shows only the years that have judgments;
  *  - otherwise years are grouped by decade (every decade in the range shown).
  */
-export function buildTimeline(trends: AnalyticsInsights['case_trends']): Timeline {
+export function buildTimeline(trends: NonNullable<AnalyticsInsights['case_trends']>): Timeline {
   if (trends.length === 0) return { mode: 'year', buckets: [] }
   const years = trends.map((t) => t.year)
   const first = Math.min(...years)
@@ -71,7 +71,7 @@ const dayLabel = (iso: string) =>
  * ~6 weeks of history, weekly beyond. At least 14 days are shown so a single
  * day of activity still reads as a line, not a lone dot.
  */
-export function buildSearchSeries(byDay: AnalyticsInsights['research']['by_day'], today: string): SearchPoint[] {
+export function buildSearchSeries(byDay: NonNullable<AnalyticsInsights['research']>['by_day'], today: string): SearchPoint[] {
   if (byDay.length === 0) return []
   const end = Date.parse(`${today}T00:00:00Z`)
   const firstData = Date.parse(`${byDay[0].day}T00:00:00Z`)
@@ -125,7 +125,7 @@ export type GraphLayout = {
  * the judgments citing them (fewer crossings). Coordinates are in a
  * 0..1 horizontal space × pixel rows; the component maps x to its width.
  */
-export function layoutGraph(graph: AnalyticsInsights['provision_graph'], rowHeight = 30, pad = 22): GraphLayout {
+export function layoutGraph(graph: NonNullable<AnalyticsInsights['provision_graph']>, rowHeight = 30, pad = 22): GraphLayout {
   const cases = graph.nodes.filter((n) => n.type === 'case')
   const provs = graph.nodes.filter((n) => n.type !== 'case')
   const caseIndex = new Map(cases.map((c, i) => [c.id, i]))
@@ -163,7 +163,7 @@ export function layoutGraph(graph: AnalyticsInsights['provision_graph'], rowHeig
 }
 
 /** Plain-language summary of the overlap graph for screen readers. */
-export function describeGraph(graph: AnalyticsInsights['provision_graph'], caseName: (n: ProvisionGraphNode) => string): string {
+export function describeGraph(graph: NonNullable<AnalyticsInsights['provision_graph']>, caseName: (n: ProvisionGraphNode) => string): string {
   const cases = graph.nodes.filter((n) => n.type === 'case')
   const provs = graph.nodes.filter((n) => n.type !== 'case')
   const parts = [`${plural(cases.length, 'judgment')} linked through ${plural(provs.length, 'provision')}.`]

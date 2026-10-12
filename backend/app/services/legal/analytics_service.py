@@ -1,3 +1,4 @@
+from loguru import logger
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,11 +13,13 @@ from app.schemas.analytics import (
     CaseTrend,
     CourtDistribution,
     DecisionTypeStats,
+    ResearchActivity,
+    SystemStats,
     TopItem,
 )
 from app.services.ai.embedding_service import EmbeddingService
 from app.services.legal import filter_cache
-from app.services.legal.analytics_insights import corpus_insights
+from app.services.legal.analytics_insights import outcome_shares, provision_graph, top_provisions
 
 # Corpus-derived part of /analytics/insights (everything computed from
 # legal_cases). Cleared with the filter cache on any committed upload/delete;
@@ -144,7 +147,7 @@ class AnalyticsService:
           (SELECT COUNT(*) FROM users) AS total_users
     """
     # Everything derived from legal_cases; cached between requests.
-    _CORPUS_SQL = """,
+    _CORPUS_SQL = """
           (SELECT COUNT(*) FROM legal_cases) AS total_cases,
           (SELECT COUNT(*) FROM legal_cases
              WHERE court IS NULL OR court = :unknown_court) AS cases_without_court,
@@ -170,91 +173,190 @@ class AnalyticsService:
     """
     _CORPUS_LISTS = ("top_acts", "top_courts", "case_trends", "case_refs")
 
+    _ACTIVITY_LISTS = ("searches_by_day", "my_top_queries")
+    _CORPUS_SECTIONS = ("summary", "timeline", "courts", "statutes", "outcomes", "concepts", "provision_graph")
+
     async def get_insights(self, user_id, is_admin: bool) -> AnalyticsInsights:
-        """The whole Analytics page in ONE SQL statement (~0.45 s per round
-        trip to Supabase). The corpus block is left out while it is cached."""
+        """The whole Analytics page, normally in ONE SQL statement (~0.45 s per
+        round trip to Supabase); the corpus block is left out while cached.
+
+        Sections fail independently: if the combined statement fails, the
+        activity and corpus blocks are retried separately, and every section
+        is built under its own guard. A failed section is logged, left None
+        and named in `errors`, so the rest of the page still loads."""
         import asyncio
-        import json
         import time
 
-        from app.services.ai.search_service import REWRITE_STATS
-
+        errors: list[str] = []
+        params = {"user_id": str(user_id), "unknown_court": UNKNOWN_COURT}
         corpus = _corpus_cache["value"] if time.monotonic() < _corpus_cache["expires_at"] else None
-        sql = "SELECT" + self._ACTIVITY_SQL + ("" if corpus else self._CORPUS_SQL)
 
-        async def run_sql():
-            params = {"user_id": str(user_id), "unknown_court": UNKNOWN_COURT}
-            return (await self.db.execute(text(sql), params)).mappings().one()
-
-        async def chunk_count() -> int:
+        async def chunk_count() -> int | None:
             # Indexed chunks are a System (admin) figure only.
-            return await EmbeddingService().get_collection_count() if is_admin else 0
+            if not is_admin:
+                return 0
+            try:
+                return await EmbeddingService().get_collection_count()
+            except Exception:
+                logger.exception("Analytics insights: indexed chunk count failed")
+                return None
 
-        row, indexed_chunks = await asyncio.gather(run_sql(), chunk_count())
-        d = dict(row)
-        for key in ("searches_by_day", "my_top_queries", *([] if corpus else self._CORPUS_LISTS)):
-            if isinstance(d[key], str):  # asyncpg returns json as text
-                d[key] = json.loads(d[key])
+        async def queries() -> tuple[dict | None, dict | None]:
+            lists = self._ACTIVITY_LISTS + (() if corpus else self._CORPUS_LISTS)
+            sql = "SELECT" + self._ACTIVITY_SQL + ("" if corpus else "," + self._CORPUS_SQL)
+            row = await self._select(sql, params, lists, "combined")
+            if row is not None:
+                return row, (None if corpus else row)
+            # The combined statement failed: run each block alone so only the
+            # broken one is lost.
+            activity = await self._select("SELECT" + self._ACTIVITY_SQL, params, self._ACTIVITY_LISTS, "activity")
+            raw = None if corpus else await self._select("SELECT" + self._CORPUS_SQL, params, self._CORPUS_LISTS, "corpus")
+            return activity, raw
+
+        (activity, raw_corpus), indexed_chunks = await asyncio.gather(queries(), chunk_count())
 
         if corpus is None:
-            corpus = self._build_corpus(d)
-            _corpus_cache.update(value=corpus, expires_at=time.monotonic() + CORPUS_CACHE_TTL_SECONDS)
+            if raw_corpus is None:
+                errors.extend(self._CORPUS_SECTIONS)
+                corpus = {}
+            else:
+                corpus, failed = self._build_corpus(raw_corpus)
+                errors.extend(failed)
+                if not failed:  # never cache a partial corpus
+                    _corpus_cache.update(value=corpus, expires_at=time.monotonic() + CORPUS_CACHE_TTL_SECONDS)
 
-        n, t = REWRITE_STATS["searches"], REWRITE_STATS["timeouts"]
-        system = (
-            {
-                "indexed_chunks": indexed_chunks,
-                "total_users": d["total_users"],
-                "rewrite_searches": n,
-                "rewrite_timeouts": t,
-                "rewrite_timeout_rate": round(t / n, 4) if n else None,
-            }
-            if is_admin
-            else None
-        )
-        return AnalyticsInsights(
-            **corpus,
-            research={
-                "total_searches": d["total_searches"],
-                "avg_latency_ms": float(d["avg_latency"]) if d["avg_latency"] is not None else None,
-                "p95_latency_ms": float(d["p95_latency"]) if d["p95_latency"] is not None else None,
-                "by_day": [
-                    {"day": day, "count": c, "avg_latency_ms": float(lat) if lat is not None else None}
-                    for day, c, lat in d["searches_by_day"]
-                ],
-                "my_top_queries": [{"name": q, "count": c} for q, c in d["my_top_queries"]],
-            },
-            system=system,
-        )
+        research = None
+        if activity is None:
+            errors.append("research")
+        else:
+            research = self._guard("research", errors, lambda: ResearchActivity(**self._build_research(activity)))
+
+        system = None
+        if is_admin:
+            if activity is None or indexed_chunks is None:
+                errors.append("system")
+            else:
+                system = self._guard("system", errors, lambda: SystemStats(**self._build_system(activity, indexed_chunks)))
+
+        return AnalyticsInsights(**corpus, research=research, system=system, errors=errors)
+
+    async def _select(self, sql: str, params: dict, lists: tuple[str, ...], name: str) -> dict | None:
+        """One statement; None on failure. A failed statement aborts the
+        transaction, so it is rolled back before the next one runs. This
+        request only reads, so the rollback loses nothing — and unlike a
+        SAVEPOINT it costs no extra round trips when the statement succeeds."""
+        import json
+
+        try:
+            row = dict((await self.db.execute(text(sql), params)).mappings().one())
+            for key in lists:
+                if isinstance(row[key], str):  # asyncpg returns json as text
+                    row[key] = json.loads(row[key])
+            return row
+        except Exception:
+            logger.exception("Analytics insights: {} query failed", name)
+            try:
+                await self.db.rollback()
+            except Exception:
+                logger.exception("Analytics insights: rollback after the {} query failed", name)
+            return None
 
     @staticmethod
-    def _build_corpus(d: dict) -> dict:
-        total = d["total_cases"]
-        years = [y for y, _ in d["case_trends"]]
-        cases = [
+    def _guard(section: str, errors: list[str], build):
+        """Run one section's builder; on failure log it, record the section
+        and return None."""
+        try:
+            return build()
+        except Exception:
+            logger.exception("Analytics insights: building section '{}' failed", section)
+            errors.append(section)
+            return None
+
+    @staticmethod
+    def _build_research(d: dict) -> dict:
+        return {
+            "total_searches": d["total_searches"],
+            "avg_latency_ms": float(d["avg_latency"]) if d["avg_latency"] is not None else None,
+            "p95_latency_ms": float(d["p95_latency"]) if d["p95_latency"] is not None else None,
+            "by_day": [
+                {"day": day, "count": c, "avg_latency_ms": float(lat) if lat is not None else None}
+                for day, c, lat in d["searches_by_day"]
+            ],
+            "my_top_queries": [{"name": q, "count": c} for q, c in d["my_top_queries"]],
+        }
+
+    @staticmethod
+    def _build_system(d: dict, indexed_chunks: int) -> dict:
+        from app.services.ai.search_service import REWRITE_STATS
+
+        n, t = REWRITE_STATS["searches"], REWRITE_STATS["timeouts"]
+        return {
+            "indexed_chunks": indexed_chunks,
+            "total_users": d["total_users"],
+            "rewrite_searches": n,
+            "rewrite_timeouts": t,
+            "rewrite_timeout_rate": round(t / n, 4) if n else None,
+        }
+
+    @classmethod
+    def _build_corpus(cls, d: dict) -> tuple[dict, list[str]]:
+        """Corpus sections, each built independently. Returns the fields that
+        could be built and the keys of the sections that failed."""
+        out: dict = {}
+        failed: list[str] = []
+
+        def part(section: str, build) -> None:
+            # Validate the section on its own, so one bad value can't fail
+            # the whole response when AnalyticsInsights is built.
+            def validated() -> dict:
+                value = build()
+                AnalyticsInsights(**value)
+                return value
+
+            value = cls._guard(section, failed, validated)
+            if value is not None:
+                out.update(value)
+
+        def summary() -> dict:
+            years = [y for y, _ in d["case_trends"]]
+            return {
+                "total_cases": d["total_cases"],
+                "courts_count": d["courts_count"],
+                "year_from": min(years) if years else None,
+                "year_to": max(years) if years else None,
+                "statutes_referenced": d["statutes_referenced"],
+                "cases_without_court": d["cases_without_court"],
+                "cases_without_date": d["cases_without_date"],
+            }
+
+        def courts() -> dict:
+            total = d["total_cases"] or 0
+            return {"top_courts": [
+                {"court": n, "count": c, "percentage": round(c / total * 100, 1) if total else 0}
+                for n, c in d["top_courts"]
+            ]}
+
+        part("summary", summary)
+        part("timeline", lambda: {"case_trends": [{"year": y, "count": c} for y, c in d["case_trends"]]})
+        part("courts", courts)
+        part("statutes", lambda: {"top_acts": [{"name": n, "count": c} for n, c in d["top_acts"]]})
+
+        refs_failed: list[str] = []
+        cases = cls._guard("case_refs", refs_failed, lambda: [
             {
                 "id": cid, "name": name, "decision_type": dt, "outcome": oc,
                 "sections": secs or [], "articles": arts if isinstance(arts, list) else [],
                 "has_directions": bool(has_dir),
             }
             for cid, name, dt, oc, secs, arts, has_dir in d["case_refs"]
-        ]
-        return {
-            "total_cases": total,
-            "courts_count": d["courts_count"],
-            "year_from": min(years) if years else None,
-            "year_to": max(years) if years else None,
-            "statutes_referenced": d["statutes_referenced"],
-            "cases_without_court": d["cases_without_court"],
-            "cases_without_date": d["cases_without_date"],
-            "case_trends": [{"year": y, "count": c} for y, c in d["case_trends"]],
-            "top_courts": [
-                {"court": n, "count": c, "percentage": round(c / total * 100, 1) if total else 0}
-                for n, c in d["top_courts"]
-            ],
-            "top_acts": [{"name": n, "count": c} for n, c in d["top_acts"]],
-            **corpus_insights(cases),
-        }
+        ])
+        if cases is None:
+            failed.extend(("outcomes", "concepts", "provision_graph"))
+        else:
+            part("outcomes", lambda: {"outcomes": outcome_shares(cases)})
+            part("concepts", lambda: top_provisions(cases))
+            part("provision_graph", lambda: {"provision_graph": provision_graph(cases)})
+        return out, failed
 
     async def get_top_acts(self, limit: int = 20) -> list[TopItem]:
         result = await self.db.execute(

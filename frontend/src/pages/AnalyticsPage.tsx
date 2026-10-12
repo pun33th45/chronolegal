@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { BookOpen, CalendarRange, Gauge, Landmark, Scale, Search, ServerCog, Timer, Users } from 'lucide-react'
 import { analyticsApi } from '@/services/api'
-import type { AnalyticsInsights } from '@/types'
+import type { AnalyticsInsights, InsightSection } from '@/types'
 import { ChartCard } from '@/components/analytics/ChartCard'
 import { KpiCard } from '@/components/analytics/KpiCard'
+import { ErrorState } from '@/components/ui/ErrorState'
 import { ProvisionGraph } from '@/components/analytics/ProvisionGraph'
 import { DonutChart, HBarChart, SearchActivityChart, TimelineChart, type DonutSlice } from '@/components/analytics/Charts'
 import {
@@ -22,6 +23,8 @@ import { INSIGHTS_KEY } from '@/lib/caseCache'
 import { cn } from '@/utils/cn'
 
 type Status = 'loading' | 'error' | 'ready'
+/** A section's status: the whole request, or that section alone, can fail. */
+type StatusOf = (section: InsightSection) => Status
 
 export default function AnalyticsPage() {
   const query = useQuery({
@@ -29,7 +32,9 @@ export default function AnalyticsPage() {
     queryFn: analyticsApi.insights,
     staleTime: 60_000,
   })
-  const status: Status = query.isLoading ? 'loading' : query.isError || !query.data ? 'error' : 'ready'
+  const failed = new Set(query.data?.errors ?? [])
+  const statusOf: StatusOf = (section) =>
+    query.isLoading ? 'loading' : query.isError || !query.data || failed.has(section) ? 'error' : 'ready'
   const retry = () => void query.refetch()
 
   return (
@@ -43,30 +48,40 @@ export default function AnalyticsPage() {
         </p>
       </header>
 
-      <Kpis data={query.data} loading={status === 'loading'} />
-      <Corpus data={query.data} status={status} retry={retry} />
-      <Research data={query.data} status={status} retry={retry} />
-      {query.data?.system && <SystemSection system={query.data.system} />}
+      <Kpis data={query.data} status={statusOf('summary')} retry={retry} />
+      <Corpus data={query.data} statusOf={statusOf} retry={retry} />
+      <Research data={query.data} status={statusOf('research')} retry={retry} />
+      {failed.has('system') ? (
+        <ErrorState variant="banner" description="Couldn’t load the System figures." onRetry={retry} />
+      ) : (
+        query.data?.system && <SystemSection system={query.data.system} />
+      )}
     </div>
   )
 }
 
 // ─── KPI row ─────────────────────────────────────────────────────────────────
 
-function Kpis({ data, loading }: { data?: AnalyticsInsights; loading: boolean }) {
+function Kpis({ data: all, status, retry }: { data?: AnalyticsInsights; status: Status; retry: () => void }) {
+  const loading = status === 'loading'
+  const data = status === 'ready' ? all : undefined
+  const trends = useMemo(() => data?.case_trends ?? [], [data])
   const cumulative = useMemo(() => {
     let run = 0
-    return (data?.case_trends ?? []).map((t) => (run += t.count))
-  }, [data])
+    return trends.map((t) => (run += t.count))
+  }, [trends])
   const years =
     data?.year_from == null ? '—' : data.year_from === data.year_to ? `${data.year_from}` : `${data.year_from}–${data.year_to}`
+  const withoutCourt = data?.cases_without_court ?? 0
+  const withoutDate = data?.cases_without_date ?? 0
   return (
-    <section aria-label="Key figures" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <section aria-label="Key figures" className="space-y-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <KpiCard
         loading={loading}
         icon={BookOpen}
         label="Judgments"
-        value={data ? fmt(data.total_cases) : '—'}
+        value={data?.total_cases != null ? fmt(data.total_cases) : '—'}
         context="In the knowledge base"
         spark={cumulative}
       />
@@ -74,10 +89,8 @@ function Kpis({ data, loading }: { data?: AnalyticsInsights; loading: boolean })
         loading={loading}
         icon={Landmark}
         label="Courts"
-        value={data ? fmt(data.courts_count) : '—'}
-        context={
-          data && data.cases_without_court > 0 ? `${fmt(data.cases_without_court)} without a recorded court` : 'Distinct courts'
-        }
+        value={data?.courts_count != null ? fmt(data.courts_count) : '—'}
+        context={withoutCourt > 0 ? `${fmt(withoutCourt)} without a recorded court` : 'Distinct courts'}
       />
       <KpiCard
         loading={loading}
@@ -85,59 +98,71 @@ function Kpis({ data, loading }: { data?: AnalyticsInsights; loading: boolean })
         label="Years covered"
         value={years}
         context={
-          data && data.cases_without_date > 0
-            ? `${fmt(data.cases_without_date)} undated`
-            : data && data.case_trends.length
-              ? plural(data.case_trends.length, 'distinct year')
-              : 'No judgment dates yet'
+          withoutDate > 0
+            ? `${fmt(withoutDate)} undated`
+            : trends.length
+              ? plural(trends.length, 'distinct year')
+              : data
+                ? 'No judgment dates yet'
+                : 'Distinct years'
         }
       />
       <KpiCard
         loading={loading}
         icon={Scale}
         label="Statutes referenced"
-        value={data ? fmt(data.statutes_referenced) : '—'}
+        value={data?.statutes_referenced != null ? fmt(data.statutes_referenced) : '—'}
         context="Distinct Acts and Codes applied"
       />
+      </div>
+      {status === 'error' && (
+        <ErrorState variant="banner" description="Couldn’t load the key figures." onRetry={retry} />
+      )}
     </section>
   )
 }
 
 // ─── Corpus charts ───────────────────────────────────────────────────────────
 
-function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Status; retry: () => void }) {
+function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf: StatusOf; retry: () => void }) {
   const navigate = useNavigate()
   const search = (q: string) => navigate(`/search?q=${encodeURIComponent(q)}`)
-  const total = data?.total_cases ?? 0
+  // Outcome counts cover every judgment, so they stand in for the total if
+  // the summary section failed.
+  const total = data?.total_cases ?? (data?.outcomes ?? []).reduce((n, o) => n + o.count, 0)
   const timeline = useMemo(() => buildTimeline(data?.case_trends ?? []), [data])
+  const topActs = data?.top_acts ?? []
+  const topArticles = data?.top_articles ?? []
+  const withoutCourt = data?.cases_without_court ?? 0
+  const withoutDate = data?.cases_without_date ?? 0
   const graph = data?.provision_graph
   const caseNodes = graph?.nodes.filter((n) => n.type === 'case').length ?? 0
 
   const courtSlices: DonutSlice[] = useMemo(() => {
-    if (!data) return []
+    if (!data?.top_courts) return []
     // Up to four courts keep their own colour; the rest fold into "Other courts".
     const named: DonutSlice[] = data.top_courts.slice(0, 4).map((c, i) => ({
       name: c.court, count: c.count, percentage: c.percentage, color: SERIES[i],
     }))
     const rest = data.top_courts.slice(4).reduce((s, c) => s + c.count, 0)
     const out = [...named]
-    if (rest) out.push({ name: 'Other courts', count: rest, percentage: (rest / total) * 100, color: NEUTRAL })
-    if (data.cases_without_court)
+    if (rest && total) out.push({ name: 'Other courts', count: rest, percentage: (rest / total) * 100, color: NEUTRAL })
+    if (withoutCourt && total)
       out.push({
         name: 'Court not recorded',
-        count: data.cases_without_court,
-        percentage: (data.cases_without_court / total) * 100,
+        count: withoutCourt,
+        percentage: (withoutCourt / total) * 100,
         color: 'hsl(var(--muted))',
       })
     return out
-  }, [data, total])
+  }, [data, total, withoutCourt])
 
   const outcomeSlices: DonutSlice[] = (data?.outcomes ?? []).map((o) => ({
     name: o.category, count: o.count, percentage: o.percentage, color: OUTCOME_COLORS[o.category] ?? NEUTRAL,
   }))
 
   const concepts = data?.top_concepts ?? []
-  const showConcepts = status !== 'ready' || concepts.length > 0
+  const showConcepts = statusOf('concepts') !== 'ready' || concepts.length > 0
   const yearWord = timeline.mode === 'decade' ? 'decade' : 'year'
   // A timeline with only a few bars takes half the row (next to Outcomes) so
   // it is never a wide, mostly empty axis; the cards below fill the grid.
@@ -148,7 +173,7 @@ function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Sta
       <ChartCard
         title="Provision Overlap"
         subtitle="Judgments linked by the constitutional articles and statutory provisions they cite. Shared provisions are gold."
-        status={status}
+        status={statusOf('provision_graph')}
         onRetry={retry}
         empty={!graph || caseNodes === 0}
         emptyMessage="No articles or provisions have been extracted yet. Upload more judgments to see how they connect."
@@ -168,7 +193,7 @@ function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Sta
         <ChartCard
           title="Timeline"
           subtitle={timeline.mode === 'decade' ? 'Judgments delivered per decade.' : 'Judgments delivered per year.'}
-          status={status}
+          status={statusOf('timeline')}
           onRetry={retry}
           empty={timeline.buckets.length === 0}
           emptyMessage="No judgment dates have been recorded yet. Upload more judgments to see trends."
@@ -178,8 +203,8 @@ function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Sta
             .join('; ')}
           className={wideTimeline ? 'lg:col-span-2' : undefined}
           action={
-            data && data.cases_without_date > 0 ? (
-              <span className="text-xs text-muted-foreground shrink-0">{fmt(data.cases_without_date)} undated</span>
+            withoutDate > 0 ? (
+              <span className="text-xs text-muted-foreground shrink-0">{fmt(withoutDate)} undated</span>
             ) : undefined
           }
         >
@@ -195,7 +220,7 @@ function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Sta
         <ChartCard
           title="Outcomes"
           subtitle="How each judgment was disposed of."
-          status={status}
+          status={statusOf('outcomes')}
           onRetry={retry}
           empty={outcomeSlices.length === 0}
           emptyMessage="No judgments yet. Upload judgments to see their outcomes."
@@ -207,7 +232,7 @@ function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Sta
         <ChartCard
           title="Courts"
           subtitle="Where the indexed judgments come from."
-          status={status}
+          status={statusOf('courts')}
           onRetry={retry}
           empty={courtSlices.length === 0}
           emptyMessage="No court information yet. Upload more judgments to see the court mix."
@@ -219,33 +244,33 @@ function Corpus({ data, status, retry }: { data?: AnalyticsInsights; status: Sta
         <ChartCard
           title="Most-referenced Statutes"
           subtitle="Share of judgments applying each Act or Code."
-          status={status}
+          status={statusOf('statutes')}
           onRetry={retry}
-          empty={(data?.top_acts.length ?? 0) === 0}
+          empty={topActs.length === 0}
           emptyMessage="No statutes have been extracted yet. Upload more judgments to see which laws they apply."
-          summary={data?.top_acts.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
+          summary={topActs.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
         >
-          {data && <HBarChart items={data.top_acts.slice(0, 8)} total={total} />}
+          <HBarChart items={topActs.slice(0, 8)} total={total} />
         </ChartCard>
 
         <ChartCard
           title="Constitutional Articles"
           subtitle="Share of judgments citing each Article. Click a bar to search."
-          status={status}
+          status={statusOf('concepts')}
           onRetry={retry}
-          empty={(data?.top_articles.length ?? 0) === 0}
+          empty={topArticles.length === 0}
           emptyMessage="No constitutional articles have been extracted yet."
-          summary={data?.top_articles.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
+          summary={topArticles.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
           className={!wideTimeline && !showConcepts ? 'lg:col-span-2' : undefined}
         >
-          {data && <HBarChart items={data.top_articles.slice(0, 8)} total={total} onSelect={search} />}
+          <HBarChart items={topArticles.slice(0, 8)} total={total} onSelect={search} />
         </ChartCard>
 
         {showConcepts && (
           <ChartCard
             title="Top Legal Concepts"
             subtitle="Articles and provisions cited most often. Click one to search for it."
-            status={status}
+            status={statusOf('concepts')}
             onRetry={retry}
             className={wideTimeline ? 'lg:col-span-2' : undefined}
             skeletonHeight="h-20"
@@ -263,7 +288,7 @@ function ConceptChips({
   total,
   onSelect,
 }: {
-  concepts: AnalyticsInsights['top_concepts']
+  concepts: NonNullable<AnalyticsInsights['top_concepts']>
   total: number
   onSelect: (q: string) => void
 }) {

@@ -339,26 +339,41 @@ export interface ProvisionGraphNode {
 }
 
 /** GET /analytics/insights — everything the Analytics page shows, in one request. */
+/** Section keys the backend lists in `AnalyticsInsights.errors`. */
+export type InsightSection =
+  | 'summary'
+  | 'timeline'
+  | 'courts'
+  | 'statutes'
+  | 'outcomes'
+  | 'concepts'
+  | 'provision_graph'
+  | 'research'
+  | 'system'
+
+/** Each field belongs to one section; a section the backend couldn't compute
+ *  is null and named in `errors`, and only that card shows Try Again. */
 export interface AnalyticsInsights {
-  total_cases: number
-  courts_count: number
+  // summary
+  total_cases: number | null
+  courts_count: number | null
   year_from: number | null
   year_to: number | null
-  statutes_referenced: number
-  cases_without_court: number
-  cases_without_date: number
-  case_trends: { year: number; count: number }[]
-  top_courts: { court: string; count: number; percentage: number }[]
-  outcomes: { category: OutcomeCategory; count: number; percentage: number }[]
-  top_acts: { name: string; count: number }[]
-  top_articles: { name: string; count: number }[]
-  top_provisions: { name: string; count: number }[]
-  top_concepts: { name: string; count: number }[]
+  statutes_referenced: number | null
+  cases_without_court: number | null
+  cases_without_date: number | null
+  case_trends: { year: number; count: number }[] | null
+  top_courts: { court: string; count: number; percentage: number }[] | null
+  outcomes: { category: OutcomeCategory; count: number; percentage: number }[] | null
+  top_acts: { name: string; count: number }[] | null
+  top_articles: { name: string; count: number }[] | null
+  top_provisions: { name: string; count: number }[] | null
+  top_concepts: { name: string; count: number }[] | null
   provision_graph: {
     nodes: ProvisionGraphNode[]
     links: { source: string; target: string }[]
     shared: { name: string; count: number }[]
-  }
+  } | null
   research: {
     total_searches: number
     avg_latency_ms: number | null
@@ -366,7 +381,7 @@ export interface AnalyticsInsights {
     by_day: { day: string; count: number; avg_latency_ms: number | null }[]
     /** The signed-in user's own most frequent searches. */
     my_top_queries: { name: string; count: number }[]
-  }
+  } | null
   /** Admins only — null for everyone else (enforced by the backend). */
   system: {
     indexed_chunks: number
@@ -375,6 +390,8 @@ export interface AnalyticsInsights {
     rewrite_timeouts: number
     rewrite_timeout_rate: number | null
   } | null
+  /** Sections that failed on the backend (absent from older backends). */
+  errors?: InsightSection[]
 }
 
 export interface AdminStats {
