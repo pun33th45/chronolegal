@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
@@ -10,8 +10,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { CitationCard } from '@/components/chat/CitationCard'
-import { courtLabel, displayCaseName, formatCount, yearOf } from '@/lib/caseMeta'
-import { cn } from '@/utils/cn'
+import { courtLabel, displayCaseName, yearOf } from '@/lib/caseMeta'
 import type { Citation, LegalCase, LegalCaseSummary } from '@/types'
 
 function errorMessage(err: unknown): string {
@@ -150,7 +149,7 @@ export default function ComparePage() {
                 ? 'Select two different judgments to compare.'
                 : !caseA || !caseB
                   ? 'Select two judgments to compare.'
-                  : 'Evidence is retrieved separately from each judgment before the comparison is written.'}
+                  : 'Leave the question blank for a full comparison, or ask about something specific.'}
             </p>
             <Button onClick={() => comparison.mutate()} disabled={!canCompare} loading={comparison.isPending} className="gap-2 shrink-0">
               <GitCompareArrows className="w-4 h-4" />
@@ -168,8 +167,8 @@ export default function ComparePage() {
           <div>
             <p className="text-sm font-medium text-foreground">Comparing judgments…</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Retrieving and ranking evidence from both judgments, then writing a cited comparison. This
-              usually takes 20–40 seconds.
+              Selecting the facts, issue, reasoning, decision and directions of each judgment, then
+              writing a cited comparison. This usually takes 15–30 seconds.
             </p>
           </div>
         </div>
@@ -250,32 +249,59 @@ function CaseSelect({
 
 const NOT_RECORDED = 'Not recorded'
 
-function listOrFallback(items: string[] | null | undefined, max = 4): string {
-  if (!items || items.length === 0) return NOT_RECORDED
-  return items.length > max ? `${items.slice(0, max).join(', ')} +${items.length - max} more` : items.join(', ')
+type Cell = string[] | string | null | undefined
+
+/** One value per line; nothing recorded -> "Not recorded" (never invented). */
+function CellValue({ value }: { value: Cell }) {
+  const items = (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean)
+  if (items.length === 0) return <span className="italic text-muted-foreground">{NOT_RECORDED}</span>
+  if (items.length === 1) return <>{items[0]}</>
+  return (
+    <ul className="space-y-0.5">
+      {items.map((v) => (
+        <li key={v}>{v}</li>
+      ))}
+    </ul>
+  )
+}
+
+function DirectionsValue({ c }: { c: LegalCase }) {
+  const items = c.directions ?? []
+  if (items.length === 0) return <span className="italic text-muted-foreground">{NOT_RECORDED}</span>
+  const kind = c.directions_kind ?? 'directions'
+  return (
+    <details className="group">
+      <summary className="cursor-pointer select-none rounded-sm text-foreground marker:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        {items.length} {kind} laid down
+      </summary>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-foreground/90">
+        {items.map((d, i) => (
+          <li key={i}>{d}</li>
+        ))}
+      </ol>
+    </details>
+  )
 }
 
 function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
   if (!a || !b) {
     return <Skeleton className="h-48 rounded-xl" />
   }
-  const rows: { label: string; a: string; b: string }[] = [
-    { label: 'Court', a: courtLabel(a.court) ?? NOT_RECORDED, b: courtLabel(b.court) ?? NOT_RECORDED },
-    { label: 'Year', a: yearOf(a.judgment_date) ?? NOT_RECORDED, b: yearOf(b.judgment_date) ?? NOT_RECORDED },
-    {
-      label: 'Bench',
-      a: a.judges?.length ? `${a.judges.length} judge${a.judges.length === 1 ? '' : 's'}` : NOT_RECORDED,
-      b: b.judges?.length ? `${b.judges.length} judge${b.judges.length === 1 ? '' : 's'}` : NOT_RECORDED,
-    },
-    { label: 'Statutes / Acts', a: listOrFallback(a.acts), b: listOrFallback(b.acts) },
-    { label: 'Provisions', a: listOrFallback(a.sections), b: listOrFallback(b.sections) },
-    { label: 'Decision', a: a.decision_type ?? a.outcome ?? NOT_RECORDED, b: b.decision_type ?? b.outcome ?? NOT_RECORDED },
-    { label: 'Indexed passages', a: formatCount(a.chunk_count), b: formatCount(b.chunk_count) },
+  const rows: { label: string; render: (c: LegalCase) => ReactNode }[] = [
+    { label: 'Court', render: (c) => <CellValue value={courtLabel(c.court)} /> },
+    { label: 'Year', render: (c) => <CellValue value={yearOf(c.judgment_date)} /> },
+    { label: 'Bench', render: (c) => <CellValue value={c.judges} /> },
+    { label: 'Constitutional provisions', render: (c) => <CellValue value={c.constitutional_provisions} /> },
+    { label: 'Statutes', render: (c) => <CellValue value={c.acts} /> },
+    { label: 'Key provisions', render: (c) => <CellValue value={c.sections} /> },
+    { label: 'Core issue', render: (c) => <CellValue value={c.core_issue} /> },
+    { label: 'Decision', render: (c) => <CellValue value={c.outcome ?? c.decision_type} /> },
+    { label: 'Guidelines / directions', render: (c) => <DirectionsValue c={c} /> },
   ]
 
   return (
     <div className="rounded-xl border border-border bg-card overflow-hidden">
-      <div className="grid grid-cols-[minmax(84px,0.6fr)_1fr_1fr] text-sm">
+      <div className="grid grid-cols-[minmax(92px,0.55fr)_1fr_1fr] text-sm">
         <div className="px-3 sm:px-4 py-3 bg-muted/40 border-b border-border" />
         {[a, b].map((c, i) => (
           <div key={c.case_id} className="px-3 sm:px-4 py-3 bg-muted/40 border-b border-l border-border min-w-0">
@@ -288,15 +314,9 @@ function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
         {rows.map((r) => (
           <div key={r.label} className="contents">
             <div className="px-3 sm:px-4 py-2.5 border-b border-border text-xs font-medium text-muted-foreground">{r.label}</div>
-            {[r.a, r.b].map((v, i) => (
-              <div
-                key={i}
-                className={cn(
-                  'px-3 sm:px-4 py-2.5 border-b border-l border-border text-xs sm:text-sm break-words min-w-0',
-                  v === NOT_RECORDED ? 'text-muted-foreground italic' : 'text-foreground',
-                )}
-              >
-                {v}
+            {[a, b].map((c) => (
+              <div key={c.case_id} className="px-3 sm:px-4 py-2.5 border-b border-l border-border text-xs sm:text-sm break-words min-w-0 text-foreground">
+                {r.render(c)}
               </div>
             ))}
           </div>

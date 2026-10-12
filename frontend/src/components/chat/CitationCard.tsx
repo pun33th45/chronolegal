@@ -24,7 +24,10 @@ interface CitationCardProps {
 export function CitationCard({ citation, index, className, sideLabel }: CitationCardProps) {
   const [expanded, setExpanded] = useState(false)
   const passage = citation.chunk_text ?? citation.content
-  const score = citation.relevance_score ?? citation.similarity_score
+  // Compare evidence picked for its role (facts, decision, …) has no
+  // question score; show the role instead of a misleading "0%".
+  const role = citation.selected_for && citation.selected_for !== 'your question' ? citation.selected_for : null
+  const score = role ? undefined : citation.relevance_score ?? citation.similarity_score
   const chunkIndex = chunkIndexFromId(citation.chunk_id)
   const year = citation.year ?? yearFrom(citation.date)
   const href = sourceHref(citation)
@@ -60,7 +63,14 @@ export function CitationCard({ citation, index, className, sideLabel }: Citation
             <p className="mt-0.5 text-xs text-muted-foreground">{meta.join(' · ')}</p>
           )}
         </div>
-        {typeof score === 'number' && (
+        {role ? (
+          <span
+            className="mt-0.5 shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium capitalize text-muted-foreground"
+            title="Why this passage was included in the comparison"
+          >
+            {role}
+          </span>
+        ) : typeof score === 'number' && (
           <span
             className="mt-0.5 shrink-0 text-[11px] font-medium text-muted-foreground tabular-nums"
             title="Relevance score from the cross-encoder reranker"
