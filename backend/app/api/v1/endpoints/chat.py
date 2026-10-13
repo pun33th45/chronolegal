@@ -182,6 +182,10 @@ async def chat_stream(
                 yield f"data: {data}\n\n"
 
             conversation_id, is_first_message = await persist
+            # Same clean-up run() applies: drop [N] markers that point at no
+            # retrieved passage, so the saved answer (which replaces the
+            # streamed text on screen) never cites a passage that isn't there.
+            full_answer = rag._strip_invalid_citations(full_answer, len(citations))
 
             # Persist final answer using a fresh session: by the time this
             # generator runs, FastAPI has already torn down the request-scoped

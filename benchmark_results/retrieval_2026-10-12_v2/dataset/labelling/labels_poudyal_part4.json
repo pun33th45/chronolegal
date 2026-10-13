@@ -1,0 +1,169 @@
+{
+ "file": "poudyal_part4.txt",
+ "passages_read": 218,
+ "opinion_map": [
+  {
+   "from_chunk": 750,
+   "to_chunk": 967,
+   "opinion": "A single first-person separate opinion, inferred to be Agrawal J. (not named in this part). It upholds the 12 Bhutia-Lepcha seats, rejects the non-justiciability plea and the Nepali-reservation claim, but strikes down the Sangha seat and would 'partly allow' the cases (chunks 954-967). The reporter's final line is 'Petitions dismissed.', so this opinion's proposed order was not the Court's order and the opinion is NOT the majority opinion. Author identity: this part never names the judge; the attribution to Agrawal J. is an inference. The opinion is written in the first person, separate from Sharma CJ's dissent and Venkatachaliah J.'s majority opinion, both of which come earlier per the part-2 reader, and it is the last opinion before the reporter's 'Petitions dismissed'."
+  }
+ ],
+ "labels": [
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_847",
+   "quote": "out of which sixteen seats (including one Sangha seat)  were",
+   "why": "Gives the 16/16 parity between Bhutia-Lepcha and Nepali-origin seats in the 32-member Assembly, which the next passage says the May 1973 Tripartite Agreement provided for (Agrawal J.); answer runs across the boundary (factual statement in the unnamed separate opinion inferred to be Agrawal J.'s; the question has no attribution requirement)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_848",
+   "quote": "ethnic origin.  This was expressly provided in para 5 of the",
+   "why": "Says para 5 of the Tripartite Agreement of May 8, 1973 provided for the parity so that neither section dominates because of ethnic origin (Agrawal J.); the parties are not named here (factual statement in the unnamed separate opinion inferred to be Agrawal J.'s; the question has no attribution requirement)."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_803",
+   "quote": "on  Parliament  under  Article 2  is  circumscribed  by  the",
+   "why": "Agrawal J. says the Article 2 power is limited by the overall constitutional scheme (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_804",
+   "quote": "cannot make a law permitting the said State to continue as a",
+   "why": "Agrawal J.'s first example of a term Parliament could not impose: letting the new State remain a monarchy, against the republican form (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_805",
+   "quote": "prescribe  that  the  new State would continue  to  have  an",
+   "why": "Agrawal J.'s second example: an autocratic form of administration, against democratic government (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_806",
+   "quote": "the  new  State would continue to be a theocratic  State  in",
+   "why": "Agrawal J.'s third example: a theocratic State, against the secular set-up (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_807",
+   "quote": "would  be possible to bring about a change which  cannot  be",
+   "why": "Agrawal J.'s reason: otherwise an ordinary Article 2 law could change basic features that even an Article 368 amendment cannot (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808",
+   "quote": "mean  that within the framework of the Constitution,  it  is",
+   "why": "Agrawal J.'s reading of 'as it thinks fit': it does not allow terms that clash with basic features, only terms within the constitutional framework (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_809",
+   "quote": "permissible for Parliament to prescribe terms and conditions",
+   "why": "Ends Agrawal J.'s reading of 'as it thinks fit' (terms only within the Constitution's framework); the sentence crosses the boundary from chunk 808 (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_815",
+   "quote": "Article 2, cannot provide for terms and conditions which are",
+   "why": "Agrawal J.'s conclusion: under Article 2 Parliament cannot set terms that are inconsistent with the constitutional scheme (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_842",
+   "quote": "contemplated by Article 332 (3) within the limitation  which",
+   "why": "Agrawal J.: the Article 371-F non-obstante clause allows departure from the Article 332(3) ratio, but not so far as to alter basic features (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_843",
+   "quote": "be borne in mind that Lepchas are the indigenous inhabitants",
+   "why": "Agrawal J. starts the historical reasons for the Bhutia-Lepcha reservation: Lepchas are indigenous and the communities share a distinct Buddhist culture (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_850",
+   "quote": "former State of Sikkim to about 38% in the Assembly for  the",
+   "why": "Agrawal J.: the 12 seats cut the protection from the former 50% to about 38% (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_851",
+   "quote": "has  sought  to strike a balance between protection  to  the",
+   "why": "Agrawal J.: at 38% Parliament struck a balance between the former 50% and what Article 332(3) would give (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_852",
+   "quote": "reservation  to the extent of 25% seats in  accordance  with",
+   "why": "Agrawal J.: Article 332(3) on population alone would have given only about 25%; this completes the balance reasoning (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_879",
+   "quote": "Scheduled  Tribes it would be permissible to have  deviation",
+   "why": "Agrawal J.: the words 'as nearly as may be' in Article 332(3) already allow some deviation (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_880",
+   "quote": "enlarges   the  filled  of  deviation  in  the   matter   of",
+   "why": "Agrawal J.: Article 371-F with clause (f) widens the room for deviation from the Article 332(3) proportion (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_881",
+   "quote": "that  it  must  not be to such an extent  as  to  result  in",
+   "why": "Agrawal J.'s limit: the deviation must not tip the balance and turn a minority into a majority (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_882",
+   "quote": "Act provides for reservation of twelve seats in an  Assembly",
+   "why": "Agrawal J. applies the limit: 12 of 32 (about 38%) stays within it (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_883",
+   "quote": "power conferred on Parliament under Article 371-F(f) and  it",
+   "why": "Agrawal J.'s conclusion: the 12-seat reservation is within Article 371-F(f) and is not unconstitutional (opinion inferred to be Agrawal J.'s: unnamed first-person separate, non-majority opinion that partly allows the cases, just before 'Petitions dismissed')."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_960",
+   "quote": "view, there is no substance in these contentions.  According",
+   "why": "Rejects the petitioners' claim that Article 371-F(f) obliged Parliament to reserve seats for Nepali-origin Sikkimese as well (unnamed first-person separate, non-majority opinion inferred to be Agrawal J.'s; rc09 has no attribution requirement)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_961",
+   "quote": "Sikkimese of Bhutia-Lepcha origin is about 3:1.  In view  of",
+   "why": "Reason: census figures put Nepali-origin to Bhutia-Lepcha Sikkimese at about 3:1 (unnamed first-person separate, non-majority opinion inferred to be Agrawal J.'s; rc09 has no attribution requirement)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_962",
+   "quote": "origin  can  have  no apprehension about  their  rights  and",
+   "why": "Reason: given their numbers, Nepali-origin Sikkimese have no reason to fear for their rights because of the 12 Bhutia-Lepcha seats (unnamed first-person separate, non-majority opinion inferred to be Agrawal J.'s; rc09 has no attribution requirement)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_963",
+   "quote": "petitioners  to show that the number of settlors from  other",
+   "why": "Rejects the argument that outside settlers outnumber Nepali-origin Sikkimese, since no supporting material was produced (unnamed first-person separate, non-majority opinion inferred to be Agrawal J.'s; rc09 has no attribution requirement)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_964",
+   "quote": "population  of 2,09,843 the Sikkimese of Nepali origin  were",
+   "why": "Relies on census data (about 67% in 1971 and 70% in 1981) to show Nepali-origin Sikkimese are not outnumbered (unnamed first-person separate, non-majority opinion inferred to be Agrawal J.'s; rc09 has no attribution requirement)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_965",
+   "quote": "for  Sikkimese  of Nepali origin was required  in  order  to",
+   "why": "Concludes that no reservation for Nepali-origin Sikkimese was needed and that Parliament did not fail to give effect to Article 371-F(f) (unnamed first-person separate, non-majority opinion inferred to be Agrawal J.'s; rc09 has no attribution requirement)."
+  }
+ ]
+}

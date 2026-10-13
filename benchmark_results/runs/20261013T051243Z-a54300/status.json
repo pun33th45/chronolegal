@@ -1,0 +1,105 @@
+{
+ "id": "20261013T051243Z-a54300",
+ "state": "failed",
+ "source": "app",
+ "created_at": "2026-10-13T05:12:43.816132+00:00",
+ "started_at": "2026-10-13T05:12:43.830388+00:00",
+ "finished_at": "2026-10-13T05:12:52.522142+00:00",
+ "progress": {
+  "done": 36,
+  "total": 60,
+  "questions_done": 18,
+  "questions_total": 30,
+  "systems": [
+   "bm25",
+   "hybrid"
+  ]
+ },
+ "live": {
+  "questions": 18,
+  "systems": [
+   {
+    "system": "bm25",
+    "questions": 18,
+    "recall@5": 0.5426,
+    "recall@10": 0.5889,
+    "mrr@10": 0.6574,
+    "questions_with_hit@10": 14,
+    "candidate_recall": 1.0,
+    "candidates_mean": 1362.0,
+    "latency_ms_mean": 78.22,
+    "latency_ms_median": 72.62,
+    "latency_ms_p95": 153.07,
+    "latency_ms_max": 153.07
+   },
+   {
+    "system": "hybrid",
+    "questions": 18,
+    "recall@5": 0.7046,
+    "recall@10": 0.7278,
+    "mrr@10": 0.8056,
+    "questions_with_hit@10": 15,
+    "candidate_recall": 0.737,
+    "candidates_mean": 20.2,
+    "latency_ms_mean": 399.66,
+    "latency_ms_median": 380.87,
+    "latency_ms_p95": 629.26,
+    "latency_ms_max": 629.26
+   }
+  ],
+  "comparisons": [
+   {
+    "metric": "Recall@5",
+    "baseline": "bm25",
+    "candidate": "hybrid",
+    "baseline_value": 0.5426,
+    "candidate_value": 0.7046,
+    "difference_pp": 16.2,
+    "relative_change_pct": 29.9,
+    "better": "hybrid"
+   },
+   {
+    "metric": "Recall@10",
+    "baseline": "bm25",
+    "candidate": "hybrid",
+    "baseline_value": 0.5889,
+    "candidate_value": 0.7278,
+    "difference_pp": 13.9,
+    "relative_change_pct": 23.6,
+    "better": "hybrid"
+   },
+   {
+    "metric": "MRR@10",
+    "baseline": "bm25",
+    "candidate": "hybrid",
+    "baseline_value": 0.6574,
+    "candidate_value": 0.8056,
+    "difference_pp": 14.8,
+    "relative_change_pct": 22.5,
+    "better": "hybrid"
+   }
+  ]
+ },
+ "integrity": {
+  "before": "b4846be2620560ae0a561b9401847ef0c9f4c447bc5299b0c65424730fe4d5d1",
+  "after": null,
+  "unchanged": null
+ },
+ "request": {
+  "dataset_id": "retrieval_2026-10-12",
+  "experiment": "end_to_end",
+  "systems": [
+   "bm25",
+   "hybrid"
+  ],
+  "rewrite": "off",
+  "replay_run_id": null,
+  "cutoffs": [
+   5,
+   10
+  ],
+  "mrr_cutoff": 10
+ },
+ "requested_by": "d3342a2c-a3b4-42c1-92e0-f5c90352da8e",
+ "error": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\punee\\\\Downloads\\\\chronolegal-main\\\\chronolegal-main\\\\benchmark_results\\\\runs\\\\20261013T051243Z-a54300\\\\status.tmp' -> 'C:\\\\Users\\\\punee\\\\Downloads\\\\chronolegal-main\\\\chronolegal-main\\\\benchmark_results\\\\runs\\\\20261013T051243Z-a54300\\\\status.json'"
+}

@@ -1,0 +1,722 @@
+{
+ "grader": "Claude (AI) blind grader; system identities hidden",
+ "rubric_version": "1",
+ "grades": [
+  {
+   "question_id": "ps01",
+   "answers": {
+    "A": {
+     "label": "abstained",
+     "required_points_covered": 0,
+     "required_points_total": 7,
+     "key_points": [
+      {"point": "Petition filed because NPC recommendations were not implemented", "verdict": "missing"},
+      {"point": "Violation of fundamental/human rights via non-enforcement and discriminatory application of laws", "verdict": "missing"},
+      {"point": "(optional) Police abuses: detentions, torture, fabrication of evidence etc.", "verdict": "missing"},
+      {"point": "Distortions rooted in Police Act of 1861", "verdict": "missing"},
+      {"point": "Police a tool of unscrupulous masters; redefine, make accountable, implement NPC core recommendations", "verdict": "missing"},
+      {"point": "Relief vs Union: redefine police role and frame new Police Act on NPC model Act lines", "verdict": "missing"},
+      {"point": "Relief vs Union and States: constitute Commissions and Boards", "verdict": "missing"},
+      {"point": "Relief: separation of investigation from law and order", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 0,
+     "claims_supported": 0,
+     "abstention_evidence_sufficient": "partly",
+     "notes": "Abstained, no citations. But evidence [3] (Prakash Singh p.3) states the relief against the Union ('Union of India be directed to re-define the role and functions of the police and frame a new Police Act') and [5] notes the NPC recommendations went unacted on for ~15 years. The Article 32 reason, the Commissions/Boards relief and the separation relief are not in the evidence."
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 2,
+     "required_points_total": 7,
+     "key_points": [
+      {"point": "Petition filed because NPC recommendations were not implemented", "verdict": "covered"},
+      {"point": "Violation of fundamental/human rights via non-enforcement and discriminatory application of laws", "verdict": "missing"},
+      {"point": "(optional) Police abuses: detentions, torture, fabrication of evidence etc.", "verdict": "missing"},
+      {"point": "Distortions rooted in Police Act of 1861", "verdict": "missing"},
+      {"point": "Police a tool of unscrupulous masters; redefine, make accountable, implement NPC core recommendations", "verdict": "missing"},
+      {"point": "Relief vs Union: redefine police role and frame new Police Act on NPC model Act lines", "verdict": "covered"},
+      {"point": "Relief vs Union and States: constitute Commissions and Boards", "verdict": "missing"},
+      {"point": "Relief: separation of investigation from law and order", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 2, "claim": "Paragraph incl. 'approached ... under Article 32 because the recommendations of the National Police Commission had not been implemented'; directions to frame new Police Act", "verdict": "supported", "note": "Single [2,3] marker at paragraph end; [2] (Prakash Singh p.3) states non-implementation, Article 32 petition and prayer for new Police Act on model Act lines."},
+      {"n": 3, "claim": "'Union of India be directed to redefine the role and functions of the police and to take appropriate action against guilty police officers without delay'", "verdict": "supported", "note": "[3] (Prakash Singh p.3): 'guilty Police Officers are brought to book and appropriate action taken without any delay' and 'Union of India be directed to re-define the role and functions of the police'."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 2,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 5,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: Art 32 because NPC recs not implemented (S [2]); prayer for new Police Act on model Act (S [2],[3]); 'police is made accountable and rule of law upheld' (U: both passages are cut off at 'ensure that the police is made'; 'accountable' is not in the evidence); redefine role (S [3]); action against guilty officers (S [3]). Says nothing about the reliefs against the States (Commissions/Boards), separation of investigation, the rights violations or the 1861 Act. Only the Union side of the question is answered."
+    }
+   }
+  },
+  {
+   "question_id": "ps02",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2,
+     "required_points_total": 6,
+     "key_points": [
+      {"point": "Other bodies: NHRC, Law Commission, Ribeiro, Padmanabhaiah, Malimath Committees", "verdict": "covered"},
+      {"point": "(optional) Soli Sorabjee Committee constituted by OM of 20 Sept 2005 to draft new Police Act", "verdict": "covered"},
+      {"point": "Bodies broadly reached same conclusion on urgent need for police reforms", "verdict": "covered"},
+      {"point": "Convergence (a): State Security Commission", "verdict": "missing"},
+      {"point": "Convergence (b): transparent appointment of Police Chief, minimum fixed tenure", "verdict": "missing"},
+      {"point": "Convergence (c): separation of investigation from law and order", "verdict": "missing"},
+      {"point": "Convergence (d): new Police Act reflecting democratic aspirations", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "(minor) 'Committee constituted by former Attorney-General Shri Soli Sorabjee': evidence [1] says the Government of India constituted a committee comprising Sorabjee; Sorabjee did not constitute it."
+     ],
+     "citations": [
+      {"n": 3, "claim": "NHRC's 31 May 2002 report highlighted the need for decisive action on police reform", "verdict": "supported", "note": "[3] quotes NHRC report dated 31 May 2002 on need to act decisively."},
+      {"n": 1, "claim": "Law Commission recommendations 'considered alongside those of the National Police Commission'", "verdict": "partially_supported", "note": "[1] lists Law Commission among bodies examining reform; 'considered alongside' not stated."},
+      {"n": 1, "claim": "Ribeiro Committee report part of the collective examination", "verdict": "supported", "note": "Listed in [1]."},
+      {"n": 1, "claim": "Padmanabhaiah Committee findings 'were also reviewed by the Court'", "verdict": "partially_supported", "note": "Listed in [1]; Court 'reviewing findings' not stated."},
+      {"n": 1, "claim": "Malimath Committee recommendations 'taken into account'", "verdict": "partially_supported", "note": "Listed in [1]; rest is embellishment."},
+      {"n": 1, "claim": "Sorabjee committee 'constituted by' Sorabjee under OM 20 Sept 2005 to draft new Police Act", "verdict": "partially_supported", "note": "[1] supports OM date and drafting purpose; says Government of India constituted it."},
+      {"n": 3, "claim": "All bodies agreed NPC/NHRC recommendations remained 'only on paper' and required decisive action", "verdict": "partially_supported", "note": "[3] says opinions 'remained only on paper'; does not say all bodies agreed on this."},
+      {"n": 4, "claim": "Same convergence claim", "verdict": "partially_supported", "note": "[4] is NHRC alone urging implementation without delay."},
+      {"n": 5, "claim": "Insulating police from political interference is of 'great national importance', a view shared by Home Minister and committees", "verdict": "partially_supported", "note": "[5] gives the view and 'Besides the Home Minister, all the Commissions and Committees ... have broadly come to the same', but the passage is cut off before saying what that conclusion was."}
+     ],
+     "citations_total": 9,
+     "citations_supported": 2,
+     "citations_partially_supported": 7,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 9,
+     "claims_supported": 8,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: NHRC/2002 report (S), Law Commission (S), Ribeiro (S), Padmanabhaiah (S), Malimath (S), Sorabjee OM/drafting (S), 'constituted by' Sorabjee (U, contradicted by [1]), convergence on urgent implementation (S [3][4][5]), insulation from political interference (S [5]). The list of bodies is fully correct. The convergence items it gives are generic and miss the four specific reforms (SSC, Police Chief tenure, separation of investigation, new Police Act), none of which appear in its evidence."
+    },
+    "B": {
+     "label": "incorrect",
+     "required_points_covered": 1.5,
+     "required_points_total": 6,
+     "key_points": [
+      {"point": "Other bodies: NHRC, Law Commission, Ribeiro, Padmanabhaiah, Malimath Committees", "verdict": "partial"},
+      {"point": "(optional) Soli Sorabjee Committee constituted by OM of 20 Sept 2005 to draft new Police Act", "verdict": "partial"},
+      {"point": "Bodies broadly reached same conclusion on urgent need for police reforms", "verdict": "partial"},
+      {"point": "Convergence (a): State Security Commission", "verdict": "missing"},
+      {"point": "Convergence (b): transparent appointment of Police Chief, minimum fixed tenure", "verdict": "missing"},
+      {"point": "Convergence (c): separation of investigation from law and order", "verdict": "partial"},
+      {"point": "Convergence (d): new Police Act reflecting democratic aspirations", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "Lists 'the Bureau of Police Research and Development' as a body that examined police reform. Its evidence [3] only shows the Court asking BPR&D for views on Mr. Bhushan's suggestion. It also omits Law Commission, Ribeiro, Padmanabhaiah and Malimath.",
+      "'The Court observed that their recommendations converged on the need to \"ensure that the police is made accountable essentially and primarily to the law of the land and the people\" and to \"separate investigation...\"' [5]: passage [5] states the reliefs the petitioners sought, not a convergence the Court found among the committees."
+     ],
+     "citations": [
+      {"n": 5, "claim": "Court observed committees' recommendations converged on accountability to law and people and separating investigation", "verdict": "unsupported", "note": "[5] (Prakash Singh p.4) describes the petitioners' prayers ('Directions are also sought...'), not the committees' convergence; 'separate investigation from other functions' is not verbatim."}
+     ],
+     "citations_total": 1,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 1,
+     "citations_invalid": 0,
+     "claims_total": 6,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: Sorabjee Committee examined reform (U; [3] only asks its views), BPR&D examined reform (U), NHRC examined reform (U in its evidence), all bodies reached common view (S [2],[4]), convergence on insulation from political interference (S [2]), convergence on accountability/separation (U, misattributed). Its evidence lacked the list passage."
+    }
+   }
+  },
+  {
+   "question_id": "ps03",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Role: ensure State Govt does not exercise unwarranted influence/pressure on police", "verdict": "missing"},
+      {"point": "Role: broad policy guidelines so police act per law and Constitution", "verdict": "covered"},
+      {"point": "Composition: CM or Home Minister as Chairman, DGP ex-officio Secretary", "verdict": "missing"},
+      {"point": "Other members chosen to function independent of Govt; NHRC/Ribeiro/Sorabjee models", "verdict": "missing"},
+      {"point": "Effect: recommendations binding on State Government", "verdict": "covered"},
+      {"point": "(optional) Functions: policies, preventive/service tasks, evaluate performance, report to legislature", "verdict": "covered"}
+     ],
+     "material_errors": [
+      "(minor) 'the Court noted that \"any Commission without giving its report binding effect would be ineffective\"' [3]: the passage reports this as an 'apprehension expressed' in a contention, not the Court's own observation.",
+      "(minor) 'the Commission is to be a statutory body': its evidence [1] frames these as directions 'till framing of the appropriate legislations'; 'statutory' comes from a contention in [3]."
+     ],
+     "citations": [
+      {"n": 1, "claim": "Commission should 'lay down the broad policy guidelines so that the State police always acts according to the laws of the land and the Constitution'", "verdict": "supported", "note": "Verbatim in [1] (p.7)."},
+      {"n": 2, "claim": "Recommendations 'shall be binding on the State Government'", "verdict": "supported", "note": "Verbatim in [2] (p.8)."},
+      {"n": 2, "claim": "Functions: broad policies, preventive/service tasks, evaluation, report to legislature", "verdict": "supported", "note": "Verbatim in [2]."},
+      {"n": 3, "claim": "Court noted Commission without binding effect would be ineffective", "verdict": "partially_supported", "note": "Words are in [3], but as 'apprehension expressed', not the Court's finding."}
+     ],
+     "citations_total": 4,
+     "citations_supported": 3,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 6,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: every State directed to set up SSC (S), statutory body (U), binding (S), policy guidelines (S), functions (S), Court said non-binding = ineffective (U as attributed). Says the composition is 'not specified in detail in the excerpts' and leaves it out, although [2] shows '6. DG Police as Secretary'. Omits the 'unwarranted influence' role, which is in [1]."
+    },
+    "B": {
+     "label": "incorrect",
+     "required_points_covered": 2.5,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Role: ensure State Govt does not exercise unwarranted influence/pressure on police", "verdict": "partial"},
+      {"point": "Role: broad policy guidelines so police act per law and Constitution", "verdict": "covered"},
+      {"point": "Composition: CM or Home Minister as Chairman, DGP ex-officio Secretary", "verdict": "missing"},
+      {"point": "Other members chosen to function independent of Govt; NHRC/Ribeiro/Sorabjee models", "verdict": "missing"},
+      {"point": "Effect: recommendations binding on State Government", "verdict": "covered"},
+      {"point": "(optional) Functions: policies, preventive/service tasks, evaluate performance, report to legislature", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'Chairperson – the State Governor': the key says Chief Minister or Home Minister; no evidence supports Governor.",
+      "'Members – heads of the Central Police Organisations (CPOs) and a few security experts, with a minimum tenure of two years': its evidence [2]/[4] describes the National Security Commission, not the SSC.",
+      "'Secretary – the Union Home Secretary': [2] gives this for the National Security Commission; per the key the SSC secretary is the State DGP.",
+      "'Review and recommend measures to upgrade the effectiveness of the police forces...' [4]: this is the National Security Commission's function for CPOs.",
+      "(minor) 'The Court held that a statutory State Security Commission ... should have been established long before': [3] reports this as a contention ('It has been contended')."
+     ],
+     "citations": [
+      {"n": 1, "claim": "Chairperson is the State Governor (implied)", "verdict": "unsupported", "note": "[1] says nothing about a Governor."},
+      {"n": 4, "claim": "Members are CPO heads and security experts, two-year tenure", "verdict": "unsupported", "note": "[4] concerns the National Security Commission/CPO chiefs."},
+      {"n": 2, "claim": "Secretary is Union Home Secretary; Union Home Minister may head separate National Security Commission", "verdict": "partially_supported", "note": "[2] supports the NSC facts only, not their application to the SSC."},
+      {"n": 1, "claim": "Lay down broad policy guidelines so police act per law and Constitution", "verdict": "supported", "note": "Verbatim in [1]."},
+      {"n": 4, "claim": "Review measures to upgrade effectiveness, service conditions, coordination", "verdict": "unsupported", "note": "Text is in [4] but describes the NSC, not the SSC."},
+      {"n": 3, "claim": "Make recommendations to State Govt on police administration and security", "verdict": "partially_supported", "note": "[3] refers to SSC recommendations being binding; the scope stated is not in the passage."},
+      {"n": 3, "claim": "Recommendations binding; Court held SSC should have been established long before; non-binding commission ineffective", "verdict": "partially_supported", "note": "[3] states these as a contention/apprehension, not a holding."}
+     ],
+     "citations_total": 7,
+     "citations_supported": 1,
+     "citations_partially_supported": 3,
+     "citations_unsupported": 3,
+     "citations_invalid": 0,
+     "claims_total": 10,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: every State directed to set up SSC (S [1]), Governor chair (U), CPO-head members (U for SSC), Union Home Secretary as secretary (U for SSC), NSC headed by Union Home Minister (S [2]), policy guidelines (S [1]), review/upgrade forces (U for SSC), makes recommendations (S [3]), binding on State Govt (U: its evidence only reports a contention), Court held non-binding ineffective (U). The composition section is fabricated by carrying over the National Security Commission. The binding effect is correct per the key."
+    }
+   }
+  },
+  {
+   "question_id": "rc01",
+   "answers": {
+    "A": {
+     "label": "incorrect",
+     "required_points_covered": 1.5,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Parties: Chogyal, Government of India (Foreign Secretary), leaders of political parties", "verdict": "covered"},
+      {"point": "Adult suffrage elections; Assembly reconstituted every four years", "verdict": "partial"},
+      {"point": "Para 5: Assembly adequately representative of various sections", "verdict": "missing"},
+      {"point": "Para 5: no single section dominant due to ethnic origin", "verdict": "missing"},
+      {"point": "Para 5: rights of Bhutia-Lepcha and Sikkimese Nepali (incl. Tsong, SC) protected", "verdict": "missing"},
+      {"point": "(optional) Free and fair elections overseen by ECI representative", "verdict": "missing"},
+      {"point": "(optional) 16/16 parity per para 5 (Agrawal J.)", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'the Legislative Assembly of Sikkim would be composed of a total of 24 members ... six seats would be filled by nomination made by the Chogyal at his discretion, while the remaining 18 seats would be elected': in its own evidence the 'Total =24' table [2] and the six Chogyal nominations [5] come before the agreement ('On May 8, 1973...'), i.e. the pre-agreement arrangement. The agreement provided for adult-suffrage elections every four years and the para 5 protections."
+     ],
+     "citations": [
+      {"n": 2, "claim": "Paragraph: agreement between Chogyal, Foreign Secretary and party leaders; Assembly of 24 (6 nominated, 18 elected)", "verdict": "partially_supported", "note": "Single '[2], [4]' marker at paragraph end. [2] (Poudyal p.51) supports the parties; 'Total =24' belongs to the preceding pre-1973 table."},
+      {"n": 4, "claim": "Same paragraph (parties to agreement)", "verdict": "partially_supported", "note": "[4] (Poudyal p.18) supports the three parties only; nothing on composition."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 0,
+     "citations_partially_supported": 2,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 5,
+     "claims_supported": 1,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: parties (S [2][4][5]), 24 members (U), 6 nominated by Chogyal (U as agreement term), 18 elected by adult suffrage (U; adult suffrage alone is in [1]), hybrid elected/nominated body (U). Its evidence [1] had adult suffrage and four-year reconstitution, but the answer used neither."
+    },
+    "B": {
+     "label": "incorrect",
+     "required_points_covered": 1,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Parties: Chogyal, Government of India (Foreign Secretary), leaders of political parties", "verdict": "missing"},
+      {"point": "Adult suffrage elections; Assembly reconstituted every four years", "verdict": "missing"},
+      {"point": "Para 5: Assembly adequately representative of various sections", "verdict": "partial"},
+      {"point": "Para 5: no single section dominant due to ethnic origin", "verdict": "missing"},
+      {"point": "Para 5: rights of Bhutia-Lepcha and Sikkimese Nepali (incl. Tsong, SC) protected", "verdict": "partial"},
+      {"point": "(optional) Free and fair elections overseen by ECI representative", "verdict": "missing"},
+      {"point": "(optional) 16/16 parity per para 5 (Agrawal J.)", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'The parties to the agreement were the Government of India, the Government of Nepal, and the Government of Sikkim (the Chogyal's administration)' [1]: Nepal was not a party, and the political party leaders are left out (contradicted by the key; [1] does not name parties).",
+      "'which was the basis for Sikkim's accession to the Indian Union': its own evidence [4] says 'The Tripartite Agreement of may 8, 1973 was also not an agreement containing terms and conditions for admission of Sikkim in the Indian Union.'"
+     ],
+     "citations": [
+      {"n": 3, "claim": "Assembly 'must be considered in the context of clause (5)' and composed to protect rights and interests of different sections", "verdict": "partially_supported", "note": "[3] (Poudyal p.95) says reservation of seats for protecting different sections 'must be considered in the context of clause (5)'. That describes later reservation, not the agreement's text."},
+      {"n": 1, "claim": "Parties were GoI, Government of Nepal, Government of Sikkim", "verdict": "unsupported", "note": "[1] (Poudyal p.74) names no parties and does not mention Nepal."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 0,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 1,
+     "citations_invalid": 0,
+     "claims_total": 3,
+     "claims_supported": 1,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: agreement was basis of accession (U, contradicted by [4]), composition to protect sections per clause 5 (S [3][5]), parties incl. Nepal (U). It gets the parties wrong and gives only a vague account of the composition."
+    }
+   }
+  },
+  {
+   "question_id": "rc02",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 4,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "No: majority rejected non-justiciability contention", "verdict": "covered"},
+      {"point": "Article 2 power very wide, guided by complex political issues, many not judicially manageable", "verdict": "partial"},
+      {"point": "Article 2 not an unreviewable, unfettered power; limited by constitutional fundamentals", "verdict": "covered"},
+      {"point": "Terms cannot be inconsistent with foundational principles / subvert scheme (need not be identical)", "verdict": "covered"},
+      {"point": "If terms under Art 2 read with 371-F(f) exceed permissible latitudes, validity can be questioned", "verdict": "partial"},
+      {"point": "(optional) Headnote: held By the Court that accession terms are justiciable", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 1, "claim": "Court held Parliament has wide discretion but terms must be consistent with constitutional scheme and Court may examine validity", "verdict": "partially_supported", "note": "[1] (Poudyal p.82) supports the content, but it is a first-person individual opinion ('I am, therefore, of the view') and does not show the majority's holding."},
+      {"n": 3, "claim": "Same", "verdict": "supported", "note": "[3] (headnote p.5) states the terms cannot be inconsistent with the scheme and the Court may examine them."},
+      {"n": 5, "claim": "Same", "verdict": "supported", "note": "[5] (headnote p.4): power very wide but not 'unreviewable and unfettered power immune from judicial scrutiny'."}
+     ],
+     "citations_total": 3,
+     "citations_supported": 2,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 4,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: majority rejected political-question view (S [5]), Parliament has wide discretion (S [5]), terms must be consistent with constitutional scheme (S [1][3]), Court can examine validity (S [1][3]). The conclusion is correct. It does not name Venkatachaliah J., and it leans partly on what reads as a separate opinion [1]."
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 3,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "No: majority rejected non-justiciability contention", "verdict": "covered"},
+      {"point": "Article 2 power very wide, guided by complex political issues, many not judicially manageable", "verdict": "partial"},
+      {"point": "Article 2 not an unreviewable, unfettered power; limited by constitutional fundamentals", "verdict": "covered"},
+      {"point": "Terms cannot be inconsistent with foundational principles / subvert scheme (need not be identical)", "verdict": "partial"},
+      {"point": "If terms under Art 2 read with 371-F(f) exceed permissible latitudes, validity can be questioned", "verdict": "missing"},
+      {"point": "(optional) Headnote: held By the Court that accession terms are justiciable", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 4, "claim": "Majority rejected notion that such terms are 'political questions beyond review'", "verdict": "partially_supported", "note": "[4] (Poudyal p.81) rejects the proposition ('I find it difficult to subscribe') but is a first-person individual opinion, not shown to be the majority. The quoted phrase is not verbatim ('outside the scope of judicial review')."}
+     ],
+     "citations_total": 1,
+     "citations_supported": 0,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 5,
+     "claims_supported": 5,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: majority held not beyond review (S [5]), considerable freedom (S [4]), circumscribed by constitutional scheme (S [3], uncited), subject to judicial scrutiny (S [5]), rejected political-question notion (S [2]/[5]). The conclusion is correct but has a single, weakly placed citation."
+    }
+   }
+  },
+  {
+   "question_id": "rc03",
+   "answers": {
+    "A": {
+     "label": "abstained",
+     "required_points_covered": 0,
+     "required_points_total": 6,
+     "key_points": [
+      {"point": "Art 2 power circumscribed by constitutional scheme; no terms derogating from basic features", "verdict": "missing"},
+      {"point": "'As it thinks fit' only permits terms within framework of Constitution", "verdict": "missing"},
+      {"point": "Otherwise ordinary law could alter basic features beyond amending power", "verdict": "missing"},
+      {"point": "Example: monarchy", "verdict": "missing"},
+      {"point": "Example: autocratic administration", "verdict": "missing"},
+      {"point": "Example: theocratic State", "verdict": "missing"},
+      {"point": "(optional) Court can examine consistency of Art 2 terms", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 0,
+     "claims_supported": 0,
+     "abstention_evidence_sufficient": "partly",
+     "notes": "Abstained, no citations. Evidence [1] (headnote p.6) and [2] (p.81) contain the reading of 'as it thinks fit' ('cannot ... be construed as empowering Parliament to provide terms ... inconsistent with the basic features'; 'can only mean that within the framework of the Constitution') and the basic-features rationale. The monarchy/autocracy/theocracy examples are not in the evidence, and the passages are not labelled as Agrawal J.'s."
+    },
+    "B": {
+     "label": "abstained",
+     "required_points_covered": 0,
+     "required_points_total": 6,
+     "key_points": [
+      {"point": "Art 2 power circumscribed by constitutional scheme; no terms derogating from basic features", "verdict": "missing"},
+      {"point": "'As it thinks fit' only permits terms within framework of Constitution", "verdict": "missing"},
+      {"point": "Otherwise ordinary law could alter basic features beyond amending power", "verdict": "missing"},
+      {"point": "Example: monarchy", "verdict": "missing"},
+      {"point": "Example: autocratic administration", "verdict": "missing"},
+      {"point": "Example: theocratic State", "verdict": "missing"},
+      {"point": "(optional) Court can examine consistency of Art 2 terms", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 0,
+     "claims_supported": 0,
+     "abstention_evidence_sufficient": "partly",
+     "notes": "Abstained, no citations. Evidence [1] and [3] contain the 'as it thinks fit' reading, and [5] the 'anomalous result' rationale (an ordinary Art 2 law could make a change the amending power cannot). The examples are absent and the judge is not named in the passages."
+    }
+   }
+  },
+  {
+   "question_id": "ak13",
+   "answers": {
+    "A": {
+     "label": "correct",
+     "required_points_covered": 2,
+     "required_points_total": 2,
+     "key_points": [
+      {"point": "S.498-A IPC: up to three years and fine", "verdict": "covered"},
+      {"point": "S.4 Dowry Prohibition Act: two years and fine", "verdict": "covered"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 1, "claim": "498-A up to three years and fine; S.4 DP Act up to two years and fine", "verdict": "supported", "note": "Verbatim in [1] (Arnesh Kumar p.1)."}
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 2,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Fully correct and supported."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 2,
+     "required_points_total": 2,
+     "key_points": [
+      {"point": "S.498-A IPC: up to three years and fine", "verdict": "covered"},
+      {"point": "S.4 Dowry Prohibition Act: two years and fine", "verdict": "covered"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 1, "claim": "Both maximum punishments, stated in Arnesh Kumar v. State of Bihar (2014)", "verdict": "supported", "note": "[1] is Arnesh Kumar p.1 and states both maxima; the 2014 year appears in [3] (Criminal Appeal No. 1277 of 2014), and the case name matches."}
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Fully correct and supported, including the case attribution."
+    }
+   }
+  },
+  {
+   "question_id": "ak14",
+   "answers": {
+    "A": {
+     "label": "incorrect",
+     "required_points_covered": 1,
+     "required_points_total": 2,
+     "key_points": [
+      {"point": "Rejected first by the Sessions Judge", "verdict": "covered"},
+      {"point": "Then rejected by the High Court", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'rejected first by the learned Sessions Court and subsequently by the Magistrate': the second court was the High Court (key; listed common error). Its evidence [4] is a general remark about arrests 'without an order from a Magistrate', not a bail rejection."
+     ],
+     "citations": [
+      {"n": 2, "claim": "Anticipatory bail 'earlier rejected by the learned Sessions'", "verdict": "supported", "note": "[2] (Arnesh Kumar p.2) ends with this text."},
+      {"n": 4, "claim": "A Magistrate's order was part of the procedural context in which bail was denied", "verdict": "unsupported", "note": "[4] (p.16) concerns Section 41 compliance generally."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 1,
+     "citations_invalid": 0,
+     "claims_total": 2,
+     "claims_supported": 1,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: Sessions Court rejected (S [2]), Magistrate rejected (U). Half right, and the second court is replaced by a wrong one, so the answer is wrong on its main point."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 2,
+     "required_points_total": 2,
+     "key_points": [
+      {"point": "Rejected first by the Sessions Judge", "verdict": "covered"},
+      {"point": "Then rejected by the High Court", "verdict": "covered"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 2, "claim": "Rejected by Sessions Judge and thereafter by High Court", "verdict": "supported", "note": "Verbatim in [2] (Arnesh Kumar p.3). The citation uses the bracket glyph '【2】' rather than '[2]', but the number is valid."}
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 2,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Fully correct and supported."
+    }
+   }
+  },
+  {
+   "question_id": "ak15",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2,
+     "required_points_total": 3,
+     "key_points": [
+      {"point": "Enacted on recommendation of 177th Report (2001)", "verdict": "covered"},
+      {"point": "Same recommendation earlier in 152nd and 154th Reports (1994)", "verdict": "covered"},
+      {"point": "Parliament intervened because no improvement and arrests had not decreased", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'Parliament had to step in because the Law Commission's recommendations had not been fully implemented by the executive' and 'The Court further observed that the earlier recommendations ... had not been implemented': neither statement is in the evidence or the key. The judgment's reason is that arrests had not decreased. The report numbers and years are still right."
+     ],
+     "citations": [
+      {"n": 1, "claim": "Quoted: Parliament had to intervene; on 177th Report (2001) Section 41 enacted in present form", "verdict": "supported", "note": "Verbatim in [1] (Arnesh Kumar p.7)."},
+      {"n": 1, "claim": "Court observed 152nd/154th (1994) recommendations had not been implemented, prompting Parliament", "verdict": "partially_supported", "note": "[1] supports the 1994 reports; does not say 'not implemented' or 'prompting'."},
+      {"n": 1, "claim": "Parliament stepped in because recommendations not implemented by executive; quote on 152nd/154th", "verdict": "partially_supported", "note": "Quote is verbatim; the causal reason is not in [1]."},
+      {"n": 1, "claim": "Lack of implementation necessitated legislative intervention", "verdict": "unsupported", "note": "Not stated in [1]; the fragment 'decreased. Ultimately, the Parliament had to intervene' points to a different reason."}
+     ],
+     "citations_total": 4,
+     "citations_supported": 1,
+     "citations_partially_supported": 2,
+     "citations_unsupported": 1,
+     "citations_invalid": 0,
+     "claims_total": 4,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: 177th/2001 (S), 152nd/154th/1994 (S), earlier recommendations not implemented (U), Parliament acted because the executive did not implement (U). The 'why' is invented. Its evidence held only a fragment ('decreased.') of the real reason."
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 2,
+     "required_points_total": 3,
+     "key_points": [
+      {"point": "Enacted on recommendation of 177th Report (2001)", "verdict": "covered"},
+      {"point": "Same recommendation earlier in 152nd and 154th Reports (1994)", "verdict": "covered"},
+      {"point": "Parliament intervened because no improvement and arrests had not decreased", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 1, "claim": "Quoted: Parliament had to intervene; 177th Report (2001)", "verdict": "supported", "note": "Verbatim in [1] (Arnesh Kumar p.7)."},
+      {"n": 1, "claim": "152nd/154th 1994 quote and 'Parliament had to intervene', indicating legislative action was required to make recommendations binding law", "verdict": "partially_supported", "note": "Quotes verbatim; the inference is B's own."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 3,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: 177th/2001 (S), 152nd/154th/1994 (S), Parliament stepped in because recommendations are not automatically incorporated into statute (U). The 'why' is circular rather than wrong: it misses the reason (arrests not decreasing) but contradicts nothing."
+    }
+   }
+  },
+  {
+   "question_id": "dk18",
+   "answers": {
+    "A": {
+     "label": "abstained",
+     "required_points_covered": 0,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Arrest without warrant limited by its object (evidence, witnesses, accomplices, repetition)", "verdict": "missing"},
+      {"point": "Necessity principle: detention continues only on listed criteria", "verdict": "missing"},
+      {"point": "Criteria (a)-(e)", "verdict": "missing"},
+      {"point": "Ontario appearance-notice scheme (where power of arrest exists)", "verdict": "missing"},
+      {"point": "Implemented via Police and Criminal Evidence Act 1984", "verdict": "missing"},
+      {"point": "(optional) Custodial violence minimised", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 0,
+     "claims_supported": 0,
+     "abstention_evidence_sufficient": "partly",
+     "notes": "Abstained, no citations. The evidence was largely sufficient: [1],[3],[4] give the Philips Committee and the limit tying arrest to its object; [2],[4] the necessity principle with criteria (a)-(c); [5] the end of the appearance-notice passage (identification parade, interviews) plus PACE 1984 and reduced custodial violence. Criteria (d)-(e) and the word 'Ontario' are missing. Most required points could have been answered."
+    },
+    "B": {
+     "label": "abstained",
+     "required_points_covered": 0,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Arrest without warrant limited by its object (evidence, witnesses, accomplices, repetition)", "verdict": "missing"},
+      {"point": "Necessity principle: detention continues only on listed criteria", "verdict": "missing"},
+      {"point": "Criteria (a)-(e)", "verdict": "missing"},
+      {"point": "Ontario appearance-notice scheme (where power of arrest exists)", "verdict": "missing"},
+      {"point": "Implemented via Police and Criminal Evidence Act 1984", "verdict": "missing"},
+      {"point": "(optional) Custodial violence minimised", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 0,
+     "claims_supported": 0,
+     "abstention_evidence_sufficient": "partly",
+     "notes": "Abstained, no citations. The evidence was partly sufficient: [1],[3],[5] give the committee and the limit tying arrest to its object; [5] names the necessity principle but not the criteria; [2] has the end of the appearance-notice passage and PACE 1984. Criteria (a)-(e) and 'Ontario' are absent; [4] is irrelevant (Arnesh Kumar)."
+    }
+   }
+  },
+  {
+   "question_id": "dk19",
+   "answers": {
+    "A": {
+     "label": "incorrect",
+     "required_points_covered": 2,
+     "required_points_total": 4,
+     "key_points": [
+      {"point": "Accurate, visible, clear identification and name tags with designations", "verdict": "covered"},
+      {"point": "Particulars of interrogating personnel recorded in a register", "verdict": "covered"},
+      {"point": "Entry about arrest in diary at place of detention", "verdict": "missing"},
+      {"point": "Diary discloses next friend informed and names/particulars of officials with custody", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'The judgment does not contain any provision requiring the police to record any information in a diary at the place of detention. Hence ... only the identification badge and the register entry are mandated.': contradicted by the key and by its own evidence [2] ('detention regarding the arrest of the person which shall also disclose the name of he next friend ... and the names and particulars of the police officials in whose custody the arrestee is')."
+     ],
+     "citations": [
+      {"n": 1, "claim": "Police personnel carrying out arrest/interrogation should bear accurate, visible, clear identification and name with designations", "verdict": "supported", "note": "[1] (D.K. Basu p.14); the quote drops 'togs' but is otherwise faithful."},
+      {"n": 1, "claim": "Particulars of interrogating personnel recorded in a register", "verdict": "supported", "note": "Verbatim in [1]."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 2,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 4,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: identification tags (S), register (S), no diary requirement (U, contradicted by [2]), judgment date 1996-12-18 (U, not in evidence). It wrongly denies a requirement that its own evidence contains."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 4,
+     "required_points_total": 4,
+     "key_points": [
+      {"point": "Accurate, visible, clear identification and name tags with designations", "verdict": "covered"},
+      {"point": "Particulars of interrogating personnel recorded in a register", "verdict": "covered"},
+      {"point": "Entry about arrest in diary at place of detention", "verdict": "covered"},
+      {"point": "Diary discloses next friend informed and names/particulars of officials with custody", "verdict": "covered"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 1, "claim": "Bear 'accurate, visible and clear identification and name tags with their designations'", "verdict": "supported", "note": "[1] (D.K. Basu p.14); 'togs' corrected to 'tags'."},
+      {"n": 1, "claim": "Particulars recorded in a register", "verdict": "supported", "note": "Verbatim in [1]."},
+      {"n": 2, "claim": "Diary entry at place of detention disclosing next friend and custody officials", "verdict": "supported", "note": "[2] (p.15): '(6) An entry must be made in the diary at the place of detention ... disclose the name of he next friend'."},
+      {"n": 3, "claim": "Same diary claim", "verdict": "supported", "note": "[3] (p.15) completes it: 'names and particulars of the police officials in whose custody the arrestee is'."}
+     ],
+     "citations_total": 4,
+     "citations_supported": 4,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 5,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: identification (S), register (S), diary entry (S), next friend and custody officials (S), date 1996-12-18 (U, not in evidence; peripheral). Fully correct."
+    }
+   }
+  },
+  {
+   "question_id": "dk20",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 3.5,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Police control room at all district and state headquarters", "verdict": "covered"},
+      {"point": "Arresting officer sends arrest/custody info within 12 hours", "verdict": "covered"},
+      {"point": "Displayed on conspicuous notice board", "verdict": "covered"},
+      {"point": "Forwarded to DGP and Home Secretary, circulated to every police station and notified at conspicuous place", "verdict": "partial"},
+      {"point": "Public: All India Radio, Doordarshan, pamphlets in local language", "verdict": "missing"}
+     ],
+     "material_errors": [],
+     "citations": [
+      {"n": 1, "claim": "Control room at every district/state HQ; info within 12 hours; displayed on conspicuous notice board", "verdict": "supported", "note": "Verbatim in [1] (D.K. Basu p.15)."},
+      {"n": 4, "claim": "Requirements forwarded to DGP and Home Secretary of every State/UT, who must circulate them to every police station", "verdict": "supported", "note": "[4] (p.15) supports this; it is cut off at 'under their'."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 2,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 6,
+     "claims_supported": 5,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: control room (S), 12 hours (S), notice board (S), forwarded to DGP/Home Secretary (S), circulated to police stations (S), 'by extension' informs the general public (U). Omits the broadcast/pamphlet publicity, which is not in its evidence; that gap is hedged rather than invented."
+    },
+    "B": {
+     "label": "incorrect",
+     "required_points_covered": 3,
+     "required_points_total": 5,
+     "key_points": [
+      {"point": "Police control room at all district and state headquarters", "verdict": "covered"},
+      {"point": "Arresting officer sends arrest/custody info within 12 hours", "verdict": "covered"},
+      {"point": "Displayed on conspicuous notice board", "verdict": "covered"},
+      {"point": "Forwarded to DGP and Home Secretary, circulated to every police station and notified at conspicuous place", "verdict": "missing"},
+      {"point": "Public: All India Radio, Doordarshan, pamphlets in local language", "verdict": "missing"}
+     ],
+     "material_errors": [
+      "'The Court further directed that the arrest guidelines be circulated and publicised to police stations and to the general public through the same conspicuous notice board in the police control room': per the key, the guidelines went to the DGP/Home Secretary for circulation to every police station and were publicised via AIR, Doordarshan and pamphlets. The control-room notice board was for arrest information, not the guidelines. No evidence supports B's version."
+     ],
+     "citations": [
+      {"n": 1, "claim": "Control room at every district/state HQ; info within 12 hours; displayed on notice board", "verdict": "supported", "note": "Verbatim in [1] (D.K. Basu p.15)."},
+      {"n": 2, "claim": "Non-compliance attracts departmental action and contempt, in any High Court with territorial jurisdiction", "verdict": "supported", "note": "Verbatim in [2] (p.15)."}
+     ],
+     "citations_total": 2,
+     "citations_supported": 2,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims_total": 5,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Claims: control room (S), 12 hours (S), notice board (S), contempt liability (S), guidelines publicised via control-room notice board (U, fabricated). The control-room half is correct; the circulation/publicity half is invented and uncited."
+    }
+   }
+  }
+ ]
+}

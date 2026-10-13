@@ -1,0 +1,1715 @@
+{
+ "grader": "Claude (AI) blind grader; system identities hidden",
+ "rubric_version": "1",
+ "grades": [
+  {
+   "question_id": "ak01",
+   "answers": {
+    "A": {
+     "label": "correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 2,
+     "key_points": [
+      {
+       "point": "1,97,762 persons arrested in 2012 under s.498-A",
+       "verdict": "covered"
+      },
+      {
+       "point": "Nearly a quarter were women (47,951)",
+       "verdict": "covered"
+      },
+      {
+       "point": "Source NCRB Crime in India 2012; 9.4% more than 2011 (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "47,951 of the arrested were women, ~24.3%",
+       "verdict": "supported",
+       "note": "Ev1: nearly a quarter, 47,951; 24.3% is correct arithmetic"
+      },
+      {
+       "n": 2,
+       "claim": "47,951 of the arrested were women, ~24.3%",
+       "verdict": "partially_supported",
+       "note": "Ev2 gives 1,97,762 and 'nearly a quarter' but not 47,951"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "1,97,762 persons arrested in 2012 under s.498-A",
+       "supported": true
+      },
+      {
+       "claim": "47,951 of them were women",
+       "supported": true
+      },
+      {
+       "claim": "Women were ~24.3% of arrests (computed)",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Both required figures correct; 24.3% derived correctly."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 2,
+     "key_points": [
+      {
+       "point": "1,97,762 persons arrested in 2012 under s.498-A",
+       "verdict": "covered"
+      },
+      {
+       "point": "Nearly a quarter were women (47,951)",
+       "verdict": "covered"
+      },
+      {
+       "point": "Source NCRB Crime in India 2012; 9.4% more than 2011 (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "1,97,762 persons arrested in 2012 under s.498-A",
+       "verdict": "supported",
+       "note": "Ev2 verbatim"
+      },
+      {
+       "n": 2,
+       "claim": "47,951 women, nearly a quarter",
+       "verdict": "partially_supported",
+       "note": "Ev2 has 'Nearly a quarter of those' but 47,951 is in ev1"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Figure recorded in Arnesh Kumar v. State of Bihar",
+       "supported": true
+      },
+      {
+       "claim": "Judgment dated 2014-07-02",
+       "supported": false
+      },
+      {
+       "claim": "1,97,762 persons arrested in 2012 under s.498-A",
+       "supported": true
+      },
+      {
+       "claim": "47,951 women, nearly a quarter",
+       "supported": true
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Judgment date not in evidence (not contradicted)."
+    }
+   }
+  },
+  {
+   "question_id": "ak02",
+   "answers": {
+    "A": {
+     "label": "correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 2,
+     "key_points": [
+      {
+       "point": "Charge-sheeting rate 93.6%",
+       "verdict": "covered"
+      },
+      {
+       "point": "Conviction rate only 15%, lowest across heads",
+       "verdict": "covered"
+      },
+      {
+       "point": "3,72,706 pending; ~3,17,000 likely acquittals (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Charge-sheeting 93.6%, conviction 15% lowest among heads, per Arnesh Kumar",
+       "verdict": "supported",
+       "note": "Ev1 verbatim"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Charge-sheeting rate in s.498A cases is 93.6%",
+       "supported": true
+      },
+      {
+       "claim": "Conviction rate is 15%, lowest across all heads",
+       "supported": true
+      },
+      {
+       "claim": "Stated in Arnesh Kumar judgment",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": ""
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 2,
+     "key_points": [
+      {
+       "point": "Charge-sheeting rate 93.6%",
+       "verdict": "covered"
+      },
+      {
+       "point": "Conviction rate only 15%, lowest across heads",
+       "verdict": "covered"
+      },
+      {
+       "point": "3,72,706 pending; ~3,17,000 likely acquittals (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Charge-sheeting 93.6%, conviction 15%",
+       "verdict": "supported",
+       "note": "Ev1 verbatim"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Charge-sheeting rate in s.498A cases is 93.6%",
+       "supported": true
+      },
+      {
+       "claim": "Conviction rate is only 15%",
+       "supported": true
+      }
+     ],
+     "claims_total": 2,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Omits 'lowest across all heads' qualifier, which is part of key point 2 but not essential to the rate."
+    }
+   }
+  },
+  {
+   "question_id": "ak03",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 3,
+     "key_points": [
+      {
+       "point": "Used as weapons rather than shield by disgruntled wives",
+       "verdict": "covered"
+      },
+      {
+       "point": "Simplest way to harass is to get husband and relatives arrested",
+       "verdict": "covered"
+      },
+      {
+       "point": "Bed-ridden grandparents and sisters abroad for decades arrested",
+       "verdict": "missing"
+      },
+      {
+       "point": "Cognizable/non-bailable -> 'dubious place of pride' (optional)",
+       "verdict": "covered"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Weapon not shield; harass by getting husband/relatives arrested; dubious place of pride",
+       "verdict": "supported",
+       "note": "Ev1 contains all three (first 'quote' is a paraphrase, not verbatim)"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Provision used as weapon rather than shield by disgruntled wives",
+       "supported": true
+      },
+      {
+       "claim": "Simplest way to harass is getting husband and relatives arrested",
+       "supported": true
+      },
+      {
+       "claim": "Being cognizable and non-bailable lent it a dubious place of pride",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Omits bed-ridden grandparents/sisters abroad, although ev5 contained it."
+    },
+    "B": {
+     "label": "abstained",
+     "required_points_covered": 0.0,
+     "required_points_total": 3,
+     "key_points": [
+      {
+       "point": "Used as weapons rather than shield by disgruntled wives",
+       "verdict": "missing"
+      },
+      {
+       "point": "Simplest way to harass is to get husband and relatives arrested",
+       "verdict": "missing"
+      },
+      {
+       "point": "Bed-ridden grandparents and sisters abroad for decades arrested",
+       "verdict": "missing"
+      },
+      {
+       "point": "Cognizable/non-bailable -> 'dubious place of pride' (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [],
+     "claims_total": 0,
+     "claims_supported": 0,
+     "abstention_evidence_sufficient": "partly",
+     "notes": "B's evidence lacks the key passages, but ev2 (mothers and sisters of husbands 'liberally included in their arrest net') would have allowed a partial answer."
+    }
+   }
+  },
+  {
+   "question_id": "ak04",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 3,
+     "key_points": [
+      {
+       "point": "Demand of Rs 8 lakh, Maruti car, AC, TV etc. made by mother-in-law and father-in-law",
+       "verdict": "partial"
+      },
+      {
+       "point": "Appellant supported his mother and threatened to marry another woman",
+       "verdict": "partial"
+      },
+      {
+       "point": "She was driven out of matrimonial home for non-fulfilment of dowry demand",
+       "verdict": "covered"
+      },
+      {
+       "point": "Wife Sweta Kiran; marriage 1 July 2007; appellant denied and sought anticipatory bail (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [
+      "\"The wife alleged that the appellant demanded a dowry comprising ₹8 lacs, a Maruti car...\" - evidence attributes the demand to the mother-in-law and father-in-law (key common error), though the next sentence attributes it to the in-laws, so the answer is self-contradictory rather than reversed."
+     ],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Allegations (demand, threat, driven out) set out in Arnesh Kumar judgment dated 02-07-2014",
+       "verdict": "partially_supported",
+       "note": "Ev1 supports in-laws' demand, threat and being driven out; not 'appellant demanded' or the date"
+      },
+      {
+       "n": 2,
+       "claim": "Allegations set out in Arnesh Kumar judgment dated 02-07-2014",
+       "verdict": "partially_supported",
+       "note": "Ev2 supports the Rs 8 lacs/Maruti/AC/TV demand by in-laws; not the date or appellant as demander"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 0,
+     "citations_partially_supported": 2,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Dowry demand of Rs 8 lacs, Maruti car, AC, TV etc.",
+       "supported": true
+      },
+      {
+       "claim": "The appellant made the dowry demand",
+       "supported": false
+      },
+      {
+       "claim": "The items were requested by mother-in-law and father-in-law",
+       "supported": true
+      },
+      {
+       "claim": "The appellant threatened her",
+       "supported": true
+      },
+      {
+       "claim": "She was driven out of the matrimonial home for non-fulfilment of dowry demand",
+       "supported": true
+      },
+      {
+       "claim": "Context: apprehension of arrest under s.498-A IPC and s.4 Dowry Prohibition Act",
+       "supported": true
+      },
+      {
+       "claim": "Judgment dated 02-07-2014",
+       "supported": false
+      }
+     ],
+     "claims_total": 7,
+     "claims_supported": 5,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Citations given as [Document 1]/[Document 2]; treated as n=1,2. 'Threatened her' loosely renders 'threatened to marry another woman'; omits that he supported his mother. Attributes driving-out to the appellant (evidence is passive)."
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 1.0,
+     "required_points_total": 3,
+     "key_points": [
+      {
+       "point": "Demand of Rs 8 lakh, Maruti car, AC, TV etc. made by mother-in-law and father-in-law",
+       "verdict": "covered"
+      },
+      {
+       "point": "Appellant supported his mother and threatened to marry another woman",
+       "verdict": "missing"
+      },
+      {
+       "point": "She was driven out of matrimonial home for non-fulfilment of dowry demand",
+       "verdict": "missing"
+      },
+      {
+       "point": "Wife Sweta Kiran; marriage 1 July 2007; appellant denied and sought anticipatory bail (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "In-laws demanded Rs 8 lacs, Maruti, AC, TV from the appellant",
+       "verdict": "partially_supported",
+       "note": "Ev1 supports demand by in-laws; 'from the appellant' is not stated"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 0,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Mother-in-law and father-in-law demanded Rs 8 lacs, Maruti car, AC, TV etc.",
+       "supported": true
+      },
+      {
+       "claim": "The demand was made from the appellant",
+       "supported": false
+      }
+     ],
+     "claims_total": 2,
+     "claims_supported": 1,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Covers only the dowry demand; omits threat and expulsion (not in B's evidence)."
+    }
+   }
+  },
+  {
+   "question_id": "ak05",
+   "answers": {
+    "A": {
+     "label": "correct",
+     "required_points_covered": 1.0,
+     "required_points_total": 1,
+     "key_points": [
+      {
+       "point": "Yes: proviso requires recording reasons in writing for not making the arrest",
+       "verdict": "covered"
+      },
+      {
+       "point": "Reasons must also be recorded when arresting (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "Proviso: record reasons in writing where arrest not required",
+       "verdict": "supported",
+       "note": "Ev2 contains the proviso (tail in ev3)"
+      },
+      {
+       "n": 3,
+       "claim": "Proviso: record reasons in writing for not making the arrest",
+       "verdict": "supported",
+       "note": "Ev3 contains 'record the reasons in writing for not making the arrest'"
+      },
+      {
+       "n": 4,
+       "claim": "Decision not to arrest forwarded to Magistrate with reasons recorded in writing",
+       "verdict": "partially_supported",
+       "note": "Ev4: decision forwarded within two weeks; 'reasons recorded in writing' relate to SP extending the time"
+      },
+      {
+       "n": 5,
+       "claim": "Decision not to arrest forwarded to Magistrate with reasons recorded in writing",
+       "verdict": "unsupported",
+       "note": "Ev5 is about s.41A notice and extensions, not forwarding the decision"
+      }
+     ],
+     "citations_total": 4,
+     "citations_supported": 2,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 1,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Officer must record reasons in writing when deciding not to arrest",
+       "supported": true
+      },
+      {
+       "claim": "Proviso text: in all cases where arrest not required, record reasons in writing for not making the arrest",
+       "supported": true
+      },
+      {
+       "claim": "Decision not to arrest must be forwarded to the Magistrate",
+       "supported": true
+      },
+      {
+       "claim": "That forwarded decision must carry reasons recorded in writing",
+       "supported": false
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Main answer correct; the second sentence misreads direction (5)."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 1.0,
+     "required_points_total": 1,
+     "key_points": [
+      {
+       "point": "Yes: proviso requires recording reasons in writing for not making the arrest",
+       "verdict": "covered"
+      },
+      {
+       "point": "Reasons must also be recorded when arresting (optional)",
+       "verdict": "covered"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "Proviso: record reasons in writing where arrest not required",
+       "verdict": "supported",
+       "note": "Ev2 contains the proviso"
+      },
+      {
+       "n": 4,
+       "claim": "Composite 'quote': record reasons while making arrest ... and for not making the arrest",
+       "verdict": "partially_supported",
+       "note": "Ev4 has only 'record the reasons in writing for not making the arrest'; first half is from ev2 and the quote is stitched, not verbatim"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Officer must record reasons in writing when deciding not to arrest",
+       "supported": true
+      },
+      {
+       "claim": "Proviso text as quoted",
+       "supported": true
+      },
+      {
+       "claim": "Officer must record reasons in writing while making an arrest",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": ""
+    }
+   }
+  },
+  {
+   "question_id": "ak06",
+   "answers": {
+    "A": {
+     "label": "correct",
+     "required_points_covered": 4.0,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Why arrest?",
+       "verdict": "covered"
+      },
+      {
+       "point": "Is it really required?",
+       "verdict": "covered"
+      },
+      {
+       "point": "What purpose will it serve?",
+       "verdict": "covered"
+      },
+      {
+       "point": "What object will it achieve?",
+       "verdict": "covered"
+      },
+      {
+       "point": "Only after these questions and a condition satisfied should arrest power be exercised (optional)",
+       "verdict": "partial"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Why arrest? Is it really required?",
+       "verdict": "supported",
+       "note": "Ev1 verbatim"
+      },
+      {
+       "n": 1,
+       "claim": "What purpose it will serve?",
+       "verdict": "supported",
+       "note": "Ev1 verbatim"
+      },
+      {
+       "n": 1,
+       "claim": "What object it will achieve?",
+       "verdict": "supported",
+       "note": "Ev1 verbatim"
+      }
+     ],
+     "citations_total": 3,
+     "citations_supported": 3,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Officer must ask: why arrest / is it really required",
+       "supported": true
+      },
+      {
+       "claim": "What purpose will it serve",
+       "supported": true
+      },
+      {
+       "claim": "What object will it achieve",
+       "supported": true
+      },
+      {
+       "claim": "Arrest power to be exercised only when justified",
+       "supported": true
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "'Is it really required?' folded into item 1 but explicitly quoted."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 4.0,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Why arrest?",
+       "verdict": "covered"
+      },
+      {
+       "point": "Is it really required?",
+       "verdict": "covered"
+      },
+      {
+       "point": "What purpose will it serve?",
+       "verdict": "covered"
+      },
+      {
+       "point": "What object will it achieve?",
+       "verdict": "covered"
+      },
+      {
+       "point": "Only after these questions and a condition satisfied should arrest power be exercised (optional)",
+       "verdict": "covered"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Officer must have reason to believe, on information and material, that accused committed offence",
+       "verdict": "supported",
+       "note": "Ev1"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Four questions: why arrest, is it necessary, what purpose, what object (Arnesh Kumar)",
+       "supported": true
+      },
+      {
+       "claim": "Arrest only after questions addressed and enumerated conditions met",
+       "supported": true
+      },
+      {
+       "claim": "Reason to believe on basis of information and material before arrest",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Ev1 says 'conditions as enumerated above'; 'in the Code of Criminal Procedure' is a reasonable inference."
+    }
+   }
+  },
+  {
+   "question_id": "dk01",
+   "answers": {
+    "A": {
+     "label": "incorrect",
+     "required_points_covered": 0.0,
+     "required_points_total": 7,
+     "key_points": [
+      {
+       "point": "Executive Chairman, Legal Aid Services WB wrote to CJI on 26 Aug 1986",
+       "verdict": "missing"
+      },
+      {
+       "point": "Letter drew attention to newspaper reports of deaths in police lock-ups/custody",
+       "verdict": "missing"
+      },
+      {
+       "point": "Asked Court to examine issue and develop 'custody jurisprudence'",
+       "verdict": "missing"
+      },
+      {
+       "point": "Asked for modalities for compensation to victims/families",
+       "verdict": "missing"
+      },
+      {
+       "point": "Asked for accountability as lock-up deaths are hushed up",
+       "verdict": "missing"
+      },
+      {
+       "point": "Requested letter be treated as PIL writ petition",
+       "verdict": "missing"
+      },
+      {
+       "point": "Court treated letter as writ petition; notice issued 9.2.1987",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [
+      "\"The D.K. Basu petition reached the Supreme Court through the filing of a separate writ petition by Shri Ashok Kumar Johri on 29 July 1987\" - the key says the case began with the Legal Aid Services letter of 26 Aug 1986; A's own evidence shows Johri's letter was listed alongside an existing D.K. Basu petition."
+     ],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Johri's letter treated as writ petition and listed with D.K. Basu's petition",
+       "verdict": "supported",
+       "note": "Ev1 verbatim"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "The case reached the Court through Johri's writ petition/letter",
+       "supported": false
+      },
+      {
+       "claim": "Johri wrote to the CJI on 29.7.87 about Mahesh Bihari's custodial death",
+       "supported": true
+      },
+      {
+       "claim": "That letter was treated as a writ petition and listed with D.K. Basu's petition",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Describes a later letter; does not address what the original letter asked. Evidence lacked the 1986 letter."
+    },
+    "B": {
+     "label": "incorrect",
+     "required_points_covered": 0.0,
+     "required_points_total": 7,
+     "key_points": [
+      {
+       "point": "Executive Chairman, Legal Aid Services WB wrote to CJI on 26 Aug 1986",
+       "verdict": "missing"
+      },
+      {
+       "point": "Letter drew attention to newspaper reports of deaths in police lock-ups/custody",
+       "verdict": "missing"
+      },
+      {
+       "point": "Asked Court to examine issue and develop 'custody jurisprudence'",
+       "verdict": "missing"
+      },
+      {
+       "point": "Asked for modalities for compensation to victims/families",
+       "verdict": "missing"
+      },
+      {
+       "point": "Asked for accountability as lock-up deaths are hushed up",
+       "verdict": "missing"
+      },
+      {
+       "point": "Requested letter be treated as PIL writ petition",
+       "verdict": "missing"
+      },
+      {
+       "point": "Court treated letter as writ petition; notice issued 9.2.1987",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [
+      "\"The original letter asked the Court to investigate the circumstances of Mahesh Bihari's death and to take appropriate action\" - unsupported; per the key the original (1986) letter sought custody jurisprudence, compensation modalities, accountability and PIL treatment."
+     ],
+     "citations": [
+      {
+       "n": 3,
+       "claim": "Johri's letter treated as writ petition and listed with D.K. Basu's petition",
+       "verdict": "supported",
+       "note": "Ev3 verbatim"
+      },
+      {
+       "n": 3,
+       "claim": "Original letter asked Court to investigate Mahesh Bihari's death and take action",
+       "verdict": "unsupported",
+       "note": "Ev3 says only that the letter drew attention to the death"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 1,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Case reached the Court via a writ petition filed by D.K. Basu",
+       "supported": true
+      },
+      {
+       "claim": "Johri wrote to the CJI on 29.7.87 about Mahesh Bihari's custodial death",
+       "supported": true
+      },
+      {
+       "claim": "Johri's letter was treated as a writ petition listed with D.K. Basu's petition",
+       "supported": true
+      },
+      {
+       "claim": "The original letter asked the Court to investigate the death and take action",
+       "supported": false
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "'Accompanied by' overstates the relationship (ev3: letter received later and listed alongside). Per key note, naming D.K. Basu is neither credited nor penalised."
+    }
+   }
+  },
+  {
+   "question_id": "dk02",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2.0,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Art 21 text: no deprivation except by procedure established by law (optional)",
+       "verdict": "partial"
+      },
+      {
+       "point": "Life and personal liberty includes right to live with human dignity",
+       "verdict": "covered"
+      },
+      {
+       "point": "Includes guarantee against torture and assault by State/functionaries",
+       "verdict": "covered"
+      },
+      {
+       "point": "Any torture or cruel/inhuman/degrading treatment within Art 21 inhibition, during investigation, interrogation or otherwise",
+       "verdict": "missing"
+      },
+      {
+       "point": "Torture to extract information not right, just and fair; offensive to Art 21",
+       "verdict": "missing"
+      },
+      {
+       "point": "Arts 21 and 22(1) rights to be jealously protected (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 3,
+       "claim": "Life/personal liberty includes human dignity and guarantee against torture and assault by State",
+       "verdict": "supported",
+       "note": "Ev3 verbatim"
+      },
+      {
+       "n": 5,
+       "claim": "Art 21 right cannot be denied to convicts/undertrials except per procedure; police/prison responsibility",
+       "verdict": "supported",
+       "note": "Ev5 verbatim"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 2,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Art 21 guarantees life and personal liberty",
+       "supported": true
+      },
+      {
+       "claim": "It includes the right to live with human dignity",
+       "supported": true
+      },
+      {
+       "claim": "It includes a guarantee against torture and assault by the State or its functionaries",
+       "supported": true
+      },
+      {
+       "claim": "Art 21 right cannot be denied to prisoners in custody except per procedure established by law",
+       "supported": true
+      },
+      {
+       "claim": "Police/prison authorities have great responsibility to protect life of person in custody",
+       "supported": true
+      }
+     ],
+     "claims_total": 5,
+     "claims_supported": 5,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": ""
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 1.5,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Art 21 text: no deprivation except by procedure established by law (optional)",
+       "verdict": "missing"
+      },
+      {
+       "point": "Life and personal liberty includes right to live with human dignity",
+       "verdict": "missing"
+      },
+      {
+       "point": "Includes guarantee against torture and assault by State/functionaries",
+       "verdict": "partial"
+      },
+      {
+       "point": "Any torture or cruel/inhuman/degrading treatment within Art 21 inhibition, during investigation, interrogation or otherwise",
+       "verdict": "covered"
+      },
+      {
+       "point": "Torture to extract information not right, just and fair; offensive to Art 21",
+       "verdict": "missing"
+      },
+      {
+       "point": "Arts 21 and 22(1) rights to be jealously protected (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "Any form of torture/cruel, inhuman or degrading treatment within Art 21 inhibition, during investigation, interrogation or otherwise",
+       "verdict": "supported",
+       "note": "Ev2 verbatim"
+      },
+      {
+       "n": 5,
+       "claim": "State obliged to ensure no infringement of right to life in custody, including protection against torture",
+       "verdict": "partially_supported",
+       "note": "Ev5 supports the State obligation; 'including protection against torture' not in ev5"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Art 21 guarantees right to life and personal liberty",
+       "supported": true
+      },
+      {
+       "claim": "Any torture/cruel, inhuman, degrading treatment falls within Art 21 inhibition in investigation, interrogation or otherwise",
+       "supported": true
+      },
+      {
+       "claim": "State is obliged to ensure no infringement of right to life while citizen in custody",
+       "supported": true
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Omits the human-dignity reasoning although ev1 contained it."
+    }
+   }
+  },
+  {
+   "question_id": "dk03",
+   "answers": {
+    "A": {
+     "label": "correct",
+     "required_points_covered": 4.0,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Not detained without being informed of grounds of arrest",
+       "verdict": "covered"
+      },
+      {
+       "point": "Not denied right to consult and be defended by lawyer of choice",
+       "verdict": "covered"
+      },
+      {
+       "point": "Art 22(2): produced before nearest Magistrate within 24 hours",
+       "verdict": "covered"
+      },
+      {
+       "point": "24 hours exclude journey time",
+       "verdict": "covered"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "Article 22 safeguards (grounds, counsel, 24-hour production)",
+       "verdict": "partially_supported",
+       "note": "Ev2 covers Art 22 protection and start of grounds clause only"
+      },
+      {
+       "n": 3,
+       "claim": "Article 22 safeguards (grounds, counsel, 24-hour production)",
+       "verdict": "supported",
+       "note": "Ev3 covers all three"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Right to life and personal liberty includes guarantee against arbitrary arrest and detention",
+       "supported": false
+      },
+      {
+       "claim": "Arrested person must be informed of grounds of arrest",
+       "supported": true
+      },
+      {
+       "claim": "Right to consult and be defended by lawyer of choice",
+       "supported": true
+      },
+      {
+       "claim": "Produced before nearest Magistrate within 24 hours excluding journey time",
+       "supported": true
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Opening sentence misstates ev2 (which ties Art 21 to a guarantee against torture); not material to the Art 22 answer."
+    },
+    "B": {
+     "label": "correct",
+     "required_points_covered": 4.0,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Not detained without being informed of grounds of arrest",
+       "verdict": "covered"
+      },
+      {
+       "point": "Not denied right to consult and be defended by lawyer of choice",
+       "verdict": "covered"
+      },
+      {
+       "point": "Art 22(2): produced before nearest Magistrate within 24 hours",
+       "verdict": "covered"
+      },
+      {
+       "point": "24 hours exclude journey time",
+       "verdict": "covered"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 4,
+       "claim": "Informed of grounds of arrest",
+       "verdict": "supported",
+       "note": "Ev4 verbatim"
+      },
+      {
+       "n": 4,
+       "claim": "Right to consult and defend by lawyer of choice",
+       "verdict": "supported",
+       "note": "Ev4 verbatim"
+      },
+      {
+       "n": 4,
+       "claim": "Produced before nearest Magistrate within 24 hours excluding journey",
+       "verdict": "supported",
+       "note": "Ev4 verbatim"
+      },
+      {
+       "n": 1,
+       "claim": "Section 57: officer arresting without warrant to produce person before Magistrate without unnecessary delay",
+       "verdict": "partially_supported",
+       "note": "Ev1 links s.57 to Art 22(2), but the quoted text belongs to the preceding provision (s.56), not s.57"
+      }
+     ],
+     "citations_total": 4,
+     "citations_supported": 3,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Arrested person must be informed of grounds of arrest",
+       "supported": true
+      },
+      {
+       "claim": "Right to consult and defend by lawyer of choice",
+       "supported": true
+      },
+      {
+       "claim": "Produced before nearest Magistrate within 24 hours excluding journey time",
+       "supported": true
+      },
+      {
+       "claim": "Section 57 CrPC ensures production before Magistrate (echoing Art 22(2))",
+       "supported": true
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Item 4 is a CrPC provision, not an Art 22 safeguard, and misattributes the quoted s.56 wording to s.57; tangential, not counted as material."
+    }
+   }
+  },
+  {
+   "question_id": "dk04",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 2.5,
+     "required_points_total": 7,
+     "key_points": [
+      {
+       "point": "Chapter V CrPC deals with arrest powers and safeguards (optional)",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.41 power to arrest without warrant; s.46 method and manner (optional)",
+       "verdict": "covered"
+      },
+      {
+       "point": "s.49: no more restraint than necessary to prevent escape",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.50: communicate full particulars of offence and grounds of arrest",
+       "verdict": "missing"
+      },
+      {
+       "point": "Inform arrested person of right to bail and to arrange sureties",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.56: produce before Magistrate without unnecessary delay",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.57 echoes Art 22(2)",
+       "verdict": "covered"
+      },
+      {
+       "point": "ss.53, 54 and 167 also provide procedural safeguards",
+       "verdict": "partial"
+      },
+      {
+       "point": "s.176: Magistrate inquiry into custodial death",
+       "verdict": "covered"
+      }
+     ],
+     "material_errors": [
+      "\"Section 49 - Requires the police to produce the arrested person before a magistrate promptly\" - evidence: s.49 bars more restraint than necessary.",
+      "\"Section 41 - ... requires that the arrested person be produced before a magistrate without unnecessary delay\" - that is s.56 in the evidence; s.41 is the power of arrest.",
+      "\"Section 53 - ... such as the right to be informed of the grounds of arrest\" / \"Section 54 - Provides for the right ... to be informed of the grounds of arrest and to be allowed to consult a lawyer\" - not in evidence; grounds of arrest are s.50.",
+      "\"Section 167 - Requires the police to prepare a memo of arrest\" - the memo of arrest is a D.K. Basu guideline (ev5), not s.167."
+     ],
+     "citations": [
+      {
+       "n": 3,
+       "claim": "s.41 power to arrest without warrant, and production without unnecessary delay",
+       "verdict": "partially_supported",
+       "note": "Ev3 supports the power only"
+      },
+      {
+       "n": 3,
+       "claim": "s.46 prescribes method and manner of arrest",
+       "verdict": "supported",
+       "note": "Ev3 verbatim"
+      },
+      {
+       "n": 3,
+       "claim": "s.49 requires prompt production before magistrate (quote: 'no formality is necessary')",
+       "verdict": "unsupported",
+       "note": "Ev3 quote concerns s.46; s.49 content contradicts"
+      },
+      {
+       "n": 4,
+       "claim": "s.53 affords procedural safeguards, e.g. informed of grounds",
+       "verdict": "partially_supported",
+       "note": "Ev4 supports generic safeguard only"
+      },
+      {
+       "n": 4,
+       "claim": "s.54 informed of grounds and consult lawyer",
+       "verdict": "partially_supported",
+       "note": "Ev4 supports generic safeguard only"
+      },
+      {
+       "n": 4,
+       "claim": "s.57 echoes Art 22(2); production without unnecessary delay",
+       "verdict": "supported",
+       "note": "Ev4"
+      },
+      {
+       "n": 5,
+       "claim": "s.167 requires memo of arrest attested by witness",
+       "verdict": "unsupported",
+       "note": "Ev5 memo is a guideline, not s.167"
+      },
+      {
+       "n": 4,
+       "claim": "s.176 Magistrate inquiry into custodial death",
+       "verdict": "supported",
+       "note": "Ev4"
+      }
+     ],
+     "citations_total": 8,
+     "citations_supported": 3,
+     "citations_partially_supported": 3,
+     "citations_unsupported": 2,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "s.41 confers power to arrest without warrant",
+       "supported": true
+      },
+      {
+       "claim": "s.41 requires production before magistrate without unnecessary delay",
+       "supported": false
+      },
+      {
+       "claim": "s.46 prescribes method and manner of arrest",
+       "supported": true
+      },
+      {
+       "claim": "s.49 requires prompt production before magistrate",
+       "supported": false
+      },
+      {
+       "claim": "ss.53, 54, 167 afford procedural safeguards",
+       "supported": true
+      },
+      {
+       "claim": "s.53 gives right to be informed of grounds",
+       "supported": false
+      },
+      {
+       "claim": "s.54 gives right to be informed of grounds and consult lawyer",
+       "supported": false
+      },
+      {
+       "claim": "s.57 echoes Art 22(2)",
+       "supported": true
+      },
+      {
+       "claim": "s.167 requires memo of arrest",
+       "supported": false
+      },
+      {
+       "claim": "s.176 requires Magistrate inquiry into custodial death",
+       "supported": true
+      }
+     ],
+     "claims_total": 10,
+     "claims_supported": 5,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Names the right sections in part but fabricates content for ss.41, 49, 53, 54, 167; misses s.50, bail information and s.56."
+    },
+    "B": {
+     "label": "incorrect",
+     "required_points_covered": 0.0,
+     "required_points_total": 7,
+     "key_points": [
+      {
+       "point": "Chapter V CrPC deals with arrest powers and safeguards (optional)",
+       "verdict": "covered"
+      },
+      {
+       "point": "s.41 power to arrest without warrant; s.46 method and manner (optional)",
+       "verdict": "partial"
+      },
+      {
+       "point": "s.49: no more restraint than necessary to prevent escape",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.50: communicate full particulars of offence and grounds of arrest",
+       "verdict": "missing"
+      },
+      {
+       "point": "Inform arrested person of right to bail and to arrange sureties",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.56: produce before Magistrate without unnecessary delay",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.57 echoes Art 22(2)",
+       "verdict": "missing"
+      },
+      {
+       "point": "ss.53, 54 and 167 also provide procedural safeguards",
+       "verdict": "missing"
+      },
+      {
+       "point": "s.176: Magistrate inquiry into custodial death",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [],
+     "citations_total": 0,
+     "citations_supported": 0,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "s.41 requires arrest only when necessary",
+       "supported": false
+      },
+      {
+       "claim": "s.41A requires notice of appearance where arrest not required under s.41(1)",
+       "supported": true
+      },
+      {
+       "claim": "Chapter V deals with arrest powers and safeguards",
+       "supported": true
+      },
+      {
+       "claim": "Art 20(3): accused not compelled to be witness against himself",
+       "supported": true
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "No citations. None of the required provisions; lists Art 20(3), a constitutional provision, under a CrPC question (labelled as such). s.41 necessity claim only loosely implied by ev2/ev3."
+    }
+   }
+  },
+  {
+   "question_id": "dk05",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 3.5,
+     "required_points_total": 5,
+     "key_points": [
+      {
+       "point": "Recommended inserting s.114-B in Indian Evidence Act",
+       "verdict": "covered"
+      },
+      {
+       "point": "Applies in prosecution of police officer for bodily injury with evidence injury caused in custody",
+       "verdict": "partial"
+      },
+      {
+       "point": "Court may presume injury caused by officer having custody",
+       "verdict": "covered"
+      },
+      {
+       "point": "Court to consider all circumstances: period of custody, victim's statement, medical evidence, Magistrate's evidence",
+       "verdict": "covered"
+      },
+      {
+       "point": "Advocated shifting burden of proof",
+       "verdict": "missing"
+      },
+      {
+       "point": "Amendment not made despite Sham Sunder Trivedi hope (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "Court to consider period of custody, victim's statement, medical evidence (paragraph on 114B)",
+       "verdict": "partially_supported",
+       "note": "Ev2 supports 114B and custody condition, not the circumstances sentence"
+      },
+      {
+       "n": 4,
+       "claim": "Court to consider period of custody, victim's statement, medical evidence",
+       "verdict": "supported",
+       "note": "Ev4 verbatim"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 1,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Recommended inserting s.114B in Indian Evidence Act",
+       "supported": true
+      },
+      {
+       "claim": "Provision deals with injuries in police custody",
+       "supported": true
+      },
+      {
+       "claim": "Where injury caused during custody, court may presume officer having custody caused it",
+       "supported": true
+      },
+      {
+       "claim": "Court to consider period of custody, victim's statement, medical evidence",
+       "supported": true
+      }
+     ],
+     "claims_total": 4,
+     "claims_supported": 4,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Omits that it applies in prosecutions of police officers and the burden-of-proof shift."
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 1.0,
+     "required_points_total": 5,
+     "key_points": [
+      {
+       "point": "Recommended inserting s.114-B in Indian Evidence Act",
+       "verdict": "covered"
+      },
+      {
+       "point": "Applies in prosecution of police officer for bodily injury with evidence injury caused in custody",
+       "verdict": "missing"
+      },
+      {
+       "point": "Court may presume injury caused by officer having custody",
+       "verdict": "missing"
+      },
+      {
+       "point": "Court to consider all circumstances: period of custody, victim's statement, medical evidence, Magistrate's evidence",
+       "verdict": "missing"
+      },
+      {
+       "point": "Advocated shifting burden of proof",
+       "verdict": "missing"
+      },
+      {
+       "point": "Amendment not made despite Sham Sunder Trivedi hope (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [
+      "\"ensure that evidence of injuries incurred during police custody is admissible and properly considered by the courts\" - misdescribes the proposal, which per the key creates a presumption against the custodial officer (burden shift), not an admissibility rule.",
+      "\"The report stated that such a section would help deter breaches of fundamental rights\" - in ev3 deterring breaches is the Court's own statement of its duty, not the Report's."
+     ],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Recommendation recorded in D.K. Basu",
+       "verdict": "supported",
+       "note": "Ev1: 113th Report recommended s.114B"
+      },
+      {
+       "n": 3,
+       "claim": "Recommendation recorded in D.K. Basu",
+       "verdict": "supported",
+       "note": "Ev3"
+      },
+      {
+       "n": 4,
+       "claim": "Recommendation recorded in D.K. Basu",
+       "verdict": "supported",
+       "note": "Ev4"
+      }
+     ],
+     "citations_total": 3,
+     "citations_supported": 3,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Recommended inserting s.114B in Indian Evidence Act",
+       "supported": true
+      },
+      {
+       "claim": "Provision addresses injuries in police custody",
+       "supported": true
+      },
+      {
+       "claim": "Report said it would deter breaches of fundamental rights",
+       "supported": false
+      },
+      {
+       "claim": "It would make evidence of custodial injuries admissible and properly considered",
+       "supported": false
+      },
+      {
+       "claim": "Recorded in D.K. Basu's discussion of the Report",
+       "supported": true
+      }
+     ],
+     "claims_total": 5,
+     "claims_supported": 3,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Misses the presumption mechanism although ev1 began describing it."
+    }
+   }
+  },
+  {
+   "question_id": "dk06",
+   "answers": {
+    "A": {
+     "label": "partially_correct",
+     "required_points_covered": 3.0,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Third Report NPC: arrest in cognizable case justified in following circumstances (optional)",
+       "verdict": "covered"
+      },
+      {
+       "point": "(i) Grave offence (murder, dacoity, robbery, rape) needing restraint to restore victims' confidence",
+       "verdict": "covered"
+      },
+      {
+       "point": "(ii) Accused likely to abscond",
+       "verdict": "covered"
+      },
+      {
+       "point": "(iii) Accused violent and likely to reoffend unless restrained",
+       "verdict": "covered"
+      },
+      {
+       "point": "(iv) Habitual offender likely to repeat unless in custody",
+       "verdict": "missing"
+      },
+      {
+       "point": "Record reasons for arrest in case diary (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 1,
+       "claim": "Criteria taken from Third Report of NPC as quoted in D.K. Basu",
+       "verdict": "supported",
+       "note": "Ev1 introduces the Third Report suggestion"
+      },
+      {
+       "n": 2,
+       "claim": "Criteria taken from Third Report of NPC as quoted in D.K. Basu",
+       "verdict": "supported",
+       "note": "Ev2 contains items (i)-(iii)"
+      }
+     ],
+     "citations_total": 2,
+     "citations_supported": 2,
+     "citations_partially_supported": 0,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Third Report NPC: arrest in cognizable case justified in listed circumstances",
+       "supported": true
+      },
+      {
+       "claim": "Grave offence needing restraint to infuse confidence in victims",
+       "supported": true
+      },
+      {
+       "claim": "Accused likely to abscond",
+       "supported": true
+      },
+      {
+       "claim": "Accused violent and likely to commit further offences",
+       "supported": true
+      },
+      {
+       "claim": "Quoted in D.K. Basu",
+       "supported": true
+      }
+     ],
+     "claims_total": 5,
+     "claims_supported": 5,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Omits habitual offender (cut off in its evidence); 'only' plus three items implies an exhaustive list."
+    },
+    "B": {
+     "label": "partially_correct",
+     "required_points_covered": 0.5,
+     "required_points_total": 4,
+     "key_points": [
+      {
+       "point": "Third Report NPC: arrest in cognizable case justified in following circumstances (optional)",
+       "verdict": "covered"
+      },
+      {
+       "point": "(i) Grave offence (murder, dacoity, robbery, rape) needing restraint to restore victims' confidence",
+       "verdict": "partial"
+      },
+      {
+       "point": "(ii) Accused likely to abscond",
+       "verdict": "missing"
+      },
+      {
+       "point": "(iii) Accused violent and likely to reoffend unless restrained",
+       "verdict": "missing"
+      },
+      {
+       "point": "(iv) Habitual offender likely to repeat unless in custody",
+       "verdict": "missing"
+      },
+      {
+       "point": "Record reasons for arrest in case diary (optional)",
+       "verdict": "missing"
+      }
+     ],
+     "material_errors": [],
+     "citations": [
+      {
+       "n": 2,
+       "claim": "Arrest justified when case involves grave offence, implying conduct warranting immediate action",
+       "verdict": "partially_supported",
+       "note": "Ev2 supports 'case involves a grave'; the gloss is not in evidence"
+      }
+     ],
+     "citations_total": 1,
+     "citations_supported": 0,
+     "citations_partially_supported": 1,
+     "citations_unsupported": 0,
+     "citations_invalid": 0,
+     "claims": [
+      {
+       "claim": "Third Report NPC: arrest in cognizable case justified in listed circumstances",
+       "supported": true
+      },
+      {
+       "claim": "Grave offence is one such circumstance",
+       "supported": true
+      },
+      {
+       "claim": "Grave offence implies conduct warranting immediate action",
+       "supported": false
+      }
+     ],
+     "claims_total": 3,
+     "claims_supported": 2,
+     "abstention_evidence_sufficient": "n/a",
+     "notes": "Only the first criterion, and only partly; evidence for others not retrieved."
+    }
+   }
+  }
+ ]
+}

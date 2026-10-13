@@ -1,0 +1,2785 @@
+[
+ {
+  "id": "ps01",
+  "question": "In Prakash Singh, why did the petitioners approach the Supreme Court under Article 32, and what reliefs did they seek against the Union and the States?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.222,
+   "RR": 0.5,
+   "first_rank": 2
+  },
+  "bm25": {
+   "R@10": 0.111,
+   "RR": 0.333
+  },
+  "relevant": [
+   {
+    "passage": "PS#17",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "PS#20",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#21",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#22",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#23",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#24",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#27",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "PS#28",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#29",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "7/9 relevant never reached the pool (PS#20, PS#21, PS#22, PS#23, PS#24, PS#28, PS#29); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 36.7,
+   "dense": 472.8,
+   "lexical": 7.1,
+   "pool_and_fusion": 16.4,
+   "rerank_top10": 11640.6
+  }
+ },
+ {
+  "id": "ps02",
+  "question": "Besides the National Police Commission, which committees and commissions examined police reform, and on which reforms did their views converge according to the Court?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "PS#31",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "PS#32",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#40",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "PS#41",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 40.8,
+   "dense": 55.6,
+   "lexical": 6.4,
+   "pool_and_fusion": 14.5,
+   "rerank_top10": 363.1
+  }
+ },
+ {
+  "id": "ps03",
+  "question": "What is the composition and role of the State Security Commission that States were directed to set up, and what effect do its recommendations have on the State Government?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.75,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "PS#61",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#62",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 9
+   },
+   {
+    "passage": "PS#63",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "PS#80",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "1/4 relevant never reached the pool (PS#63); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.75 -> 0.50"
+  ],
+  "ms": {
+   "bm25": 48.2,
+   "dense": 57.2,
+   "lexical": 9.7,
+   "pool_and_fusion": 14.1,
+   "rerank_top10": 462.9
+  }
+ },
+ {
+  "id": "ps04",
+  "question": "How is a State's Director General of Police to be selected, what minimum tenure do the DGP and field officers such as SPs and SHOs get, and on what grounds can they be removed early?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.8,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.6,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "PS#81",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#82",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "PS#83",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 9
+   },
+   {
+    "passage": "PS#84",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "PS#85",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/5 relevant never reached the pool (PS#85); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 43.2,
+   "dense": 65.8,
+   "lexical": 8.8,
+   "pool_and_fusion": 16.8,
+   "rerank_top10": 307.1
+  }
+ },
+ {
+  "id": "ps05",
+  "question": "Did the Court require the investigating police to be split from law-and-order police, and if so, why and where was the separation to begin?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "PS#85",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#86",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 48.2,
+   "dense": 55.0,
+   "lexical": 6.5,
+   "pool_and_fusion": 14.8,
+   "rerank_top10": 297.1
+  }
+ },
+ {
+  "id": "ps06",
+  "question": "What powers does the Police Establishment Board have over transfers and postings, who sits on it, and when can the State Government override its decisions?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.667,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.667,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "PS#87",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#88",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "PS#89",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "1/3 relevant never reached the pool (PS#89); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.67 -> 1.00"
+  ],
+  "ms": {
+   "bm25": 40.9,
+   "dense": 52.2,
+   "lexical": 6.5,
+   "pool_and_fusion": 8.6,
+   "rerank_top10": 356.4
+  }
+ },
+ {
+  "id": "ps07",
+  "question": "Under the Prakash Singh directions, what categories of police misconduct can the State-level and district-level Police Complaints Authorities inquire into, who heads them, and are their recommendations binding?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.4,
+   "RR": 0.25
+  },
+  "relevant": [
+   {
+    "passage": "PS#90",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#91",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "PS#94",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "PS#95",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "PS#96",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 10
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 52.6,
+   "dense": 63.9,
+   "lexical": 8.9,
+   "pool_and_fusion": 16.3,
+   "rerank_top10": 281.2
+  }
+ },
+ {
+  "id": "ps08",
+  "question": "What body was the Central Government directed to create for selecting chiefs of Central Police Organisations, and by what dates were the directions to be complied with and compliance affidavits filed?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.75,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.75,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "PS#96",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "PS#98",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   },
+   {
+    "passage": "PS#99",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "PS#100",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/4 relevant never reached the pool (PS#100); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 58.5,
+   "dense": 71.0,
+   "lexical": 11.4,
+   "pool_and_fusion": 16.4,
+   "rerank_top10": 374.6
+  }
+ },
+ {
+  "id": "rc01",
+  "question": "What did the May 1973 tripartite agreement on Sikkim provide about how the Legislative Assembly should be composed, and who were its parties?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.259,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.111,
+   "RR": 0.143
+  },
+  "relevant": [
+   {
+    "passage": "RCP#7",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 8
+   },
+   {
+    "passage": "RCP#8",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#9",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#10",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#168",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "RCP#182",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 11
+   },
+   {
+    "passage": "RCP#183",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#185",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#186",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#187",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#352",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 9
+   },
+   {
+    "passage": "RCP#353",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#354",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#373",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#375",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#495",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "RCP#496",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "RCP#497",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 10
+   },
+   {
+    "passage": "RCP#498",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#499",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#718",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "RCP#719",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#720",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#721",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#722",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#847",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#848",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite",
+   "ranking"
+  ],
+  "evidence": [
+   "19/27 relevant never reached the pool (RCP#8, RCP#9, RCP#10, RCP#183, RCP#185, RCP#186, RCP#187, RCP#353, RCP#354, RCP#373, RCP#375, RCP#498, RCP#499, RCP#719, RCP#720, RCP#721, RCP#722, RCP#847, RCP#848); of these, in BM25 top-10: 1",
+   "pooled but reranked outside top 10: RCP#182 (rerank ranks [11])",
+   "replayed LLM rewrite changes R@10 0.26 -> 0.19"
+  ],
+  "ms": {
+   "bm25": 36.1,
+   "dense": 57.1,
+   "lexical": 8.3,
+   "pool_and_fusion": 18.5,
+   "rerank_top10": 307.6
+  }
+ },
+ {
+  "id": "rc02",
+  "question": "Did the majority accept the argument that the terms on which Parliament admits a new State into the Union under Article 2 are political questions beyond judicial review?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.091,
+   "RR": 0.2,
+   "first_rank": 5
+  },
+  "bm25": {
+   "R@10": 0.091,
+   "RR": 0.2
+  },
+  "relevant": [
+   {
+    "passage": "RCP#30",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#34",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "RCP#35",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#36",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#41",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#588",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#589",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#590",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#593",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#595",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#596",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "ranking"
+  ],
+  "evidence": [
+   "10/11 relevant never reached the pool (RCP#30, RCP#35, RCP#36, RCP#41, RCP#588, RCP#589, RCP#590, RCP#593, RCP#595, RCP#596); of these, in BM25 top-10: 0",
+   "first relevant passage at rank 5"
+  ],
+  "ms": {
+   "bm25": 40.8,
+   "dense": 58.7,
+   "lexical": 9.5,
+   "pool_and_fusion": 17.2,
+   "rerank_top10": 283.2
+  }
+ },
+ {
+  "id": "rc03",
+  "question": "How did Agrawal J. read the words 'as it thinks fit' in Article 2, and what examples did he give of admission terms Parliament could not impose on a new State?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.25,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.25,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "RCP#48",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#49",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#50",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#51",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "RCP#803",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#804",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#805",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#806",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#807",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#808",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "RCP#809",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#815",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 10
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "9/12 relevant never reached the pool (RCP#48, RCP#49, RCP#50, RCP#803, RCP#804, RCP#805, RCP#806, RCP#807, RCP#809); of these, in BM25 top-10: 1",
+   "replayed LLM rewrite changes R@10 0.25 -> 0.17"
+  ],
+  "ms": {
+   "bm25": 53.3,
+   "dense": 79.9,
+   "lexical": 14.3,
+   "pool_and_fusion": 23.3,
+   "rerank_top10": 432.6
+  }
+ },
+ {
+  "id": "rc04",
+  "question": "According to Sharma CJ, was Sikkim actually brought into India through Parliament's power under Article 2, and why was the Article 3 route not used for its full merger?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.6,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "RCP#64",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#65",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "RCP#66",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "RCP#67",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#215",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 9
+   },
+   {
+    "passage": "RCP#216",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 7
+   },
+   {
+    "passage": "RCP#218",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#231",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 12
+   },
+   {
+    "passage": "RCP#232",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "RCP#233",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 10
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite",
+   "ranking"
+  ],
+  "evidence": [
+   "3/10 relevant never reached the pool (RCP#64, RCP#67, RCP#218); of these, in BM25 top-10: 0",
+   "pooled but reranked outside top 10: RCP#231 (rerank ranks [12])",
+   "replayed LLM rewrite changes R@10 0.60 -> 0.40"
+  ],
+  "ms": {
+   "bm25": 53.8,
+   "dense": 71.5,
+   "lexical": 13.5,
+   "pool_and_fusion": 22.0,
+   "rerank_top10": 314.3
+  }
+ },
+ {
+  "id": "rc05",
+  "question": "How did the majority treat the 'one person one vote' principle under Article 170(2) when assessing whether the Sikkim seat reservations destroyed democracy?",
+  "outcome": "BM25 better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.067,
+   "RR": 0.2,
+   "first_rank": 5
+  },
+  "bm25": {
+   "R@10": 0.333,
+   "RR": 0.333
+  },
+  "relevant": [
+   {
+    "passage": "RCP#105",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#109",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#110",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#111",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#112",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "RCP#113",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#602",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 16
+   },
+   {
+    "passage": "RCP#603",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#604",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#671",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#672",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#673",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#674",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#675",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#676",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "ranking"
+  ],
+  "evidence": [
+   "13/15 relevant never reached the pool (RCP#105, RCP#109, RCP#110, RCP#111, RCP#113, RCP#603, RCP#604, RCP#671, RCP#672, RCP#673, RCP#674, RCP#675, RCP#676); of these, in BM25 top-10: 3",
+   "pooled but reranked outside top 10: RCP#602 (rerank ranks [16])",
+   "first relevant passage at rank 5"
+  ],
+  "ms": {
+   "bm25": 48.3,
+   "dense": 63.1,
+   "lexical": 9.5,
+   "pool_and_fusion": 18.1,
+   "rerank_top10": 330.1
+  }
+ },
+ {
+  "id": "rc06",
+  "question": "In Agrawal J.'s view, how far could Parliament depart from the population-based proportion in Article 332(3) when reserving seats for Bhutia-Lepchas in Sikkim, and why was 12 of 32 seats acceptable?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.312,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.25,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "RCP#119",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 10
+   },
+   {
+    "passage": "RCP#123",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "RCP#128",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#129",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#130",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#131",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#842",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "RCP#843",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#850",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#851",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#852",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "RCP#879",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "RCP#880",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#881",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#882",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 16
+   },
+   {
+    "passage": "RCP#883",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 15
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite",
+   "ranking"
+  ],
+  "evidence": [
+   "9/16 relevant never reached the pool (RCP#128, RCP#129, RCP#130, RCP#131, RCP#843, RCP#850, RCP#851, RCP#880, RCP#881); of these, in BM25 top-10: 1",
+   "pooled but reranked outside top 10: RCP#882, RCP#883 (rerank ranks [16, 15])",
+   "replayed LLM rewrite changes R@10 0.31 -> 0.19"
+  ],
+  "ms": {
+   "bm25": 45.0,
+   "dense": 73.5,
+   "lexical": 10.6,
+   "pool_and_fusion": 22.5,
+   "rerank_top10": 572.7
+  }
+ },
+ {
+  "id": "rc07",
+  "question": "On what reasoning did the majority uphold the seat reserved for the Sangha, elected by an electorate of Buddhist monasteries, against the challenge under Articles 15(1) and 325?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.182,
+   "RR": 0.167,
+   "first_rank": 6
+  },
+  "bm25": {
+   "R@10": 0.091,
+   "RR": 0.2
+  },
+  "relevant": [
+   {
+    "passage": "RCP#32",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   },
+   {
+    "passage": "RCP#69",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#70",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#71",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#696",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#697",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#698",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#699",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#700",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#701",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 10
+   },
+   {
+    "passage": "RCP#702",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite",
+   "ranking"
+  ],
+  "evidence": [
+   "9/11 relevant never reached the pool (RCP#69, RCP#70, RCP#71, RCP#696, RCP#697, RCP#698, RCP#699, RCP#700, RCP#702); of these, in BM25 top-10: 0",
+   "first relevant passage at rank 6",
+   "replayed LLM rewrite changes R@10 0.18 -> 0.09"
+  ],
+  "ms": {
+   "bm25": 65.5,
+   "dense": 73.3,
+   "lexical": 10.9,
+   "pool_and_fusion": 22.6,
+   "rerank_top10": 362.8
+  }
+ },
+ {
+  "id": "rc08",
+  "question": "What relief would Sharma CJ have granted in his dissent, and what did he say Parliament remained free to do even though the majority dismissed the petitions?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.4,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.2,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "RCP#452",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#453",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "RCP#454",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "RCP#455",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#456",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "3/5 relevant never reached the pool (RCP#452, RCP#455, RCP#456); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 50.4,
+   "dense": 62.1,
+   "lexical": 9.2,
+   "pool_and_fusion": 21.1,
+   "rerank_top10": 342.4
+  }
+ },
+ {
+  "id": "rc09",
+  "question": "Was Parliament obliged under Article 371-F(f) to reserve seats for Sikkimese of Nepali origin as well, given that it reserved seats only for Bhutia-Lepchas?",
+  "outcome": "BM25 better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.143,
+   "RR": 0.5,
+   "first_rank": 2
+  },
+  "bm25": {
+   "R@10": 0.214,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "RCP#116",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#120",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 16
+   },
+   {
+    "passage": "RCP#133",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "RCP#448",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#449",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#455",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#689",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#690",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#960",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#961",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#962",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#963",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#964",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "RCP#965",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "ranking"
+  ],
+  "evidence": [
+   "11/14 relevant never reached the pool (RCP#116, RCP#448, RCP#449, RCP#455, RCP#689, RCP#690, RCP#960, RCP#961, RCP#962, RCP#963, RCP#964); of these, in BM25 top-10: 1",
+   "pooled but reranked outside top 10: RCP#120 (rerank ranks [16])"
+  ],
+  "ms": {
+   "bm25": 58.2,
+   "dense": 70.5,
+   "lexical": 9.7,
+   "pool_and_fusion": 20.9,
+   "rerank_top10": 470.1
+  }
+ },
+ {
+  "id": "ak13",
+  "question": "What is the maximum punishment that can be imposed for an offence under Section 498-A IPC and for an offence under Section 4 of the Dowry Prohibition Act, 1961?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#1",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 51.8,
+   "dense": 65.3,
+   "lexical": 12.3,
+   "pool_and_fusion": 23.8,
+   "rerank_top10": 351.2
+  }
+ },
+ {
+  "id": "ak14",
+  "question": "Which courts turned down the husband's plea for anticipatory bail before he approached the Supreme Court by special leave?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 0.5,
+   "first_rank": 2
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "AK#3",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "AK#4",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 48.7,
+   "dense": 59.6,
+   "lexical": 9.7,
+   "pool_and_fusion": 20.0,
+   "rerank_top10": 365.6
+  }
+ },
+ {
+  "id": "ak15",
+  "question": "Which Law Commission reports led to Section 41 CrPC being enacted in its present form, and why did Parliament have to step in?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#14",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 9
+   },
+   {
+    "passage": "AK#15",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "query-rewrite"
+  ],
+  "evidence": [
+   "replayed LLM rewrite changes R@10 1.00 -> 0.50"
+  ],
+  "ms": {
+   "bm25": 50.7,
+   "dense": 60.0,
+   "lexical": 10.2,
+   "pool_and_fusion": 21.0,
+   "rerank_top10": 289.5
+  }
+ },
+ {
+  "id": "ak16",
+  "question": "How did the Supreme Court describe the police's use of the arrest power and their attitude towards arrest, including its link to corruption and the role of the Magistracy?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.75,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#9",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "AK#10",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#11",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "AK#12",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/4 relevant never reached the pool (AK#9); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 68.8,
+   "dense": 70.8,
+   "lexical": 12.1,
+   "pool_and_fusion": 21.6,
+   "rerank_top10": 485.4
+  }
+ },
+ {
+  "id": "ak17",
+  "question": "For a cognizable offence punishable with up to seven years' imprisonment, what must a police officer be satisfied of under Section 41(1)(b) CrPC, beyond believing the accused committed the offence, before arresting without a warrant?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 0.25,
+   "first_rank": 4
+  },
+  "bm25": {
+   "R@10": 0.333,
+   "RR": 0.333
+  },
+  "relevant": [
+   {
+    "passage": "AK#18",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "AK#19",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "AK#20",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "AK#22",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "AK#23",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "AK#26",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 7
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "ranking"
+  ],
+  "evidence": [
+   "3/6 relevant never reached the pool (AK#19, AK#20, AK#23); of these, in BM25 top-10: 0",
+   "first relevant passage at rank 4"
+  ],
+  "ms": {
+   "bm25": 66.2,
+   "dense": 90.3,
+   "lexical": 14.4,
+   "pool_and_fusion": 26.8,
+   "rerank_top10": 348.5
+  }
+ },
+ {
+  "id": "ak18",
+  "question": "Under Section 41A CrPC, what happens if a person served with a notice of appearance complies with it, and what can the police do if he fails to comply or refuses to identify himself?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#38",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   },
+   {
+    "passage": "AK#39",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#40",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 61.1,
+   "dense": 73.0,
+   "lexical": 15.1,
+   "pool_and_fusion": 24.5,
+   "rerank_top10": 352.7
+  }
+ },
+ {
+  "id": "dk18",
+  "question": "What did the Royal Commission on Criminal Procedure (Sir Cyril Philips Committee) in England recommend about limiting the power of arrest and detention, including the 'necessity principle' and the Ontario appearance-notice scheme, and how were its suggestions implemented?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.833,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "DKB#24",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#25",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "DKB#26",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#27",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#28",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 7
+   },
+   {
+    "passage": "DKB#29",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/6 relevant never reached the pool (DKB#27); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 57.2,
+   "dense": 74.3,
+   "lexical": 15.0,
+   "pool_and_fusion": 25.1,
+   "rerank_top10": 363.6
+  }
+ },
+ {
+  "id": "dk19",
+  "question": "Under the D.K. Basu requirements, what identification must police personnel conducting an arrest and interrogation carry, and what must be recorded in a register and in the diary at the place of detention?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#116",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#120",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   },
+   {
+    "passage": "DKB#121",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 57.2,
+   "dense": 64.7,
+   "lexical": 12.8,
+   "pool_and_fusion": 25.3,
+   "rerank_top10": 303.7
+  }
+ },
+ {
+  "id": "dk20",
+  "question": "What role did the Court assign to a police control room at district and state headquarters, and how were the arrest guidelines to be circulated and publicised to police stations and the general public?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.25,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#124",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#127",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "DKB#128",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#129",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 14
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "ranking"
+  ],
+  "evidence": [
+   "1/4 relevant never reached the pool (DKB#128); of these, in BM25 top-10: 0",
+   "pooled but reranked outside top 10: DKB#129 (rerank ranks [14])"
+  ],
+  "ms": {
+   "bm25": 63.0,
+   "dense": 67.7,
+   "lexical": 12.4,
+   "pool_and_fusion": 19.2,
+   "rerank_top10": 519.8
+  }
+ },
+ {
+  "id": "dk21",
+  "question": "How did the Court deal with Article 9(5) of the ICCPR and the reservation India made on ratification regarding compensation for unlawful arrest or detention?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.667,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.667,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#136",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#137",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#138",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/3 relevant never reached the pool (DKB#138); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 69.3,
+   "dense": 72.2,
+   "lexical": 11.2,
+   "pool_and_fusion": 24.9,
+   "rerank_top10": 352.0
+  }
+ },
+ {
+  "id": "dk22",
+  "question": "What did the Privy Council hold in Maharaj v. Attorney General of Trinidad and Tobago about monetary compensation for breach of constitutional rights, and how did Lord Diplock characterise the claim for deprivation of liberty?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.75,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.75,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#164",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#166",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#168",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "DKB#169",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 8
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/4 relevant never reached the pool (DKB#166); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 60.1,
+   "dense": 66.8,
+   "lexical": 11.3,
+   "pool_and_fusion": 21.5,
+   "rerank_top10": 331.8
+  }
+ },
+ {
+  "id": "dk23",
+  "question": "What were the facts of Joginder Kumar v. State and what did the Court say there about the distinction between the existence of a power of arrest and its justification?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.333,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.167,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#46",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#47",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "DKB#48",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#49",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#50",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#51",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "4/6 relevant never reached the pool (DKB#48, DKB#49, DKB#50, DKB#51); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 67.3,
+   "dense": 75.1,
+   "lexical": 12.1,
+   "pool_and_fusion": 21.6,
+   "rerank_top10": 495.8
+  }
+ },
+ {
+  "id": "dk24",
+  "question": "What does the 'Inspection Memo' requirement involve at the time of arrest, and to whom must copies of the arrest documents be sent?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.667,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#121",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#122",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#123",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 66.4,
+   "dense": 109.6,
+   "lexical": 16.6,
+   "pool_and_fusion": 22.6,
+   "rerank_top10": 379.8
+  }
+ }
+]

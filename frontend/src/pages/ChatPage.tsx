@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { SAFE_MARKDOWN } from '@/lib/markdown'
 import toast from 'react-hot-toast'
 import {
   Bot,
@@ -29,6 +29,7 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import type { Citation, Message } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
+import { createSseParser } from '@/lib/sse'
 
 const SUGGESTED = [
   'Explain Article 21 of the Indian Constitution.',
@@ -175,26 +176,23 @@ export default function ChatPage() {
       }
 
       const reader = response.body!.getReader()
-      const decoder = new TextDecoder()
+      // Buffers partial events and multibyte characters across reads (lib/sse.ts).
+      const parser = createSseParser()
       let convId = activeConvId
 
       while (true) {
         const { done, value } = await reader.read()
-        if (done) break
+        const payloads = done ? parser.end() : parser.push(value)
 
-        const text = decoder.decode(value)
-        const lines = text.split('\n')
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue
+        for (const payload of payloads) {
           // JSON.parse is the only step allowed to fail silently here (a
-          // genuinely malformed SSE line) — chunk handling is deliberately
+          // genuinely malformed event) — chunk handling is deliberately
           // outside this try so a backend `type: "error"` chunk always
           // propagates to the outer catch instead of being mistaken for a
           // parse failure and swallowed.
           let chunk: { type?: string; content?: string; citations?: unknown; conversation_id?: string; error?: string }
           try {
-            chunk = JSON.parse(line.slice(6))
+            chunk = JSON.parse(payload)
           } catch {
             continue
           }
@@ -214,6 +212,7 @@ export default function ChatPage() {
             throw new Error(chunk.error || 'The assistant reported an error generating a response.')
           }
         }
+        if (done) break
       }
 
       if (convId && convId !== activeConvId) {
@@ -497,7 +496,7 @@ export default function ChatPage() {
                   <div className="space-y-2">
                     <PipelineIndicator stage={pipelineStage} collapsed />
                     <div className="legal-prose">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      <ReactMarkdown {...SAFE_MARKDOWN}>
                         {streamingText}
                       </ReactMarkdown>
                       <span className="typing-cursor" />
@@ -682,7 +681,7 @@ function ChatMessage({ message }: { message: Message }) {
               Answer
             </p>
             <div className="legal-prose">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              <ReactMarkdown {...SAFE_MARKDOWN}>
                 {message.content}
               </ReactMarkdown>
             </div>

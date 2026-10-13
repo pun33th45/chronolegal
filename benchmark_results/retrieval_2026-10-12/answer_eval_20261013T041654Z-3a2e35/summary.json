@@ -1,0 +1,284 @@
+{
+ "status": "evaluated",
+ "label": "AI-graded (blind: system identities hidden from the grader); answer keys written by AI from labelled source passages; human review pending",
+ "created_at": "2026-10-13T04:35:03.603070+00:00",
+ "retrieval_run": "C:\\Users\\punee\\Downloads\\chronolegal-main\\chronolegal-main\\benchmark_results\\runs\\20261013T041654Z-3a2e35",
+ "dataset_sha256": "a37c1845d69ff0b7cbc532cb30e92d9dec5226b435ac791151bb6bf1b21c44c0",
+ "corpus_sha256": "bfc6b356c11ba1567b5564b7909f2756757a50f9df8bf009fcd040c1f8db765c",
+ "context_passages": 5,
+ "evidence": {
+  "ak01": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_206",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_73"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1"
+   ]
+  },
+  "ak02": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_756",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_553",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_53",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_42"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_44"
+   ]
+  },
+  "ak03": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_3",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_4",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_893",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_382"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6"
+   ]
+  },
+  "ak04": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_95",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_746",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_431"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_5",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_95"
+   ]
+  },
+  "ak05": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_44",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_34"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_46",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_47"
+   ]
+  },
+  "ak06": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_40",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_36",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_39"
+   ]
+  },
+  "dk01": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_0af4865c__chunk_24",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_272",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_6",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_869",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_862"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_6",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_862",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_154",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_0af4865c__chunk_9",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_157"
+   ]
+  },
+  "dk02": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_60"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_54",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_59"
+   ]
+  },
+  "dk03": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_126",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_913"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_35",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_26"
+   ]
+  },
+  "dk04": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_36",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_0af4865c__chunk_26"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_36",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_35",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_117"
+   ]
+  },
+  "dk05": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_68",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_11",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_88",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86"
+   ]
+  },
+  "dk06": {
+   "bm25": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_91",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_62",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_27",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_62"
+   ],
+   "hybrid": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_43",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_91",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_13",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_46"
+   ]
+  }
+ },
+ "sample": {
+  "questions": 12,
+  "question_ids": [
+   "ak01",
+   "ak02",
+   "ak03",
+   "ak04",
+   "ak05",
+   "ak06",
+   "dk01",
+   "dk02",
+   "dk03",
+   "dk04",
+   "dk05",
+   "dk06"
+  ],
+  "selection": "fixed before generation: the first three questions of each judgment in dataset order"
+ },
+ "protocol": {
+  "evidence": "top 5 passages each system ranked in the linked retrieval run (same corpus, same questions)",
+  "generation": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "temperature": 0.0,
+   "max_tokens": 2048,
+   "context_passages": 5,
+   "system_prompt_sha256": "57a4b5a1b3ee042d",
+   "user_template_sha256": "63dae8ce8957ebcc",
+   "path": "RAGPipeline.run context (provenance.document_block) + LEGAL_QA prompts + generate_text + _strip_invalid_citations",
+   "abstention_gate": "recorded, not applied (max rerank score < 0.6)"
+  },
+  "answer_key": "answer_keys.json — key points with verbatim source quotes, written from the labelled passages without seeing any answer",
+  "grading": "grades_blind.json — answers shown as A/B in a fixed random order (mapping.json withheld from the grader); rubric: correctness vs key, per-citation support against the cited passage, per-claim support against the answer's own evidence",
+  "abstentions": "counted in every rate's denominator (an abstention is not correct); production's rerank-score abstention gate recorded, not applied"
+ },
+ "systems": {
+  "bm25": {
+   "answers": 12,
+   "correct": 5,
+   "partially_correct": 4,
+   "incorrect": 2,
+   "abstained": 1,
+   "failed": 0,
+   "required_points_covered": 17.5,
+   "required_points_total": 46,
+   "citations_total": 19,
+   "citations_supported": 13,
+   "citations_partially_supported": 5,
+   "citations_unsupported": 1,
+   "citations_invalid": 0,
+   "claims_total": 38,
+   "claims_supported": 32,
+   "abstained_with_sufficient_evidence": 0
+  },
+  "hybrid": {
+   "answers": 12,
+   "correct": 5,
+   "partially_correct": 6,
+   "incorrect": 1,
+   "abstained": 0,
+   "failed": 0,
+   "required_points_covered": 27.5,
+   "required_points_total": 46,
+   "citations_total": 30,
+   "citations_supported": 17,
+   "citations_partially_supported": 10,
+   "citations_unsupported": 3,
+   "citations_invalid": 0,
+   "claims_total": 54,
+   "claims_supported": 43,
+   "abstained_with_sufficient_evidence": 0
+  }
+ },
+ "human_review": "pending",
+ "limitations": [
+  "Small sample: 12 questions (24 answers); differences of one or two answers are within noise.",
+  "Answer keys and grades are by an AI model (Claude), not yet reviewed by a person.",
+  "One generation per answer (temperature 0); the LLM's own variability was not measured.",
+  "The evaluated prompts are the ones in prompt_templates.py at generation time (hashes in protocol.generation)."
+ ],
+ "consistency_problems": []
+}

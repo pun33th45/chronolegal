@@ -31,6 +31,7 @@ from app.services.ai.prompt_templates import (
 from app.services.ai.query_rewriter import rewrite_query
 from app.services.ai.reranker import Reranker
 from app.services.ai.search_service import SearchService
+from app.services.legal.provenance import document_block, source_type
 
 _RAG_CACHE_TTL = 3_600  # 1 hour — identical (query, filters) reuses the answer
 
@@ -118,7 +119,12 @@ class RAGPipeline:
         with invented statutes/case names that pull the query vector toward
         the largest judgments; the original wording keeps the relevant case
         in the pool. Both retrievals use the same filters, so case-scoped
-        chat still only ever sees the requested case."""
+        chat still only ever sees the requested case.
+
+        With HYBRID_SEARCH, BM25's own top HYBRID_BM25_CANDIDATES passages
+        (same queries, same filters) are appended after the dense ones, so
+        RRF and the reranker can choose passages dense retrieval ranked too
+        low to return — before this, BM25 only re-ordered the dense pool."""
         where = self._build_chroma_filters(filters)
         n_results = self._retrieval_n_results(filters)
         queries = [query] if rewritten == query else [query, rewritten]
@@ -129,6 +135,18 @@ class RAGPipeline:
             )
         )
         documents, metadatas, _ = SearchService._merge_candidates(raws)
+        if settings.HYBRID_SEARCH and settings.HYBRID_BM25_CANDIDATES > 0:
+            from app.services.ai.lexical_index import lexical_candidates
+
+            key = lambda m: (m.get("case_id"), m.get("chunk_index"))  # noqa: E731
+            seen = {key(m) for m in metadatas}
+            for doc, meta in await lexical_candidates(
+                lambda: self.embedder.collection, queries, settings.HYBRID_BM25_CANDIDATES, where
+            ):
+                if key(meta) not in seen:
+                    seen.add(key(meta))
+                    documents.append(doc)
+                    metadatas.append(meta)
         return documents, metadatas
 
     async def _rerank(
@@ -219,10 +237,15 @@ class RAGPipeline:
             meta = fused_meta[orig_idx] if orig_idx < len(fused_meta) else {}
 
             context_parts.append(
-                f"[Document {rank + 1}]\n"
-                f"Case: {meta.get('case_name', 'Unknown')}\n"
-                f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}\n"
-                f"Content: {doc}\n"
+                document_block(
+                    rank + 1,
+                    meta.get("case_id"),
+                    [
+                        f"Case: {meta.get('case_name', 'Unknown')}",
+                        f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
+                    ],
+                    doc,
+                )
             )
             pre_citations.append(
                 {
@@ -230,6 +253,7 @@ class RAGPipeline:
                     "case_id": meta.get("case_id", ""),
                     "case_name": meta.get("case_name", "Unknown"),
                     "chunk_id": f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
+                    "source_type": source_type(meta.get("case_id")),
                     "page_number": meta.get("page_number"),
                     "content": doc[:500],
                     "similarity_score": round(score, 4),
@@ -339,10 +363,15 @@ class RAGPipeline:
             doc = fused_docs[orig_idx]
             meta = fused_meta[orig_idx] if orig_idx < len(fused_meta) else {}
             context_parts.append(
-                f"[Document {rank + 1}]\n"
-                f"Case: {meta.get('case_name', 'Unknown')}\n"
-                f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}\n"
-                f"Content: {doc}\n"
+                document_block(
+                    rank + 1,
+                    meta.get("case_id"),
+                    [
+                        f"Case: {meta.get('case_name', 'Unknown')}",
+                        f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
+                    ],
+                    doc,
+                )
             )
             citations_data.append(
                 Citation(
@@ -350,6 +379,7 @@ class RAGPipeline:
                     case_id=meta.get("case_id", ""),
                     case_name=meta.get("case_name", "Unknown"),
                     chunk_id=f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
+                    source_type=source_type(meta.get("case_id")),
                     page_number=meta.get("page_number"),
                     content=doc[:500],
                     similarity_score=round(score, 4),
@@ -439,13 +469,16 @@ class RAGPipeline:
             for p in passages:
                 n = len(citations) + 1
                 doc_case[n] = case["case_id"]
-                context_parts.append(f"[Document {n}] ({label}: {case['case_name']} — {p.aspect})\n{p.text}\n")
+                context_parts.append(
+                    document_block(n, case["case_id"], [f"{label}: {case['case_name']} — {p.aspect}"], p.text)
+                )
                 citations.append(
                     Citation(
                         rank=n,
                         case_id=case["case_id"],
                         case_name=case["case_name"],
                         chunk_id=f"{case['case_id']}__chunk_{p.chunk_index}",
+                        source_type=source_type(case["case_id"]),
                         page_number=p.meta.get("page_number"),
                         content=p.text[:500],
                         similarity_score=round(p.score, 4) if p.score is not None else 0.0,

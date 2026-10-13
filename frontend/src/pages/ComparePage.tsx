@@ -2,7 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { SAFE_MARKDOWN } from '@/lib/markdown'
 import { AlertTriangle, ArrowLeftRight, GitCompareArrows, Loader2, Upload } from 'lucide-react'
 import { casesApi, compareApi } from '@/services/api'
 import { Button } from '@/components/ui/Button'
@@ -189,7 +189,7 @@ export default function ComparePage() {
             </p>
             {comparison.data.sufficient_context ? (
               <div className="prose prose-sm max-w-none prose-headings:font-serif prose-headings:text-foreground prose-h3:text-base prose-h3:mt-5 first:prose-h3:mt-0 prose-p:text-foreground/90 prose-li:text-foreground/90">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{comparison.data.answer}</ReactMarkdown>
+                <ReactMarkdown {...SAFE_MARKDOWN}>{comparison.data.answer}</ReactMarkdown>
               </div>
             ) : (
               <div className="flex items-start gap-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 p-3">

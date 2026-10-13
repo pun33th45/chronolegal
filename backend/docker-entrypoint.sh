@@ -12,6 +12,13 @@ if [ "$(id -u)" = "0" ]; then
     mkdir -p "$CHROMA_PERSIST_DIRECTORY"
     chown -R appuser:appuser "$CHROMA_PERSIST_DIRECTORY"
   fi
+  # Runtime-mounted upload and benchmark-results folders (absolute paths only;
+  # relative defaults live under /app, which the image already owns).
+  for dir in "${UPLOAD_DIR:-}" "${BENCHMARK_RESULTS_DIR:-}"; do
+    case "$dir" in
+      /*) mkdir -p "$dir" && chown -R appuser:appuser "$dir" ;;
+    esac
+  done
   export HOME=/home/appuser
   exec setpriv --reuid=appuser --regid=appuser --init-groups "$@"
 fi

@@ -1,0 +1,95 @@
+# =============================================================================
+# ChronoLegal - single-host deployment (the stack the app runs on today)
+# =============================================================================
+#
+#   docker compose -f docker-compose.deploy.yml up --build -d
+#   -> http://<host>:${APP_PORT:-8080}
+#
+# Unlike docker-compose.yml (self-hosted Postgres + Chroma server + Ollama),
+# this matches the current configuration in backend/.env:
+#   - Postgres: the external (Supabase) database from backend/.env
+#   - Chroma:   embedded, persisted in ./backend/chroma_data (bind-mounted)
+#   - Embeddings: LegalBERT, LLM: Groq (GROQ_API_KEY in backend/.env)
+#   - Redis:    the container below
+#   - web:      nginx serving the built frontend and proxying /api, /ws,
+#               /health to the backend, so the browser uses one origin.
+#
+# Required in backend/.env besides what it already has: REDIS_PASSWORD
+# (a non-default value; production startup refuses the default).
+#
+# The backend runs ONE worker: embedded Chroma must not be opened by several
+# processes. Allow ~4 GB RAM for the backend (LegalBERT + cross-encoder).
+# The first start takes a few minutes while the models warm up.
+
+name: chronolegal
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    env_file: ./backend/.env
+    # Reads the password from backend/.env so it is configured in one place.
+    command: >
+      sh -c 'exec redis-server --requirepass "$${REDIS_PASSWORD:?add REDIS_PASSWORD to backend/.env}"
+      --maxmemory 256mb --maxmemory-policy allkeys-lru --save "" --appendonly no'
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      target: production
+    image: chronolegal-backend:latest
+    restart: unless-stopped
+    env_file: ./backend/.env
+    # These override backend/.env, whose paths are for running on the host.
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      CHROMA_MODE: embedded
+      CHROMA_PERSIST_DIRECTORY: /data/chromadb
+      # Baked into the image (backend/Dockerfile); the same weights as
+      # backend/.model_cache/legalbert, which is not copied into the image.
+      EMBEDDING_PROVIDER: legalbert
+      EMBEDDING_MODEL: nlpaueb/legal-bert-base-uncased
+      UPLOAD_DIR: /data/uploads
+      BENCHMARK_RESULTS_DIR: /data/benchmark_results
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_URL: ""
+      ANONYMIZED_TELEMETRY: "False"
+      # Same origin as the web container; add your public URL here if it differs.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    volumes:
+      - ./backend/chroma_data:/data/chromadb
+      - ./backend/uploads:/data/uploads
+      - ./benchmark_results:/data/benchmark_results
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  web:
+    build:
+      context: ./frontend
+      target: production
+      args:
+        # Relative: the bundle calls its own origin and nginx proxies /api.
+        VITE_API_URL: /api/v1
+    image: chronolegal-web:latest
+    restart: unless-stopped
+    volumes:
+      - ./frontend/docker/nginx-app.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy

@@ -3,6 +3,8 @@ Prompt templates for the legal QA system.
 All prompts enforce grounded answers and citation requirements.
 """
 
+from app.services.legal.provenance import UNTRUSTED_CONTENT_RULES
+
 LEGAL_QA_SYSTEM = (
     "You are ChronoLegal AI, an expert legal research assistant "
     "specializing in Indian law and jurisprudence."
@@ -29,6 +31,7 @@ RESPONSE FORMAT:
 - Support every claim with inline citations: "The court held X [2]."
 - End with a brief summary if the answer is complex.
 """
+    + UNTRUSTED_CONTENT_RULES
 )
 
 LEGAL_QA_USER = """RETRIEVED LEGAL DOCUMENTS:
@@ -110,6 +113,7 @@ Short bullet points (issue, reasoning, outcome, directions), each with citations
 Themes the passages show both judgments share, with citations — or say the
 passages show none.
 """
+    + UNTRUSTED_CONTENT_RULES
 )
 
 CASE_COMPARE_USER = """CASE A: {case_a}

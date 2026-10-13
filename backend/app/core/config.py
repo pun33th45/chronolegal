@@ -208,11 +208,23 @@ class Settings(BaseSettings):
     # Search page: the LLM query rewrite (median ~0.6 s, up to ~2.4 s cold)
     # is abandoned after this and the original query is used alone.
     QUERY_REWRITE_TIMEOUT_SECONDS: float = 1.5
+    # In-app retrieval benchmarks (app/services/benchmark_runs.py): where
+    # datasets and run outputs live ("" = <repo>/benchmark_results), and
+    # whether only admins may start runs (viewing needs any signed-in user).
+    BENCHMARK_RESULTS_DIR: str = ""
+    BENCHMARK_RUNS_ADMIN_ONLY: bool = False
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
     # Hybrid search (BM25 + dense fused with Reciprocal Rank Fusion)
     HYBRID_SEARCH: bool = True
     HYBRID_RRF_K: int = 60  # RRF constant; higher = smoother rank fusion
+    # BM25's own top-N passages (per query: the question and its rewrite) are
+    # added to the dense candidates before RRF and reranking (0 = dense pool
+    # only). Chosen on the tuning half of the labelled retrieval benchmark
+    # (benchmark_results/): with dense candidates alone every missed relevant
+    # passage was lost before ranking; 12 was the smallest setting that beat
+    # the BM25 baseline there without making any tuning question worse.
+    HYBRID_BM25_CANDIDATES: int = 12
 
     # Dataset
     CHRONOLEGAL_DATA_PATH: str = "/data/chronolegal"
@@ -257,6 +269,17 @@ class Settings(BaseSettings):
     # database an empty table or an empty collection is not a reason to insert
     # demo data or rewrite existing rows.
     DEMO_DATA_SEEDING_ENABLED: bool = False
+
+    @model_validator(mode="after")
+    def _production_defaults(self) -> "Settings":
+        """Safer defaults that apply only in production and only when the
+        setting was not given explicitly (development keeps its defaults).
+        Benchmark runs are CPU-heavy (and bill LLM calls in rewrite=llm
+        mode), so in production only administrators may start or cancel them
+        unless BENCHMARK_RUNS_ADMIN_ONLY=false is set on purpose."""
+        if self.APP_ENV == "production" and "BENCHMARK_RUNS_ADMIN_ONLY" not in self.model_fields_set:
+            self.BENCHMARK_RUNS_ADMIN_ONLY = True
+        return self
 
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> "Settings":

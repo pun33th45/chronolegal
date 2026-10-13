@@ -21,6 +21,9 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 # and the bundle falls back to the http://localhost:8000 default baked into
 # the frontend code, breaking every real user's browser in production.
 FROM base AS build
+# VITE_API_URL may be relative ("/api/v1") when nginx proxies the API on the
+# same origin, as docker-compose.deploy.yml does.
+ARG VITE_API_URL
 ARG VITE_API_BASE_URL
 RUN npm ci --include=dev
 COPY . .

@@ -14,3 +14,5 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+# User-uploaded judgments: mounted at runtime, never baked into the image.
+uploads/

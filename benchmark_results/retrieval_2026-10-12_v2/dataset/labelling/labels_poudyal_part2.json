@@ -1,0 +1,150 @@
+{
+ "file": "poudyal_part2.txt",
+ "passages_read": 250,
+ "opinion_map": [
+  {
+   "from_chunk": 250,
+   "to_chunk": 463,
+   "opinion": "L.M. Sharma CJ (dissent), continued from part 1; ends in chunk 463 with 'act through its elected representatives'"
+  },
+  {
+   "from_chunk": 463,
+   "to_chunk": 499,
+   "opinion": "M.N. Venkatachaliah J. (majority judgment), begins mid-chunk 463 'VENKATACHALIAH, J. These petitions...'"
+  }
+ ],
+ "labels": [
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_352",
+   "quote": "5th term under the  head  BASIC\nRIGHTS  in  the Tripartite agreement of the 8th  May,  1973,",
+   "why": "Sharma CJ's dissent introduces term 5 of the 8 May 1973 Tripartite Agreement on the system of elections, the start of the composition clause."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_352",
+   "quote": "The  system  of elections  shall  be  so\n              organised  as to make the Assembly  adequately\n              representative of the various sections of  the\n              population.",
+   "why": "Sharma CJ's dissent quotes clause 5: the Assembly must adequately represent the various sections of the population."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_353",
+   "quote": "care  being  taken to ensure  that  no  single\n              section   of   the`  population   acquires   a\n              dominating  position due mainly to its  ethnic\n              origin,",
+   "why": "Sharma CJ's dissent continues clause 5: no single section may dominate because of its ethnic origin."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_354",
+   "quote": "Sikkimese  Nepali,  which includes  Tsong  and\n              Scheduled Caste origin, are fully protected.\"",
+   "why": "Sharma CJ's dissent ends clause 5: the rights of Bhutia-Lepchas and Sikkimese Nepalis (including Tsong and Scheduled Castes) are to be fully protected."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_370",
+   "quote": "could count, and in this situation the Tripartite  Agreement\nof 8th May, 1973 came to be executed.  The fact that Chogyal",
+   "why": "Sharma CJ's dissent identifies the Chogyal as a party to the 1973 Tripartite Agreement."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_373",
+   "quote": "a system of elections based on adult suffrage\n              which  will give equitable  representation  to\n              all sections of the people on the basis of the\n              principle of one man one vote",
+   "why": "Sharma CJ's dissent quotes the Agreement's commitment to adult suffrage and one man one vote, which bears on how the Assembly was to be elected."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_374",
+   "quote": "All the three parties expressly recognised and undertook  to\nensure  the basic human rights and fundamental  freedoms  of",
+   "why": "Sharma CJ's dissent refers to the three parties to the Agreement and their election undertaking."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_375",
+   "quote": "It further recited that the Chogyal as well as the\nrepresentative of the people had requested the Government of\nIndia",
+   "why": "Sharma CJ's dissent names the parties: the Chogyal, the representatives of the people and the Government of India."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_495",
+   "quote": "tripartite  agreement  was  executed amongst  the  Ruler  of\nSikkim, the Foreign Secretary to the Government of India and\nthe  political  parties representing the  people  of  Sikkim",
+   "why": "Venkatachaliah J.'s majority opinion names the three parties to the 8 May 1973 tripartite agreement."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_496",
+   "quote": "tripartite agreement envisaged the right of people of Sikkim\nto  elections  on  the basis of  adult  suffrage.",
+   "why": "Venkatachaliah J.'s majority opinion: the agreement provided for adult-suffrage elections to a Legislative Assembly re-elected every four years."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_497",
+   "quote": "The  system  of elections  shall  be  so\n              organised  as to make the Assembly  adequately\n              representative of the various sections of  the",
+   "why": "Venkatachaliah J.'s majority opinion quotes clause 5 on the composition of the Assembly."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_498",
+   "quote": "care  being  taken to ensure  that  no  single\n              section   of   the   population   acquires   a\n              dominating  position due mainly to its  ethnic\n              origin,",
+   "why": "Venkatachaliah J.'s majority opinion continues clause 5: no single section is to dominate because of its ethnic origin."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_499",
+   "quote": "the Sikkimese Bhutia Lepcha origin and of  the\n              Sikkimiese  Nepali, which includes  Tsong  and\n              Scheduled Caste origin, are fully protected.\"",
+   "why": "Venkatachaliah J.'s majority opinion ends clause 5: Bhutia-Lepcha and Nepali rights are to be fully protected."
+  },
+  {
+   "question_id": "rc08",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_452",
+   "quote": "Consequently the present Sikkim  Assembly\nconstituted  on  the basis of the election, held  under  the\nimpugned   provisions   has   to   be   declared   illegally\nconstituted.",
+   "why": "Sharma CJ's dissent sets out the relief he would grant: the Assembly to be declared illegally constituted."
+  },
+  {
+   "question_id": "rc08",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_452",
+   "quote": "the concerned authorities must take\nfresh and immediate steps under the law consistent with  the\nConstitution  as  applied to the rest of the  country.",
+   "why": "Sharma CJ's dissent: fresh steps under the general constitutional law, and the writ petitions allowed with costs."
+  },
+  {
+   "question_id": "rc08",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_453",
+   "quote": "In  view of this judgment all  the  petitions\nhave now to be dismissed, but I want to emphasize that  what\nhas  been  held  therein",
+   "why": "Sharma CJ's dissent accepts that the majority's decision means the petitions are dismissed, and goes on to say what that does not mean."
+  },
+  {
+   "question_id": "rc08",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_454",
+   "quote": "This  does  not  mean  that   the\nParliament  is  bound to give effect to  the  discriminatory\nprovisions  by reason of the historical background",
+   "why": "Sharma CJ's dissent: Parliament is not bound to keep the discriminatory provisions."
+  },
+  {
+   "question_id": "rc08",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_455",
+   "quote": "of the Parliament to take a decision  on\nthe  issue and as hinted in the same paragraph, the  present\nsituation hopefully may be a transitory passing phase.",
+   "why": "Sharma CJ's dissent: it is within Parliament's wisdom to decide the issue, and the situation may be transitory."
+  },
+  {
+   "question_id": "rc08",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_456",
+   "quote": "it  is  perfectly  within  the  domain  of  the\nParliament to undo, what I prefer to call, 'the wrong'.",
+   "why": "Sharma CJ's dissent: Parliament remains free to undo 'the wrong' even though the Court cannot strike the provisions down."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_455",
+   "quote": "The\nprovisions  in  clause  (f) of Article 371F  have  been,  in\nparagraph 31 of the judgment, described as 'enabling',  that\nis,  not obligatory.",
+   "why": "Sharma CJ's dissent reports the majority's holding (para 31) that Article 371F(f) is enabling, not obligatory, so Parliament did not have to reserve seats for every section."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_448",
+   "quote": "Proclamation  of 16 May, 1968 is concerned if it has  to  be\nenforced, the Nepalis shall also be entitled",
+   "why": "Sharma CJ's dissent addresses the argument that Nepalis would also be entitled to reserved seats (the answer runs into chunk 449)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_449",
+   "quote": "pressed\nbefore  us  the claim of Nepalis for  reservation  in  their\nfavour.  This entire line of thought is wholly misconceived.",
+   "why": "Sharma CJ's dissent (not the majority) rejects the claim for seat reservations for Nepalis as wholly misconceived."
+  }
+ ]
+}

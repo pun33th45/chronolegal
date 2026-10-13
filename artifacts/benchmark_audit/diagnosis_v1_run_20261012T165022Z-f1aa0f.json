@@ -1,0 +1,1826 @@
+[
+ {
+  "id": "ak01",
+  "question": "How many people were arrested across India in 2012 for offences under Section 498-A, and what share of them were women?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#6",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#7",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 33.4,
+   "dense": 524.0,
+   "lexical": 8.2,
+   "pool_and_fusion": 14.5,
+   "rerank_top10": 11360.6
+  }
+ },
+ {
+  "id": "ak02",
+  "question": "What are the charge-sheeting and conviction rates in cases under Section 498A IPC?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#8",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 48.6,
+   "dense": 51.0,
+   "lexical": 5.1,
+   "pool_and_fusion": 13.3,
+   "rerank_top10": 348.9
+  }
+ },
+ {
+  "id": "ak03",
+  "question": "How does the Court describe the misuse of the dowry-harassment provision against husbands and their relatives?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#5",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "AK#6",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/2 relevant never reached the pool (AK#6); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 47.7,
+   "dense": 56.4,
+   "lexical": 6.4,
+   "pool_and_fusion": 14.9,
+   "rerank_top10": 339.8
+  }
+ },
+ {
+  "id": "ak04",
+  "question": "What allegations did the wife make against the appellant in Arnesh Kumar?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#2",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "AK#3",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "1/2 relevant never reached the pool (AK#3); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.50 -> 1.00"
+  ],
+  "ms": {
+   "bm25": 42.0,
+   "dense": 56.9,
+   "lexical": 5.0,
+   "pool_and_fusion": 15.2,
+   "rerank_top10": 341.1
+  }
+ },
+ {
+  "id": "ak05",
+  "question": "Does a police officer have to record reasons in writing when deciding not to arrest someone?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#20",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#21",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "AK#24",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 36.7,
+   "dense": 53.5,
+   "lexical": 7.0,
+   "pool_and_fusion": 15.0,
+   "rerank_top10": 240.3
+  }
+ },
+ {
+  "id": "ak06",
+  "question": "What questions should a police officer ask himself before deciding to arrest a person?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#24",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#25",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 36.1,
+   "dense": 48.6,
+   "lexical": 5.6,
+   "pool_and_fusion": 13.4,
+   "rerank_top10": 332.6
+  }
+ },
+ {
+  "id": "ak07",
+  "question": "What must a Magistrate do before authorising further detention of an arrested accused?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.8,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.6,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#29",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "AK#30",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "AK#31",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#34",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "AK#35",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/5 relevant never reached the pool (AK#35); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 64.8,
+   "dense": 51.7,
+   "lexical": 6.1,
+   "pool_and_fusion": 13.5,
+   "rerank_top10": 260.9
+  }
+ },
+ {
+  "id": "ak08",
+  "question": "When is the police required to issue a notice of appearance instead of arresting a person?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#36",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "AK#37",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 7
+   },
+   {
+    "passage": "AK#39",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "AK#40",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 55.2,
+   "dense": 78.9,
+   "lexical": 7.9,
+   "pool_and_fusion": 16.7,
+   "rerank_top10": 284.1
+  }
+ },
+ {
+  "id": "ak09",
+  "question": "Within what period must a decision not to arrest an accused be forwarded to the Magistrate?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "AK#46",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 48.4,
+   "dense": 51.6,
+   "lexical": 7.0,
+   "pool_and_fusion": 14.0,
+   "rerank_top10": 311.3
+  }
+ },
+ {
+  "id": "ak10",
+  "question": "What consequences do police officers face if they do not follow the arrest directions in Arnesh Kumar?",
+  "outcome": "both missed",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.0,
+   "RR": 0.0,
+   "first_rank": null
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#47",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "AK#48",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "2/2 relevant never reached the pool (AK#47, AK#48); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 35.8,
+   "dense": 54.2,
+   "lexical": 6.7,
+   "pool_and_fusion": 15.0,
+   "rerank_top10": 307.2
+  }
+ },
+ {
+  "id": "ak11",
+  "question": "Do the Arnesh Kumar arrest directions apply only to dowry harassment cases?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "AK#49",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "unresolved"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 41.6,
+   "dense": 50.5,
+   "lexical": 5.0,
+   "pool_and_fusion": 14.9,
+   "rerank_top10": 348.0
+  }
+ },
+ {
+  "id": "ak12",
+  "question": "What was the final outcome of the appeal in Arnesh Kumar?",
+  "outcome": "both missed",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.0,
+   "RR": 0.0,
+   "first_rank": null
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#50",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "AK#51",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "2/2 relevant never reached the pool (AK#50, AK#51); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 49.0,
+   "dense": 54.5,
+   "lexical": 5.5,
+   "pool_and_fusion": 15.5,
+   "rerank_top10": 355.0
+  }
+ },
+ {
+  "id": "x01",
+  "question": "Within how many hours must an arrested person be produced before a Magistrate, and which constitutional and statutory provisions require it?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.833,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.833,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "AK#26",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": 11
+   },
+   {
+    "passage": "AK#27",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#32",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#33",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "DKB#37",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 9
+   },
+   {
+    "passage": "DKB#38",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   }
+  ],
+  "classes": [
+   "ranking"
+  ],
+  "evidence": [
+   "pooled but reranked outside top 10: AK#26 (rerank ranks [11])"
+  ],
+  "ms": {
+   "bm25": 55.9,
+   "dense": 53.4,
+   "lexical": 6.2,
+   "pool_and_fusion": 12.9,
+   "rerank_top10": 256.6
+  }
+ },
+ {
+  "id": "dk01",
+  "question": "How did the D.K. Basu case come before the Supreme Court, and what did the original letter ask the Court to do?",
+  "outcome": "both missed",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.0,
+   "RR": 0.0,
+   "first_rank": null
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#1",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#2",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#3",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#4",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "4/4 relevant never reached the pool (DKB#1, DKB#2, DKB#3, DKB#4); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.00 -> 0.50"
+  ],
+  "ms": {
+   "bm25": 46.6,
+   "dense": 59.3,
+   "lexical": 7.9,
+   "pool_and_fusion": 15.7,
+   "rerank_top10": 357.9
+  }
+ },
+ {
+  "id": "dk02",
+  "question": "How does Article 21 of the Constitution protect a person in custody against torture?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.4,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.2,
+   "RR": 0.333
+  },
+  "relevant": [
+   {
+    "passage": "DKB#30",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#31",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#54",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#55",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#109",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "3/5 relevant never reached the pool (DKB#30, DKB#55, DKB#109); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 39.7,
+   "dense": 51.0,
+   "lexical": 5.7,
+   "pool_and_fusion": 9.8,
+   "rerank_top10": 257.7
+  }
+ },
+ {
+  "id": "dk03",
+  "question": "What safeguards does Article 22 give a person who has been arrested?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.667,
+   "RR": 0.5,
+   "first_rank": 2
+  },
+  "bm25": {
+   "R@10": 0.667,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "DKB#31",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#32",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "DKB#33",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "1/3 relevant never reached the pool (DKB#33); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.67 -> 1.00"
+  ],
+  "ms": {
+   "bm25": 50.7,
+   "dense": 56.1,
+   "lexical": 6.0,
+   "pool_and_fusion": 16.0,
+   "rerank_top10": 359.3
+  }
+ },
+ {
+  "id": "dk04",
+  "question": "Which provisions of the Code of Criminal Procedure protect a person at the time of arrest?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.6,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.6,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#34",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#35",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "DKB#36",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#37",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#38",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "2/5 relevant never reached the pool (DKB#36, DKB#37); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 57.4,
+   "dense": 59.4,
+   "lexical": 8.8,
+   "pool_and_fusion": 18.3,
+   "rerank_top10": 293.5
+  }
+ },
+ {
+  "id": "dk05",
+  "question": "What did the Law Commission's 113th Report propose about injuries suffered in police custody?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.8,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.6,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#12",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#86",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "DKB#87",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#88",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "DKB#89",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/5 relevant never reached the pool (DKB#89); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 69.7,
+   "dense": 222.4,
+   "lexical": 7.9,
+   "pool_and_fusion": 20.9,
+   "rerank_top10": 381.3
+  }
+ },
+ {
+  "id": "dk06",
+  "question": "According to the National Police Commission, in which circumstances is an arrest during investigation justified?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.333,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.333,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "DKB#42",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#43",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#44",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "2/3 relevant never reached the pool (DKB#43, DKB#44); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 49.3,
+   "dense": 57.9,
+   "lexical": 9.8,
+   "pool_and_fusion": 19.1,
+   "rerank_top10": 327.4
+  }
+ },
+ {
+  "id": "dk07",
+  "question": "What was the Supreme Court's final decision in the Shyamsunder Trivedi custodial death case discussed in D.K. Basu?",
+  "outcome": "both missed",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.0,
+   "RR": 0.0,
+   "first_rank": null
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#83",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#84",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#85",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "3/3 relevant never reached the pool (DKB#83, DKB#84, DKB#85); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 54.8,
+   "dense": 66.7,
+   "lexical": 8.9,
+   "pool_and_fusion": 19.4,
+   "rerank_top10": 412.7
+  }
+ },
+ {
+  "id": "dk08",
+  "question": "Why do prosecutions of police officers for custodial torture so often end in acquittal?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.25,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "DKB#64",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#65",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#66",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#67",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "2/4 relevant never reached the pool (DKB#64, DKB#67); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 57.4,
+   "dense": 75.1,
+   "lexical": 8.2,
+   "pool_and_fusion": 17.6,
+   "rerank_top10": 365.5
+  }
+ },
+ {
+  "id": "dk09",
+  "question": "Can the State use torture or third-degree methods when interrogating suspected terrorists?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.4,
+   "RR": 0.5,
+   "first_rank": 2
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#109",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#110",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#111",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "DKB#112",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#113",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "3/5 relevant never reached the pool (DKB#109, DKB#112, DKB#113); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.40 -> 0.60"
+  ],
+  "ms": {
+   "bm25": 68.1,
+   "dense": 68.0,
+   "lexical": 7.6,
+   "pool_and_fusion": 16.6,
+   "rerank_top10": 274.3
+  }
+ },
+ {
+  "id": "dk10",
+  "question": "Do the custodial safeguards also apply to agencies other than the police, such as the Enforcement Directorate or the CBI?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.8,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.8,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#95",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#96",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#97",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#99",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 8
+   },
+   {
+    "passage": "DKB#126",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   }
+  ],
+  "classes": [
+   "candidate-generation",
+   "query-rewrite"
+  ],
+  "evidence": [
+   "1/5 relevant never reached the pool (DKB#97); of these, in BM25 top-10: 0",
+   "replayed LLM rewrite changes R@10 0.80 -> 0.60"
+  ],
+  "ms": {
+   "bm25": 61.7,
+   "dense": 82.0,
+   "lexical": 9.4,
+   "pool_and_fusion": 19.8,
+   "rerank_top10": 365.4
+  }
+ },
+ {
+  "id": "dk11",
+  "question": "Who must be told when a person is arrested, and how quickly if that person lives outside the district?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.667,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.667,
+   "RR": 0.5
+  },
+  "relevant": [
+   {
+    "passage": "DKB#118",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#119",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#120",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/3 relevant never reached the pool (DKB#118); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 62.6,
+   "dense": 68.7,
+   "lexical": 9.6,
+   "pool_and_fusion": 20.5,
+   "rerank_top10": 353.3
+  }
+ },
+ {
+  "id": "dk12",
+  "question": "What must a memo of arrest record, and who must attest and sign it?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#114",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   },
+   {
+    "passage": "DKB#115",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#117",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   }
+  ],
+  "classes": [
+   "none (tie at ceiling)"
+  ],
+  "evidence": [],
+  "ms": {
+   "bm25": 65.6,
+   "dense": 76.9,
+   "lexical": 7.4,
+   "pool_and_fusion": 19.2,
+   "rerank_top10": 320.8
+  }
+ },
+ {
+  "id": "dk13",
+  "question": "How often must an arrested person be medically examined while in custody, and by whom?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.0,
+   "RR": 0.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#122",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#123",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/2 relevant never reached the pool (DKB#123); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 61.2,
+   "dense": 71.8,
+   "lexical": 7.0,
+   "pool_and_fusion": 19.3,
+   "rerank_top10": 298.7
+  }
+ },
+ {
+  "id": "dk14",
+  "question": "Is a person under arrest allowed to meet a lawyer during police interrogation?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#94",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#95",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#123",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   },
+   {
+    "passage": "DKB#124",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "2/4 relevant never reached the pool (DKB#94, DKB#95); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 65.0,
+   "dense": 58.9,
+   "lexical": 5.7,
+   "pool_and_fusion": 17.0,
+   "rerank_top10": 318.4
+  }
+ },
+ {
+  "id": "dk15",
+  "question": "What penalties apply to an official who does not comply with the D.K. Basu arrest requirements?",
+  "outcome": "tie",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 0.5,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#125",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#126",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "1/2 relevant never reached the pool (DKB#126); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 70.8,
+   "dense": 82.2,
+   "lexical": 7.5,
+   "pool_and_fusion": 20.9,
+   "rerank_top10": 364.8
+  }
+ },
+ {
+  "id": "dk16",
+  "question": "Is the defence of sovereign immunity available to the State when it violates the fundamental right to life?",
+  "outcome": "tie",
+  "tie_at_ceiling": true,
+  "weak": false,
+  "chronolegal": {
+   "R@10": 1.0,
+   "RR": 1.0,
+   "first_rank": 1
+  },
+  "bm25": {
+   "R@10": 1.0,
+   "RR": 1.0
+  },
+  "relevant": [
+   {
+    "passage": "DKB#141",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 1
+   },
+   {
+    "passage": "DKB#143",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 4
+   },
+   {
+    "passage": "DKB#144",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "DKB#176",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 6
+   },
+   {
+    "passage": "DKB#180",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 2
+   }
+  ],
+  "classes": [
+   "query-rewrite"
+  ],
+  "evidence": [
+   "replayed LLM rewrite changes R@10 1.00 -> 0.80"
+  ],
+  "ms": {
+   "bm25": 52.4,
+   "dense": 59.9,
+   "lexical": 8.1,
+   "pool_and_fusion": 18.3,
+   "rerank_top10": 321.4
+  }
+ },
+ {
+  "id": "dk17",
+  "question": "Why is monetary compensation in public law, rather than only a civil suit for damages, an appropriate remedy for custodial death?",
+  "outcome": "ChronoLegal better",
+  "tie_at_ceiling": false,
+  "weak": true,
+  "chronolegal": {
+   "R@10": 0.5,
+   "RR": 0.333,
+   "first_rank": 3
+  },
+  "bm25": {
+   "R@10": 0.333,
+   "RR": 0.2
+  },
+  "relevant": [
+   {
+    "passage": "DKB#134",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#135",
+    "bm25_top10": false,
+    "dense": true,
+    "lexical": false,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 7
+   },
+   {
+    "passage": "DKB#151",
+    "bm25_top10": true,
+    "dense": true,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 5
+   },
+   {
+    "passage": "DKB#152",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   },
+   {
+    "passage": "DKB#153",
+    "bm25_top10": true,
+    "dense": false,
+    "lexical": true,
+    "pool": true,
+    "reranked_top10": true,
+    "rerank_rank_in_pool": 3
+   },
+   {
+    "passage": "DKB#154",
+    "bm25_top10": false,
+    "dense": false,
+    "lexical": false,
+    "pool": false,
+    "reranked_top10": false,
+    "rerank_rank_in_pool": null
+   }
+  ],
+  "classes": [
+   "candidate-generation"
+  ],
+  "evidence": [
+   "3/6 relevant never reached the pool (DKB#134, DKB#152, DKB#154); of these, in BM25 top-10: 0"
+  ],
+  "ms": {
+   "bm25": 71.4,
+   "dense": 71.3,
+   "lexical": 10.9,
+   "pool_and_fusion": 23.1,
+   "rerank_top10": 327.4
+  }
+ }
+]

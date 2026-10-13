@@ -1,0 +1,115 @@
+{
+ "file": "arnesh.txt",
+ "passages_read": 52,
+ "labels": [
+  {
+   "question_id": "ak13",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+   "quote": "The maximum sentence \nprovided under Section 498-A IPC is imprisonment  \nfor a term which may extend to three years and  \nfine whereas the maximum sentence provided under",
+   "why": "Gives max sentence for 498-A IPC (3 years and fine) and Section 4 DP Act (2 years and fine)."
+  },
+  {
+   "question_id": "ak14",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3",
+   "quote": "Denying  these  allegations,  the  appellant  \npreferred an application for anticipatory bail  \nwhich was earlier rejected by the learned Sessions",
+   "why": "Start of sentence stating anticipatory bail was rejected by the Sessions Judge (split across boundary)."
+  },
+  {
+   "question_id": "ak14",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+   "quote": "which was earlier rejected by the learned Sessions \nJudge and thereafter by the High Court.",
+   "why": "States bail was rejected by the Sessions Judge and thereafter by the High Court."
+  },
+  {
+   "question_id": "ak15",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_14",
+   "quote": "Despite this legal  \nposition,  the  Legislature  did  not  find  any  \nimprovement.   Numbers  of  arrest  have  not  \ndecreased.  Ultimately, the Parliament had to  \nintervene and on the recommendation of the 177",
+   "why": "Explains why Parliament had to intervene (no improvement, arrests not decreased) and begins the 177th Report reference."
+  },
+  {
+   "question_id": "ak15",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+   "quote": "recommendation was made by the Law Commission in  \nits 152nd and 154th Report submitted as back in the  \nyear 1994.",
+   "why": "Names the 177th Law Commission Report (2001) and the earlier 152nd and 154th Reports (1994) behind Section 41."
+  },
+  {
+   "question_id": "ak16",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_9",
+   "quote": "colonial  image  despite  six  decades  of  \nindependence, it is largely considered as a tool  \nof  harassment,  oppression  and  surely  not  \nconsidered a friend of public.",
+   "why": "Describes police as not having come out of colonial image and as a tool of harassment and oppression."
+  },
+  {
+   "question_id": "ak16",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_10",
+   "quote": "contributes to its arrogance so also the  \nfailure of the Magistracy to check it.  Not only  \nthis, the power of arrest is one of the lucrative  \nsources of police corruption.",
+   "why": "Links arrest power to police arrogance, failure of Magistracy to check it, and police corruption."
+  },
+  {
+   "question_id": "ak16",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_11",
+   "quote": "despicable.  It has become a handy tool to the  \npolice officers who lack sensitivity or act with  \noblique motive.",
+   "why": "Describes the arrest-first attitude as despicable and a handy tool for officers lacking sensitivity or with oblique motive."
+  },
+  {
+   "question_id": "ak16",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_12",
+   "quote": "Police officers make arrest as  \nthey believe that they possess the power to do so.",
+   "why": "Describes police attitude that they arrest simply because they possess the power."
+  },
+  {
+   "question_id": "ak17",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_18",
+   "quote": "(ii) the police officer is satisfied  \nthat such arrest is necessary –\n(a) to  prevent  such  person  from  \ncommitting any further offence; or",
+   "why": "Statutory text: officer must be satisfied arrest is necessary, e.g. to prevent further offence or for proper investigation."
+  },
+  {
+   "question_id": "ak17",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_19",
+   "quote": "(d) to prevent such person from making  \nany inducement, threat or promise  \nto any person acquainted with the",
+   "why": "Statutory text: purpose (d), preventing inducement, threat or promise to witnesses."
+  },
+  {
+   "question_id": "ak17",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+   "quote": "(e) as unless such person is arrested,  \nhis presence in the Court whenever  \nrequired cannot be ensured,",
+   "why": "Statutory text: purpose (e), securing presence in court."
+  },
+  {
+   "question_id": "ak17",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_22",
+   "quote": "before arrest, in such cases has to be further  \nsatisfied  that  such  arrest  is  necessary  to \nprevent such person from committing any further  \noffence; or for proper investigation of the",
+   "why": "Court explains officer must be further satisfied arrest is necessary to prevent further offence or for proper investigation."
+  },
+  {
+   "question_id": "ak17",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_23",
+   "quote": "or unless such  \naccused person is arrested, his presence in the  \ncourt  whenever  required  cannot  be  ensured.",
+   "why": "Court completes list: arrest needed to ensure presence in court."
+  },
+  {
+   "question_id": "ak17",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_26",
+   "quote": "Apart from this, the  \npolice officer has to be satisfied further that  \nthe arrest is necessary for one or the more  \npurposes envisaged by sub-clauses (a) to (e)",
+   "why": "Summarises that beyond reason to believe, officer must be satisfied arrest is necessary for purposes in sub-clauses (a) to (e)."
+  },
+  {
+   "question_id": "ak18",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_38",
+   "quote": "he shall not be arrested in respect  \nof the offence referred to in the  \nnotice unless, for reasons to be  \nrecorded, the police officer is of  \nthe opinion",
+   "why": "Section 41A(3): compliant person shall not be arrested unless officer records reasons for opinion he ought to be arrested."
+  },
+  {
+   "question_id": "ak18",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_39",
+   "quote": "identify himself, the police officer \nmay, subject to such orders as may  \nhave  been  passed  by  a  competent \nCourt in this behalf, arrest him for",
+   "why": "Section 41A(4): on non-compliance or refusal to identify, officer may arrest subject to court orders."
+  },
+  {
+   "question_id": "ak18",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_40",
+   "quote": "mandates that if such an accused complies with  \nthe terms of notice he shall not be arrested,  \nunless for reasons to be recorded",
+   "why": "Court explains a compliant accused shall not be arrested unless for recorded reasons."
+  }
+ ],
+ "unanswered_parts": []
+}

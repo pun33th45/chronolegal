@@ -1,0 +1,192 @@
+{
+ "file": "poudyal_part3.txt",
+ "passages_read": 250,
+ "opinion_map": [
+  {
+   "from_chunk": 500,
+   "to_chunk": 702,
+   "opinion": "Venkatachaliah J., majority opinion, continued from part 2 (starts at chunk 463). Majority status shown by the text: its paras 30 (chunk 676) and 31 (chunk 688) match Sharma CJ's citation of paragraph 30/31 of the majority judgment, and it ends at chunk 702 dismissing all petitions"
+  },
+  {
+   "from_chunk": 702,
+   "to_chunk": 749,
+   "opinion": "S.C. Agrawal J., separate opinion ('I regret my inability to concur fully with the views expressed in either of these judgments'); begins mid-chunk 702; chunks 703-749 cover only the historical and statutory background"
+  }
+ ],
+ "labels": [
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_718",
+   "quote": "On  May 8, 1973, a tripartite agreement was entered into  by",
+   "why": "Names the date and the parties to the tripartite agreement (Chogyal, Indian Foreign Secretary, leaders of Sikkim's political parties); background facts in Agrawal J.'s separate opinion (headed 'S.C. AGRAWAL, J.' at chunk 702; he says he cannot concur fully with either earlier judgment)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_719",
+   "quote": "that the people of Sikkim would enjoy the right of  election",
+   "why": "Gives the agreed terms: adult suffrage, one man one vote, an Assembly elected every four years; Agrawal J.'s separate opinion (headed 'S.C. AGRAWAL, J.' at chunk 702; he says he cannot concur fully with either earlier judgment)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_720",
+   "quote": "\"(5)  The  system  of elections  shall  be  so",
+   "why": "Starts para 5, which says the Assembly must adequately represent the various sections of the population; Agrawal J.'s separate opinion (headed 'S.C. AGRAWAL, J.' at chunk 702; he says he cannot concur fully with either earlier judgment)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_721",
+   "quote": "care  being  taken to ensure  that  no  single",
+   "why": "Para 5 continued: size and composition to be prescribed so that no single section dominates because of its ethnic origin; Agrawal J.'s separate opinion (headed 'S.C. AGRAWAL, J.' at chunk 702; he says he cannot concur fully with either earlier judgment)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_722",
+   "quote": "the Sikkimese Bhutia Lepcha origin and of  the",
+   "why": "End of para 5: the rights of Sikkimese of Bhutia-Lepcha and of Nepali origin to be fully protected; Agrawal J.'s separate opinion (headed 'S.C. AGRAWAL, J.' at chunk 702; he says he cannot concur fully with either earlier judgment)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_588",
+   "quote": "power,  very  wide and its exercise  necessarily  guided  by",
+   "why": "Majority accepts that the Article 2 power is wide and politically complex, then begins rejecting the non-justiciability claim; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_589",
+   "quote": "Parliament an unreviewable and unfettered power immune  from",
+   "why": "Majority holds that Article 2 does not give Parliament power immune from judicial scrutiny; it is limited by constitutional fundamentals; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_590",
+   "quote": "violate  or subvert the Constitutional scheme.  This is  not",
+   "why": "Majority: admission terms cannot subvert the constitutional scheme, though they need not be identical to those of other States; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_593",
+   "quote": "the contentions be, it cannot be said the issues raised  are",
+   "why": "Majority's express conclusion that the issues raised are not non-justiciable; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_595",
+   "quote": "Even  if clause (f) of Article 371 F is valid, if the  terms",
+   "why": "Majority: a law made under Article 2 that goes beyond permissible limits can be questioned (sentence continues into chunk 596); majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_596",
+   "quote": "Contention (a) requires to be and is rejected.",
+   "why": "Majority rejects the non-justiciability (political question) contention; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_602",
+   "quote": "This provision incorporates the rule of 'fair and  effective",
+   "why": "Majority reads Article 170(2) as stating the rule of fair and effective representation and starts qualifying 'one person one vote'; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_603",
+   "quote": "political   ideal  than  a  mandate  for  enforcement   with",
+   "why": "Majority: 'one person one vote' is a political ideal, not a mandate to be enforced with arithmetical accuracy; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_604",
+   "quote": "of this ideal.  The system has the merit of preponderance of",
+   "why": "Same sentence continued: first-past-the-post variations stop the ideal being met strictly, favouring decisiveness over representativeness; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_671",
+   "quote": "indicate that the concept of 'one person one vote' is In its",
+   "why": "Majority holds that 'one person one vote' is by nature tolerant of imbalances and departures; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_672",
+   "quote": "proportionality  of representation is not a  declared  basic",
+   "why": "Majority: mathematical proportionality of representation is not a declared basic requirement everywhere in India; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_673",
+   "quote": "may  not justify standards based on  mathematical  accuracy.",
+   "why": "Majority: different levels of political development may not justify standards of mathematical accuracy; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_674",
+   "quote": "representation has not been understood in the constitutional",
+   "why": "Majority: shortfalls in fair and effective representation are not seen as departing from the democratic principle; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_675",
+   "quote": "representation  in the present case are an  inheritance  and",
+   "why": "Majority: Sikkim's inequalities are a historical inheritance, so the issue is equality, not democracy; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_676",
+   "quote": "Article 371F (f) cannot be said to violate any basic feature",
+   "why": "Majority's conclusion that Article 371F(f) does not violate the democratic principle; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_696",
+   "quote": "literature  on the history of development of  the  political",
+   "why": "Majority accepts the Sangha is religious, then turns to its historical political role (sentence continues into chunk 697); majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_697",
+   "quote": "the Sangha had played an important role in the political and",
+   "why": "Majority finds the Sangha played an important part in Sikkim's political and social life; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_698",
+   "quote": "the  social and political role of the institution more  than",
+   "why": "Majority: the seat recognises the Sangha's social and political role more than its religious identity; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_699",
+   "quote": "has to be construed really as not invoking the impermissible",
+   "why": "Majority: the provision does not create a separate electorate and is comparable to Article 333 (Anglo-Indians); majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_700",
+   "quote": "looked  at  as enabling a nomination but the choice  of  the",
+   "why": "Majority reads the seat as enabling a nomination, with the Sangha choosing the nominee; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_701",
+   "quote": "But in the case of the Sangha, it is not merely a  religious",
+   "why": "Majority: a purely religious separate electorate would be unconstitutional, but the Sangha is also a historical political and social institution; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_702",
+   "quote": "to indicate the choice of its nominee.  The provision can be",
+   "why": "Majority upholds the Sangha seat on the nomination reading and answers contention (g); majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_689",
+   "quote": "(f)  of  Art. 371 F is merely enabling.  If  reservation  is",
+   "why": "Majority rejects the argument that reservation had to cover all sections, because clause (f) only enables reservation; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_690",
+   "quote": "provision  really  enables reservation confined  only  to  a",
+   "why": "Majority: reserving for one section means the power was used in a negative sense for the others, so reservation for one section alone is allowed; majority opinion: Venkatachaliah J.'s judgment continued from part 2 (chunk 463). It is identified as the majority because its paragraphs 30 (chunk 676) and 31 (chunk 688) are the 'paragraph 30/31 of the majority judgment' Sharma CJ cites, and it ends by dismissing all petitions (chunk 702)."
+  }
+ ]
+}

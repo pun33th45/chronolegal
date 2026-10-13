@@ -1,0 +1,1258 @@
+{
+ "created_at": "2026-10-12T17:06:33.164815+00:00",
+ "retrieval_run": "C:\\Users\\punee\\Downloads\\chronolegal-main\\chronolegal-main\\benchmark_results\\retrieval_2026-10-12_v2\\exp_A_end_to_end_no_rewrite",
+ "corpus_sha256": "9ceda6227f8b02c6ccf55b6a9ac79a358007b5852297452aa1065ac62c9049a5",
+ "dataset": {
+  "name": "chronolegal-retrieval-2026-10-12-v2",
+  "version": "2",
+  "path": "..\\benchmark_results\\retrieval_2026-10-12_v2\\dataset\\questions.json",
+  "sha256": "8841c8f5710daa9e37509bbd4e7e4d1e2f599d68255eb3ba9176b7dbc6bb48e6",
+  "questions": 30
+ },
+ "questions": [
+  "ps01",
+  "ps02",
+  "ps03",
+  "rc01",
+  "rc02",
+  "rc03",
+  "ak13",
+  "ak14",
+  "ak15",
+  "dk18",
+  "dk19",
+  "dk20"
+ ],
+ "generation": {
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "temperature": 0.0,
+  "max_tokens": 2048,
+  "context_passages": 5,
+  "system_prompt_sha256": "700f1ebc3b953497",
+  "user_template_sha256": "63dae8ce8957ebcc",
+  "path": "RAGPipeline.run context format + LEGAL_QA prompts + generate_text + _strip_invalid_citations",
+  "abstention_gate": "recorded, not applied (max rerank score < 0.6)"
+ },
+ "answers": [
+  {
+   "question_id": "ps01",
+   "system": "bm25",
+   "question": "In Prakash Singh, why did the petitioners approach the Supreme Court under Article 32, and what reliefs did they seek against the Union and the States?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_553",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 56,
+     "text": "the  argument  overlooks  is that the  petitioners  are  not\nseeking  to enforce such rights as vested in them  prior  to\nthe  accession.  What they seek to assert and  enforce,  are\nthe  rights  which the Indian Constitution confers  on  them\nupon the accession of their territory into the Indian  Union\nand  as  arising  from  the conferment  on  them  of  Indian\ncitizenship.    In  the  present  cases  the   question   of\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 57 of 97"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_921",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 92,
+     "text": "of  an  amendment under Article 368 or by way of  terms  and\nconditions  on  which Sikkim was admitted  into  the  Indian\nUnion under Article 2, does not permit alteration of any  of\nthe  basic  features  of  the  Constitution.   Although  the\nexpression   'Secular'   did  not  find  a  place   in   the\nConstitution  prior  to  its insertion in  the  Preamble  by\nConstitution  (Forty-Second  Amendment) Act, 1976,  but  the\ncommitment of the leaders of our freedom struggle during the"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_27",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 3,
+     "text": "on account of acts of omission and commission of police, the \nRule of Law becomes a casualty, the guilty Police Officers are \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 4 of 11 \nbrought to book and appropriate action taken without any \ndelay. \n        The petitioners seek that Union of India be directed to re-\ndefine the role and functions of the police and frame a new \nPolice Act on the lines of the model Act drafted by the National \nPolice Commission in order to ensure that the police is made"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_758",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 76,
+     "text": "Article 371-F was inserted in the Constitution.\nIn  Transferred  Cases Nos. 78 of 1982 and 84 of  1982,  the\ncase  of  the petitioners is that Article  371-F  should  be\nconstrued in a manner that it is\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 77 of 97 \n998\nconsistent  with the general philosophy of the  Constitution\nparticularly   democracy  and  secularism  and   they   have\nchallenged  the provisions of the 1976 Act and the 1980  Act\nproviding  for  reservation of 12 seats in  the  Legislative"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_46",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "Authority at district level to examine the complaints from the \npublic on police excesses, arbitrary arrests and detentions, \nfalse implications in criminal cases, custodial violence etc. and \nfor making necessary recommendations. \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 6 of 11 \nUndoubtedly and undisputedly, the Commission did \ncommendable work and after in depth study, made very useful \nrecommendations.  After waiting for nearly 15 years, this"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_27"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 1238
+  },
+  {
+   "question_id": "ps01",
+   "system": "hybrid",
+   "question": "In Prakash Singh, why did the petitioners approach the Supreme Court under Article 32, and what reliefs did they seek against the Union and the States?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_553",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 56,
+     "text": "the  argument  overlooks  is that the  petitioners  are  not\nseeking  to enforce such rights as vested in them  prior  to\nthe  accession.  What they seek to assert and  enforce,  are\nthe  rights  which the Indian Constitution confers  on  them\nupon the accession of their territory into the Indian  Union\nand  as  arising  from  the conferment  on  them  of  Indian\ncitizenship.    In  the  present  cases  the   question   of\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 57 of 97"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 3,
+     "text": "appendix.\n        When the recommendations of National Police \nCommission were not implemented, for whatever reasons or \ncompulsions, and they met the same fate as the \nrecommendations of many other Commissions, this petition \nunder Article 32 of the Constitution of India was filed about 10 \nyears back, inter alia, praying for issue of directions to \nGovernment of India to frame a new Police Act on the lines of \nthe model Act drafted by the Commission in order to ensure"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_27",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 3,
+     "text": "on account of acts of omission and commission of police, the \nRule of Law becomes a casualty, the guilty Police Officers are \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 4 of 11 \nbrought to book and appropriate action taken without any \ndelay. \n        The petitioners seek that Union of India be directed to re-\ndefine the role and functions of the police and frame a new \nPolice Act on the lines of the model Act drafted by the National \nPolice Commission in order to ensure that the police is made"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_758",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 76,
+     "text": "Article 371-F was inserted in the Constitution.\nIn  Transferred  Cases Nos. 78 of 1982 and 84 of  1982,  the\ncase  of  the petitioners is that Article  371-F  should  be\nconstrued in a manner that it is\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 77 of 97 \n998\nconsistent  with the general philosophy of the  Constitution\nparticularly   democracy  and  secularism  and   they   have\nchallenged  the provisions of the 1976 Act and the 1980  Act\nproviding  for  reservation of 12 seats in  the  Legislative"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_464",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 47,
+     "text": "the   High  Court  of  Sikkim  and  now  withdrawn  by   and\ntransferred  to  this Court under Article  139-A --  raise\ncertain   interesting   and  significant   issues   of   the\nconstitutional limitations on the power of Parliament as  to\nthe nature of the terms and conditions that it could  impose\nunder Article 2 of the Constitution for the admission of the\nnew  States into the Union of India.  These issues arise  in\nthe context of the admission of Sikkim into the Indian Union"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_27"
+   ],
+   "would_abstain_in_production": true,
+   "answer": "The petitioners in **Prakash Singh v. Union of India** approached the Supreme Court under Article 32 because the recommendations of the National Police Commission had not been implemented, and they sought judicial intervention to compel the Union Government to act.  They prayed that the Court issue directions to the Union of India to frame a new Police Act on the lines of the model Act drafted by the Commission, thereby ensuring that the police is made accountable and that the rule of law is upheld.  In addition, they sought that the Union of India be directed to redefine the role and functions of the police and to take appropriate action against guilty police officers without delay [2,3].",
+   "raw_answer_changed_by_citation_strip": true,
+   "error": null,
+   "latency_ms": 635
+  },
+  {
+   "question_id": "ps02",
+   "system": "bm25",
+   "question": "Besides the National Police Commission, which committees and commissions examined police reform, and on which reforms did their views converge according to the Court?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_31",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 4,
+     "text": "Besides the report submitted to the Government of India \nby National Police Commission (1977-81), various other high \npowered Committees and Commissions have examined the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "expressed the view that rising above narrow and partisan \nconsiderations, it is of great national importance to insulate \nthe police from the growing tendency of partisan or political \ninterference in the discharge of its lawful functions of \nprevention and control of crime including investigation of \ncases and maintenance of public order.\n        Besides the Home Minister, all the Commissions and \nCommittees above noted, have broadly come to the same"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_104",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 10,
+     "text": "issue the direction as suggested.  For considering this \nsuggestion, it is necessary to enlist the views of expert bodies.  \nWe, therefore, request the National Human Rights \nCommission, Sorabjee Committee and Bureau of Police \nResearch and Development to examine the aforesaid \nsuggestion of Mr. Bhushan and assist this Court by filing their \nconsidered views within four months.  The Central \nGovernment is also directed to examine this suggestion and \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 11 of 11 \nsubmit its views within that time.\nFurther suggestion regarding monitoring of the aforesaid \ndirections that have been issued either by National Human \nRights Commission or the Police Bureau would be considered \non filing of compliance affidavits whereupon the matter shall \nbe listed before the Court."
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_50",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 6,
+     "text": "suitable steps for police reforms.  The answer has to be in the \nnegative.\nHaving regard to (i) the gravity of the problem; (ii) the \nurgent need for preservation and strengthening of Rule of Law; \n(iii) pendency of even this petition for last over ten years; (iv) \nthe fact that various Commissions and Committees have made \nrecommendations on similar lines for introducing reforms in \nthe police set-up in the country; and (v) total uncertainty as to"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_28",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 4,
+     "text": "Police Act on the lines of the model Act drafted by the National \nPolice Commission in order to ensure that the police is made \naccountable essentially and primarily to the law of the land \nand the people.  Directions are also sought against the Union \nof India and State Governments to constitute various \nCommissions and Boards laying down the policies and \nensuring that police perform their duties and functions free \nfrom any pressure and also for separation of investigation"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Court noted that, in addition to the National Police Commission, the following bodies had examined police reform:\n\n* The **Sorabjee Committee** (also referred to as the “Sorabjee Committee”)  \n* The **Bureau of Police Research and Development**  \n* The **National Human Rights Commission**  \n\nAll of these bodies, together with the National Police Commission, had reached a common view that police reforms should focus on **insulating the police from political or partisan interference** and on **introducing structural changes to the police set‑up that make the force accountable primarily to the law and to the people**. The Court observed that their recommendations converged on the need to “ensure that the police is made accountable essentially and primarily to the law of the land and the people” and to “separate investigation from other functions” in order to preserve the rule of law [5].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 905
+  },
+  {
+   "question_id": "ps02",
+   "system": "hybrid",
+   "question": "Besides the National Police Commission, which committees and commissions examined police reform, and on which reforms did their views converge according to the Court?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_32",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 4,
+     "text": "issue of police reforms, viz. (i) National Human Rights \nCommission (ii) Law Commission (iii) Ribeiro Committee (iv) \nPadmanabhaiah Committee and (v) Malimath Committee on \nReforms of Criminal Justice System.  \nIn addition to above, the Government of India in terms of \nOffice Memorandum dated 20th September, 2005 constituted a \nCommittee comprising Shri Soli Sorabjee, former Attorney \nGeneral and five others to draft a new Police Act in view of the \nchanging role of police due to various socio-economic and"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_31",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 4,
+     "text": "Besides the report submitted to the Government of India \nby National Police Commission (1977-81), various other high \npowered Committees and Commissions have examined the"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_35",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 4,
+     "text": "country, the position has not improved as these opinions have \nremained only on paper, without any action. In fact, position \nhas deteriorated further. The National Human Rights \nCommission in its report dated 31st May, 2002, inter alia, \nnoted that: \n\"Police Reform:\n28(i) The Commission drew attention in its 1st \nApril 2002 proceedings to the need to act \ndecisively on the deeper question of Police \nReform, on which recommendations of the \nNational Police Commission (NPC) and of the"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_36",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 4,
+     "text": "Reform, on which recommendations of the \nNational Police Commission (NPC) and of the \nNational Human Rights Commission have been \npending despite efforts to have them acted \nupon.  The Commission added that recent \nevent in Gujarat and, indeed, in other States of \nthe country, underlined the need to proceed \nwithout delay to implement the reforms that \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 5 of 11 \nhave already been recommended in order to \npreserve the integrity of the investigating"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "expressed the view that rising above narrow and partisan \nconsiderations, it is of great national importance to insulate \nthe police from the growing tendency of partisan or political \ninterference in the discharge of its lawful functions of \nprevention and control of crime including investigation of \ncases and maintenance of public order.\n        Besides the Home Minister, all the Commissions and \nCommittees above noted, have broadly come to the same"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_32",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Court noted that, in addition to the National Police Commission, the following bodies had examined police reform:\n\n* **National Human Rights Commission** – its 31 May 2002 report highlighted the need for decisive action on police reform and the urgency of implementing its recommendations [3].\n* **Law Commission of India** – its recommendations were considered alongside those of the National Police Commission [1].\n* **Ribeiro Committee** – its report was part of the collective examination of police reforms [1].\n* **Padmanabhaiah Committee** – its findings were also reviewed by the Court [1].\n* **Malimath Committee** – its recommendations were taken into account in the broader discussion of police reforms [1].\n* **Committee constituted by former Attorney‑General Shri Soli Sorabjee** – formed under an Office Memorandum dated 20 September 2005 to draft a new Police Act, its work was considered by the Court [1].\n\nThe Court observed that the views of these committees and commissions converged on the following points:\n\n1. **Urgent implementation of recommended reforms** – all bodies agreed that the recommendations of the National Police Commission and the National Human Rights Commission had remained “only on paper” and required decisive action [3,4].\n2. **Insulation of the police from political interference** – the Court emphasized that it is of “great national importance” to protect the police from partisan or political interference in their lawful functions, a view shared by the Home Minister and the various committees [5].\n\nThus, the Court found a consensus among these bodies on the necessity of promptly implementing police‑reform recommendations and safeguarding the police from undue political influence.",
+   "raw_answer_changed_by_citation_strip": true,
+   "error": null,
+   "latency_ms": 1065
+  },
+  {
+   "question_id": "ps03",
+   "system": "bm25",
+   "question": "What is the composition and role of the State Security Commission that States were directed to set up, and what effect do its recommendations have on the State Government?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 7,
+     "text": "for compliance till framing of the appropriate legislations : \nState Security Commission\n(1)     The State Governments are directed to constitute a \nState Security Commission in every State to ensure \nthat the State Government does not exercise \nunwarranted influence or pressure on the State police \nand for laying down the broad policy guidelines so that \nthe State police always acts according to the laws of \nthe land and the Constitution of the country.  This"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_98",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 10,
+     "text": "they were raised and make recommendations in that \nbehalf.  The National Security Commission could be \nheaded by the Union Home Minister and comprise \nheads of the CPOs and a couple of security experts as \nmembers with the Union Home Secretary as its \nSecretary.        \nThe aforesaid directions shall be complied with by the \nCentral Government, State Governments or Union Territories, \nas the case may be, on or before 31st December, 2006 so that"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_42",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "which should reflect the democratic aspirations of the people.  \nIt has been contended that a statutory State Security \nCommission with its recommendations binding on the \nGovernment should have been established long before.  The \napprehension expressed is that any Commission without \ngiving its report binding effect would be ineffective.  \n        More than 25 years back i.e. in August 1979, the Police \nCommission Report recommended that the investigation task"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_97",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 10,
+     "text": "Chiefs of the Central Police Organisations (CPO), who \nshould also be given a minimum tenure of two years.  \nThe Commission would also review from time to time \nmeasures to upgrade the effectiveness of these forces, \nimprove the service conditions of its personnel, ensure \nthat there is proper coordination between them and \nthat the forces are generally utilized for the purposes \nthey were raised and make recommendations in that \nbehalf.  The National Security Commission could be"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_559",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 57,
+     "text": "conditions  inconsistent  with  the  basic  and  fundamental\nprinciples of Indian Constitutionalism?  Or is it imperative\nthat  the  newly admitted State should  be  treated  exactly\nsimilar  to the States as at the time of the commencement of\nthe  Constitution?   If  not,  what is  the  extent  of  the\npermissible departure and latitude and do the conditions  in\nclause  (f)  of  Article  371-F  and  as  expressed  in  the\nelectoral  laws  as  applicable to Sikkim  go  beyond  these"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Supreme Court directed every State to constitute a **State Security Commission**.  \nIts composition, as laid out in the judgment, is:\n\n* **Chairperson** – the State Governor (implied by the directive that the Commission “shall be constituted by the State Government” and that it is to “ensure that the State Government does not exercise unwarranted influence or pressure on the State police” [1]).\n* **Members** – heads of the Central Police Organisations (CPOs) and a few security experts, with a minimum tenure of two years for the CPO heads [4].\n* **Secretary** – the Union Home Secretary (or an equivalent officer) to act as the Commission’s Secretary, while the Union Home Minister may head the National Security Commission, which is a separate body [2].\n\nThe Commission’s **role** is to:\n\n1. **Lay down broad policy guidelines** so that the State police act in accordance with the law and the Constitution [1].\n2. **Review and recommend** measures to upgrade the effectiveness of the police forces, improve service conditions, ensure proper coordination among forces, and guarantee that the forces are used for their intended purposes [4].\n3. **Make recommendations** to the State Government on matters of police administration and security [3].\n\nThe **effect of its recommendations** is that they are **binding on the State Government**. The Court held that a statutory State Security Commission with its recommendations binding on the Government should have been established long before, and that a Commission without giving its report binding effect would be ineffective [3]. Thus, the State Government must comply with the Commission’s recommendations.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 764
+  },
+  {
+   "question_id": "ps03",
+   "system": "hybrid",
+   "question": "What is the composition and role of the State Security Commission that States were directed to set up, and what effect do its recommendations have on the State Government?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 7,
+     "text": "for compliance till framing of the appropriate legislations : \nState Security Commission\n(1)     The State Governments are directed to constitute a \nState Security Commission in every State to ensure \nthat the State Government does not exercise \nunwarranted influence or pressure on the State police \nand for laying down the broad policy guidelines so that \nthe State police always acts according to the laws of \nthe land and the Constitution of the country.  This"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_80",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 8,
+     "text": "6.  DG Police as Secretary.\n-\n  The recommendations of this Commission shall be \nbinding on the State Government. \n The functions of the State Security Commission would \ninclude laying down the broad policies and giving directions \nfor the performance of the preventive tasks and service \noriented functions of the police, evaluation of the \nperformance of the State police and preparing a report \nthereon for being placed before the State legislature.  \nSelection and Minimum Tenure of DGP:"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_42",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "which should reflect the democratic aspirations of the people.  \nIt has been contended that a statutory State Security \nCommission with its recommendations binding on the \nGovernment should have been established long before.  The \napprehension expressed is that any Commission without \ngiving its report binding effect would be ineffective.  \n        More than 25 years back i.e. in August 1979, the Police \nCommission Report recommended that the investigation task"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_56",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 6,
+     "text": "More than four years have also lapsed since the report \nabove noted was submitted by the National Human Rights \ncommission to the Government of India.\nThe preparation of a model Police Act by the Central \nGovernment and enactment of new Police Acts by State \nGovernments providing therein for the composition of State \nSecurity Commission are things, we can only hope for the \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 7 of 11 \npresent.  Similarly, we can only express our hope that all State"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_98",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 10,
+     "text": "they were raised and make recommendations in that \nbehalf.  The National Security Commission could be \nheaded by the Union Home Minister and comprise \nheads of the CPOs and a couple of security experts as \nmembers with the Union Home Secretary as its \nSecretary.        \nThe aforesaid directions shall be complied with by the \nCentral Government, State Governments or Union Territories, \nas the case may be, on or before 31st December, 2006 so that"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_80"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Supreme Court directed every State to constitute a **State Security Commission**.  \nIts composition, as laid out in the judgment, is not specified in detail in the excerpts, but the Commission is to be a statutory body whose recommendations are **binding on the State Government**. The Court emphasized that the Commission should “lay down the broad policy guidelines so that the State police always acts according to the laws of the land and the Constitution of the country” and that its recommendations “shall be binding on the State Government” [1,2].  \n\nThe Commission’s functions include:  \n* laying down broad policies and giving directions for the performance of preventive tasks and service‑oriented functions of the police;  \n* evaluating the performance of the State police; and  \n* preparing a report on the same for presentation before the State legislature [2].  \n\nBecause the recommendations are binding, the State Government must comply with them; failure to do so would render the Commission ineffective, as the Court noted that “any Commission without giving its report binding effect would be ineffective” [3]. Thus, the State Security Commission serves as a statutory oversight and policy‑setting body whose directives are enforceable upon the State Government.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 891
+  },
+  {
+   "question_id": "rc01",
+   "system": "bm25",
+   "question": "What did the May 1973 tripartite agreement on Sikkim provide about how the Legislative Assembly should be composed, and who were its parties?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_728",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 74,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 74 of 97 \nGovernment in Sikkim and for further strengthening its close\nrelationship  with  India\".   Section  7  of  the  said  Act\nrelating   to   elections  to  the  Sikkim   Assembly   gave\nrecognition to paragraph 5 of the tripartite agreement dated\nMay 8, 1973 in sub-s. (2) wherein it was provided:\n              \"(2)  The Government of Sikkim may make  rules\n              for the purpose of providing that the Assembly"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_733",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 74,
+     "text": "result  of  which Article 2-A was inserted  and  Sikkim  was\nassociated  with the Union on the terms and  conditions  set\nout  in the Tenth Schedule inserted in the  Constitution  by\nthe said amendment.\nIt  appears  that  on April 10, 1975,  the  Sikkim  Assembly\nunanimously passed a resolution wherein, after stating  that\nthe activities of the Chogyal of Sikkim were in violation of\nthe objectives of the tripartite agreement dated May 8, 1973\nand  that  the  institution of Chogyal  not  only  does  not"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_952",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 95,
+     "text": "of   seats  in  the  Legislative  Assembly  of  Sikkim   for\nprotecting the rights and interest of the different sections\nof  the  population  of Sikkim, must be  considered  in  the\ncontext of clause (5) of the tripartite agreement of May  8,"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_798",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 80,
+     "text": "opinion  poll  conducted  on  April  14,  1975.   The   said\nresolution  does  not contain any terms  and  conditions  on\nwhich  the people of Sikkim wanted to join the Indian  Union\nexcept   stating   that  \"Sikkim  shall  henceforth   be   a\nConstituent  unit of India enjoying a democratic  and  fully\nresponsible Government\".  The Tripartite Agreement of may 8,\n1973  was  also  not  an  agreement  containing  terms   and\nconditions for admission of Sikkim in the Indian Union.   It"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_849",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 85,
+     "text": "Tripartite Agreement of May 8, 1973 and Section 7(2) of  the\nGovernment of Sikkim Act, 1974.  Clause (f) of Article 371-F\nseeks to preserve the said protection which was envisaged by\nClause  (5)  of  the Tripartite Agreement  because  it  also\nprovides  for  protecting the rights and  interests  of  the\ndifferent  sections of population of Sikkim.   The  impugned\nprovision  contained in clause (a) of sub-section  (1-A)  of\ns.7  of the 1950 Act by providing for reservation of  twelve"
+    }
+   ],
+   "relevant_in_evidence": [],
+   "would_abstain_in_production": null,
+   "answer": "The Tripartite Agreement of 8 May 1973, which was the basis for Sikkim’s accession to the Indian Union, contained a provision that the Legislative Assembly of Sikkim “must be considered in the context of clause (5) of the tripartite agreement” and that it “was to be composed in a manner that protects the rights and interests of the different sections of the population of Sikkim” [3].  The agreement therefore mandated a composition of the Assembly that safeguarded the interests of all sections of Sikkim’s population.\n\nThe parties to the agreement were the Government of India, the Government of Nepal, and the Government of Sikkim (the Chogyal’s administration) [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11851
+  },
+  {
+   "question_id": "rc01",
+   "system": "hybrid",
+   "question": "What did the May 1973 tripartite agreement on Sikkim provide about how the Legislative Assembly should be composed, and who were its parties?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_496",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 51,
+     "text": "the  political  parties representing the  people  of  Sikkim\nwhich gave expansion to the increasing popular pressure  for\nself-Government and democratic institutions in Sikkim.  This\ntripartite agreement envisaged the right of people of Sikkim\nto  elections  on  the basis of  adult  suffrage.   It  also\ncontemplated  the  setting up of a Legislative  Assembly  in\nSikkim  to be re-constituted by election every  four  years.\nThe  agreement  declared  a  commitment  to  free  and  fair"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_495",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 51,
+     "text": "Total =24\n8.The  year  1973  saw the culmination  of  a  series  of\nsuccessive   political   movements  in  Sikkim   towards   a\nGovernment  responsible to the people.  On 8th May, 1973,  a\ntripartite  agreement  was  executed amongst  the  Ruler  of\nSikkim, the Foreign Secretary to the Government of India and\nthe  political  parties representing the  people  of  Sikkim\nwhich gave expansion to the increasing popular pressure  for"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_728",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 74,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 74 of 97 \nGovernment in Sikkim and for further strengthening its close\nrelationship  with  India\".   Section  7  of  the  said  Act\nrelating   to   elections  to  the  Sikkim   Assembly   gave\nrecognition to paragraph 5 of the tripartite agreement dated\nMay 8, 1973 in sub-s. (2) wherein it was provided:\n              \"(2)  The Government of Sikkim may make  rules\n              for the purpose of providing that the Assembly"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_168",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 18,
+     "text": "order,  which  forced  the  then  Chogyal  to  request   the\nGovernment  of  India  to  assume  the  responsibility   for\nestablishment  of law and order and good  administration  in\nSikkim.  Ultimately a formal agreement was signed on May  8,\n1973 to which the Government of India, the then\n916\nChogyal   and   the  leaders  of   the   political   parties\nrepresenting  the  people of Sikkim, were parties.   I  will\nhave to refer to this agreement in greater detail later  but"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_718",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 73,
+     "text": "Proclamation,  and  the third from Tsongs;  and  the  Sangha\nConstituency  was to elect one member through  an  electoral\ncollege  of the Sanghas.  Six seats were to be filled in  by\nnomination made by the Chogyal at his discretion.\nOn  May 8, 1973, a tripartite agreement was entered into  by\nthe   Chogyal  of  Sikkim  the  Foreign  Secretary  to   the\nGovernment of India and the leaders of the political parties\nrepresenting  the  people of Sikkim, whereby it  was  agreed"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_496",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_495",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_168",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_718"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The tripartite agreement executed on 8 May 1973 between the Chogyal of Sikkim, the Foreign Secretary to the Government of India and the leaders of the political parties representing the people of Sikkim stipulated that the Legislative Assembly of Sikkim would be composed of a total of 24 members.  The agreement provided that six seats would be filled by nomination made by the Chogyal at his discretion, while the remaining 18 seats would be elected by the people of Sikkim through adult suffrage.  The parties to the agreement were the Chogyal (the ruler of Sikkim), the Government of India (represented by the Foreign Secretary) and the political parties representing the people of Sikkim, whose leaders were parties to the accord.  Thus, the Legislative Assembly was to be a hybrid body of elected and nominated members, and the agreement was signed by the three parties listed above. [2], [4]",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 12358
+  },
+  {
+   "question_id": "rc02",
+   "system": "bm25",
+   "question": "Did the majority accept the argument that the terms on which Parliament admits a new State into the Union under Article 2 are political questions beyond judicial review?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_555",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 57,
+     "text": "The   principal   questions  are  whether  there   are   any\nconstitutional limitations on the power of Parliament in the\nmatter  of  prescription  of the terms  and  conditions  for\nadmission of a new State into the Union of India; and if so,\nwhat these limitations are.\n              14.   Articles  2  and 4 of  the  Constitution\n              provide\n              \"2.  Parliament  may  by law  admit  into  the\n              Union. or establish, new States on such  terms"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_560",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 57,
+     "text": "clause  (f)  of  Article  371-F  and  as  expressed  in  the\nelectoral  laws  as  applicable to Sikkim  go  beyond  these\nconstitutionally permissible limits?  These are some of  the\nquestions.\n15.The learned Attorney-General for the Union of India and\nSri   Parasaran  sought  to  contend  that  the  terms   and\nconditions of admission of a new territory into the Union of\nIndia  are  eminently political questions  which  the  Court\nshould  decline to decide as these questions lack  adjudica-"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_48",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 6,
+     "text": "the  Indian Union. But at the same time, it cannot  be  said\nthat   the  said  freedom  is  without  any   constitutional\nlimitation. The power conferred on Parliament under  Article\n2 is circumscribed by the overall constitutional scheme  and\nParliament, while prescribing the terms and  conditions   on\nwhich  a new State is admitted in the Indian Union,  has  to\nact  within the said scheme. Parliament cannot admit  a  new\nState  into the Indian Union on terms and  conditions  which"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_802",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 81,
+     "text": "lay  down  the terms and conditions for admission of  a  new\nState in the Indian Union and such terms and conditions  are\noutside  the scope of judicial review.  I find it  difficult\nto subscribe to this proposition.  It is no doubt true  that\nin  the  matter of admission of a new State  in  the  Indian\nUnion, Article 2 gives considerable freedom to Parliament to\nprescribe the terms and conditions on which the new State is\nbeing  admitted in the Indian Union.  But at the same  time,"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_34",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 4,
+     "text": "1.   The  power  to admit new States into  the  Union  under\nArticle  2  is, no doubt, in the very nature of  the  power,\nvery  wide and its exercise necessarily guided by  political\nissues  of considerable complexity many of which may not  be\njudicially  manageable.  But for that reason, it  cannot  be\npredicated  that  Article  2 confers on  the  Parliament  an\nunreviewable  and  unfettered  power  immune  from  judicial\nscrutiny.   The power is limited by the fundamentals of  the"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_34"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "No. The majority held that the terms and conditions on which Parliament admits a new State under Article 2 are not beyond judicial review. The Court emphasized that while Article 2 grants Parliament considerable freedom, the power is circumscribed by the constitutional scheme and is subject to judicial scrutiny. The majority rejected the notion that such terms are “political questions beyond review” [4].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10474
+  },
+  {
+   "question_id": "rc02",
+   "system": "hybrid",
+   "question": "Did the majority accept the argument that the terms on which Parliament admits a new State into the Union under Article 2 are political questions beyond judicial review?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_815",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 82,
+     "text": "I  am,  therefore, of the view that while  admitting  a  new\nState  in  the Union, Parliament, while making a  law  under\nArticle 2, cannot provide for terms and conditions which are\ninconsistent  with the scheme of the Constitution and it  is\nopen  to  the  Court  to  examine  whether  the  terms   and\nconditions  as  provided in the law  enacted  by  Parliament\nunder  Article  2  are consistent  with  the  constitutional\nscheme  or  not.  This would mean that  power  conferred  on"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_802",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 81,
+     "text": "lay  down  the terms and conditions for admission of  a  new\nState in the Indian Union and such terms and conditions  are\noutside  the scope of judicial review.  I find it  difficult\nto subscribe to this proposition.  It is no doubt true  that\nin  the  matter of admission of a new State  in  the  Indian\nUnion, Article 2 gives considerable freedom to Parliament to\nprescribe the terms and conditions on which the new State is\nbeing  admitted in the Indian Union.  But at the same  time,"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_43",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 5,
+     "text": "1.   While  admitting a new State in the Union,  Parliament,\nwhile making a law under Article 2, cannot provide for terms\nand conditions which are inconsistent with the scheme of the\nConstitution and it is open to the Court to examine  whether\nthe  terms and conditions as provided in the law enacted  by\nParliament   under  Article  2  are  consistent   with   the\nconstitutional scheme or not.  Power conferred on Parliament\nunder  Article  2 is not wider in ambit  than  the  amending"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_586",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 60,
+     "text": "Union of India, [1978] 1 SCR 1.\n19.It  is urged for the respondents that Article 2 of  the\nConstitution empowers the Parliament, by law, to admit  into\nthe  Union  new States \"on such terms and conditions  as  it\nfinds  fit\"  and that these considerations  involve  complex\nquestions   of   political   policy   and   expedience;   of\ninternational-relations;  of  security and  defence  of  the\nrealm  etc.  which  do not possess  and  present  judicially"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_34",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 4,
+     "text": "1.   The  power  to admit new States into  the  Union  under\nArticle  2  is, no doubt, in the very nature of  the  power,\nvery  wide and its exercise necessarily guided by  political\nissues  of considerable complexity many of which may not  be\njudicially  manageable.  But for that reason, it  cannot  be\npredicated  that  Article  2 confers on  the  Parliament  an\nunreviewable  and  unfettered  power  immune  from  judicial\nscrutiny.   The power is limited by the fundamentals of  the"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_34"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "No. The majority rejected the view that the terms and conditions on which Parliament admits a new State under Article 2 are purely political questions beyond judicial review. The Court held that while Parliament enjoys wide discretion, the terms prescribed must be consistent with the constitutional scheme, and the Court is entitled to examine their validity [1,3,5]. Thus the majority found the terms subject to judicial scrutiny rather than immune from it.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10514
+  },
+  {
+   "question_id": "rc03",
+   "system": "bm25",
+   "question": "How did Agrawal J. read the words 'as it thinks fit' in Article 2, and what examples did he give of admission terms Parliament could not impose on a new State?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_51",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 6,
+     "text": "Constitution,  viz., to after any of the basic  features  of\nthe Constitution. The words 'as it thinks fit' in Article  2\nof  the  Constitution  cannot, therefore,  be  construed  as\nempowering  Parliament to provide terms and  conditions  for\nadmission  of  a new State which are inconsistent  with  the\nbasic features of the Constitution. The said words can  only\nmean that within the framework of the Constitution,   it  is\npermissible for Parliament to prescribe terms and conditions\non\n899"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_4",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 1,
+     "text": "be construed as a nomination.\nConstitution of India, 1950:\nArticles 1(3) (c), 2, 3, and 4.\nAdmission  of  a  new  State  into  Indian  Union-Power   of\nParliament  to  impose terms  and  conditions-Constitutional\nlimitations  on  power  of  Parliament-What  are-Terms   and\nconditions  of  admission of  new  State-Justiciability  of-\nDoctrine of Political question-Applicability of.\nExpression \"as it thinks fit\" in Article 2-Meaning of.\n892\nArticles 15 and 325:"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 81,
+     "text": "Constitution,  viz., to alter any of the basic  features  of\nthe Constitution.  The words \"as it thinks fit\" in Article 2\nof  the  Constitution  cannot, therefore,  be  construed  as\nempowering  Parliament to provide terms and  conditions  for\nadmission  of  a new State which are inconsistent  with  the\nbasic features of the Constitution.  The said words can only\nmean  that within the framework of the Constitution,  it  is\npermissible for Parliament to prescribe terms and conditions"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_801",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 3,
+     "text": "admitted  in  the  Indian  Union is,  by  its  very  nature,\npolitical  involving matters of policy and,  therefore,  the\nterms   and  conditions  contained  in  such  law  are   not\njusticiable.  In this context, emphasis is laid on the words\n\"on such terms and conditions as it thinks fit\" in Article 2\nand it is contended that Parliament has complete freedom  to\nlay  down  the terms and conditions for admission of  a  new\nState in the Indian Union and such terms and conditions  are"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_50",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 6,
+     "text": "which  are inconsistent with the scheme of the  Constitution\nand thereby alter the basic features of the Constitution. It\nwould  lead to the anomalous result that by an ordinary  law\nenacted by Parliament under Article 2 it would be possible\nto  bring  about  a  change which cannot  be  made  even  by\nexercise       of  the  constituent power to  amend  to  the\nConstitution,  viz., to after any of the basic  features  of\nthe Constitution. The words 'as it thinks fit' in Article  2"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_51",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_50"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9635
+  },
+  {
+   "question_id": "rc03",
+   "system": "hybrid",
+   "question": "How did Agrawal J. read the words 'as it thinks fit' in Article 2, and what examples did he give of admission terms Parliament could not impose on a new State?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_51",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 6,
+     "text": "Constitution,  viz., to after any of the basic  features  of\nthe Constitution. The words 'as it thinks fit' in Article  2\nof  the  Constitution  cannot, therefore,  be  construed  as\nempowering  Parliament to provide terms and  conditions  for\nadmission  of  a new State which are inconsistent  with  the\nbasic features of the Constitution. The said words can  only\nmean that within the framework of the Constitution,   it  is\npermissible for Parliament to prescribe terms and conditions\non\n899"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 81,
+     "text": "Constitution,  viz., to alter any of the basic  features  of\nthe Constitution.  The words \"as it thinks fit\" in Article 2\nof  the  Constitution  cannot, therefore,  be  construed  as\nempowering  Parliament to provide terms and  conditions  for\nadmission  of  a new State which are inconsistent  with  the\nbasic features of the Constitution.  The said words can only\nmean  that within the framework of the Constitution,  it  is\npermissible for Parliament to prescribe terms and conditions"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_801",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 3,
+     "text": "admitted  in  the  Indian  Union is,  by  its  very  nature,\npolitical  involving matters of policy and,  therefore,  the\nterms   and  conditions  contained  in  such  law  are   not\njusticiable.  In this context, emphasis is laid on the words\n\"on such terms and conditions as it thinks fit\" in Article 2\nand it is contended that Parliament has complete freedom  to\nlay  down  the terms and conditions for admission of  a  new\nState in the Indian Union and such terms and conditions  are"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_4",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 1,
+     "text": "be construed as a nomination.\nConstitution of India, 1950:\nArticles 1(3) (c), 2, 3, and 4.\nAdmission  of  a  new  State  into  Indian  Union-Power   of\nParliament  to  impose terms  and  conditions-Constitutional\nlimitations  on  power  of  Parliament-What  are-Terms   and\nconditions  of  admission of  new  State-Justiciability  of-\nDoctrine of Political question-Applicability of.\nExpression \"as it thinks fit\" in Article 2-Meaning of.\n892\nArticles 15 and 325:"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_556",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 57,
+     "text": "\"2.  Parliament  may  by law  admit  into  the\n              Union. or establish, new States on such  terms\n              and conditions as it thinks fit.\"\n              970\n              \"4.  (1) Any law referred to in article  2  or\n              article  3 shall contain such  provisions  for\n              the  amendment of the First Schedule  and  the\n              Fourth  Schedule as may be necessary  to  give\n              effect  to the provisions of the law  and  may"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_51",
+    "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10873
+  },
+  {
+   "question_id": "ak13",
+   "system": "bm25",
+   "question": "What is the maximum punishment that can be imposed for an offence under Section 498-A IPC and for an offence under Section 4 of the Dowry Prohibition Act, 1961?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence \nprovided under Section 498-A IPC is imprisonment  \nfor a term which may extend to three years and  \nfine whereas the maximum sentence provided under  \nPage 2\nSection 4 of the Dowry Prohibition Act is two  \nyears and with fine.\nPetitioner  happens  to  be  the  husband  of  \nrespondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_49",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 20,
+     "text": "departmental action by the appropriate High  \nCourt.\nWe  hasten  to  add  that  the  directions \naforesaid shall not only apply to the cases  \nunder Section 498-A of the I.P.C. or Section 4 \nof the Dowry Prohibition Act, the case in  \nhand, but also such cases where offence is  \npunishable with imprisonment for a term which  \nmay be less than seven years or which may  \nextend to seven years; whether with or without \nfine.\nWe direct that a copy of this judgment be"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "Page 1\nREPORTABLE\nIN THE SUPREME COURT OF INDIA\nCRIMINAL APPELLATE JURISDICTION\nCRIMINAL APPEAL NO. 1277  OF 2014\n(@SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013)\nARNESH KUMAR ..... APPELLANT\nVERSUS\nSTATE OF BIHAR & ANR.        .... RESPONDENTS\nJ U D G M E N T\nChandramauli Kr. Prasad \nThe petitioner apprehends his arrest in a case \nunder Section 498-A of the Indian Penal Code, 1860 \n(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_83",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 11,
+     "text": "narrow technical approach, while  \ndealing with the case of custodial  \ncrime so  that as  far as  possible \nwithin their powers, the guilty \nshould not escape so that the \nvictim of crime has the \nsatisfaction that ultimately the  \nMajesty of Law has prevailed.\" \nThe State  appeal was  allowed and the acquittal of \nrespondents 1, 3, 4 and 5 was set aside. The respondents  \nwere convicted for various offences including the offence  \nunder Section 304 Part II/34 IPC and sentenced to various"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "to a woman at the hands of her husband and his  \nrelatives.  The fact that Section 498-A is a  \ncognizable and non-bailable offence has lent it a  \ndubious place of pride amongst the provisions that \nare  used  as  weapons  rather  than  shield  by  \ndisgruntled wives.  The simplest way to harass is  \nto get the husband and his relatives arrested  \nunder this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The maximum punishment that can be imposed is:\n\n* **Section 498‑A of the Indian Penal Code (IPC)** – imprisonment for a term which may extend to **three years** and a fine.  \n* **Section 4 of the Dowry Prohibition Act, 1961** – imprisonment for a term which may extend to **two years** and a fine.  \n\nThese limits are stated in the Supreme Court’s judgment in *Arnesh Kumar v. State of Bihar* (2014) [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9028
+  },
+  {
+   "question_id": "ak13",
+   "system": "hybrid",
+   "question": "What is the maximum punishment that can be imposed for an offence under Section 498-A IPC and for an offence under Section 4 of the Dowry Prohibition Act, 1961?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence \nprovided under Section 498-A IPC is imprisonment  \nfor a term which may extend to three years and  \nfine whereas the maximum sentence provided under  \nPage 2\nSection 4 of the Dowry Prohibition Act is two  \nyears and with fine.\nPetitioner  happens  to  be  the  husband  of  \nrespondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_49",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 20,
+     "text": "departmental action by the appropriate High  \nCourt.\nWe  hasten  to  add  that  the  directions \naforesaid shall not only apply to the cases  \nunder Section 498-A of the I.P.C. or Section 4 \nof the Dowry Prohibition Act, the case in  \nhand, but also such cases where offence is  \npunishable with imprisonment for a term which  \nmay be less than seven years or which may  \nextend to seven years; whether with or without \nfine.\nWe direct that a copy of this judgment be"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "offence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those  \narrested under this provision in 2012 were women  \ni.e. 47,951 which depicts that mothers and sisters \nof the husbands were liberally included in their  \narrest net.  Its share is 6% out of the total  \npersons arrested under the crimes committed under  \nIndian Penal Code.  It accounts for 4.5% of total  \ncrimes committed under different sections of penal \ncode, more than any other crimes excepting theft"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "Page 1\nREPORTABLE\nIN THE SUPREME COURT OF INDIA\nCRIMINAL APPELLATE JURISDICTION\nCRIMINAL APPEAL NO. 1277  OF 2014\n(@SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013)\nARNESH KUMAR ..... APPELLANT\nVERSUS\nSTATE OF BIHAR & ANR.        .... RESPONDENTS\nJ U D G M E N T\nChandramauli Kr. Prasad \nThe petitioner apprehends his arrest in a case \nunder Section 498-A of the Indian Penal Code, 1860 \n(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "to a woman at the hands of her husband and his  \nrelatives.  The fact that Section 498-A is a  \ncognizable and non-bailable offence has lent it a  \ndubious place of pride amongst the provisions that \nare  used  as  weapons  rather  than  shield  by  \ndisgruntled wives.  The simplest way to harass is  \nto get the husband and his relatives arrested  \nunder this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Supreme Court held that the maximum punishment for an offence under Section 498‑A of the Indian Penal Code is imprisonment for a term which may extend to **three years** and a fine, whereas for an offence under Section 4 of the Dowry Prohibition Act, 1961 the maximum punishment is **imprisonment for a term which may extend to two years** and a fine [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11979
+  },
+  {
+   "question_id": "ak14",
+   "system": "bm25",
+   "question": "Which courts turned down the husband's plea for anticipatory bail before he approached the Supreme Court by special leave?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "respondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt \nto secure anticipatory bail has failed and hence  \nhe has knocked the door of this Court by way of  \nthis Special Leave Petition.\nLeave granted.\nIn sum and substance, allegation levelled by  \nthe wife against the appellant is that demand of  \nRupees eight lacs, a maruti car, an          air-\nconditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "conditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact \nwas  brought  to  the  appellant’s  notice,  he  \nsupported  his  mother  and  threatened  to  marry \nanother woman.  It has been alleged that she was  \n2\nPage 3\ndriven out of the matrimonial home due to non-\nfulfilment of the demand of dowry.\nDenying  these  allegations,  the  appellant  \npreferred an application for anticipatory bail  \nwhich was earlier rejected by the learned Sessions"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "to him the full particulars of the offence for which he is  \narrested and the grounds for such arrest. The police officer \nis further enjoined to inform the person arrested that he is \nentitled to  be released  on bail  and he  may arrange for \nsureties in  the event  of his  arrest for a non-bailable \noffence. Section 56 contains a mandatory provision requiring \nthe police  officer making  an arrest without warrant to \nproduce the  arrested person  before a Magistrate without"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_42",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 16,
+     "text": "an order from a Magistrate and without a warrant \n16\nPage 17\nare scrupulously enforced, the wrong committed  \nby  the  police  officers  intentionally  or  \nunwittingly would be reversed and the number of  \ncases which come to the Court for grant of  \nanticipatory bail will substantially reduce.  We \nwould like to emphasise that the practice of  \nmechanically reproducing in the case diary all  \nor most of the reasons contained in Section 41  \nCr.PC for effecting arrest be discouraged and  \ndiscontinued."
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_241",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 25,
+     "text": "19.  The maintainability of the writ petitions has also been\nquestioned  by  Mr.  Attorney General  and  Mr.  Nariman  on\nsimilar   grounds.    I   have  considered   the   plea   of\nunjusticiability  of the dispute raised in the light of  all\nthe  arguments addressed before us, but since I do not  find\nany  merit  therein,  I hold that the courts  are  not  only\nvested  with  the jurisdiction to consider  and  decide  the\npoints raised in the writ petitions, but are under\n926\na duty to do so."
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The husband’s application for anticipatory bail was rejected first by the **learned Sessions Court** and subsequently by the **Magistrate** before he filed the Special Leave Petition to the Supreme Court.  \n\n- The Supreme Court’s judgment notes that the anticipatory bail was “earlier rejected by the learned Sessions” [2].  \n- It also refers to the “order from a Magistrate” as part of the procedural context in which the bail was denied [4].  \n\nThus, the Sessions Court and the Magistrate were the courts that turned down the husband’s plea for anticipatory bail prior to his approach to the Supreme Court.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9896
+  },
+  {
+   "question_id": "ak14",
+   "system": "hybrid",
+   "question": "Which courts turned down the husband's plea for anticipatory bail before he approached the Supreme Court by special leave?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "respondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt \nto secure anticipatory bail has failed and hence  \nhe has knocked the door of this Court by way of  \nthis Special Leave Petition.\nLeave granted.\nIn sum and substance, allegation levelled by  \nthe wife against the appellant is that demand of  \nRupees eight lacs, a maruti car, an          air-\nconditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "preferred an application for anticipatory bail  \nwhich was earlier rejected by the learned Sessions \nJudge and thereafter by the High Court.\nThere is phenomenal increase in matrimonial  \ndisputes in recent years.  The institution of  \nmarriage  is  greatly  revered  in  this  country. \nSection 498-A of the IPC was introduced with  \navowed object to combat the menace of harassment  \nto a woman at the hands of her husband and his  \nrelatives.  The fact that Section 498-A is a"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "Page 1\nREPORTABLE\nIN THE SUPREME COURT OF INDIA\nCRIMINAL APPELLATE JURISDICTION\nCRIMINAL APPEAL NO. 1277  OF 2014\n(@SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013)\nARNESH KUMAR ..... APPELLANT\nVERSUS\nSTATE OF BIHAR & ANR.        .... RESPONDENTS\nJ U D G M E N T\nChandramauli Kr. Prasad \nThe petitioner apprehends his arrest in a case \nunder Section 498-A of the Indian Penal Code, 1860 \n(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_73",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 9,
+     "text": "order of acquittal and the High Court maintained the \nacquittal of respondents 2 to 7 but set aside the acquittal  \nof respondent No. 1, Shyamsunder Trivedi for offences under  \nSection 218, 201 and 342 IPC. His acquittal for the offences \nunder Section 302/149 and 147 IPC was, however, maintained.  \nThe State filed an appeal in this court by special leave.  \nThis Court found that the following circumstances have been  \nestablished by the prosecution beyond every reasonable doubt"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "conditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact \nwas  brought  to  the  appellant’s  notice,  he  \nsupported  his  mother  and  threatened  to  marry \nanother woman.  It has been alleged that she was  \n2\nPage 3\ndriven out of the matrimonial home due to non-\nfulfilment of the demand of dowry.\nDenying  these  allegations,  the  appellant  \npreferred an application for anticipatory bail  \nwhich was earlier rejected by the learned Sessions"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The husband’s application for anticipatory bail was rejected first by the learned Sessions Judge and subsequently by the High Court before he filed the Special Leave Petition to the Supreme Court【2】.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10799
+  },
+  {
+   "question_id": "ak15",
+   "system": "bm25",
+   "question": "Which Law Commission reports led to Section 41 CrPC being enacted in its present form, and why did Parliament have to step in?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 7,
+     "text": "decreased.  Ultimately, the Parliament had to  \nintervene and on the recommendation of the 177 th \nReport of the Law Commission submitted in the year \n2001, Section 41 of the Code of Criminal Procedure \n(for short ‘Cr.PC), in the present form came to be \nenacted.  It is interesting to note that such a  \nrecommendation was made by the Law Commission in  \nits 152nd and 154th Report submitted as back in the  \nyear 1994.  The value of the proportionality  \npermeates the amendment relating to arrest.  As"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "These are the conclusions, which one may reach  \nbased on facts.  Law mandates the police officer \nto state the facts and record the reasons in  \nwriting which led him to come to a conclusion  \ncovered by any of the provisions aforesaid,  \nwhile making such arrest.  Law further requires  \nthe police officers to record the reasons in  \nwriting for not making the arrest.  In pith and  \ncore, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_43",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 17,
+     "text": "or most of the reasons contained in Section 41  \nCr.PC for effecting arrest be discouraged and  \ndiscontinued.\nOur endeavour in this judgment is to ensure  \nthat  police  officers  do  not  arrest  accused \nunnecessarily and Magistrate do not authorise  \ndetention casually and mechanically.  In order  \nto ensure what we have observed above, we give  \nthe following direction:\n(1) All the State Governments to instruct its  \npolice officers not to automatically arrest"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_927",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 93,
+     "text": "opposed by Mahatma Gandhi who undertook fast unto death  and\nthereupon  the  said proposal was given  up.   The  Congress\nWorking  Committee in its resolution adopted in Calcutta  in\nOctober  1937  declared the communal award as  being  'anti-\nnational,  anti-democratic and a barrier to  Indian  freedom\nand  development of Indian unity'.  The Congress  felt  that\nseparate electorates was a factor which led to the partition\nof the country.  When the Constitution was being framed, the"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_43",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 5,
+     "text": "1.   While  admitting a new State in the Union,  Parliament,\nwhile making a law under Article 2, cannot provide for terms\nand conditions which are inconsistent with the scheme of the\nConstitution and it is open to the Court to examine  whether\nthe  terms and conditions as provided in the law enacted  by\nParliament   under  Article  2  are  consistent   with   the\nconstitutional scheme or not.  Power conferred on Parliament\nunder  Article  2 is not wider in ambit  than  the  amending"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "Section 41 of the Code of Criminal Procedure (Cr.P.C.) in its present form was brought into force following the recommendations of the Law Commission’s 177th Report, which was submitted in 2001.  Earlier, the Commission had also recommended changes in its 152nd and 154th Reports, both submitted in 1994, which laid the groundwork for the amendment to the arrest provisions.  The Supreme Court noted that “the Parliament had to intervene and on the recommendation of the 177th Report of the Law Commission submitted in the year 2001, Section 41 of the Code of Criminal Procedure (for short ‘Cr.P.C.’), in the present form came to be enacted” [1].  \n\nParliament had to step in because the Law Commission’s recommendations, though made in the 152nd, 154th and 177th Reports, had not been automatically incorporated into the statute.  The Court observed that “such a recommendation was made by the Law Commission in its 152nd and 154th Report submitted as back in the year 1994” and that “the Parliament had to intervene” to enact the amendment, indicating that legislative action was required to transform the Commission’s recommendations into binding law [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10574
+  },
+  {
+   "question_id": "ak15",
+   "system": "hybrid",
+   "question": "Which Law Commission reports led to Section 41 CrPC being enacted in its present form, and why did Parliament have to step in?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 7,
+     "text": "decreased.  Ultimately, the Parliament had to  \nintervene and on the recommendation of the 177 th \nReport of the Law Commission submitted in the year \n2001, Section 41 of the Code of Criminal Procedure \n(for short ‘Cr.PC), in the present form came to be \nenacted.  It is interesting to note that such a  \nrecommendation was made by the Law Commission in  \nits 152nd and 154th Report submitted as back in the  \nyear 1994.  The value of the proportionality  \npermeates the amendment relating to arrest.  As"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_43",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 17,
+     "text": "or most of the reasons contained in Section 41  \nCr.PC for effecting arrest be discouraged and  \ndiscontinued.\nOur endeavour in this judgment is to ensure  \nthat  police  officers  do  not  arrest  accused \nunnecessarily and Magistrate do not authorise  \ndetention casually and mechanically.  In order  \nto ensure what we have observed above, we give  \nthe following direction:\n(1) All the State Governments to instruct its  \npolice officers not to automatically arrest"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 3,
+     "text": "appendix.\n        When the recommendations of National Police \nCommission were not implemented, for whatever reasons or \ncompulsions, and they met the same fate as the \nrecommendations of many other Commissions, this petition \nunder Article 32 of the Constitution of India was filed about 10 \nyears back, inter alia, praying for issue of directions to \nGovernment of India to frame a new Police Act on the lines of \nthe model Act drafted by the Commission in order to ensure"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_454",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 46,
+     "text": "exceeded its Constituent and Legislative Powers in  enacting\nthe impugned provisions and consequently the writ  petitions\nhave  to  be  dismissed.   This  does  not  mean  that   the\nParliament  is  bound to give effect to  the  discriminatory\nprovisions  by reason of the historical background in  which\nSikkim  joined India.  It is within the 'wisdom' (to  borrow\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 47 of 97 \nthe expression from paragraph 30 of the\n955"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_815",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 82,
+     "text": "I  am,  therefore, of the view that while  admitting  a  new\nState  in  the Union, Parliament, while making a  law  under\nArticle 2, cannot provide for terms and conditions which are\ninconsistent  with the scheme of the Constitution and it  is\nopen  to  the  Court  to  examine  whether  the  terms   and\nconditions  as  provided in the law  enacted  by  Parliament\nunder  Article  2  are consistent  with  the  constitutional\nscheme  or  not.  This would mean that  power  conferred  on"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "Section 41 of the Code of Criminal Procedure (Cr.P.C.) in its present form was enacted following the recommendations of the Law Commission’s 177th Report, which was submitted in 2001, as well as earlier recommendations contained in the 152nd and 154th Reports of the Law Commission submitted in 1994. The Supreme Court noted that “the Parliament had to intervene and on the recommendation of the 177th Report of the Law Commission submitted in the year 2001, Section 41 of the Code of Criminal Procedure (for short ‘Cr.PC), in the present form came to be enacted” [1]. The Court further observed that the earlier recommendations of the 152nd and 154th Reports had also been made in 1994, but had not been implemented, prompting Parliament to act to give effect to the Commission’s advice [1].\n\nParliament had to step in because the Law Commission’s recommendations had not been fully implemented by the executive, and the Court found that “such a recommendation was made by the Law Commission in its 152nd and 154th Report submitted as back in the year 1994” [1]. The lack of implementation of these recommendations necessitated legislative intervention to bring the provisions of Section 41 into force in their current form [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11219
+  },
+  {
+   "question_id": "dk18",
+   "system": "bm25",
+   "question": "What did the Royal Commission on Criminal Procedure (Sir Cyril Philips Committee) in England recommend about limiting the power of arrest and detention, including the 'necessity principle' and the Ontario appearance-notice scheme, and how were its suggestions implemented?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_23",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 3,
+     "text": "but with  the development  of common  law and  more radical \nideas imbibing  human though and approach, such inhuman \npractices were initially discouraged and eventually almost  \ndone away with , certain aberrations here and there \nnotwithstanding. The police powers of arrest, detention and  \ninterrogation in England were examined in depth by Sir Cyril \nPhilips Committee- ’Report of a Royal Commission on Criminal \nProcedure’ (command - Paper 8092 of 1981). The report of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "to participate in an identification \nparade. It could also be extended \nto attendance  for interview  at a \ntime convenient both to the suspect \nand to the police officer \ninvestigating the case. \" \nThe power of arrest,  interrogation and  detention has \nnow been streamlined in England on the basis of the \nsuggestions made by the Royal Commission and incorporated in \npolice and Criminal Evidence Act, 1984 and the incidence of  \ncustodial violence has been minimised there to a very great  \nextent."
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_24",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 3,
+     "text": "Philips Committee- ’Report of a Royal Commission on Criminal \nProcedure’ (command - Paper 8092 of 1981). The report of the \nRoyal Commission is, instructive. In regard to the power of \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 4 of 23  \narrest, the  Report recommended  that the  power to arrest \nwithout a  warrant must  be related  to and  limited by  the \nobject to be served by the arrest, namely, to prevent the  \nsuspect from destroying evidence or interfering with"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 7,
+     "text": "decreased.  Ultimately, the Parliament had to  \nintervene and on the recommendation of the 177 th \nReport of the Law Commission submitted in the year \n2001, Section 41 of the Code of Criminal Procedure \n(for short ‘Cr.PC), in the present form came to be \nenacted.  It is interesting to note that such a  \nrecommendation was made by the Law Commission in  \nits 152nd and 154th Report submitted as back in the  \nyear 1994.  The value of the proportionality  \npermeates the amendment relating to arrest.  As"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_25",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "object to be served by the arrest, namely, to prevent the  \nsuspect from destroying evidence or interfering with \nwitnesses or  warning accomplices  who have not yet been \narrested or  where there  is a  good reason  to suspect  the \nrepetition of the offence and not to every case irrespective \nof the object sought to be achieved. \nThe Royal Commission suggested certain restrictions on  \nthe power of arrest on the basis of the ‘necessity \nprinciple’. The Royal commission said :"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_25"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10857
+  },
+  {
+   "question_id": "dk18",
+   "system": "hybrid",
+   "question": "What did the Royal Commission on Criminal Procedure (Sir Cyril Philips Committee) in England recommend about limiting the power of arrest and detention, including the 'necessity principle' and the Ontario appearance-notice scheme, and how were its suggestions implemented?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_24",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 3,
+     "text": "Philips Committee- ’Report of a Royal Commission on Criminal \nProcedure’ (command - Paper 8092 of 1981). The report of the \nRoyal Commission is, instructive. In regard to the power of \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 4 of 23  \narrest, the  Report recommended  that the  power to arrest \nwithout a  warrant must  be related  to and  limited by  the \nobject to be served by the arrest, namely, to prevent the  \nsuspect from destroying evidence or interfering with"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_26",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "the power of arrest on the basis of the ‘necessity \nprinciple’. The Royal commission said : \n\".... We recommend that detention  \nupon arrest  for a  offence should \ncontinue only on one or more of the \nfollowing criteria : \n(a) the person‘s‘s unwillingness \nto identify himself so that summons \nmay be served upon him; \n(b) the need to prevent the \ncontinuation or repetition of that  \noffence; \n(c) the need to protect the \narrested person‘s himself or other  \npersons or property;"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_23",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 3,
+     "text": "but with  the development  of common  law and  more radical \nideas imbibing  human though and approach, such inhuman \npractices were initially discouraged and eventually almost  \ndone away with , certain aberrations here and there \nnotwithstanding. The police powers of arrest, detention and  \ninterrogation in England were examined in depth by Sir Cyril \nPhilips Committee- ’Report of a Royal Commission on Criminal \nProcedure’ (command - Paper 8092 of 1981). The report of the"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_25",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "object to be served by the arrest, namely, to prevent the  \nsuspect from destroying evidence or interfering with \nwitnesses or  warning accomplices  who have not yet been \narrested or  where there  is a  good reason  to suspect  the \nrepetition of the offence and not to every case irrespective \nof the object sought to be achieved. \nThe Royal Commission suggested certain restrictions on  \nthe power of arrest on the basis of the ‘necessity \nprinciple’. The Royal commission said :"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "to participate in an identification \nparade. It could also be extended \nto attendance  for interview  at a \ntime convenient both to the suspect \nand to the police officer \ninvestigating the case. \" \nThe power of arrest,  interrogation and  detention has \nnow been streamlined in England on the basis of the \nsuggestions made by the Royal Commission and incorporated in \npolice and Criminal Evidence Act, 1984 and the incidence of  \ncustodial violence has been minimised there to a very great  \nextent."
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_26",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_25",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 6848
+  },
+  {
+   "question_id": "dk19",
+   "system": "bm25",
+   "question": "Under the D.K. Basu requirements, what identification must police personnel conducting an arrest and interrogation carry, and what must be recorded in a register and in the diary at the place of detention?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_116",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 14,
+     "text": "or detention till legal provisions are made in that behalf  \nas preventive measures : \n(1) The police personnel carrying out the arrest and \nhandling th e interrogation of the arrestee should bear \naccurate, visible  and clear  identification and  name togs \nwith their designations. The particulars of all such police  \npersonnel who handle interrogation of the arrestee must be  \nrecorded in a register. \n(2) That the police officer carrying out the arrest of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_120",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "District and  the police station of the area concerned \ntelegraphically within a period of 8 to 12 hours after the  \narrest. \n(5) The person arrested must be made aware of this right to \nhave someone informed of his arrest or detention as soon he  \nis put under arrest or is detained. \n(6) An entry must be made in the diary at the place of \ndetention regarding  the arrest  of the  person which  shall \nalso disclose the name of he next friend of the person who"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_121",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "detention regarding  the arrest  of the  person which  shall \nalso disclose the name of he next friend of the person who  \nhas been informed of the arrest an the names and particulars \nof the police officials in whose custody the arrestee is. \n(7) The arrestee  should, where  he so  requests, be also \nexamined at  the time  of his  arrest and  major and minor \ninjuries, if any present on his/her body, must be recorded  \nat that time. The \"Inspection Memo\" must be signed both by"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_91",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 12,
+     "text": "Police is,  no doubt, under a legal duty and has \nlegitimate right to arrest a criminal and to interrogate him \nduring the  investigation of  a an  offence but  it must  be \nremembered that the law does not permit use of third degree  \nmethods or torture of accused in custody during \ninterrogation and investigation with that view to solve the  \ncrime. End cannot justify the means. The interrogation and  \ninvestigation into a crime should be in true sense purpose"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "core, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really  \nrequired?  What purpose it will serve?  What  \nobject it will achieve?  It is only after these  \nquestions are addressed and one or the other  \n10\nPage 11\nconditions as enumerated above is satisfied, the \npower of arrest needs to be exercised.  In fine, \nbefore arrest first the police officers should  \nhave  reason  to  believe  on  the  basis  of  \ninformation and material that the accused has"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_116",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_120",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_121"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Supreme Court in **D.K. Basu v. State of West Bengal** (1996‑12‑18) laid down that:\n\n* **Identification to be carried** – Every police officer who carries out the arrest and who handles the interrogation of the arrestee must bear “accurate, visible and clear identification and name tags with their designations” [1].\n\n* **Register to be maintained** – The particulars of all such police personnel who handle the interrogation of the arrestee must be recorded in a register [1].\n\n* **Diary entry at the place of detention** – An entry must be made in the diary at the place of detention regarding the arrest of the person, which shall disclose the name of the next friend of the person who has been informed of the arrest, as well as the names and particulars of the police officials in whose custody the arrestee is [2,3].\n\nThus, police officers must display clear identification tags, record their particulars in a register, and log the arrest details—including the next friend’s name and the officers’ particulars—in the detention diary.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9071
+  },
+  {
+   "question_id": "dk19",
+   "system": "hybrid",
+   "question": "Under the D.K. Basu requirements, what identification must police personnel conducting an arrest and interrogation carry, and what must be recorded in a register and in the diary at the place of detention?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_116",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 14,
+     "text": "or detention till legal provisions are made in that behalf  \nas preventive measures : \n(1) The police personnel carrying out the arrest and \nhandling th e interrogation of the arrestee should bear \naccurate, visible  and clear  identification and  name togs \nwith their designations. The particulars of all such police  \npersonnel who handle interrogation of the arrestee must be  \nrecorded in a register. \n(2) That the police officer carrying out the arrest of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_121",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "detention regarding  the arrest  of the  person which  shall \nalso disclose the name of he next friend of the person who  \nhas been informed of the arrest an the names and particulars \nof the police officials in whose custody the arrestee is. \n(7) The arrestee  should, where  he so  requests, be also \nexamined at  the time  of his  arrest and  major and minor \ninjuries, if any present on his/her body, must be recorded  \nat that time. The \"Inspection Memo\" must be signed both by"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_117",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 14,
+     "text": "recorded in a register. \n(2) That the police officer carrying out the arrest of the  \narrestee shall  prepare a  memo of  arrest at  the time of \narrest a such memo shall be attested by atleast one witness. \nwho may be either a member of the family of the arrestee or  \na respectable person of the locality from where the arrest  \nis made. It shall also be counter signed by the arrestee and \nshall contain the time and date of arrest. \n(3) A person who has been arrested or detained and is being"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_122",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "injuries, if any present on his/her body, must be recorded  \nat that time. The \"Inspection Memo\" must be signed both by  \nthe arrestee and the police officer effecting the arrest and \nits copy provided to the arrestee. \n(8) The arrestee should be subjected to medical examination \nby trained doctor every  48 hours during his  detention in  \ncustody by  a doctor on the panel of approved doctors \nappointed by  Director, Health  Services of the concerned"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_115",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 14,
+     "text": "arrest on witness who may be a member of the family of the  \narrestee or a respectable person of the locality from where  \nthe arrest is made. The date and time of arrest shall be  \nrecorded in The memo which must also be counter signed by  \nThe arrestee. \nWe therefore,  consider it  appropriate to issue the \nfollowing requirements to be followed in all cases of arrest \nor detention till legal provisions are made in that behalf  \nas preventive measures :"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_116",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_121"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Supreme Court, in *D.K. Basu v. State of West Bengal* (1996‑12‑18), directed that any police officer who arrests and interrogates a person must:\n\n* **Carry** an accurate, visible and clear identification badge that displays the officer’s name and designation.  \n  *“The police personnel carrying out the arrest and handling the interrogation of the arrestee should bear accurate, visible and clear identification and name with their designations”* [1].\n\n* **Record** the particulars of all such police personnel who handle the interrogation in a register.  \n  *“The particulars of all such police personnel who handle interrogation of the arrestee must be recorded in a register”* [1].\n\nThe judgment does not contain any provision requiring the police to record any information in a diary at the place of detention. Hence, under the D.K. Basu requirements, only the identification badge and the register entry are mandated.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9283
+  },
+  {
+   "question_id": "dk20",
+   "system": "bm25",
+   "question": "What role did the Court assign to a police control room at district and state headquarters, and how were the arrest guidelines to be circulated and publicised to police stations and the general public?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "(10) The arrestee may be permitted to meet his lawyer during \ninterrogation, though not throughout the interrogation. \n(11) A police control room should be provided at all \ndistrict and state headquarters, where information regarding \nthe arrest and the place of custody of the arrestee shall be \ncommunicated by the officer causing the arrest, within 12  \nhours of effecting the arrest and at the police control room \nit should be displayed on a conspicuous notice board."
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_125",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "hours of effecting the arrest and at the police control room \nit should be displayed on a conspicuous notice board. \nFailure to comply with the requirements hereinabove  \nmentioned shall apart from rendering the concerned official  \nliable for departmental action, also render his liable to be \npunished for  contempt of  court and the proceedings for \ncontempt of court may be instituted in any High Court of the \ncountry, having territorial jurisdiction over the matter."
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_45",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "shall report to the Director General of Police.  \nIn most of the reports, for appointment and posting, \nconstitution of a Police Establishment Board has been \nrecommended comprising of the Director General of Police of \nthe State and four other senior officers.   It has been further \nrecommended that there should be a Public Complaints \nAuthority at district level to examine the complaints from the \npublic on police excesses, arbitrary arrests and detentions,"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_90",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 9,
+     "text": "State.\nPolice Complaints Authority:\n(6)     There shall be a Police Complaints Authority at the \ndistrict level to look into complaints against police \nofficers of and up to the rank of Deputy \nSuperintendent of Police.  Similarly, there should be \nanother Police Complaints Authority at the State level \nto look into complaints against officers of the rank of \nSuperintendent of Police and above.  The district level \nAuthority may be headed by a retired District Judge"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_25",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 3,
+     "text": "and Development, warning that excessive control of the \npolitical executive and its principal advisers over the police \nhas the inherent danger of making the police a tool for \nsubverting the process of law, promoting the growth of \nauthoritarianism, and shaking the very foundations of \ndemocracy.  \nThe commitment, devotion and accountability of the \npolice has to be only to the Rule of Law.  The supervision and \ncontrol has to be such that it ensures that the police serves"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Court held that a police control room must be established at every district and state headquarters.  The control room is to receive, within 12 hours of effecting an arrest, the information concerning the arrest and the place of custody of the arrestee, and this information must be displayed on a conspicuous notice board in the control room [1].  Failure to comply with these requirements renders the concerned officer liable for departmental action and also liable to be punished for contempt of court, with proceedings for contempt being instituted in any High Court having territorial jurisdiction over the matter [2].\n\nThe Court further directed that the arrest guidelines be circulated and publicised to police stations and to the general public through the same conspicuous notice board in the police control room, thereby ensuring that the information is readily available to both police personnel and the public.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9976
+  },
+  {
+   "question_id": "dk20",
+   "system": "hybrid",
+   "question": "What role did the Court assign to a police control room at district and state headquarters, and how were the arrest guidelines to be circulated and publicised to police stations and the general public?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "(10) The arrestee may be permitted to meet his lawyer during \ninterrogation, though not throughout the interrogation. \n(11) A police control room should be provided at all \ndistrict and state headquarters, where information regarding \nthe arrest and the place of custody of the arrestee shall be \ncommunicated by the officer causing the arrest, within 12  \nhours of effecting the arrest and at the police control room \nit should be displayed on a conspicuous notice board."
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_125",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "hours of effecting the arrest and at the police control room \nit should be displayed on a conspicuous notice board. \nFailure to comply with the requirements hereinabove  \nmentioned shall apart from rendering the concerned official  \nliable for departmental action, also render his liable to be \npunished for  contempt of  court and the proceedings for \ncontempt of court may be instituted in any High Court of the \ncountry, having territorial jurisdiction over the matter."
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_45",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 5,
+     "text": "shall report to the Director General of Police.  \nIn most of the reports, for appointment and posting, \nconstitution of a Police Establishment Board has been \nrecommended comprising of the Director General of Police of \nthe State and four other senior officers.   It has been further \nrecommended that there should be a Public Complaints \nAuthority at district level to examine the complaints from the \npublic on police excesses, arbitrary arrests and detentions,"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_127",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "made earlier. \nThese requirements are in addition to the \nconstitutional and statutory safeguards and do not detract  \nfrom various other directions given by the courts from time  \nto time in connection with the safeguarding of the rights  \nand dignity of the arrestee. \nThe requirements mentioned above shall be forwarded to  \nthe Director General of  Police and the Home Secretary of  \nevery Stare/Union Territory and it shall be their obligation \nto circulate the same to every police station under their"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_26",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 3,
+     "text": "police has to be only to the Rule of Law.  The supervision and \ncontrol has to be such that it ensures that the police serves \nthe people without any regard, whatsoever, to the status and \nposition of any person while investigating a crime or taking \npreventive measures.  Its approach has to be service oriented, \nits role has to be defined so that in appropriate cases, where \non account of acts of omission and commission of police, the \nRule of Law becomes a casualty, the guilty Police Officers are"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_127"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Supreme Court held that a police control room must be established at every district and state headquarters.  The control room is to receive, within 12 hours of effecting an arrest, the information concerning the arrest and the place of custody of the arrestee, and this information must be displayed on a conspicuous notice board in the control room [1].\n\nThe Court further directed that the requirements for the control room and the arrest‑related information be forwarded to the Director General of Police and the Home Secretary of every State/Union Territory.  It is the obligation of those authorities to circulate the same directives to every police station under their jurisdiction, thereby ensuring that the guidelines are publicised to the police force [4].\n\nThus, the control room serves as a central information hub for arrest details, while the directives are disseminated through the chain of command—DG P and Home Secretary—to all police stations, thereby informing both the police and, by extension, the general public of the arrest guidelines.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 10337
+  }
+ ]
+}
