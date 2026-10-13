@@ -4,6 +4,7 @@ Handles uploaded PDF/DOCX/TXT documents, extracts text, chunks, and embeds.
 
 import asyncio
 import bisect
+import hashlib
 import re
 import uuid
 from pathlib import Path
@@ -39,6 +40,9 @@ _upload_status: dict[str, dict] = {}
 # Per-task stage timing for the remaining-time estimate (in-memory only;
 # removed once the task finishes).
 _upload_runs: dict[str, UploadRun] = {}
+# SHA-256 of each upload's bytes, to refuse an identical upload while one is
+# still being processed (in-memory, like the status above).
+_upload_sha: dict[str, str] = {}
 
 # Below chromadb's max upsert batch size (5,461 in chromadb 1.5).
 _UPSERT_BATCH = 5000
@@ -63,12 +67,46 @@ class DocumentProcessor:
             "filename": filename,
             "user_id": user_id,
         }
+        _upload_sha[task_id] = hashlib.sha256(content).hexdigest()
         task = asyncio.create_task(
             self._process(task_id, content, filename, content_type, user_id)
         )
         _background_tasks.add(task)
         task.add_done_callback(_background_tasks.discard)
         return task_id
+
+    @staticmethod
+    def in_flight_task_for(content: bytes) -> str | None:
+        """Task id of an upload of exactly these bytes that is still being
+        processed (a double-click, a retried request, a second tab)."""
+        digest = hashlib.sha256(content).hexdigest()
+        for task_id, sha in list(_upload_sha.items()):
+            state = _upload_status.get(task_id, {}).get("status")
+            if sha == digest and state not in (None, "done", "failed"):
+                return task_id
+        return None
+
+    @staticmethod
+    async def find_case_with_text(text: str) -> tuple[str, str] | None:
+        """(case_id, case_name) of a judgment already stored with exactly this
+        text. Compared by md5 in the database, so it also covers judgments
+        uploaded before this check existed (no new column needed)."""
+        from sqlalchemy import text as sql
+
+        from app.core.database import AsyncSessionLocal
+
+        digest = hashlib.md5(text.encode("utf-8")).hexdigest()
+        async with AsyncSessionLocal() as db:
+            row = (
+                await db.execute(
+                    sql(
+                        "SELECT case_id, case_name FROM legal_cases "
+                        "WHERE full_text IS NOT NULL AND md5(full_text) = :h LIMIT 1"
+                    ),
+                    {"h": digest},
+                )
+            ).first()
+        return (row[0], row[1]) if row else None
 
     async def get_task_status(self, task_id: str, user_id: str) -> dict | None:
         """Returns None if the task doesn't exist or belongs to another user."""
@@ -107,6 +145,9 @@ class DocumentProcessor:
         # moment processing moves past "queued".
         base = {"user_id": user_id, "filename": filename}
         run = _upload_runs[task_id]
+        doc_id: str | None = None
+        vectors_written = False
+        committed = False
         try:
             run.enter("extracting")
             _upload_status[task_id] = {**base, "status": "extracting"}
@@ -116,6 +157,14 @@ class DocumentProcessor:
                 raise _UserFacingError(
                     "We couldn't find any readable text in this file. If it is a "
                     "scanned PDF, upload a text-based PDF, DOCX or TXT instead."
+                )
+
+            # Before any expensive work: the same judgment text is already stored.
+            existing = await self.find_case_with_text(text)
+            if existing is not None:
+                raise _UserFacingError(
+                    f"This judgment is already in the knowledge base as “{existing[1]}”, "
+                    "so it was not added again."
                 )
 
             doc_id = f"upload_{user_id}_{task_id[:8]}"
@@ -199,6 +248,7 @@ class DocumentProcessor:
             # the full Kesavananda Bharati PDF (~6,400 chunks) exceeds —
             # write in fixed-size slices instead.
             loop = asyncio.get_event_loop()
+            vectors_written = True  # from here on, a failure must remove them
             for i in range(0, len(ids), _UPSERT_BATCH):
                 batch = slice(i, i + _UPSERT_BATCH)
                 await loop.run_in_executor(
@@ -226,13 +276,22 @@ class DocumentProcessor:
                 case.parties = entities.parties or None
                 case.judgment_date = judgment_date
                 case.date_raw = raw_date
+                # Provenance: a user-supplied copy, not a verified official report.
+                extra = {
+                    "provenance": "user_upload",
+                    "uploaded_by": user_id,
+                    "verified": False,
+                    "file_sha256": _upload_sha.get(task_id),
+                }
                 if found_date:
-                    case.extra_metadata = {"judgment_date_source": found_date.source}
+                    extra["judgment_date_source"] = found_date.source
+                case.extra_metadata = extra
                 apply_case_metadata(case, case_meta, core_issue, outcome)
                 case.is_embedded = True
                 case.chunk_count = len(chunks)
                 await case_svc.add_chunks(case.id, chunks, ids)
                 await db.commit()
+                committed = True
 
             # Keep the original file so "View Source" can open it with the
             # cited passage highlighted. Best effort: research works without it.
@@ -260,6 +319,17 @@ class DocumentProcessor:
 
         except Exception as e:
             logger.error(f"Document processing failed: task_id={task_id}, error={e}")
+            if vectors_written and not committed and doc_id:
+                # No database record exists for these vectors: remove them so
+                # search and chat can never retrieve an orphaned judgment.
+                try:
+                    collection = EmbeddingService().collection
+                    await asyncio.get_event_loop().run_in_executor(
+                        None, lambda: collection.delete(where={"case_id": doc_id})
+                    )
+                    logger.info(f"Removed vectors of failed upload {doc_id}")
+                except Exception as cleanup_error:
+                    logger.error(f"Could not remove vectors of failed upload {doc_id}: {cleanup_error}")
             # The browser gets a plain-language reason, never the internal
             # exception text (stack details, library errors, file paths).
             message = (

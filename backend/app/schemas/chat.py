@@ -20,6 +20,9 @@ class Citation(BaseModel):
     # "decision", "your question", …). Role-picked passages have no question
     # score, so the UI shows this instead of a relevance percentage.
     selected_for: str | None = None
+    # Provenance: "user_upload" (a copy supplied by a user, not verified
+    # against an official report) or "corpus". Derived from case_id.
+    source_type: str | None = None
 
 
 class RelatedCase(BaseModel):

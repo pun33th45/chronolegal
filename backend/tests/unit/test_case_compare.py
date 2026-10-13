@@ -122,11 +122,12 @@ async def test_specific_question_adds_matching_passages_above_the_floor_only():
     prompt = gen.await_args.args[0]
     assert res.sufficient_context is True
     # chunk 9 scores 0.9 for the question and no aspect chose it -> added
-    assert "— your question)\ncase-a the arrest memo must be attested by a witness #9" in prompt
+    # (each passage is a fenced <document> block: header line, "---", then the text)
+    assert "— your question\n---\ncase-a the arrest memo must be attested by a witness #9" in prompt
     # chunk 8 scores 0.05 (< floor) and no aspect picks it -> not added;
     # exactly one question passage (chunk 9) per judgment
     assert "#8" not in prompt
-    assert prompt.count("— your question)") == 2
+    assert prompt.count("— your question\n") == 2
 
 
 async def test_every_retrieval_is_filtered_to_its_own_case():

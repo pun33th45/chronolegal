@@ -62,6 +62,14 @@ export function CitationCard({ citation, index, className, sideLabel }: Citation
           {meta.length > 0 && (
             <p className="mt-0.5 text-xs text-muted-foreground">{meta.join(' · ')}</p>
           )}
+          {citation.source_type === 'user_upload' && (
+            <p
+              className="mt-1 inline-flex items-center rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+              title="This judgment was uploaded by a user. Its text has not been verified against an official law report."
+            >
+              Uploaded copy · not verified as an official report
+            </p>
+          )}
         </div>
         {role ? (
           <span

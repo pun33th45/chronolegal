@@ -1,0 +1,361 @@
+{
+ "file": "poudyal_part1.txt",
+ "passages_read": 250,
+ "opinion_map": [
+  {
+   "from_chunk": 0,
+   "to_chunk": 29,
+   "opinion": "Case header, catchwords and headnote (facts, arguments of parties)"
+  },
+  {
+   "from_chunk": 30,
+   "to_chunk": 33,
+   "opinion": "Headnote: 'HELD: By the Court' summary holdings (i)-(v) and Quaere (i)"
+  },
+  {
+   "from_chunk": 34,
+   "to_chunk": 42,
+   "opinion": "Headnote Quaere (i) justiciability: Venkatachaliah J. for majority (himself, Verma, Reddy JJ.) - header implied"
+  },
+  {
+   "from_chunk": 43,
+   "to_chunk": 57,
+   "opinion": "Headnote Quaere (i): Per S.C. Agrawal J. (Concurring)"
+  },
+  {
+   "from_chunk": 58,
+   "to_chunk": 67,
+   "opinion": "Headnote Quaere (i): Per L.M. Sharma CJ (Concurring)"
+  },
+  {
+   "from_chunk": 68,
+   "to_chunk": 71,
+   "opinion": "Headnote Quaere (ii) Sangha seat: Per Venkatachaliah J. (for himself, Verma, Reddy JJ.) - majority"
+  },
+  {
+   "from_chunk": 72,
+   "to_chunk": 85,
+   "opinion": "Headnote Quaere (ii): Per S.C. Agrawal J. (Dissenting on Sangha seat)"
+  },
+  {
+   "from_chunk": 86,
+   "to_chunk": 102,
+   "opinion": "Headnote Quaere (ii): Per L.M. Sharma CJ (Dissenting)"
+  },
+  {
+   "from_chunk": 102,
+   "to_chunk": 118,
+   "opinion": "Headnote Quaere (iii) Bhutia-Lepcha seats: Per Venkatachaliah J. (for himself, Verma, Reddy JJ.) - majority"
+  },
+  {
+   "from_chunk": 119,
+   "to_chunk": 133,
+   "opinion": "Headnote Quaere (iii): Per S.C. Agrawal J. (Concurring)"
+  },
+  {
+   "from_chunk": 134,
+   "to_chunk": 150,
+   "opinion": "Headnote Quaere (iii): Per L.M. Sharma CJ (Dissenting)"
+  },
+  {
+   "from_chunk": 151,
+   "to_chunk": 152,
+   "opinion": "Judgment start: counsel appearances"
+  },
+  {
+   "from_chunk": 152,
+   "to_chunk": 249,
+   "opinion": "Sharma CJ's opinion (dissent): facts, history, justiciability, start of Sangha discussion"
+  }
+ ],
+ "labels": [
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_7",
+   "quote": "the Chogyal (Ruler) of Sikkim, the Foreign Secretary to  the",
+   "why": "Names the parties to the 8 May 1973 tripartite agreement; headnote facts (not a judge's opinion)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_8",
+   "quote": "suffrage, contemplated setting up of a Legislative  Assembly",
+   "why": "States the agreement provided for an elected Legislative Assembly on adult suffrage, re-elected every four years; headnote facts."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_9",
+   "quote": "of  the population The size and composition of the  Assembly",
+   "why": "Para 5 of the agreement on composition of the Assembly (adequately representative, no section dominant); headnote facts."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_10",
+   "quote": "that the rights and interests of the Sikkimese Bhutia Lepcha",
+   "why": "Completes para 5: no ethnic domination and protection of Bhutia-Lepcha and Nepali interests; headnote facts."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_168",
+   "quote": "1973 to which the Government of India, the then",
+   "why": "Identifies the parties to the May 8, 1973 agreement; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_182",
+   "quote": "of  the  situation.  The 3 parties namely the  Chogyal,  the",
+   "why": "Names the 3 parties to the Tripartite Agreement of 8.5.1973; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_183",
+   "quote": "mentioned that the people of Sikkim had decided to adopt,",
+   "why": "Quotes the preamble: elections on adult suffrage giving equitable representation to all sections on one man one vote; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_185",
+   "quote": "provision  of this agreement which is highly  important  for",
+   "why": "Introduces and begins quoting para 5 on the Assembly being adequately representative of all sections; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_186",
+   "quote": "such  as may be prescribed from time to  time,",
+   "why": "Continues para 5: size and composition as prescribed, no single section dominant by ethnic origin; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc01",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_187",
+   "quote": "origin, and' that the rights and interests  of",
+   "why": "Ends para 5: rights of Bhutia-Lepcha and Nepali (incl. Tsong, Scheduled Caste) fully protected; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_30",
+   "quote": "terms   and  conditions  of  accession  of  new  State   are",
+   "why": "Holding 'By the Court' that terms and conditions of accession of a new State are justiciable (headnote statement of the Court's holding)."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_34",
+   "quote": "predicated  that  Article  2 confers on  the  Parliament  an",
+   "why": "Rejects the view that Article 2 confers an unreviewable power immune from judicial scrutiny; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_35",
+   "quote": "which  the  Parliament  may deem fit to  impose,  cannot  be",
+   "why": "Terms Parliament imposes cannot conflict with foundational principles of the Constitution; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_36",
+   "quote": "its  validity.   Consequently  it cannot be  said  that  the",
+   "why": "Concludes the law can be questioned and the issues are not non-justiciable; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc02",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_41",
+   "quote": "the  decision deemed fit by Parliament cannot be put out  of",
+   "why": "Political components of the decision are weighed within judicial review as long as constitutional fundamentals are not violated; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_48",
+   "quote": "2 is circumscribed by the overall constitutional scheme  and",
+   "why": "Article 2 power is limited by the overall constitutional scheme; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_49",
+   "quote": "conditions enabling those State to be governed under systems",
+   "why": "Example of an impermissible term: letting a new State be governed under systems inconsistent with the basic features; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_50",
+   "quote": "the Constitution. The words 'as it thinks fit' in Article  2",
+   "why": "Starts the reading of 'as it thinks fit' after noting an ordinary law cannot do what even amendment cannot; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc03",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_51",
+   "quote": "mean that within the framework of the Constitution,   it  is",
+   "why": "'As it thinks fit' means terms only within the framework of the Constitution, not against basic features; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_64",
+   "quote": "amendment  of the Constitution was invoked, and this had  to",
+   "why": "Sikkim became a full State through the amending power (Thirty-Sixth Amendment), not Article 2; Sharma CJ's opinion as summarised in the headnote under the label 'Per L.M. Sharma, CJ.' (page cites 921-955)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_65",
+   "quote": "Article   2  was  not  exercised  at  any  point  of   time.",
+   "why": "States the Article 2 power was never exercised; Sikkim first became an Associate State via Article 2A; Sharma CJ's opinion as summarised in the headnote under the label 'Per L.M. Sharma, CJ.' (page cites 921-955)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_66",
+   "quote": "taken, the methodology under Article 3 was not available  in",
+   "why": "Article 3 route was not available for full merger because of Berubari, so the Constitution was amended; Sharma CJ's opinion as summarised in the headnote under the label 'Per L.M. Sharma, CJ.' (page cites 921-955)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_67",
+   "quote": "the Thirty-Sixth Amendment of the Constitution.  Once this",
+   "why": "Full statehood came by the Thirty-Sixth Amendment, which had to respect basic features; Sharma CJ's opinion as summarised in the headnote under the label 'Per L.M. Sharma, CJ.' (page cites 921-955)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_215",
+   "quote": "amendment  of the Constitution was invoked, and this had  to",
+   "why": "Holds the Thirty-Sixth Amendment, i.e. the amending power, made Sikkim a full-fledged State; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_216",
+   "quote": "Amendment of the Constitution, it did not become a State  of",
+   "why": "Under the Thirty-Fifth Amendment (Article 2A) Sikkim was only an Associate State, not a State of the Union; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_218",
+   "quote": "Sixth  Amendment there came a vital change in the Status  of",
+   "why": "Thirty-Sixth Amendment added Sikkim to the First Schedule and omitted Article 2A; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_231",
+   "quote": "that  in case of acquisition Article 2 comes into  play  but",
+   "why": "Article 2 applies only at the initial acquisition stage, after Berubari held Article 3 insufficient; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_232",
+   "quote": "not  exercised at any point of time.  Initially, as  pointed",
+   "why": "Article 2 never exercised; Article 3 unavailable for full merger in view of Berubari; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc04",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_233",
+   "quote": "assessing  the situation, fresh steps for amendment  of  the",
+   "why": "So a fresh constitutional amendment (Thirty-Sixth) gave full statehood; Sharma CJ's own opinion (the judgment body that opens 'SHARMA, CJ.' at chunk 152)."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_105",
+   "quote": "State  into  the Union.  The departures are not such  as  to",
+   "why": "Concludes the departures do not negate fundamental principles of democracy; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_109",
+   "quote": "indicate that the concept of 'one person one vote' is in its",
+   "why": "'One person one vote' tolerates imbalances and is not applied with arithmetical precision; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_110",
+   "quote": "proportionality  of representation is not a  declared  basic",
+   "why": "Mathematical proportionality is not a declared basic requirement and its shortfalls do not breach democracy; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_111",
+   "quote": "sentation  in  the  present  case  are  an  inheritance  and",
+   "why": "Inequalities in representation are a historical inheritance that justifies differential treatment; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_112",
+   "quote": "vote'  is  a  broad principle of democracy,  it  is  more  a",
+   "why": "Article 170 sets a rule of fair and effective representation; one person one vote is a political ideal, not an arithmetical mandate; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc05",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_113",
+   "quote": "achievement  of  this ideal.  The system has  the  merit  of",
+   "why": "First-past-the-post variations fall short of the ideal, favouring decisiveness over representativeness; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_119",
+   "quote": "1950  Act which provides for reservation of 12 seats  in  an",
+   "why": "Reserving 12 of 32 seats for Bhutia-Lepchas stays within Article 371-F(f); Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_123",
+   "quote": "Lepcha  origin  Parliament has sought to  strike  a  balance",
+   "why": "Non-obstante clause permits departure from the Article 332(3) ratio; 38% balances the former 50% against the 25% population share; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_128",
+   "quote": "Article 332 indicate that even in the matter of  reservation",
+   "why": "'As nearly as may be' in Article 332(3) already allows some deviation from population proportion; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_129",
+   "quote": "(f)  of the said Article enlarges the field of deviation  in",
+   "why": "Article 371-F(f) with the non-obstante clause widens the permitted deviation from Article 332(3); Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_130",
+   "quote": "deviation  is  that it must not be to such an extent  as  to",
+   "why": "Only limit: the deviation must not tilt the balance and turn the minority into a majority; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc06",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_131",
+   "quote": "legislature in the State which is the core of representative",
+   "why": "Completes the limit: turning minority into majority would harm democratic functioning, the core of representative democracy; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_32",
+   "quote": "an  Electoral  College of Lamaic monasteries  is  not  based",
+   "why": "Holding that the Sangha seat is not based purely on religious distinctions, so it does not violate Arts 15(1) and 325 (headnote statement of the majority holding)."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_69",
+   "quote": "the Sangha had played an important role in the political and",
+   "why": "A purely religious separate electorate would be unconstitutional, but the Sangha also had a political and social role; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_70",
+   "quote": "Sangha  recognises  the  social and political  role  of  the",
+   "why": "The reservation recognises the Sangha's historical social and political role more than its religious identity; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc07",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_71",
+   "quote": "nomination  but the choice of the nominee being left to  the",
+   "why": "Not a separate electorate; compared to the Article 333 Anglo-Indian provision, it is a nomination chosen by the Sangha; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_116",
+   "quote": "enabling.  If reservation is made by Parliament for only one",
+   "why": "Article 371-F(f) is only enabling; reserving for one section implies a negative choice for the others; Venkatachaliah J.'s majority opinion, shown as majority by the headnote label 'Per M.N. Venkatachaliah (For himself, J.S. Verma and K.J. Reddy, JJ.)' (3 of 5 judges) and by its page cites [974-990] that match that opinion."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_120",
+   "quote": "constitute the majority in Sikkim and on their own electoral",
+   "why": "Answers why no Nepali reservation was needed: Nepali-origin Sikkimese are the majority and can win unreserved seats, while Bhutia-Lepchas are a minority; Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  },
+  {
+   "question_id": "rc09",
+   "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_133",
+   "quote": "Sikkimese  of Nepali origin can have no  apprehension  about",
+   "why": "Holds directly that no reservation for Nepali-origin Sikkimese was needed, so Parliament did not fail to give effect to Article 371-F(f); Agrawal J.'s own opinion as summarised in the headnote under the label 'Per S.C. Agrawal, J. (Concurring)' (page cites 1003-1025)."
+  }
+ ]
+}

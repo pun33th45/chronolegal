@@ -66,10 +66,6 @@ function Kpis({ data: all, status, retry }: { data?: AnalyticsInsights; status: 
   const loading = status === 'loading'
   const data = status === 'ready' ? all : undefined
   const trends = useMemo(() => data?.case_trends ?? [], [data])
-  const cumulative = useMemo(() => {
-    let run = 0
-    return trends.map((t) => (run += t.count))
-  }, [trends])
   const years =
     data?.year_from == null ? '—' : data.year_from === data.year_to ? `${data.year_from}` : `${data.year_from}–${data.year_to}`
   const withoutCourt = data?.cases_without_court ?? 0
@@ -83,7 +79,6 @@ function Kpis({ data: all, status, retry }: { data?: AnalyticsInsights; status: 
         label="Judgments"
         value={data?.total_cases != null ? fmt(data.total_cases) : '—'}
         context="In the knowledge base"
-        spark={cumulative}
       />
       <KpiCard
         loading={loading}

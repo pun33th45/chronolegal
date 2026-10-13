@@ -1,0 +1,1253 @@
+{
+ "created_at": "2026-10-13T04:21:40.249289+00:00",
+ "retrieval_run": "C:\\Users\\punee\\Downloads\\chronolegal-main\\chronolegal-main\\benchmark_results\\runs\\20261013T041654Z-3a2e35",
+ "corpus_sha256": "bfc6b356c11ba1567b5564b7909f2756757a50f9df8bf009fcd040c1f8db765c",
+ "dataset": {
+  "name": "chronolegal-retrieval-2026-10-12",
+  "version": "1",
+  "path": "C:\\Users\\punee\\Downloads\\chronolegal-main\\chronolegal-main\\benchmark_results\\retrieval_2026-10-12\\dataset\\questions.json",
+  "sha256": "a37c1845d69ff0b7cbc532cb30e92d9dec5226b435ac791151bb6bf1b21c44c0",
+  "questions": 30
+ },
+ "questions": [
+  "ak01",
+  "ak02",
+  "ak03",
+  "ak04",
+  "ak05",
+  "ak06",
+  "dk01",
+  "dk02",
+  "dk03",
+  "dk04",
+  "dk05",
+  "dk06"
+ ],
+ "generation": {
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "temperature": 0.0,
+  "max_tokens": 2048,
+  "context_passages": 5,
+  "system_prompt_sha256": "57a4b5a1b3ee042d",
+  "user_template_sha256": "63dae8ce8957ebcc",
+  "path": "RAGPipeline.run context (provenance.document_block) + LEGAL_QA prompts + generate_text + _strip_invalid_citations",
+  "abstention_gate": "recorded, not applied (max rerank score < 0.6)"
+ },
+ "answers": [
+  {
+   "question_id": "ak01",
+   "system": "bm25",
+   "question": "How many people were arrested across India in 2012 for offences under Section 498-A, and what share of them were women?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "offence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those  \narrested under this provision in 2012 were women  \ni.e. 47,951 which depicts that mothers and sisters \nof the husbands were liberally included in their  \narrest net.  Its share is 6% out of the total  \npersons arrested under the crimes committed under  \nIndian Penal Code.  It accounts for 4.5% of total  \ncrimes committed under different sections of penal \ncode, more than any other crimes excepting theft"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "under this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the  \nhusbands, their sisters living abroad for decades  \nare arrested.  “Crime in India 2012  Statistics”  \npublished  by  National  Crime  Records  Bureau,  \nMinistry of Home Affairs shows arrest of 1,97,762  \npersons all over India during the year 2012 for  \noffence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_206",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 22,
+     "text": "such a manner as may be directed by the Election Commission.\nConsequently amendments were made by inserting section 5A in\nthe  Representation of the People Act, 1951.  The extent  of\neach   constituency  and  the  reservation  of  seats   were\ninitially directed to follow the position immediately before\nthe   merger  under  the  Thirty-Sixth  Amendment   of   the\nConstitution, and later amendments were made in this  regard\nin   the   Delimitation  of   Parliamentary   and   Assembly"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "crimes committed under different sections of penal \ncode, more than any other crimes excepting theft  \nand hurt.  The rate of charge-sheeting in cases  \nunder Section 498A, IPC is as high as 93.6%, while \nthe conviction rate is only 15%, which is lowest  \nacross all heads.  As many as 3,72,706 cases are  \n4\nPage 5\npending trial of which on current estimate, nearly \n3,17,000 are likely to result in acquittal.   \nArrest brings humiliation, curtails freedom  \nand cast scars forever.  Law makers know it so"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_73",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 9,
+     "text": "order of acquittal and the High Court maintained the \nacquittal of respondents 2 to 7 but set aside the acquittal  \nof respondent No. 1, Shyamsunder Trivedi for offences under  \nSection 218, 201 and 342 IPC. His acquittal for the offences \nunder Section 302/149 and 147 IPC was, however, maintained.  \nThe State filed an appeal in this court by special leave.  \nThis Court found that the following circumstances have been  \nestablished by the prosecution beyond every reasonable doubt"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "Across India, a total of **1,97,762 persons** were arrested in 2012 for offences under Section 498‑A of the Indian Penal Code. Of these, **47,951 were women**, representing a share of approximately 24.3 % of the total arrests [1], [2].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 1168
+  },
+  {
+   "question_id": "ak01",
+   "system": "hybrid",
+   "question": "How many people were arrested across India in 2012 for offences under Section 498-A, and what share of them were women?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "offence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those  \narrested under this provision in 2012 were women  \ni.e. 47,951 which depicts that mothers and sisters \nof the husbands were liberally included in their  \narrest net.  Its share is 6% out of the total  \npersons arrested under the crimes committed under  \nIndian Penal Code.  It accounts for 4.5% of total  \ncrimes committed under different sections of penal \ncode, more than any other crimes excepting theft"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "under this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the  \nhusbands, their sisters living abroad for decades  \nare arrested.  “Crime in India 2012  Statistics”  \npublished  by  National  Crime  Records  Bureau,  \nMinistry of Home Affairs shows arrest of 1,97,762  \npersons all over India during the year 2012 for  \noffence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "crimes committed under different sections of penal \ncode, more than any other crimes excepting theft  \nand hurt.  The rate of charge-sheeting in cases  \nunder Section 498A, IPC is as high as 93.6%, while \nthe conviction rate is only 15%, which is lowest  \nacross all heads.  As many as 3,72,706 cases are  \n4\nPage 5\npending trial of which on current estimate, nearly \n3,17,000 are likely to result in acquittal.   \nArrest brings humiliation, curtails freedom  \nand cast scars forever.  Law makers know it so"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "to a woman at the hands of her husband and his  \nrelatives.  The fact that Section 498-A is a  \ncognizable and non-bailable offence has lent it a  \ndubious place of pride amongst the provisions that \nare  used  as  weapons  rather  than  shield  by  \ndisgruntled wives.  The simplest way to harass is  \nto get the husband and his relatives arrested  \nunder this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence \nprovided under Section 498-A IPC is imprisonment  \nfor a term which may extend to three years and  \nfine whereas the maximum sentence provided under  \nPage 2\nSection 4 of the Dowry Prohibition Act is two  \nyears and with fine.\nPetitioner  happens  to  be  the  husband  of  \nrespondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Supreme Court’s judgment in **Arnesh Kumar v. State of Bihar** (2014‑07‑02) records that **1,97,762 persons were arrested across India in 2012 for offences under Section 498‑A of the IPC** [2].  Of those, **47,951 were women, constituting nearly a quarter of the total arrests** [2].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 681
+  },
+  {
+   "question_id": "ak02",
+   "system": "bm25",
+   "question": "What are the charge-sheeting and conviction rates in cases under Section 498A IPC?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "crimes committed under different sections of penal \ncode, more than any other crimes excepting theft  \nand hurt.  The rate of charge-sheeting in cases  \nunder Section 498A, IPC is as high as 93.6%, while \nthe conviction rate is only 15%, which is lowest  \nacross all heads.  As many as 3,72,706 cases are  \n4\nPage 5\npending trial of which on current estimate, nearly \n3,17,000 are likely to result in acquittal.   \nArrest brings humiliation, curtails freedom  \nand cast scars forever.  Law makers know it so"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_756",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 76,
+     "text": "elector  for any assembly constituency in  the\n              State.\"\nThe  petitioners  in  these cases are  Sikkimese  of  Nepali\norigin and they are challenging the validity of Section 25-A\nintroducted in the 1950 Act by the 1976 Act and  sub-section\n(1-A) of Section 7 of the 1950 Act and sub-S. (2) of Section\n5-A  of the 1951 Act which were introduced by the. 1980  Act\ninsofar as they relate to :\n              (1)   Reservation of 12 seats out of 32  seats"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_553",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 56,
+     "text": "the  argument  overlooks  is that the  petitioners  are  not\nseeking  to enforce such rights as vested in them  prior  to\nthe  accession.  What they seek to assert and  enforce,  are\nthe  rights  which the Indian Constitution confers  on  them\nupon the accession of their territory into the Indian  Union\nand  as  arising  from  the conferment  on  them  of  Indian\ncitizenship.    In  the  present  cases  the   question   of\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 57 of 97"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_53",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 7,
+     "text": "liberties and privileges of he \nsingle individual and those of \nindividuals collectively; of simply \ndeciding what is wanted and where \nto put the weight and the emphasis; \nof deciding  with comes first-the \ncriminal or society, the law \nviolator or the abider. \" \nThis Court then set down certain procedural \"requirements\"  \nin cases of arrest. \nCustodial death is perhaps one of the worst crimes in a \ncivilised society governed by the Rule of Law. The rights"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_42",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 16,
+     "text": "an order from a Magistrate and without a warrant \n16\nPage 17\nare scrupulously enforced, the wrong committed  \nby  the  police  officers  intentionally  or  \nunwittingly would be reversed and the number of  \ncases which come to the Court for grant of  \nanticipatory bail will substantially reduce.  We \nwould like to emphasise that the practice of  \nmechanically reproducing in the case diary all  \nor most of the reasons contained in Section 41  \nCr.PC for effecting arrest be discouraged and  \ndiscontinued."
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The charge‑sheeting rate in cases under Section 498A of the Indian Penal Code is **93.6 %**, while the conviction rate in such cases is only **15 %** [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 497
+  },
+  {
+   "question_id": "ak02",
+   "system": "hybrid",
+   "question": "What are the charge-sheeting and conviction rates in cases under Section 498A IPC?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "crimes committed under different sections of penal \ncode, more than any other crimes excepting theft  \nand hurt.  The rate of charge-sheeting in cases  \nunder Section 498A, IPC is as high as 93.6%, while \nthe conviction rate is only 15%, which is lowest  \nacross all heads.  As many as 3,72,706 cases are  \n4\nPage 5\npending trial of which on current estimate, nearly \n3,17,000 are likely to result in acquittal.   \nArrest brings humiliation, curtails freedom  \nand cast scars forever.  Law makers know it so"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "offence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those  \narrested under this provision in 2012 were women  \ni.e. 47,951 which depicts that mothers and sisters \nof the husbands were liberally included in their  \narrest net.  Its share is 6% out of the total  \npersons arrested under the crimes committed under  \nIndian Penal Code.  It accounts for 4.5% of total  \ncrimes committed under different sections of penal \ncode, more than any other crimes excepting theft"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence \nprovided under Section 498-A IPC is imprisonment  \nfor a term which may extend to three years and  \nfine whereas the maximum sentence provided under  \nPage 2\nSection 4 of the Dowry Prohibition Act is two  \nyears and with fine.\nPetitioner  happens  to  be  the  husband  of  \nrespondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "under this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the  \nhusbands, their sisters living abroad for decades  \nare arrested.  “Crime in India 2012  Statistics”  \npublished  by  National  Crime  Records  Bureau,  \nMinistry of Home Affairs shows arrest of 1,97,762  \npersons all over India during the year 2012 for  \noffence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_44",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 17,
+     "text": "the following direction:\n(1) All the State Governments to instruct its  \npolice officers not to automatically arrest  \nwhen a case under Section 498-A of the IPC  \nis  registered  but  to  satisfy  themselves \nabout the necessity for arrest under the  \n17\nPage 18\nparameters  laid  down  above  flowing  from \nSection 41, Cr.PC;\n(2) All  police  officers  be  provided  with  a \ncheck list containing specified sub-clauses  \nunder Section 41(1)(b)(ii);\n(3) The police officer shall forward the check"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Supreme Court’s judgment in *Arnesh Kumar v. State of Bihar* states that the charge‑sheeting rate for cases under Section 498A of the IPC is **93.6 %**, while the conviction rate is only **15 %** – the lowest among all heads of offence [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 555
+  },
+  {
+   "question_id": "ak03",
+   "system": "bm25",
+   "question": "How does the Court describe the misuse of the dowry-harassment provision against husbands and their relatives?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_3",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 1,
+     "text": "efficient, scientific and consistent with human dignity, \nexamine the nature and extent of the special responsibilities of \nthe police towards the weaker sections of the community and \nsuggest steps and to ensure prompt action on their complaints \nfor the safeguard of their rights and interests.  The \nCommission was required to recommend measures and \ninstitutional arrangements to prevent misuse of powers by the \npolice, by administrative or executive instructions, political or"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "offence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those  \narrested under this provision in 2012 were women  \ni.e. 47,951 which depicts that mothers and sisters \nof the husbands were liberally included in their  \narrest net.  Its share is 6% out of the total  \npersons arrested under the crimes committed under  \nIndian Penal Code.  It accounts for 4.5% of total  \ncrimes committed under different sections of penal \ncode, more than any other crimes excepting theft"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_4",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 1,
+     "text": "police, by administrative or executive instructions, political or \nother pressures or oral orders of any type, which are contrary \nto law, for the quick and impartial inquiry of public complaints \nmade against the police about any misuse of police powers.  \nThe Chairman of the Commission was a renowned and highly \nreputed former Governor.  A retired High Court Judge, two \nformer Inspector Generals of Police and a Professor of TATA \nInstitute of Special Sciences were members with the Director,"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_893",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 89,
+     "text": "that  their interests are synonymous with the  interests  of\nthe  minority communities of Sikkim and that as such a  seat\nfor the Sangha has always been nominated and later  reserved\nin   the  Sikkim  State  Council  and  the  State   Assembly\nrespectively.\n1016\nClause  (1)  of Article 15 prohibits discrimination  by  the\nState  against any citizen on the ground only  of  religion,\nrace,  caste,  sex  or any of them.   Clause  (3),  however,\npermits  the State to make special provision for  women  and"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_382",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 40,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 40 of 97 \nsome special rights have been given to the minority.  In  my\nview  these  constitute adequate  guarantee  against  unfair\ndominance by the majority.  This of course does not lead  to\nthe conclusion that power would be concentrated in the hands\nof  the  minority, or that their would be  division  of  the\nauthority  in the matter of' carrying on the affairs of  the\nState, on mathematically equal terms, between the  different"
+    }
+   ],
+   "relevant_in_evidence": [],
+   "would_abstain_in_production": null,
+   "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 377
+  },
+  {
+   "question_id": "ak03",
+   "system": "hybrid",
+   "question": "How does the Court describe the misuse of the dowry-harassment provision against husbands and their relatives?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "to a woman at the hands of her husband and his  \nrelatives.  The fact that Section 498-A is a  \ncognizable and non-bailable offence has lent it a  \ndubious place of pride amongst the provisions that \nare  used  as  weapons  rather  than  shield  by  \ndisgruntled wives.  The simplest way to harass is  \nto get the husband and his relatives arrested  \nunder this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "preferred an application for anticipatory bail  \nwhich was earlier rejected by the learned Sessions \nJudge and thereafter by the High Court.\nThere is phenomenal increase in matrimonial  \ndisputes in recent years.  The institution of  \nmarriage  is  greatly  revered  in  this  country. \nSection 498-A of the IPC was introduced with  \navowed object to combat the menace of harassment  \nto a woman at the hands of her husband and his  \nrelatives.  The fact that Section 498-A is a"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence \nprovided under Section 498-A IPC is imprisonment  \nfor a term which may extend to three years and  \nfine whereas the maximum sentence provided under  \nPage 2\nSection 4 of the Dowry Prohibition Act is two  \nyears and with fine.\nPetitioner  happens  to  be  the  husband  of  \nrespondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 4,
+     "text": "offence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those  \narrested under this provision in 2012 were women  \ni.e. 47,951 which depicts that mothers and sisters \nof the husbands were liberally included in their  \narrest net.  Its share is 6% out of the total  \npersons arrested under the crimes committed under  \nIndian Penal Code.  It accounts for 4.5% of total  \ncrimes committed under different sections of penal \ncode, more than any other crimes excepting theft"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 3,
+     "text": "under this provision.  In a quite number of cases, \n3\nPage 4\nbed-ridden grand-fathers and grand-mothers of the  \nhusbands, their sisters living abroad for decades  \nare arrested.  “Crime in India 2012  Statistics”  \npublished  by  National  Crime  Records  Bureau,  \nMinistry of Home Affairs shows arrest of 1,97,762  \npersons all over India during the year 2012 for  \noffence under Section 498-A of the IPC, 9.4% more  \nthan the year 2011.  Nearly a quarter of those"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Court characterises the misuse of the dowry‑harassment provision as a weapon employed against husbands and their relatives, rather than a protective shield for women. It notes that the provision, being cognisable and non‑bailable, is often used to harass “by getting the husband and his relatives arrested under this provision” and that “the fact that Section 498‑A is a cognisable and non‑bailable offence has lent it a dubious place of pride amongst the provisions that are used as weapons rather than shield by disgruntled wives” [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11784
+  },
+  {
+   "question_id": "ak04",
+   "system": "bm25",
+   "question": "What allegations did the wife make against the appellant in Arnesh Kumar?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "respondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt \nto secure anticipatory bail has failed and hence  \nhe has knocked the door of this Court by way of  \nthis Special Leave Petition.\nLeave granted.\nIn sum and substance, allegation levelled by  \nthe wife against the appellant is that demand of  \nRupees eight lacs, a maruti car, an          air-\nconditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "Page 1\nREPORTABLE\nIN THE SUPREME COURT OF INDIA\nCRIMINAL APPELLATE JURISDICTION\nCRIMINAL APPEAL NO. 1277  OF 2014\n(@SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013)\nARNESH KUMAR ..... APPELLANT\nVERSUS\nSTATE OF BIHAR & ANR.        .... RESPONDENTS\nJ U D G M E N T\nChandramauli Kr. Prasad \nThe petitioner apprehends his arrest in a case \nunder Section 498-A of the Indian Penal Code, 1860 \n(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_95",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 10,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 10 of 11 \ninvolving death, grievous hurt or rape in police \ncustody.  The district level Complaints Authority \nwould, apart from above cases, may also inquire into \nallegations of extortion, land/house grabbing or any \nincident involving serious abuse of authority.  The \nrecommendations of the Complaints Authority, both at \nthe district and State levels, for any action, \ndepartmental or criminal, against a delinquent police"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_746",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 75,
+     "text": "Order, 1978 (C.O.11) on June 22, 1978 and it was  prescribed\nthat  Bhutias  And Lepchas shall be deemed to  be  Scheduled\nTribes in relation to the State of Sikkim.\n996\nSince  the  1976  Act  did  not  make  provision  for  fresh\nelections  for  the Legislative Assembly of Sikkim  and  the\nterm   of  the  said  Assembly  was  due  to   expire,   the\nRepresentation  of  the  People (Amendment)  Bin,  1979  was\nintroduced  in Parliament on May 18, 1979 to amend the  1950"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_431",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 44,
+     "text": "replacing the foreign rule by a democratic government on the\nbasis  of equal status for all.  The fact that they lost  in\ntheir  effort  for  a untitled independent  country  is  not\nrelevant in the present context, because that did not  shake\ntheir faith in democracy where every person is to be treated\nequal,  and with this firm resolve, they proceeded  to  make\nthe  Constitution.  An examination of the provisions of  the\nConstitution does not leave room from any doubt that this\n952"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The wife alleged that her mother‑in‑law and father‑in‑law demanded from the appellant a sum of ₹8 lacs, a Maruti car, an air‑conditioner, a television set, among other items [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 12700
+  },
+  {
+   "question_id": "ak04",
+   "system": "hybrid",
+   "question": "What allegations did the wife make against the appellant in Arnesh Kumar?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "conditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact \nwas  brought  to  the  appellant’s  notice,  he  \nsupported  his  mother  and  threatened  to  marry \nanother woman.  It has been alleged that she was  \n2\nPage 3\ndriven out of the matrimonial home due to non-\nfulfilment of the demand of dowry.\nDenying  these  allegations,  the  appellant  \npreferred an application for anticipatory bail  \nwhich was earlier rejected by the learned Sessions"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 2,
+     "text": "respondent no.2 Sweta Kiran.  The marriage between \nthem was solemnized on 1st  July, 2007. His attempt \nto secure anticipatory bail has failed and hence  \nhe has knocked the door of this Court by way of  \nthis Special Leave Petition.\nLeave granted.\nIn sum and substance, allegation levelled by  \nthe wife against the appellant is that demand of  \nRupees eight lacs, a maruti car, an          air-\nconditioner, television set etc. was made by her  \nmother-in-law and father-in-law and when this fact"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_0",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 1,
+     "text": "Page 1\nREPORTABLE\nIN THE SUPREME COURT OF INDIA\nCRIMINAL APPELLATE JURISDICTION\nCRIMINAL APPEAL NO. 1277  OF 2014\n(@SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013)\nARNESH KUMAR ..... APPELLANT\nVERSUS\nSTATE OF BIHAR & ANR.        .... RESPONDENTS\nJ U D G M E N T\nChandramauli Kr. Prasad \nThe petitioner apprehends his arrest in a case \nunder Section 498-A of the Indian Penal Code, 1860 \n(hereinafter called as IPC) and Section 4 of the  \nDowry Prohibition Act, 1961.  The maximum sentence"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_5",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 1,
+     "text": "filed a counter. It was maintained that the police was no  \nhushing up any matter of lock-up death and that whereever  \npolice personnel  were found  to be responsible for such \ndeath, action was being initiated against them. The \nrespondents characterised the writ petition as misconceived, \nmisleading and untenable in law. \nWhile the  writ petition was under consideration a \nletter addressed by Shri Ashok Kumar Johri on 29.7.87 to the \nHon’ble Chief Justice of India drawing the attention of this"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_95",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 10,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 10 of 11 \ninvolving death, grievous hurt or rape in police \ncustody.  The district level Complaints Authority \nwould, apart from above cases, may also inquire into \nallegations of extortion, land/house grabbing or any \nincident involving serious abuse of authority.  The \nrecommendations of the Complaints Authority, both at \nthe district and State levels, for any action, \ndepartmental or criminal, against a delinquent police"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The wife alleged that the appellant demanded a dowry comprising **₹8 lacs, a Maruti car, an air‑conditioner, a television set, etc.** She claimed that these items were requested by her mother‑in‑law and father‑in‑law, and that the appellant threatened her and drove her out of the matrimonial home for non‑fulfilment of the dowry demand. The allegations were made in the context of the appellant’s apprehension of arrest under Section 498‑A IPC and Section 4 of the Dowry Prohibition Act, 1961.  \n\n**Citation:** The allegations are set out in the Supreme Court judgment in *Arnesh Kumar v. State of Bihar* (Supreme Court of India, 02‑07‑2014) [Document 1] and [Document 2].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11847
+  },
+  {
+   "question_id": "ak05",
+   "system": "bm25",
+   "question": "Does a police officer have to record reasons in writing when deciding not to arrest someone?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "These are the conclusions, which one may reach  \nbased on facts.  Law mandates the police officer \nto state the facts and record the reasons in  \nwriting which led him to come to a conclusion  \ncovered by any of the provisions aforesaid,  \nwhile making such arrest.  Law further requires  \nthe police officers to record the reasons in  \nwriting for not making the arrest.  In pith and  \ncore, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 8,
+     "text": "facts of the case so as to dissuade \nhim from disclosing such facts to  \nthe Court or to the police officer; \nor\n(e) as unless such person is arrested,  \nhis presence in the Court whenever  \nrequired cannot be ensured,\n8\nPage 9\n \nand the police officer shall record while  \nmaking such arrest, his reasons in writing:\nProvided that a police officer shall, in  \nall cases where the arrest of a person is  \nnot required under the provisions of this  \nsub-section, record the reasons in writing"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_44",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 6,
+     "text": "law. \n(iii) The accused  is given  to \nviolent behaviour and is likely to  \ncommit further offences unless his  \nmovements are brought under \nrestraint. \n(iv) The accused is a habitual \noffender and unless kept in custody \nhe is likely to commit similar \noffences again. It would be \ndesirable to insist through \ndepartmental instructions that a  \npolice officer making an arrest \nshould also record in the case \ndiary the  reasons for  making the \narrest, thereby clarifying his \nconformity to the specified"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 9,
+     "text": "not required under the provisions of this  \nsub-section, record the reasons in writing  \nfor not making the arrest.\nX x  x x x x \nFrom a plain reading of the aforesaid provision, \nit is evident that a person accused of offence  \npunishable with imprisonment for a term which  \nmay be less than seven years or which may extend \nto seven years with or without fine, cannot be  \narrested by the police officer only on its  \nsatisfaction that such person had committed the"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_34",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 13,
+     "text": "conclusion.  Those shall be perused by the  \nMagistrate while authorising the detention and  \n13\nPage 14\nonly after recording its satisfaction in writing \nthat the Magistrate will authorise the detention \nof the accused.  In fine, when a suspect is  \narrested and produced before a Magistrate for  \nauthorising detention, the Magistrate has to  \naddress the question whether specific reasons  \nhave been recorded for arrest and if so, prima  \nfacie those reasons are relevant and secondly a"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "Yes.  The Supreme Court held that a police officer must record the reasons in writing even when he decides **not** to arrest a person.  The Court stated that “a police officer shall, in all cases where the arrest of a person is not required under the provisions of this sub‑section, record the reasons in writing for not making the arrest” [2].  This requirement is reiterated in the same judgment, which notes that “the police officer shall record while making such arrest, his reasons in writing…and, if a person is not arrested, the officer must record the reasons in writing for not making the arrest” [4].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 7758
+  },
+  {
+   "question_id": "ak05",
+   "system": "hybrid",
+   "question": "Does a police officer have to record reasons in writing when deciding not to arrest someone?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "These are the conclusions, which one may reach  \nbased on facts.  Law mandates the police officer \nto state the facts and record the reasons in  \nwriting which led him to come to a conclusion  \ncovered by any of the provisions aforesaid,  \nwhile making such arrest.  Law further requires  \nthe police officers to record the reasons in  \nwriting for not making the arrest.  In pith and  \ncore, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 8,
+     "text": "facts of the case so as to dissuade \nhim from disclosing such facts to  \nthe Court or to the police officer; \nor\n(e) as unless such person is arrested,  \nhis presence in the Court whenever  \nrequired cannot be ensured,\n8\nPage 9\n \nand the police officer shall record while  \nmaking such arrest, his reasons in writing:\nProvided that a police officer shall, in  \nall cases where the arrest of a person is  \nnot required under the provisions of this  \nsub-section, record the reasons in writing"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 9,
+     "text": "not required under the provisions of this  \nsub-section, record the reasons in writing  \nfor not making the arrest.\nX x  x x x x \nFrom a plain reading of the aforesaid provision, \nit is evident that a person accused of offence  \npunishable with imprisonment for a term which  \nmay be less than seven years or which may extend \nto seven years with or without fine, cannot be  \narrested by the police officer only on its  \nsatisfaction that such person had committed the"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_46",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 18,
+     "text": "furnished by the police officer in terms  \naforesaid  and  only  after  recording  its  \nsatisfaction, the Magistrate will authorise  \ndetention;\n(5) The decision not to arrest an accused, be  \nforwarded  to  the  Magistrate  within  two  \nweeks from the date of the institution of  \n18\nPage 19\nthe case with a copy to the Magistrate  \nwhich may be extended by the Superintendent  \nof police of the district for the reasons  \nto be recorded in writing;\n(6) Notice of appearance in terms of Section"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_47",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 19,
+     "text": "of police of the district for the reasons  \nto be recorded in writing;\n(6) Notice of appearance in terms of Section  \n41A  of  Cr.PC  be  served  on  the  accused \nwithin  two  weeks  from  the  date  of  \ninstitution  of  the  case,  which  may  be  \nextended by the Superintendent of Police of  \nthe District for the reasons to be recorded  \nin writing;\n(7) Failure  to  comply  with  the  directions  \naforesaid shall apart from rendering the  \npolice  officers  concerned  liable  for"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "Yes.  The Supreme Court held that a police officer is required to record the reasons in writing when deciding **not** to arrest a person.  The judgment states that “a police officer shall, in all cases where the arrest of a person is not required under the provisions of this sub‑section, record the reasons in writing for not making the arrest” [2,3].  This requirement is reiterated in the procedural framework, where the decision not to arrest must be forwarded to the Magistrate with reasons recorded in writing [4,5].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11402
+  },
+  {
+   "question_id": "ak06",
+   "system": "bm25",
+   "question": "What questions should a police officer ask himself before deciding to arrest a person?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "core, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really  \nrequired?  What purpose it will serve?  What  \nobject it will achieve?  It is only after these  \nquestions are addressed and one or the other  \n10\nPage 11\nconditions as enumerated above is satisfied, the \npower of arrest needs to be exercised.  In fine, \nbefore arrest first the police officers should  \nhave  reason  to  believe  on  the  basis  of  \ninformation and material that the accused has"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": ": \n\"To help to reduce the use of \narrest we  would also  propose the \nintroduction here of a scheme that  \nis used in Ontario enabling a \npolice officer  to issue what is \ncalled an appearance notice. That  \nprocedure can  be used to obtain \nattendance at  the police  station \nwithout resorting to arrest \nprovided a power to arrest exists,  \nfor example to be finger printed or \nto participate in an identification \nparade. It could also be extended \nto attendance  for interview  at a"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "to him the full particulars of the offence for which he is  \narrested and the grounds for such arrest. The police officer \nis further enjoined to inform the person arrested that he is \nentitled to  be released  on bail  and he  may arrange for \nsureties in  the event  of his  arrest for a non-bailable \noffence. Section 56 contains a mandatory provision requiring \nthe police  officer making  an arrest without warrant to \nproduce the  arrested person  before a Magistrate without"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_40",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 16,
+     "text": "required under Section 41(1), Cr.PC, the police  \nofficer is required to issue notice directing  \nthe accused to appear before him at a specified  \nplace and time.  Law obliges such an accused to  \nappear before the police officer and it further  \nmandates that if such an accused complies with  \nthe terms of notice he shall not be arrested,  \nunless for reasons to be recorded, the police  \noffice is of the opinion that the arrest is  \nnecessary.  At this stage also, the condition"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "(10) The arrestee may be permitted to meet his lawyer during \ninterrogation, though not throughout the interrogation. \n(11) A police control room should be provided at all \ndistrict and state headquarters, where information regarding \nthe arrest and the place of custody of the arrestee shall be \ncommunicated by the officer causing the arrest, within 12  \nhours of effecting the arrest and at the police control room \nit should be displayed on a conspicuous notice board."
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Supreme Court in *Arnesh Kumar v. State of Bihar* held that a police officer must internally ask himself the following questions before exercising the power of arrest:\n\n1. **Why is an arrest required?**  \n2. **Is it really necessary?**  \n3. **What purpose will the arrest serve?**  \n4. **What objective will it achieve?**  \n\nOnly after these questions are answered satisfactorily, and the conditions enumerated in the Code of Criminal Procedure are met, may the officer proceed with an arrest.  \nThe court emphasized that the officer must have a reason to believe, based on information and material, that the accused has committed an offence before arresting him [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 12703
+  },
+  {
+   "question_id": "ak06",
+   "system": "hybrid",
+   "question": "What questions should a police officer ask himself before deciding to arrest a person?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "core, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really  \nrequired?  What purpose it will serve?  What  \nobject it will achieve?  It is only after these  \nquestions are addressed and one or the other  \n10\nPage 11\nconditions as enumerated above is satisfied, the \npower of arrest needs to be exercised.  In fine, \nbefore arrest first the police officers should  \nhave  reason  to  believe  on  the  basis  of  \ninformation and material that the accused has"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 10,
+     "text": "These are the conclusions, which one may reach  \nbased on facts.  Law mandates the police officer \nto state the facts and record the reasons in  \nwriting which led him to come to a conclusion  \ncovered by any of the provisions aforesaid,  \nwhile making such arrest.  Law further requires  \nthe police officers to record the reasons in  \nwriting for not making the arrest.  In pith and  \ncore, the police office before arrest must put a \nquestion to himself, why arrest?  Is it really"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "to him the full particulars of the offence for which he is  \narrested and the grounds for such arrest. The police officer \nis further enjoined to inform the person arrested that he is \nentitled to  be released  on bail  and he  may arrange for \nsureties in  the event  of his  arrest for a non-bailable \noffence. Section 56 contains a mandatory provision requiring \nthe police  officer making  an arrest without warrant to \nproduce the  arrested person  before a Magistrate without"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_36",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "of arrest.  Under this  Section no  formality is necessary \nwhile arresting a person. Under Section 49, the police is \nnot permitted to use more restraint  than is necessary to  \npermitted to use more restraint than is necessary to prevent \nthe escape of the person. Section 50 enjoins every police  \nofficer arresting any person without warrant to communicate  \nto him the full particulars of the offence for which he is  \narrested and the grounds for such arrest. The police officer"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_39",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 15,
+     "text": "fails to comply with the terms of  \nthe  notice  or  is  unwilling  to  \nidentify himself, the police officer \nmay, subject to such orders as may  \nhave  been  passed  by  a  competent \nCourt in this behalf, arrest him for \nthe  offence  mentioned  in  the  \nnotice.”\n15\nPage 16\nAforesaid provision makes it clear that  \nin all cases where the arrest of a person is not \nrequired under Section 41(1), Cr.PC, the police  \nofficer is required to issue notice directing"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "A police officer should, before deciding to arrest a person, ask himself the following questions:\n\n1. **Why is an arrest necessary?**  \n   The officer must determine whether an arrest is required in the circumstances.  \n   *“The police office before arrest must put a question to himself, why arrest? Is it really required?”* [1]  \n\n2. **What purpose will the arrest serve?**  \n   The officer must consider the objective that the arrest is intended to achieve.  \n   *“What purpose it will serve?”* [1]  \n\n3. **What object will the arrest achieve?**  \n   The officer must identify the specific goal or outcome that the arrest is meant to accomplish.  \n   *“What object it will achieve?”* [1]  \n\nThese questions are intended to ensure that the power of arrest is exercised only when justified and that the officer has a clear, reasoned basis for the arrest.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11725
+  },
+  {
+   "question_id": "dk01",
+   "system": "bm25",
+   "question": "How did the D.K. Basu case come before the Supreme Court, and what did the original letter ask the Court to do?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_0af4865c__chunk_24",
+     "case_name": "Rudul Sah v. State of Bihar and Another",
+     "page": 3,
+     "text": "opinion is  produced in support of the diagnosis that he was\ninsane nor  indeed is  any jail record produced to show what\nkind  of   medical  treatment   was   prescribed   for   and\nadministered to  him and for how long. The letter (No. 1838)\ndated May  10, 1974  which, according  to paragraph 3 of the\naffidavit,  was   sent  to   the  Law   Department  by   the\nSuperintendent of  the Central  Jail,  Muzaffarpur,  is  not\nproduced before us. There  is   nothing  to  show  that  the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_272",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 28,
+     "text": "(Chogyal).\"\n                               (emphasis added)\nThis  book  goes on to record how the  Buddhist  Monasteries\nhaving the patronage of the Chogyal came to wield  authority\nin  Sikkim.  The Monks, however, \"Were drawn from the  high-\nborn Bhotias and Lepchas\".  The Lamas did not confine  their\nparticipation only to the administration but also controlled\nthe  electorate.   At page 78 it is stated  that  the  major\nportion\n930"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_6",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 1,
+     "text": "letter addressed by Shri Ashok Kumar Johri on 29.7.87 to the \nHon’ble Chief Justice of India drawing the attention of this \nCourt to the death of one Mahesh Bihari of Pilkhana, Aligarh \nin police custody was received. That letter was also treated \nas a writ petition and was directed to be listed alongwith \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 2 of 23  \nthe writ petition filed by Shri D.K. Basu. On 14.8.1987 this \nCourt made the following order : \n\"In almost every states there are"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_869",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 87,
+     "text": "contain  the  same number of people or,  alternatively,  the\nsame  number of electors.  The said contention was  rejected\nand it was held (by Majority of six to one) that Section  24\nof the Constitution did not require the number of people  or\nthe  number of electors in electoral divisions to be  equal.\nThe  decisions  of the U.S. Supreme Court  on  apportionment\nwere  held  to  be  inapplicable  in  the  context  of   the\nAustralian Constitution.  Barwick C.J., has observed:"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_862",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 86,
+     "text": "on  the principle of one man, one vote.   When\n              will  it accept the correlative principle  one\n              vote, one value?' (p.8)\nThe   matter  of  apportionment  of  seats  in   the   State\nLegislatures  has  come  up for  consideration  before  U.S.\nSupreme  Court  in a number of cases.  In Reynolds  V.  Sims\n(supra),  the Court, while examining the said matter on  the\ntouch-stone  of the equal protection clause, has  held  that"
+    }
+   ],
+   "relevant_in_evidence": [],
+   "would_abstain_in_production": null,
+   "answer": "The D.K. Basu case reached the Supreme Court through a writ petition that was filed by Shri D.K. Basu.  The petition was accompanied by a letter addressed by Shri Ashok Kumar Johri on 29 July 1987 to the Hon’ble Chief Justice of India, drawing the Court’s attention to the death of Mahesh Bihari of Pilkhana, Aligarh, who had died while in police custody.  The letter was treated as a writ petition and was directed to be listed together with the petition filed by D.K. Basu [3].\n\nThe original letter asked the Court to investigate the circumstances of Mahesh Bihari’s death and to take appropriate action regarding the police custody in which the death occurred [3].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 13707
+  },
+  {
+   "question_id": "dk01",
+   "system": "hybrid",
+   "question": "How did the D.K. Basu case come before the Supreme Court, and what did the original letter ask the Court to do?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_6",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 1,
+     "text": "letter addressed by Shri Ashok Kumar Johri on 29.7.87 to the \nHon’ble Chief Justice of India drawing the attention of this \nCourt to the death of one Mahesh Bihari of Pilkhana, Aligarh \nin police custody was received. That letter was also treated \nas a writ petition and was directed to be listed alongwith \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 2 of 23  \nthe writ petition filed by Shri D.K. Basu. On 14.8.1987 this \nCourt made the following order : \n\"In almost every states there are"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_862",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 86,
+     "text": "on  the principle of one man, one vote.   When\n              will  it accept the correlative principle  one\n              vote, one value?' (p.8)\nThe   matter  of  apportionment  of  seats  in   the   State\nLegislatures  has  come  up for  consideration  before  U.S.\nSupreme  Court  in a number of cases.  In Reynolds  V.  Sims\n(supra),  the Court, while examining the said matter on  the\ntouch-stone  of the equal protection clause, has  held  that"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_154",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 17,
+     "text": "2.   These  cases relate to the constitution of  Legislative\nAssembly  of Sikkim which merged with India in  1975.   They\nwere  instituted as writ petitions under Article 226 of  the\nConstitution  before  the Sikkim High Court  and  have  been\nlater  transferred to this court.  The main case being  Writ\nPetition No. 4 of 1980 registered as Transfer Case No. 78 of\n1982  after  transfer  to  this  Court  was  filed  by   the\npetitioner R.C. Poudyal in person and he was conducting this"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_0af4865c__chunk_9",
+     "case_name": "Rudul Sah v. State of Bihar and Another",
+     "page": 2,
+     "text": "JUDGMENT:\n     ORIGINAL JURISDICTION:  Writ  Petition  (Criminal)  No.\n1987 of 1982.\n     (Under Article 32 of the Constitution of India)\n     Mrs. K. Hingorani for the Petitioner.\n     D. Goburdhan for the Respondent.\n     The Judgment of the Court was delivered by\n     CHANDRACHUD,  C.J.:  This  Writ  Petition  discloses  a\nsordid  and   disturbing  state   of  affairs.   Though  the\npetitioner  was   acquitted  by   the  Court   of  Sessions,\nMuzaffarpur, Bihar, on June 3, 1968 he was released from the"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_157",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 17,
+     "text": "the   stand  taken  by  his  counsel,  Mr.  K.N.  Bhat   was\nsubstantially  different  from  the case of  the  main  writ\npetitioner, and he lent support to some of the arguments  of\nthe  contesting respondents.  The case in Writ Petition  No.\n16  of 1990 of the High Court (Transfer Case No. 94 of  1991\nhere)  is similar to that in Transfer Case No. 93  of  1991.\nThe  writ petition has been defended mainly by the State  of\nSikkim,  represented  by Mr. K. Parasaran,  Union  of  India"
+    }
+   ],
+   "relevant_in_evidence": [],
+   "would_abstain_in_production": false,
+   "answer": "The D.K. Basu petition reached the Supreme Court through the filing of a separate writ petition by Shri Ashok Kumar Johri on 29 July 1987.  The letter, addressed to the Hon’ble Chief Justice of India, drew the Court’s attention to the death of Mahesh Bihari of Pilkhana, Aligarh, while he was in police custody.  The Court treated this letter as a writ petition and directed that it be listed together with the writ petition filed by Shri D.K. Basu [1].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 12932
+  },
+  {
+   "question_id": "dk02",
+   "system": "bm25",
+   "question": "How does Article 21 of the Constitution protect a person in custody against torture?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "the nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from  \nthe place of arrest to the court of the Magistrate. Article  \n20(3) of the Constitution lays down that a person accused of \nan offence shall not be compelled to be a witness against  \nhimself. These  are some  of the constitutional safeguard \nprovided to a person with a view to protect his personal  \nliberty against  and unjustified  assault by  the State,  In"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "provided to a person with a view to protect his personal  \nliberty against  and unjustified  assault by  the State,  In \ntune with the constitutional guarantee a number statutory  \nprovisions also seek to project personal  liberty, dignity  \nand basic  human rights  of the citizens. Chapter V. of \nCriminal Procedure  Code, 1973  deals with the powers of \narrest of a person and the safeguard which are required to  \nbe followed by the police to protect the interest of the"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "expression \"life  of personal  liberty\" has been held to \ninclude the right to live with human dignity and thus it  \nwould also include within itself a guarantee against torture \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 5 of 23  \nand assault by the State or its functionaries. Article 22  \nguarantees protection against arrest and detention in \ncertain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "certain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the  \ngrounds of such arrest and the shall not be denied the right \nto consult and defend himself by a legal practitioner of his \nchoice. Clause (2) of Article 22 directs that  the person  \narrested and detained in custody shall be produced before  \nthe nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_60",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 8,
+     "text": "citizen is in its custody. The \nprecious right guaranteed by \nArticle 21 of the constitution of \nIndia cannot be denied to convicts, \nundertrials or other prisoners in  \ncustody, expect according to \nprocedure established by law. There \nis a  great responsibility o n the  \npolice or prison authorities to \nensure that the citizen in its \ncustody is not deprived of his \nright to  life. His  liberty is  in \nthe very nature of things \ncircumscribed by the very fact of \nhis confinement and therefore his"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "Article 21, which guarantees the protection of life and personal liberty, is interpreted to include a prohibition against torture of a person in custody.  The Supreme Court held that the “right to life and personal liberty” embraces the right to live with human dignity and therefore “would also include within itself a guarantee against torture and assault by the State or its functionaries” [3].  In the same judgment the Court reiterated that the “precious right guaranteed by Article 21 … cannot be denied to convicts, under‑trials or other prisoners in custody, except according to procedure established by law” and that the police and prison authorities have a “great responsibility … to ensure that the citizen in its custody is not deprived of his right to life” [5].  Thus, Article 21 protects a person in custody against torture by mandating that any deprivation of life or liberty must be lawful and that the state must safeguard the dignity and humane treatment of detainees.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 9011
+  },
+  {
+   "question_id": "dk02",
+   "system": "hybrid",
+   "question": "How does Article 21 of the Constitution protect a person in custody against torture?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "expression \"life  of personal  liberty\" has been held to \ninclude the right to live with human dignity and thus it  \nwould also include within itself a guarantee against torture \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 5 of 23  \nand assault by the State or its functionaries. Article 22  \nguarantees protection against arrest and detention in \ncertain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_54",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 7,
+     "text": "Custodial death is perhaps one of the worst crimes in a \ncivilised society governed by the Rule of Law. The rights  \ninherent in  Articles 21 and 22(1) of the Constitution \nrequired to  be jealously  and scrupulously protected. We \ncannot wish away the problem. Any form of torture of cruel,  \ninhuman or degrading treatment would fall within the \ninhibition of  Article 21  of the  Constitution, whether  it \noccurs during investigation, interrogation or otherwise. If"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "the nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from  \nthe place of arrest to the court of the Magistrate. Article  \n20(3) of the Constitution lays down that a person accused of \nan offence shall not be compelled to be a witness against  \nhimself. These  are some  of the constitutional safeguard \nprovided to a person with a view to protect his personal  \nliberty against  and unjustified  assault by  the State,  In"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "certain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the  \ngrounds of such arrest and the shall not be denied the right \nto consult and defend himself by a legal practitioner of his \nchoice. Clause (2) of Article 22 directs that  the person  \narrested and detained in custody shall be produced before  \nthe nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_59",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 8,
+     "text": "prisoners or  undertrials are not \ndenuded of their fundamental rights \nunder Article  21 and  its is  only \nsuch restrictions, as are permitted \nby law, which can be imposed on the \nenjoyment of the fundamental right  \nby such persons. It is an \nobligation of the State to ensure \nthat there  is no  infringement of \nthe indefeasible rights of a \ncitizen o life, except in \naccordance with law, while the \ncitizen is in its custody. The \nprecious right guaranteed by \nArticle 21 of the constitution of"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_54"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "Article 21, which guarantees the right to life and personal liberty, protects a person in custody against torture by making any form of torture, cruel, inhuman or degrading treatment a violation of that right.  The Supreme Court held that “any form of torture of cruel, inhuman or degrading treatment would fall within the inhibition of Article 21 of the Constitution, whether it occurs during investigation, interrogation or otherwise” [2].  Thus, Article 21 obliges the State to ensure that no infringement of a citizen’s indefeasible right to life occurs while the citizen is in its custody, including protection against torture [5].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11762
+  },
+  {
+   "question_id": "dk03",
+   "system": "bm25",
+   "question": "What safeguards does Article 22 give a person who has been arrested?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "the police  officer making  an arrest without warrant to \nproduce the  arrested person  before a Magistrate without \nunnecessary delay  and Section 57 echoes Clause (2) of \nArticle 22 of the Constituion of India. There are some other \nprovisions also like Section 53, 54 and 167 which are aimed  \nat affording procedural safeguards to a person arrested by  \nthe police. Whenever a person dies in custody of the police, \nSection 176 requires the Magistrate to hold and enquiry into \nthe cause of death."
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "expression \"life  of personal  liberty\" has been held to \ninclude the right to live with human dignity and thus it  \nwould also include within itself a guarantee against torture \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 5 of 23  \nand assault by the State or its functionaries. Article 22  \nguarantees protection against arrest and detention in \ncertain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_126",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 15,
+     "text": "contempt of court may be instituted in any High Court of the \ncountry, having territorial jurisdiction over the matter. \nThe requirements, referred to above flow from Articles \n21 and 22 (1) of the Constitution and need to be strictly  \nfollowed. These would apply with equal force to the other  \ngovernmental agencies  also to  which a  reference has  been \nmade earlier. \nThese requirements are in addition to the \nconstitutional and statutory safeguards and do not detract"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "certain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the  \ngrounds of such arrest and the shall not be denied the right \nto consult and defend himself by a legal practitioner of his \nchoice. Clause (2) of Article 22 directs that  the person  \narrested and detained in custody shall be produced before  \nthe nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_913",
+     "case_name": "R.C. Poudyal and Anr. Etc. Etc. v. Union of India and Ors. Etc. Etc.",
+     "page": 91,
+     "text": "registered  as  electors,  is that a, person who  is  not  a\nBudhist  cannot  contest the said reserved seat  and  he  is\nbeing   discriminated  on  the  ground  only  of   religion.\nSimilarly  a  person  who  is  not  a  Budhist  is  rendered\nineligible  to be included in the electoral roll for  Sangha\nconstituency on the ground only of religion.\nThe  historical considerations to which reference  has  been\nmade  by  Shri Parasaran do not, in my  view,  justify  this"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "Article 22 guarantees several procedural safeguards for a person who has been arrested:\n\n1. **Right to be informed of the grounds of arrest** – “no person who is arrested shall be detained in custody without being informed of the grounds of such arrest” [4].\n2. **Right to legal counsel** – “shall not be denied the right to consult and defend himself by a legal practitioner of his choice” [4].\n3. **Timely production before a Magistrate** – “the person arrested and detained in custody shall be produced before the nearest Magistrate within a period of 24 hours of such arrest, excluding the time necessary for the journey from” [4].\n4. **Procedural safeguards under Section 57** – “the police officer making an arrest without warrant to produce the arrested person before a Magistrate without unnecessary delay” [1].\n\nThese provisions collectively ensure that an arrested person is promptly informed, has access to legal representation, and is brought before a judicial authority within a short time frame.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11913
+  },
+  {
+   "question_id": "dk03",
+   "system": "hybrid",
+   "question": "What safeguards does Article 22 give a person who has been arrested?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "the police  officer making  an arrest without warrant to \nproduce the  arrested person  before a Magistrate without \nunnecessary delay  and Section 57 echoes Clause (2) of \nArticle 22 of the Constituion of India. There are some other \nprovisions also like Section 53, 54 and 167 which are aimed  \nat affording procedural safeguards to a person arrested by  \nthe police. Whenever a person dies in custody of the police, \nSection 176 requires the Magistrate to hold and enquiry into \nthe cause of death."
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": "expression \"life  of personal  liberty\" has been held to \ninclude the right to live with human dignity and thus it  \nwould also include within itself a guarantee against torture \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 5 of 23  \nand assault by the State or its functionaries. Article 22  \nguarantees protection against arrest and detention in \ncertain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "certain cases and declares that no person who is arrested  \nshall be detained in custody without being informed of the  \ngrounds of such arrest and the shall not be denied the right \nto consult and defend himself by a legal practitioner of his \nchoice. Clause (2) of Article 22 directs that  the person  \narrested and detained in custody shall be produced before  \nthe nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_35",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "arrest of a person and the safeguard which are required to  \nbe followed by the police to protect the interest of the  \narrested person. Section 41, Cr. P.C. confers powers on any  \npolice officer to arrest a person under the circumstances  \nspecified therein without any order or a warrant of arrest  \nfrom a Magistrate. Section 46 provides the method and manner \nof arrest.  Under this  Section no  formality is necessary \nwhile arresting a person. Under Section 49, the police is"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_26",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 11,
+     "text": "have  reason  to  believe  on  the  basis  of  \ninformation and material that the accused has  \ncommitted the offence.  Apart from this, the  \npolice officer has to be satisfied further that  \nthe arrest is necessary for one or the more  \npurposes envisaged by sub-clauses (a) to (e) of  \nclause (1) of Section 41 of Cr.PC.\nAn accused arrested without warrant by  \nthe police has the constitutional right under  \nArticle 22(2) of the Constitution of India and  \nSection 57, Cr.PC to be produced before the"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "Article 22 of the Constitution of India provides a number of procedural safeguards for a person who has been arrested.  The Supreme Court held that the right to “life and personal liberty” includes the guarantee against arbitrary arrest and detention, and that an arrested person must be:\n\n1. **Informed of the grounds of arrest** – the person must be told why he has been arrested.  \n2. **Allowed to consult and defend himself by a legal practitioner of his choice** – the arrested individual has the right to seek legal counsel.  \n3. **Produced before the nearest magistrate within 24 hours of arrest** – excluding the time necessary for the journey, the arrested person must be brought before a magistrate within a day of the arrest.  \n\nThese safeguards are designed to protect the interests of the arrested person and to ensure that detention is not arbitrary or prolonged without judicial oversight.  \n\n**Citations**: [2], [3]",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 13126
+  },
+  {
+   "question_id": "dk04",
+   "system": "bm25",
+   "question": "Which provisions of the Code of Criminal Procedure protect a person at the time of arrest?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "provided to a person with a view to protect his personal  \nliberty against  and unjustified  assault by  the State,  In \ntune with the constitutional guarantee a number statutory  \nprovisions also seek to project personal  liberty, dignity  \nand basic  human rights  of the citizens. Chapter V. of \nCriminal Procedure  Code, 1973  deals with the powers of \narrest of a person and the safeguard which are required to  \nbe followed by the police to protect the interest of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_36",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 14,
+     "text": "arrest looming large on accused requires to be  \nvitalised.   Section 41A as inserted by Section  \n6 of the Code of Criminal Procedure (Amendment)  \nAct, 2008(Act 5 of 2009), which is relevant in  \nthe context reads as follows:\n14\nPage 15\n“41A. Notice of appearance before  \npolice  officer.-(1)  The  police  \nofficer shall, in all cases where  \nthe  arrest  of  a  person  is  not  \nrequired  under  the  provisions  of \nsub-section (1) of Section 41, issue \na  notice  directing  the  person"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 7,
+     "text": "decreased.  Ultimately, the Parliament had to  \nintervene and on the recommendation of the 177 th \nReport of the Law Commission submitted in the year \n2001, Section 41 of the Code of Criminal Procedure \n(for short ‘Cr.PC), in the present form came to be \nenacted.  It is interesting to note that such a  \nrecommendation was made by the Law Commission in  \nits 152nd and 154th Report submitted as back in the  \nyear 1994.  The value of the proportionality  \npermeates the amendment relating to arrest.  As"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "the nearest Magistrate within a period of 24 hours of such  \narrest, excluding the time necessary for the journey from  \nthe place of arrest to the court of the Magistrate. Article  \n20(3) of the Constitution lays down that a person accused of \nan offence shall not be compelled to be a witness against  \nhimself. These  are some  of the constitutional safeguard \nprovided to a person with a view to protect his personal  \nliberty against  and unjustified  assault by  the State,  In"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_0af4865c__chunk_26",
+     "case_name": "Rudul Sah v. State of Bihar and Another",
+     "page": 3,
+     "text": "the Code  of Criminal Procedure, insane persons have certain\nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 4 of 6 \nstatutory rights  in regard to the procedure governing their\ntrial. According  to paragraph 4 of the affidavit, the Civil\nSurgeon, Muzaffarpur, reported on February 18, 1977 that the\npetitioner  was   normal  and   that  this  information  was\ncommunicated to the Law Department on February 21, 1977. Why\nwas  the  petitioner  not  released  for  over  5&1/2  years"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Code of Criminal Procedure protects a person at the time of arrest through the following provisions:\n\n1. **Section 41** – The CPC requires that an arrest be made only when it is necessary under the circumstances, thereby safeguarding the accused from arbitrary detention.  \n2. **Section 41A** – Inserts a notice requirement: the police officer must issue a notice directing the person to appear before the police officer when an arrest is not required under Section 41, ensuring procedural transparency.  \n3. **Chapter V of the CPC** – Deals with the powers of arrest and the safeguards that must be observed by the police to protect the interests of the accused.  \n4. **Article 20(3) of the Constitution** (referenced in the context of CPC) – Provides that a person accused of an offence shall not be compelled to be a witness against himself, a safeguard that is operative from the moment of arrest.\n\nThese provisions collectively ensure that the arrest of a person is lawful, justified, and conducted with due regard for the individual's liberty and rights.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 7735
+  },
+  {
+   "question_id": "dk04",
+   "system": "hybrid",
+   "question": "Which provisions of the Code of Criminal Procedure protect a person at the time of arrest?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "provided to a person with a view to protect his personal  \nliberty against  and unjustified  assault by  the State,  In \ntune with the constitutional guarantee a number statutory  \nprovisions also seek to project personal  liberty, dignity  \nand basic  human rights  of the citizens. Chapter V. of \nCriminal Procedure  Code, 1973  deals with the powers of \narrest of a person and the safeguard which are required to  \nbe followed by the police to protect the interest of the"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_36",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 14,
+     "text": "arrest looming large on accused requires to be  \nvitalised.   Section 41A as inserted by Section  \n6 of the Code of Criminal Procedure (Amendment)  \nAct, 2008(Act 5 of 2009), which is relevant in  \nthe context reads as follows:\n14\nPage 15\n“41A. Notice of appearance before  \npolice  officer.-(1)  The  police  \nofficer shall, in all cases where  \nthe  arrest  of  a  person  is  not  \nrequired  under  the  provisions  of \nsub-section (1) of Section 41, issue \na  notice  directing  the  person"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_35",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "arrest of a person and the safeguard which are required to  \nbe followed by the police to protect the interest of the  \narrested person. Section 41, Cr. P.C. confers powers on any  \npolice officer to arrest a person under the circumstances  \nspecified therein without any order or a warrant of arrest  \nfrom a Magistrate. Section 46 provides the method and manner \nof arrest.  Under this  Section no  formality is necessary \nwhile arresting a person. Under Section 49, the police is"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 5,
+     "text": "the police  officer making  an arrest without warrant to \nproduce the  arrested person  before a Magistrate without \nunnecessary delay  and Section 57 echoes Clause (2) of \nArticle 22 of the Constituion of India. There are some other \nprovisions also like Section 53, 54 and 167 which are aimed  \nat affording procedural safeguards to a person arrested by  \nthe police. Whenever a person dies in custody of the police, \nSection 176 requires the Magistrate to hold and enquiry into \nthe cause of death."
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_117",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 14,
+     "text": "recorded in a register. \n(2) That the police officer carrying out the arrest of the  \narrestee shall  prepare a  memo of  arrest at  the time of \narrest a such memo shall be attested by atleast one witness. \nwho may be either a member of the family of the arrestee or  \na respectable person of the locality from where the arrest  \nis made. It shall also be counter signed by the arrestee and \nshall contain the time and date of arrest. \n(3) A person who has been arrested or detained and is being"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_35",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Code of Criminal Procedure protects a person at the time of arrest through the following provisions:\n\n1. **Section 41** – Grants a police officer the power to arrest a person under specified circumstances without a warrant, but requires that the arrested person be produced before a magistrate without unnecessary delay.  \n   *“Section 41, Cr. P.C. confers powers on any police officer to arrest a person under the circumstances specified therein without any order or a warrant of arrest from a Magistrate.”* [3]\n\n2. **Section 46** – Prescribes the method and manner of arrest, ensuring that the arrest is conducted in a lawful and orderly manner.  \n   *“Section 46 provides the method and manner of arrest.”* [3]\n\n3. **Section 49** – Requires the police to produce the arrested person before a magistrate promptly, safeguarding the arrestee’s right to a timely judicial review.  \n   *“Under this Section no formality is necessary while arresting a person.”* [3]\n\n4. **Section 53** – Affords procedural safeguards to a person arrested by the police, such as the right to be informed of the grounds of arrest.  \n   *“There are some other provisions also like Section 53, 54 and 167 which are aimed at affording procedural safeguards to a person arrested by the police.”* [4]\n\n5. **Section 54** – Provides for the right of the arrested person to be informed of the grounds of arrest and to be allowed to consult a lawyer.  \n   *“There are some other provisions also like Section 53, 54 and 167 which are aimed at affording procedural safeguards to a person arrested by the police.”* [4]\n\n6. **Section 57** – Echoes Clause (2) of Article 22 of the Constitution, ensuring that the arrested person is produced before a magistrate without unnecessary delay.  \n   *“Section 57 echoes Clause (2) of Article 22 of the Constitution of India.”* [4]\n\n7. **Section 167** – Requires the police to prepare a memo of arrest, which must be attested by a witness and counter‑signed by the arrestee, thereby documenting the circumstances of the arrest.  \n   *“The police officer carrying out the arrest of the arrestee shall prepare a memo of arrest at the time of arrest; such memo shall be attested by at least one witness.”* [5]\n\n8. **Section 176** – Mandates that if a person dies in police custody, a magistrate must hold an enquiry into the cause of death, protecting the life and dignity of the arrested person.  \n   *“Whenever a person dies in custody of the police, Section 176 requires the Magistrate to hold an enquiry into the cause of death.”* [4]\n\nThese sections collectively ensure that the arrest is lawful, that the arrested person is promptly brought before a magistrate, that procedural safeguards are observed, and that the police maintain a record of the arrest.",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 14361
+  },
+  {
+   "question_id": "dk05",
+   "system": "bm25",
+   "question": "What did the Law Commission's 113th Report propose about injuries suffered in police custody?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 11,
+     "text": "these aspects that the Law Commission in its 113th Report  \nrecommended the  insertion of  Section 114B  in the Indian \nEvidence Act. The Law Commission recommended in its 113th  \nReport that  in prosecution  of a police officer for an \nalleged offence of having caused bodily injury to a person,  \nif there was evidence that the injury was caused during the  \nperiod when the person was in the custody of the police, the \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 12 of 23"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_68",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 9,
+     "text": "Bnjara was tortured at police station, Rampura during the  \ninterrogation. As a result of extensive injuries caused to  \nhim he died in police custody at the police station. The  \ndefence set up by the respondent  police officials  at the \ntrial was that Nathu Banjara had been released f rom police \ncustody at about 10.30 p.m. after interrogation 13.10.1986  \nitself vide entry EX. P/22A in the Roznamcha and that at  \nabout 7.00 a.m. on 14.10.1981, a death report Ex. P/9 was"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 2,
+     "text": "The Law Commission of  India also in response  to the \nnotice issued by this Court forwarded a copy of the 113th  \nReport regarding \"injuries in police custody and suggested  \nincorporation of Section 114-B in the India Evidence Act.\" \nThe importance of affirmed rights of every human being  \nneed no emphasis and, therefore, to deter breaches thereof  \nbecomes a sacred duty of the Court, as the custodian and  \nprotector of the fundamental and the basic human rights of"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 11,
+     "text": "such terms as the Trial Court may  \nin consultation with the heirs for  \nthe deceased consider fit and \nproper.\" \nIt needs no emphasis to say that when the crime goes  \nunpunished, the  criminals are  encouraged and  the society \nsuffers. The  victim of  crime or  his kith  and kin  become \nfrustrated and contempt for law develops. It was considering \nthese aspects that the Law Commission in its 113th Report  \nrecommended the  insertion of  Section 114B  in the Indian"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 4,
+     "text": ": \n\"To help to reduce the use of \narrest we  would also  propose the \nintroduction here of a scheme that  \nis used in Ontario enabling a \npolice officer  to issue what is \ncalled an appearance notice. That  \nprocedure can  be used to obtain \nattendance at  the police  station \nwithout resorting to arrest \nprovided a power to arrest exists,  \nfor example to be finger printed or \nto participate in an identification \nparade. It could also be extended \nto attendance  for interview  at a"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "The Law Commission’s 113th Report recommended that the Indian Evidence Act be amended to include a new provision—Section 114B—specifically to address injuries sustained by a person while in police custody. The report stated that such a section would help deter breaches of fundamental rights and ensure that evidence of injuries incurred during police custody is admissible and properly considered by the courts. This recommendation is recorded in the Court’s discussion of the Commission’s report in the case of *D.K. Basu v. State of West Bengal* [1,3,4].",
+   "raw_answer_changed_by_citation_strip": true,
+   "error": null,
+   "latency_ms": 13748
+  },
+  {
+   "question_id": "dk05",
+   "system": "hybrid",
+   "question": "What did the Law Commission's 113th Report propose about injuries suffered in police custody?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 2,
+     "text": "The Law Commission of  India also in response  to the \nnotice issued by this Court forwarded a copy of the 113th  \nReport regarding \"injuries in police custody and suggested  \nincorporation of Section 114-B in the India Evidence Act.\" \nThe importance of affirmed rights of every human being  \nneed no emphasis and, therefore, to deter breaches thereof  \nbecomes a sacred duty of the Court, as the custodian and  \nprotector of the fundamental and the basic human rights of"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 11,
+     "text": "these aspects that the Law Commission in its 113th Report  \nrecommended the  insertion of  Section 114B  in the Indian \nEvidence Act. The Law Commission recommended in its 113th  \nReport that  in prosecution  of a police officer for an \nalleged offence of having caused bodily injury to a person,  \nif there was evidence that the injury was caused during the  \nperiod when the person was in the custody of the police, the \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 12 of 23"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_11",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 2,
+     "text": "expected of  them in  view of  the importance  of the  issue \ninvolved, rose above their respective briefs and rendered  \nuseful assistance to this Court in examining various facets  \nof the issue and made certain suggestions for formulation of \nguidelines by  this court to minimise, if not prevent, \ncustodial violence  and kith  and kin  of those  who die  in \ncustody on account of torture. \nThe Law Commission of  India also in response  to the \nnotice issued by this Court forwarded a copy of the 113th"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_88",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 11,
+     "text": "period when the person was in the custody of the police, the \nhttp://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 12 of 23  \nCourt may presume that the injury was caused by the police  \nofficer having the custody of the person during that period. \nThe Commission  further recommended  that the  court, while \nconsidering the question of presumption, should have regard  \nto all relevant circumstances including the period of \ncustody statement made by the victim, medical evidence and"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 11,
+     "text": "such terms as the Trial Court may  \nin consultation with the heirs for  \nthe deceased consider fit and \nproper.\" \nIt needs no emphasis to say that when the crime goes  \nunpunished, the  criminals are  encouraged and  the society \nsuffers. The  victim of  crime or  his kith  and kin  become \nfrustrated and contempt for law develops. It was considering \nthese aspects that the Law Commission in its 113th Report  \nrecommended the  insertion of  Section 114B  in the Indian"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_88",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "The Law Commission’s 113th Report recommended that the Indian Evidence Act be amended to insert a new provision, Section 114B, dealing with injuries sustained while a person is in police custody. The report advised that, where evidence shows an injury was caused during the period of custody, the court may presume that the injury was inflicted by the police officer in charge of that custody. It further urged that the court, when considering such a presumption, take into account all relevant circumstances, including the period of custody, the victim’s statement, and medical evidence [2,4].",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 14785
+  },
+  {
+   "question_id": "dk06",
+   "system": "bm25",
+   "question": "According to the National Police Commission, in which circumstances is an arrest during investigation justified?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_91",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 12,
+     "text": "Police is,  no doubt, under a legal duty and has \nlegitimate right to arrest a criminal and to interrogate him \nduring the  investigation of  a an  offence but  it must  be \nremembered that the law does not permit use of third degree  \nmethods or torture of accused in custody during \ninterrogation and investigation with that view to solve the  \ncrime. End cannot justify the means. The interrogation and  \ninvestigation into a crime should be in true sense purpose"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 6,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 6 of 23  \nfor justice becomes louder. \nThe Third Report of the National Police Commission in  \nIndia expressed its deep concern with custodial demoralising \neffect with custodial torture was creating on the society as \na whole. It made some very useful suggestions. It suggested \n: \n\".......An arrest during the \ninvestigation of a cognizable case  \nmay be considered justified in one  \nor other of the following \ncircumstances :- \n(1) The case involves a grave"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_62",
+     "case_name": "Prakash Singh v. Union of India",
+     "page": 7,
+     "text": "the State police always acts according to the laws of \nthe land and the Constitution of the country.  This \nwatchdog body shall be headed by the Chief Minister \nor Home Minister as Chairman and have the DGP of \nthe State as its ex-officio Secretary.  The other \nmembers of the Commission shall be chosen in such a \nmanner that it is able to function independent of \nGovernment control.  For this purpose, the State may \nchoose any of the models recommended by the \nNational Human Rights Commission, the Ribeiro"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_27",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 11,
+     "text": "Article 22(2) of the Constitution of India and  \nSection 57, Cr.PC to be produced before the  \nMagistrate without unnecessary delay and in no  \ncircumstances beyond 24 hours excluding the time \nnecessary for the journey.  During the course of \ninvestigation of a case, an accused can be kept  \nin detention beyond a period of 24 hours only  \nwhen it is authorised by the Magistrate in  \n11\nPage 12\nexercise of power under Section 167 Cr.PC.  The  \npower to authorise detention is a very solemn"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_62",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 8,
+     "text": "Instances have come to out notice were the  police has \narrested a  person without  warrant in  connection with  the \ninvestigation of an offence, without recording the arrest,  \nand the  arrest person  has been  subjected to torture to \nextract information  from him  for the  purpose of further \ninvestigation or  for recovery  of case property or for \nextracting confession etc. The torture and injury caused on  \nthe body  of the  arrestee has  sometime resulted  into his"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42"
+   ],
+   "would_abstain_in_production": null,
+   "answer": "An arrest during the investigation of a cognizable case may be considered justified only in the following circumstances as stated by the Third Report of the National Police Commission in India:\n\n1. **The case involves a grave offence.**  \n   The report specifies that an arrest may be justified when the offence is of a grave nature, implying serious criminal conduct that warrants immediate action. [2]",
+   "raw_answer_changed_by_citation_strip": false,
+   "error": null,
+   "latency_ms": 11843
+  },
+  {
+   "question_id": "dk06",
+   "system": "hybrid",
+   "question": "According to the National Police Commission, in which circumstances is an arrest during investigation justified?",
+   "evidence": [
+    {
+     "n": 1,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 6,
+     "text": "http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 6 of 23  \nfor justice becomes louder. \nThe Third Report of the National Police Commission in  \nIndia expressed its deep concern with custodial demoralising \neffect with custodial torture was creating on the society as \na whole. It made some very useful suggestions. It suggested \n: \n\".......An arrest during the \ninvestigation of a cognizable case  \nmay be considered justified in one  \nor other of the following \ncircumstances :- \n(1) The case involves a grave"
+    },
+    {
+     "n": 2,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_43",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 6,
+     "text": "may be considered justified in one  \nor other of the following \ncircumstances :- \n(1) The case involves a grave \noffence like murder, dacoity, \nrobbery, rape etc., and it is \nnecessary to arrest the accused and \nbring his movements under restraint \nto infuse confidence among the \nterror stricken victims. \n(ii) The accused is likely to \nabscond and evade the processes of  \nlaw. \n(iii) The accused  is given  to \nviolent behaviour and is likely to  \ncommit further offences unless his"
+    },
+    {
+     "n": 3,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_91",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 12,
+     "text": "Police is,  no doubt, under a legal duty and has \nlegitimate right to arrest a criminal and to interrogate him \nduring the  investigation of  a an  offence but  it must  be \nremembered that the law does not permit use of third degree  \nmethods or torture of accused in custody during \ninterrogation and investigation with that view to solve the  \ncrime. End cannot justify the means. The interrogation and  \ninvestigation into a crime should be in true sense purpose"
+    },
+    {
+     "n": 4,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_13",
+     "case_name": "Arnesh Kumar v. State of Bihar",
+     "page": 6,
+     "text": "and therefore,  lawful for the police officers to  \ndo so.  The existence of the power to arrest is  \none thing, the justification for the exercise of  \nit is quite another. Apart from power to arrest,  \nthe police officers must be able to justify the  \nreasons thereof.  No arrest can be made in a  \nroutine manner on a mere allegation of commission  \nof an offence made against a person.  It would be  \n6\nPage 7\nprudent and wise for a police officer that no"
+    },
+    {
+     "n": 5,
+     "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_46",
+     "case_name": "D.K. Basu v. State of West Bengal",
+     "page": 6,
+     "text": "This Court in Joginder Kumar Vs. State [1994 (4) SCC,  \n260] (to which one of us, namely, Anand, J. was a party)  \nconsidered the dynamics of misuse of police power of arrest  \nand opined : \n\"No arrest can be made because it  \nis lawful for the police officer to \ndo so. The existence of the power  \nof arrest is one thing. The \njustification for  the exercise  of \nit is  quite another...No. arrest \nshould be made without a reasonable \nsatisfaction reached after some \ninvestigation about the genuineness"
+    }
+   ],
+   "relevant_in_evidence": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_43"
+   ],
+   "would_abstain_in_production": false,
+   "answer": "An arrest during the investigation of a cognizable case may be considered justified only in the following circumstances as set out by the Third Report of the National Police Commission:\n\n1. The case involves a grave offence such as murder, dacoity, robbery, rape, etc., and it is necessary to arrest the accused and restrain his movements to instill confidence among the terror‑stricken victims.  \n2. The accused is likely to abscond and evade the processes of law.  \n3. The accused is prone to violent behaviour and is likely to commit further offences unless he is restrained.  \n\nThese provisions are taken directly from the Third Report of the National Police Commission as quoted in the Supreme Court judgment in *D.K. Basu v. State of West Bengal* [1,2].",
+   "raw_answer_changed_by_citation_strip": true,
+   "error": null,
+   "latency_ms": 8475
+  }
+ ]
+}

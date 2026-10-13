@@ -1,0 +1,206 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { FlaskConical, MonitorPlay, Sparkles } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { ErrorState } from '@/components/ui/ErrorState'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { benchmarksApi, describeLoadError, isActive, type BenchmarkRun } from '@/features/benchmarks/api'
+import { DownloadButtons, RunHistory } from '@/features/benchmarks/History'
+import { latestCompleted } from '@/features/benchmarks/math'
+import { ComparisonOverview, HeadlineStats, PlainConclusionCard, RunBenchmarkButton, TechnicalDetails } from '@/features/benchmarks/Overview'
+import { QuestionTable } from '@/features/benchmarks/QuestionEvidence'
+import { ActiveRun, IntegrityNote, RunOutcome, StartBenchmark } from '@/features/benchmarks/RunPanel'
+import { CandidateNote } from '@/features/benchmarks/Summary'
+import { AnswerQualityTable, CodeVersionNote, MeasurementStatus } from '@/features/benchmarks/Measurements'
+import { AdvantagesSection } from '@/features/benchmarks/Advantages'
+import { GraphicalAnalysis } from '@/features/benchmarks/GraphicalAnalysis'
+import { ResultsMeaning } from '@/features/benchmarks/ResultsMeaning'
+
+function Card({ title, children, actions, id }: { title: string; children: React.ReactNode; actions?: React.ReactNode; id: string }) {
+  return (
+    <section aria-labelledby={id} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id={id} className="font-serif text-lg font-semibold text-foreground">{title}</h2>
+        {actions}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function when(iso?: string | null) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+export default function BenchmarksPage() {
+  const config = useQuery({ queryKey: ['benchmarks', 'config'], queryFn: benchmarksApi.config })
+  const runs = useQuery({
+    queryKey: ['benchmarks', 'runs'],
+    queryFn: benchmarksApi.runs,
+    // Poll only while a run is in progress (state, progress and live metrics come from the server).
+    refetchInterval: (q) => (q.state.data?.some(isActive) ? 1500 : false),
+  })
+  const datasets = useQuery({ queryKey: ['benchmarks', 'datasets'], queryFn: benchmarksApi.datasets })
+  const corpus = useQuery({ queryKey: ['benchmarks', 'corpus'], queryFn: benchmarksApi.corpus })
+  const [showOptions, setShowOptions] = useState(false)
+
+  const latest = useMemo(() => latestCompleted(runs.data), [runs.data])
+  const newest = runs.data?.[0]
+  const active = runs.data?.find(isActive)
+  const [selectedId, setSelectedId] = useState<string | undefined>()
+  useEffect(() => {
+    if (!selectedId && latest) setSelectedId(latest.id)
+  }, [latest, selectedId])
+  // The run that was active becomes the one shown as soon as it completes — no refresh needed.
+  const [watching, setWatching] = useState<string | undefined>()
+  useEffect(() => {
+    if (active) setWatching(active.id)
+  }, [active])
+  useEffect(() => {
+    if (!watching) return
+    const r = runs.data?.find((x) => x.id === watching)
+    if (r && !isActive(r)) {
+      if (r.state === 'completed') setSelectedId(r.id)
+      setWatching(undefined)
+      corpus.refetch()
+    }
+  }, [runs.data, watching]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const detail = useQuery({ queryKey: ['benchmarks', 'run', selectedId], queryFn: () => benchmarksApi.run(selectedId!), enabled: !!selectedId })
+  const questions = useQuery({ queryKey: ['benchmarks', 'questions', selectedId], queryFn: () => benchmarksApi.questions(selectedId!), enabled: !!selectedId && detail.data?.state === 'completed' })
+  const run: BenchmarkRun | undefined = detail.data
+  const done = run?.state === 'completed' && !!run.summary
+
+  const loading = config.isLoading || runs.isLoading
+  const failed = config.isError || runs.isError
+  const ended = !active && newest && ['failed', 'cancelled', 'interrupted'].includes(newest.state) ? newest : undefined
+  const canRun = !!config.data?.can_run
+
+  return (
+    <div className="mx-auto w-full max-w-[1100px] space-y-6 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+      <PageHeader
+        eyebrow="Evaluation"
+        title="Retrieval benchmark"
+        description="BM25 keyword search against ChronoLegal on legal questions with labelled answers. Every number comes from an actual run."
+        actions={done ? (
+          <>
+            <Link to={`/benchmarks/${encodeURIComponent(run!.id)}/highlights`}
+              className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-legal-gold/10 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> Highlights
+            </Link>
+            <Link to={`/benchmarks/${encodeURIComponent(run!.id)}/present`}
+              className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <MonitorPlay className="h-4 w-4" aria-hidden="true" /> Presentation mode
+            </Link>
+          </>
+        ) : undefined}
+      />
+
+      {loading ? (
+        <div className="space-y-4" role="status" aria-label="Loading benchmarks">
+          <Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-56 rounded-2xl" />
+        </div>
+      ) : failed ? (
+        <ErrorState title="Couldn't load benchmarks" description={describeLoadError(config.error ?? runs.error)}
+          onRetry={() => { config.refetch(); runs.refetch() }} />
+      ) : (
+        <>
+          {/* A. Main comparison */}
+          <Card title="Main comparison" id="main-h"
+            actions={canRun && !active ? (
+              <RunBenchmarkButton datasets={datasets.data ?? []} disabled={datasets.isLoading} onOptions={() => setShowOptions((s) => !s)} />
+            ) : undefined}>
+            {active ? (
+              <ActiveRun run={active} canCancel={!!(config.data?.can_cancel ?? config.data?.can_run)} />
+            ) : done ? (
+              <HeadlineStats run={run!} />
+            ) : !latest ? (
+              <EmptyState className="py-8" icon={<FlaskConical className="h-5 w-5" />} title="No benchmark results yet"
+                description={canRun ? 'Press Run benchmark. Results appear only after a run has actually completed.'
+                  : 'No completed runs yet. Only administrators can start a run.'} />
+            ) : <Skeleton className="h-20" />}
+            {!canRun && latest && <p className="mt-4 text-xs text-muted-foreground">Only administrators can start benchmark runs.</p>}
+            {canRun && showOptions && !active && (
+              <div className="mt-5 border-t border-border pt-5">
+                {datasets.isError ? (
+                  <ErrorState variant="banner" description="Couldn't load the datasets." onRetry={() => datasets.refetch()} />
+                ) : (
+                  <StartBenchmark config={config.data!} datasets={datasets.data ?? []} runs={runs.data ?? []} corpus={corpus.data} activeRun={active} />
+                )}
+              </div>
+            )}
+          </Card>
+
+          {ended && <RunOutcome run={ended} />}
+
+          {/* B. Side-by-side results */}
+          {done && (
+            <Card title="Side-by-side results" id="results-h"
+              actions={<span className="text-xs text-muted-foreground">Run {when(run!.created_at)}</span>}>
+              <ComparisonOverview systems={run!.summary!.systems} />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-muted-foreground">Bold marks the better value. Retrieval, answer quality and latency are separate measurements; see what was measured below.</p>
+                <DownloadButtons run={run!} compact />
+              </div>
+              <div className="mt-5">
+                <TechnicalDetails run={run!}>
+                  <div className="space-y-2"><CandidateNote run={run!} /><IntegrityNote run={run!} /><CodeVersionNote run={run!} /></div>
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold text-foreground">Question by question</h3>
+                    {questions.isLoading ? <Skeleton className="h-40" /> : questions.isError ? (
+                      <ErrorState variant="banner" description="Couldn't load the per-question results." onRetry={() => questions.refetch()} />
+                    ) : questions.data && <QuestionTable questions={questions.data} />}
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold text-foreground">Previous runs</h3>
+                    <RunHistory runs={runs.data ?? []} selectedId={selectedId} onSelect={setSelectedId} />
+                  </div>
+                </TechnicalDetails>
+              </div>
+            </Card>
+          )}
+
+          {/* Judge-facing summary: advantages, charts, plain meaning — all from the selected run */}
+          {done && (
+            <Card title="Where ChronoLegal Outperforms BM25" id="advantages-h">
+              <AdvantagesSection systems={run!.summary!.systems} />
+            </Card>
+          )}
+          {done && (
+            <Card title="Graphical analysis" id="charts-h"
+              actions={<span className="text-xs text-muted-foreground">Run {when(run!.created_at)}</span>}>
+              <GraphicalAnalysis systems={run!.summary!.systems} questions={questions.data}
+                questionsLoading={questions.isLoading} questionsError={questions.isError} onRetryQuestions={() => questions.refetch()}
+                datasetName={(run!.dataset ?? run!.config?.dataset)?.name ?? run!.request?.dataset_id} />
+            </Card>
+          )}
+          {done && (
+            <Card title="What these results mean" id="meaning-h">
+              <ResultsMeaning run={run!} />
+            </Card>
+          )}
+
+          {/* What was measured, and answer/citation quality */}
+          {done && (
+            <Card title="What was measured" id="measured-h">
+              <MeasurementStatus run={run!} />
+            </Card>
+          )}
+          {done && (
+            <Card title="Answer and citation quality" id="answers-h">
+              <AnswerQualityTable aq={run!.answer_quality} onSelectRun={setSelectedId}
+                evaluatedRuns={(runs.data ?? []).filter((r) => r.answer_quality_status === 'evaluated' && r.id !== run!.id)} />
+            </Card>
+          )}
+
+          {/* C. Plain-English conclusion */}
+          {done && <PlainConclusionCard run={run!} questions={questions.data} />}
+        </>
+      )}
+    </div>
+  )
+}

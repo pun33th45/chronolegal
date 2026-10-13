@@ -127,17 +127,38 @@ def test_nonexistent_case_returns_404(env):
     assert env.client.delete("/api/v1/cases/does-not-exist").status_code == 404
 
 
-def test_any_signed_in_user_can_delete_another_users_upload(env):
+def test_another_user_cannot_delete_someone_elses_upload(env):
+    """403, and the record, its chunks and its vectors are all untouched."""
     env.state["user"] = OTHER
     r = env.client.delete(f"/api/v1/cases/{env.owned}")
-    assert r.status_code == 204
-    assert env.owned not in env.store and _vectors(env.collection, env.owned) == 0
+    assert r.status_code == 403
+    assert env.owned in env.store and env.store[env.owned]["chunks"]
+    assert _vectors(env.collection, env.owned) == 2
+    assert env.state["db"].committed == 0
 
 
-def test_seeded_case_is_deletable_by_any_signed_in_user(env):
-    env.state["user"] = OTHER
+def test_non_admin_cannot_delete_a_seeded_judgment(env):
+    for user in (OWNER, OTHER):  # even the owner of other uploads
+        env.state["user"] = user
+        assert env.client.delete("/api/v1/cases/seeded-case-1973").status_code == 403
+    assert "seeded-case-1973" in env.store and _vectors(env.collection, "seeded-case-1973") == 3
+
+
+def test_admin_can_delete_any_judgment(env):
+    env.state["user"] = ADMIN
+    assert env.client.delete(f"/api/v1/cases/{env.owned}").status_code == 204
     assert env.client.delete("/api/v1/cases/seeded-case-1973").status_code == 204
-    assert _vectors(env.collection, "seeded-case-1973") == 0
+    assert _vectors(env.collection, env.owned) == 0 and _vectors(env.collection, "seeded-case-1973") == 0
+
+
+def test_uploader_match_is_exact_not_a_prefix(env):
+    """A user id that is a prefix/substring of the uploader's id is not the uploader."""
+    from app.api.v1.endpoints.cases import _can_delete, uploader_id
+
+    assert uploader_id(env.owned) == str(OWNER.id)
+    assert uploader_id("seeded-case-1973") is None
+    assert not _can_delete(env.owned, type("U", (), {"id": str(OWNER.id)[:-1], "is_admin": False})())
+    assert not _can_delete(env.owned, None)
 
 
 def test_vector_delete_failure_rolls_back_everything(env):
@@ -154,11 +175,16 @@ def test_vector_delete_failure_rolls_back_everything(env):
     assert _vectors(env.collection, env.owned) == 2
 
 
-def test_list_shows_delete_for_every_judgment_to_any_signed_in_user(env):
-    for user in (OWNER, OTHER, ADMIN):
+def test_list_shows_delete_only_where_the_user_may_delete(env):
+    expected = [
+        (OWNER, lambda cid: cid.startswith(f"upload_{OWNER.id}_")),
+        (OTHER, lambda cid: False),
+        (ADMIN, lambda cid: True),
+    ]
+    for user, may in expected:
         env.state["user"] = user
         flags = {c["case_id"]: c["can_delete"] for c in env.client.get("/api/v1/cases/").json()}
-        assert flags and all(flags.values())
+        assert flags and all(flag == may(cid) for cid, flag in flags.items()), (user, flags)
 
 
 def test_unauthenticated_delete_is_rejected(env):

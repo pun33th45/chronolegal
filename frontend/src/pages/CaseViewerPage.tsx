@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { SAFE_MARKDOWN } from '@/lib/markdown'
 import {
   ArrowRight,
   BotMessageSquare,
@@ -461,7 +461,7 @@ export default function CaseViewerPage() {
                 animate={{ opacity: 1 }}
                 className="legal-prose max-w-[72ch]"
               >
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                <ReactMarkdown {...SAFE_MARKDOWN}>
                   {summaryMutation.data.summary}
                 </ReactMarkdown>
               </motion.div>
@@ -470,7 +470,7 @@ export default function CaseViewerPage() {
             {caseData.summary && !summaryMutation.data && !summaryMutation.isPending && (
               <div className="legal-prose max-w-[72ch]">
                 <p className="text-sm text-muted-foreground italic mb-2">Existing summary:</p>
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{caseData.summary}</ReactMarkdown>
+                <ReactMarkdown {...SAFE_MARKDOWN}>{caseData.summary}</ReactMarkdown>
               </div>
             )}
           </div>

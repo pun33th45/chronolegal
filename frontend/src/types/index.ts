@@ -43,6 +43,8 @@ export interface Citation {
   decision_type?: string | null
   /** Compare only: what the passage was selected to show (facts, decision, your question, …). */
   selected_for?: string | null
+  /** Provenance: "user_upload" = a copy supplied by a user, not verified against an official report. */
+  source_type?: 'user_upload' | 'corpus' | null
 }
 
 export interface RelatedCase {

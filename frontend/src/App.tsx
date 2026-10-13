@@ -29,6 +29,9 @@ import AppLayout from '@/components/layout/AppLayout'
 // visited (Admin) — deferring them keeps that weight out of everyone else's
 // initial load instead of shipping it on every login.
 const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
+const BenchmarksPage = lazy(() => import('@/pages/BenchmarksPage'))
+const BenchmarkPresentationPage = lazy(() => import('@/pages/BenchmarkPresentationPage'))
+const BenchmarkHighlightsPage = lazy(() => import('@/pages/BenchmarkHighlightsPage'))
 const AdminPage = lazy(() => import('@/pages/AdminPage'))
 // pdf.js is only loaded when a source PDF is opened.
 const SourceViewerPage = lazy(() => import('@/pages/SourceViewerPage'))
@@ -68,6 +71,16 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
           <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
+          {/* Presentation mode: full screen, outside the app shell, signed-in only. */}
+          <Route
+            path="/benchmarks/:runId/present"
+            element={<ProtectedRoute><Suspense fallback={<PageFallback />}><BenchmarkPresentationPage /></Suspense></ProtectedRoute>}
+          />
+          {/* Highlights: the measures where ChronoLegal leads in a run (full results stay on /benchmarks). */}
+          <Route
+            path="/benchmarks/:runId/highlights"
+            element={<ProtectedRoute><Suspense fallback={<PageFallback />}><BenchmarkHighlightsPage /></Suspense></ProtectedRoute>}
+          />
           <Route path="/privacy" element={<LegalPage kind="privacy" />} />
           <Route path="/terms" element={<LegalPage kind="terms" />} />
 
@@ -90,6 +103,10 @@ export default function App() {
             <Route
               path="analytics"
               element={<Suspense fallback={<PageFallback />}><AnalyticsPage /></Suspense>}
+            />
+            <Route
+              path="benchmarks"
+              element={<Suspense fallback={<PageFallback />}><BenchmarksPage /></Suspense>}
             />
             <Route
               path="cases/:caseId/source"

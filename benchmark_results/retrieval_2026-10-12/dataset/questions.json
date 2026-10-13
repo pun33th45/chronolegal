@@ -1,0 +1,529 @@
+{
+ "name": "chronolegal-retrieval-2026-10-12",
+ "version": "1",
+ "description": "30 legal research questions over the current ChronoLegal corpus (2 judgments, 238 passages). Relevance labels were assigned by Claude (AI assistant) by reading every passage of both judgments in order, before and independently of any retrieval run; no system ranking or keyword search was used to choose questions or labels. A passage is relevant if it contains a substantive part of the answer; passages overlap, so an answer split across a boundary marks both. All questions search the whole corpus (case_id null). Labels should be reviewed by a human before the results are relied on.",
+ "questions": [
+  {
+   "id": "ak01",
+   "question": "How many people were arrested across India in 2012 for offences under Section 498-A, and what share of them were women?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_7"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #6: 1,97,762 persons arrested in 2012 (NCRB Crime in India 2012); #7: nearly a quarter were women (47,951)."
+  },
+  {
+   "id": "ak02",
+   "question": "What are the charge-sheeting and conviction rates in cases under Section 498A IPC?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_8"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #8: charge-sheeting 93.6%, conviction rate only 15%."
+  },
+  {
+   "id": "ak03",
+   "question": "How does the Court describe the misuse of the dowry-harassment provision against husbands and their relatives?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_5",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_6"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #5: used as weapons rather than shield by disgruntled wives; simplest way to harass is to get the husband and relatives arrested; #6: bed-ridden grandparents and sisters living abroad are arrested."
+  },
+  {
+   "id": "ak04",
+   "question": "What allegations did the wife make against the appellant in Arnesh Kumar?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_2",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_3"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #2: demand of Rs 8 lakh, a Maruti car, an air-conditioner and TV by the in-laws; #3: appellant supported his mother, threatened to marry another woman; she was driven out for non-fulfilment of the dowry demand."
+  },
+  {
+   "id": "ak05",
+   "question": "Does a police officer have to record reasons in writing when deciding not to arrest someone?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_20",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_21",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #20: proviso - record reasons in writing for not making the arrest; #21: continuation of that proviso; #24: law further requires police to record reasons for not making the arrest."
+  },
+  {
+   "id": "ak06",
+   "question": "What questions should a police officer ask himself before deciding to arrest a person?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_24",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_25"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #24: the officer must put a question to himself - why arrest? Is it really...; #25: ...required? What purpose will it serve? What object will it achieve?"
+  },
+  {
+   "id": "ak07",
+   "question": "What must a Magistrate do before authorising further detention of an arrested accused?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_29",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_30",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_34",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_35"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #29: be satisfied the arrest is legal and Section 41 is complied with, else duty bound not to authorise; #30: police furnish facts, reasons and conclusions and the Magistrate must be satisfied; #31: record own satisfaction, never on the ipse dixit of the police; #34: peruse the materials and record satisfaction in writing; #35: limited judicial scrutiny of the reasons."
+  },
+  {
+   "id": "ak08",
+   "question": "When is the police required to issue a notice of appearance instead of arresting a person?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_36",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_37",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_39",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_40"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #36-#37: Section 41A text - in all cases where arrest is not required under s.41(1), issue a notice directing the person to appear; #39-#40: Court's reading - police required to issue a notice directing the accused to appear at a specified place and time."
+  },
+  {
+   "id": "ak09",
+   "question": "Within what period must a decision not to arrest an accused be forwarded to the Magistrate?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_46"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #46: direction (5) - within two weeks from institution of the case, extendable by the Superintendent of Police for recorded reasons."
+  },
+  {
+   "id": "ak10",
+   "question": "What consequences do police officers face if they do not follow the arrest directions in Arnesh Kumar?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_47",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_48"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #47: direction (7) - failure to comply renders the officers liable for...; #48: departmental action and contempt of court before the High Court."
+  },
+  {
+   "id": "ak11",
+   "question": "Do the Arnesh Kumar arrest directions apply only to dowry harassment cases?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_49"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #49: directions apply not only to s.498-A IPC / s.4 Dowry Prohibition Act but to all offences punishable with imprisonment up to seven years."
+  },
+  {
+   "id": "ak12",
+   "question": "What was the final outcome of the appeal in Arnesh Kumar?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_50",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_51"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)"
+   ],
+   "notes": "Verified against passage text: #50: provisional bail granted on 31 Oct 2013 - 'We make this'; #51: order absolute; 'In the result, we allow this appeal ... with the directions aforesaid'."
+  },
+  {
+   "id": "x01",
+   "question": "Within how many hours must an arrested person be produced before a Magistrate, and which constitutional and statutory provisions require it?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_26",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_27",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "Arnesh Kumar v. State of Bihar (2014)",
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: Arnesh #26-#27: Article 22(2) and s.57 CrPC, without unnecessary delay and not beyond 24 hours excluding journey; D.K. Basu #32-#33: Article 22(2), within 24 hours excluding journey; #37-#38: s.56 produce before a Magistrate without unnecessary delay, s.57 echoes Article 22(2)."
+  },
+  {
+   "id": "dk01",
+   "question": "How did the D.K. Basu case come before the Supreme Court, and what did the original letter ask the Court to do?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_1",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_2",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_3",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_4"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #1: Executive Chairman, Legal Aid Services West Bengal wrote to the CJI on 26 Aug 1986 about news of deaths in police lock-ups; #2: develop custody jurisprudence and compensation; #3: accountability; asked that the letter be treated as a PIL writ petition; #4: letter treated as a writ petition, notice issued 9.2.1987."
+  },
+  {
+   "id": "dk02",
+   "question": "How does Article 21 of the Constitution protect a person in custody against torture?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_30",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_54",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_55",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_109"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #30-#31: Article 21 includes the right to live with human dignity and a guarantee against torture and assault by the State; #54-#55: any torture or cruel, inhuman treatment falls within the inhibition of Article 21, during investigation or interrogation; #109: torture is offensive to Article 21."
+  },
+  {
+   "id": "dk03",
+   "question": "What safeguards does Article 22 give a person who has been arrested?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_31",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_32",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_33"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #31: Article 22 - not detained without being informed of the grounds; #32: right to consult a legal practitioner; produced before the nearest Magistrate within 24 hours; #33: excluding journey time."
+  },
+  {
+   "id": "dk04",
+   "question": "Which provisions of the Code of Criminal Procedure protect a person at the time of arrest?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_34",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_35",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_36",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_37",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_38"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #34: Chapter V CrPC - powers of arrest and safeguards; #35: s.41, s.46; #36: s.49, s.50; #37: s.50 bail information, s.56; #38: s.57, ss.53, 54, 167, s.176 inquiry into death in custody."
+  },
+  {
+   "id": "dk05",
+   "question": "What did the Law Commission's 113th Report propose about injuries suffered in police custody?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_12",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_86",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_87",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_88",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_89"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #12: 113th Report on injuries in police custody suggesting s.114-B Evidence Act; #86-#87: recommended insertion of s.114B - prosecution of a police officer, injury during custody; #88: court may presume the injury was caused by the officer having custody; #89: regard to relevant circumstances; change of burden of proof."
+  },
+  {
+   "id": "dk06",
+   "question": "According to the National Police Commission, in which circumstances is an arrest during investigation justified?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_42",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_43",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_44"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #42: Third Report of the National Police Commission - arrest justified in the following circumstances: (1) grave offence...; #43: (ii) likely to abscond, (iii) violent behaviour; #44: (iv) habitual offender; record reasons for arrest in the case diary."
+  },
+  {
+   "id": "dk07",
+   "question": "What was the Supreme Court's final decision in the Shyamsunder Trivedi custodial death case discussed in D.K. Basu?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_83",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_84",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_85"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #83: State appeal allowed, acquittal set aside, convicted incl. s.304 Part II/34 IPC; #84: sentenced to imprisonment and fines of Rs 20,000-50,000, fine paid to the heirs of Nathu Banjara as compensation; #85: trial court to ensure payment reaches the heirs."
+  },
+  {
+   "id": "dk08",
+   "question": "Why do prosecutions of police officers for custodial torture so often end in acquittal?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_64",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_65",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_66",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_67"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #64-#65: no direct evidence; lock-up away from public gaze; witnesses are policemen or co-prisoners reluctant to testify; #66: police are in charge of station records and manipulate them; #67: consequently prosecutions generally result in acquittal."
+  },
+  {
+   "id": "dk09",
+   "question": "Can the State use torture or third-degree methods when interrogating suspected terrorists?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_109",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_110",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_111",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_112",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_113"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #109: torture impermissible even for such crime suspects, offensive to Article 21; #110: cannot be tortured or subjected to third-degree methods to extract information; #111-#112: State terrorism is no answer to terrorism; agencies must act within the law; #113: a terrorist's violations do not justify violating his human rights."
+  },
+  {
+   "id": "dk10",
+   "question": "Do the custodial safeguards also apply to agencies other than the police, such as the Enforcement Directorate or the CBI?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_95",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_96",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_97",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_99",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_126"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #95-#96: other governmental authorities (DRI, ED, Coast Guard, CRPF, BSF, CISF, CBI, CID...) have power to detain and interrogate; #97: torture and death in their custody too; #99: protecting arrested persons in such cases is a genuine need; #126: requirements apply with equal force to other governmental agencies."
+  },
+  {
+   "id": "dk11",
+   "question": "Who must be told when a person is arrested, and how quickly if that person lives outside the district?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_118",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_119",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_120"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #118: requirement (3) - a friend or relative informed as soon as practicable; #119: requirement (4) - if outside the district, notified through the Legal Aid Organisation and police station telegraphically within 8 to 12 hours; #120: continuation, and (5) arrestee told of this right."
+  },
+  {
+   "id": "dk12",
+   "question": "What must a memo of arrest record, and who must attest and sign it?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_114",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_115",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_117"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #114: officer should prepare a memo of arrest on a witness (family member or respectable local person); #115: date and time recorded, countersigned by the arrestee; #117: requirement (2) - attested by at least one witness, countersigned, contains time and date."
+  },
+  {
+   "id": "dk13",
+   "question": "How often must an arrested person be medically examined while in custody, and by whom?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_122",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_123"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #122: requirement (8) - medical examination by a trained doctor every 48 hours; #123: doctor on the panel approved by the Director, Health Services."
+  },
+  {
+   "id": "dk14",
+   "question": "Is a person under arrest allowed to meet a lawyer during police interrogation?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_94",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_95",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_123",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #94-#95: presence of the arrestee's counsel at some point during interrogation may deter third-degree methods; #123-#124: requirement (10) - may meet his lawyer during interrogation, though not throughout."
+  },
+  {
+   "id": "dk15",
+   "question": "What penalties apply to an official who does not comply with the D.K. Basu arrest requirements?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_125",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_126"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #125: failure to comply - departmental action and contempt of court; #126: contempt proceedings in any High Court with territorial jurisdiction."
+  },
+  {
+   "id": "dk16",
+   "question": "Is the defence of sovereign immunity available to the State when it violates the fundamental right to life?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_141",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_143",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_144",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_176",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_180"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #141: sovereign immunity not available for violation of Article 21; #143-#144: Kasturilal confined to tort - no application in the constitutional remedy under Articles 32/226; #176: public-law remedy on strict liability; sovereign immunity does not apply; #180: strict liability; defence of sovereign immunity not available."
+  },
+  {
+   "id": "dk17",
+   "question": "Why is monetary compensation in public law, rather than only a civil suit for damages, an appropriate remedy for custodial death?",
+   "relevant_passage_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_134",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_135",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_151",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_152",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_153",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_154"
+   ],
+   "case_id": null,
+   "source_case_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23"
+   ],
+   "source_cases": [
+    "D.K. Basu v. State of West Bengal (1996)"
+   ],
+   "notes": "Verified against passage text: #134-#135: victim must be compensated; court must give compensatory relief under public law, not stop at a declaration; #151-#152: civil action is long drawn; monetary compensation is at times the only effective remedy; #153-#154: not enough to relegate the heirs to a civil suit (Nilabati Behera)."
+  }
+ ]
+}

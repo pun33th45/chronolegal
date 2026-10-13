@@ -1,0 +1,21 @@
+{
+  "name": "chronolegal-retrieval-example",
+  "version": "0",
+  "description": "TEMPLATE ONLY - not real labels. Copy this file, write real questions, and replace every relevant_passage_ids entry with passage IDs you have read and verified (list them with: scripts/run_retrieval_benchmark.py --list-passages passages.csv). IDs look like 'upload_..._7ae65c23__chunk_115'. The placeholders below are deliberately invalid, so this template is rejected if run as-is.",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Write a legal research question here.",
+      "relevant_passage_ids": ["<case_id>__chunk_<n>"],
+      "case_id": null,
+      "notes": "Who verified the labels, and how."
+    },
+    {
+      "id": "q02",
+      "question": "A question limited to one judgment (set case_id to that judgment's id).",
+      "relevant_passage_ids": ["<case_id>__chunk_<n>", "<case_id>__chunk_<m>"],
+      "case_id": "<case_id>",
+      "notes": ""
+    }
+  ]
+}

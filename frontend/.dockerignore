@@ -1,0 +1,10 @@
+# Keep the host's install and build output out of the image. Without this,
+# `COPY . .` after `npm ci` overwrites the Linux node_modules with the host's
+# (e.g. Windows-native esbuild/rollup binaries) and the Vite build fails.
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+.env
+.env.*

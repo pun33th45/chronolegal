@@ -1,0 +1,223 @@
+{
+ "file": "prakash.txt",
+ "passages_read": 105,
+ "labels": [
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+   "quote": "When the recommendations of National Police \nCommission were not implemented, for whatever reasons or \ncompulsions",
+   "why": "Petition under Article 32 was filed because the NPC recommendations were never implemented (why they approached the Court)."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_20",
+   "quote": "the violation of \nfundamental and human rights of the citizens are generally in \nthe nature of non-enforcement and discriminatory application",
+   "why": "Petitioners' grievance of rights violations through non-enforcement and discriminatory application of laws (why)."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_21",
+   "quote": "brought to justice for the direct violations of the rights of \ncitizens in the form of unauthorized detentions, torture, \nharassment, fabrication of evidence",
+   "why": "Specific police abuses alleged by the petitioners (why)."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_22",
+   "quote": "the present distortions \nand aberrations in the functioning of the police have their \nroots in the Police Act of 1861",
+   "why": "Petitioners attribute police distortions to the unchanged 1861 Police Act (why)."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_23",
+   "quote": "it is contended \nthat there is immediate need to re-define the scope and \nfunctions of police, and provide for its accountability to the",
+   "why": "Contention that police scope must be redefined and made accountable (why/relief); sentence continues into next chunk."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_24",
+   "quote": "law of the land, and implement the core recommendations of \nthe National Police Commission.",
+   "why": "Completion of the contention: implement the core NPC recommendations (why/relief)."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_27",
+   "quote": "frame a new \nPolice Act on the lines of the model Act drafted by the National \nPolice Commission",
+   "why": "Relief sought against the Union: frame a new Police Act on the model Act lines."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_28",
+   "quote": "Directions are also sought against the Union \nof India and State Governments to constitute various \nCommissions and Boards laying down the policies",
+   "why": "Relief sought against Union and States: constitute Commissions and Boards."
+  },
+  {
+   "question_id": "ps01",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_29",
+   "quote": "from any pressure and also for separation of investigation \nwork from that of law and order.",
+   "why": "Relief sought: separation of investigation from law and order."
+  },
+  {
+   "question_id": "ps02",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_31",
+   "quote": "various other high \npowered Committees and Commissions have examined the",
+   "why": "Introduces the other committees/commissions that examined police reform (list continues in next chunk)."
+  },
+  {
+   "question_id": "ps02",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_32",
+   "quote": "(i) National Human Rights \nCommission (ii) Law Commission (iii) Ribeiro Committee (iv) \nPadmanabhaiah Committee and (v) Malimath Committee on \nReforms of Criminal Justice System.",
+   "why": "Names the other committees and commissions, plus the Sorabjee Committee."
+  },
+  {
+   "question_id": "ps02",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40",
+   "quote": "all the Commissions and \nCommittees above noted, have broadly come to the same",
+   "why": "Court notes the commissions reached the same conclusion (sentence continues into the convergence list)."
+  },
+  {
+   "question_id": "ps02",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_41",
+   "quote": "There is convergence of views on the need to have (a) State \nSecurity Commission at State level; (b) transparent procedure \nfor the appointment of Police Chief",
+   "why": "Lists the reforms on which views converged."
+  },
+  {
+   "question_id": "ps03",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61",
+   "quote": "constitute a \nState Security Commission in every State to ensure \nthat the State Government does not exercise \nunwarranted influence or pressure on the State police",
+   "why": "Role of the State Security Commission."
+  },
+  {
+   "question_id": "ps03",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_62",
+   "quote": "This \nwatchdog body shall be headed by the Chief Minister \nor Home Minister as Chairman and have the DGP of \nthe State as its ex-officio Secretary.",
+   "why": "Composition of the State Security Commission."
+  },
+  {
+   "question_id": "ps03",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_63",
+   "quote": "choose any of the models recommended by the \nNational Human Rights Commission, the Ribeiro \nCommittee or the Sorabjee Committee",
+   "why": "Composition: States may choose the NHRC, Ribeiro or Sorabjee model for members."
+  },
+  {
+   "question_id": "ps03",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_80",
+   "quote": "The recommendations of this Commission shall be \nbinding on the State Government.",
+   "why": "Effect of its recommendations (binding) and its functions."
+  },
+  {
+   "question_id": "ps04",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_81",
+   "quote": "selected by the State Government from amongst the \nthree senior-most officers of the Department who have \nbeen empanelled for promotion to that rank by the \nUnion Public Service Commission",
+   "why": "How the DGP is selected."
+  },
+  {
+   "question_id": "ps04",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_82",
+   "quote": "he should have a \nminimum tenure of at least two years irrespective of \nhis date of superannuation.",
+   "why": "DGP minimum tenure and start of removal grounds."
+  },
+  {
+   "question_id": "ps04",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_83",
+   "quote": "conviction in a court of law in a criminal offence or in \na case of corruption, or if he is otherwise incapacitated",
+   "why": "Grounds for early removal of the DGP; also introduces field officer tenure."
+  },
+  {
+   "question_id": "ps04",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_84",
+   "quote": "Superintendent of Police in-charge district and Station \nHouse Officer in-charge of a Police Station shall also \nhave a prescribed minimum tenure of two years",
+   "why": "Minimum tenure of SPs, SHOs and other field officers and grounds for premature removal."
+  },
+  {
+   "question_id": "ps04",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_85",
+   "quote": "incapacitated from discharging his responsibilities.  \nThis would be subject to promotion and retirement of \nthe officer.",
+   "why": "Completes removal grounds for field officers, subject to promotion/retirement."
+  },
+  {
+   "question_id": "ps05",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_85",
+   "quote": "The investigating police shall be separated from the \nlaw and order police to ensure speedier investigation, \nbetter expertise and improved rapport with the people.",
+   "why": "Court required separation and gives the reasons why."
+  },
+  {
+   "question_id": "ps05",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_86",
+   "quote": "The separation, \nto start with, may be effected in towns/urban areas \nwhich have a population of ten lakhs or more",
+   "why": "Where the separation was to begin."
+  },
+  {
+   "question_id": "ps06",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_87",
+   "quote": "shall decide all transfers, postings, \npromotions and other service related matters of \nofficers of and below the rank of Deputy \nSuperintendent of Police.",
+   "why": "Board's powers and composition (DGP and four senior officers)."
+  },
+  {
+   "question_id": "ps06",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_88",
+   "quote": "The State Government may interfere with \ndecision of the Board in exceptional cases only after \nrecording its reasons for doing so.",
+   "why": "When the State Government can override the Board; recommendations for SP and above."
+  },
+  {
+   "question_id": "ps06",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_89",
+   "quote": "shall also function as a forum of appeal for disposing \nof representations from officers of the rank of \nSuperintendent of Police and above",
+   "why": "Board's further power as appellate forum on promotion/transfer."
+  },
+  {
+   "question_id": "ps07",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_90",
+   "quote": "There shall be a Police Complaints Authority at the \ndistrict level to look into complaints against police \nofficers of and up to the rank of Deputy",
+   "why": "District and State level Authorities and the ranks they cover."
+  },
+  {
+   "question_id": "ps07",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_91",
+   "quote": "The district level \nAuthority may be headed by a retired District Judge \nwhile the State level Authority may be headed by a \nretired Judge of the High Court/Supreme Court.",
+   "why": "Who heads the Authorities."
+  },
+  {
+   "question_id": "ps07",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_94",
+   "quote": "The \nState level Complaints Authority would take \ncognizance of only allegations of serious misconduct \nby the police personnel",
+   "why": "Categories of misconduct for the State-level Authority (death, grievous hurt, rape in custody)."
+  },
+  {
+   "question_id": "ps07",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_95",
+   "quote": "may also inquire into \nallegations of extortion, land/house grabbing or any \nincident involving serious abuse of authority.",
+   "why": "District-level categories and start of the binding-recommendation statement."
+  },
+  {
+   "question_id": "ps07",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_96",
+   "quote": "departmental or criminal, against a delinquent police \nofficer shall be binding on the concerned authority.",
+   "why": "Recommendations of the Authorities are binding."
+  },
+  {
+   "question_id": "ps08",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_96",
+   "quote": "The Central Government shall also set up a National \nSecurity Commission at the Union level to prepare a \npanel for being placed before the appropriate \nAppointing Authority",
+   "why": "Body to be created for selecting CPO chiefs."
+  },
+  {
+   "question_id": "ps08",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_98",
+   "quote": "The aforesaid directions shall be complied with by the \nCentral Government, State Governments or Union Territories, \nas the case may be, on or before 31st December, 2006",
+   "why": "Compliance deadline (and NSC composition)."
+  },
+  {
+   "question_id": "ps08",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_99",
+   "quote": "The Cabinet Secretary, Government of India and \nthe Chief Secretaries of State Governments/Union Territories \nare directed to file affidavits of compliance by 3rd January,",
+   "why": "Compliance affidavit deadline (year continues in next chunk)."
+  },
+  {
+   "question_id": "ps08",
+   "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_100",
+   "quote": "2007.\nBefore parting, we may note another suggestion of Mr. \nPrashant Bhushan",
+   "why": "Contains the year 2007 completing the affidavit deadline split across the boundary."
+  }
+ ],
+ "unanswered_parts": []
+}

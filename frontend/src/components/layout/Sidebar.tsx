@@ -6,6 +6,7 @@ import {
   Bot,
   ChevronsUpDown,
   FileUp,
+  FlaskConical,
   GitCompareArrows,
   Home,
   Library,
@@ -37,7 +38,10 @@ const NAV_GROUPS = [
   },
   {
     label: 'Insights',
-    items: [{ to: '/analytics', icon: BarChart3, label: 'Analytics' }],
+    items: [
+      { to: '/analytics', icon: BarChart3, label: 'Analytics' },
+      { to: '/benchmarks', icon: FlaskConical, label: 'Benchmarks' },
+    ],
   },
 ]
 

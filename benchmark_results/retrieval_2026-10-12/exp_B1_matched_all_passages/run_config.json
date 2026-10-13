@@ -1,0 +1,83 @@
+{
+ "created_at": "2026-10-12T07:54:28.545435+00:00",
+ "dataset": {
+  "name": "chronolegal-retrieval-2026-10-12",
+  "version": "1",
+  "path": "..\\benchmark_results\\retrieval_2026-10-12\\dataset\\questions.json",
+  "sha256": "a37c1845d69ff0b7cbc532cb30e92d9dec5226b435ac791151bb6bf1b21c44c0",
+  "questions": 30
+ },
+ "corpus": {
+  "collection": "legal_documents",
+  "passages": 238,
+  "judgments": {
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23": 186,
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2": 52
+  },
+  "sha256": "144d097147255ac7d0977814de54f1efa8c91a572ef62aeee68f69feb44f0e57"
+ },
+ "cutoffs": {
+  "recall": [
+   5,
+   10
+  ],
+  "mrr": 10
+ },
+ "systems": {
+  "bm25": {
+   "component": "RAGPipeline._bm25_rank (rank_bm25.BM25Okapi, lowercase whitespace tokens)",
+   "scope": "all passages (or the question's case_id)",
+   "query": "original question"
+  },
+  "hybrid": {
+   "component": "RAGPipeline: rewrite_query -> _retrieve_candidates -> _fuse_results -> _rerank",
+   "query_rewrite": "off",
+   "rerank_depth": 10,
+   "note": "production passes TOP_K_RERANKED=5 to the LLM; the benchmark ranks the top 10 with the same stages for @10 metrics",
+   "reranker_activation": "sigmoid (Reranker.rerank)"
+  }
+ },
+ "settings": {
+  "HYBRID_SEARCH": true,
+  "HYBRID_RRF_K": 60,
+  "TOP_K_RETRIEVAL": 12,
+  "TOP_K_RETRIEVAL_SCOPED": 200,
+  "TOP_K_RERANKED": 5,
+  "SIMILARITY_THRESHOLD": 0.6,
+  "EMBEDDING_PROVIDER": "legalbert",
+  "EMBEDDING_MODEL": "./.model_cache/legalbert",
+  "EMBEDDING_BATCH_SIZE": 32,
+  "RERANKER_MODEL": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "LLM_PROVIDER": "groq",
+  "GROQ_MODEL": "openai/gpt-oss-20b",
+  "CHROMA_MODE": "embedded",
+  "CHROMA_COLLECTION_NAME": "legal_documents"
+ },
+ "libraries": {
+  "chromadb": "1.5.9",
+  "rank-bm25": "0.2.2",
+  "sentence-transformers": "5.7.0",
+  "transformers": "5.15.0",
+  "torch": "2.13.0",
+  "langchain-core": "0.3.86",
+  "numpy": "2.5.2"
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "git": {
+  "commit": "aa1498b50e317cad1926c61e0c97b4c17adf422d",
+  "dirty": true,
+  "modified_tracked_files": 0,
+  "untracked_files": 5
+ },
+ "warmup_ms": {
+  "embedding_model": 461,
+  "reranker": 388
+ },
+ "read_only": "Chroma opened with get_collection behind ReadOnlyCollection; no database access",
+ "experiment": "B1: BM25 ranking vs hybrid ranking (RRF + rerank) over an identical pool = all passages; latency = ranking only (pool built once, details.pool_ms)",
+ "systems_run": [
+  "bm25@all",
+  "hybrid@all"
+ ]
+}

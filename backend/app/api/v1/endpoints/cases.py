@@ -17,14 +17,22 @@ from app.schemas.case import (
     SimilarCaseResult,
 )
 from app.services.legal.case_service import CaseService
+from app.services.legal.provenance import uploader_id
 
 router = APIRouter()
 
 def _can_delete(case_id: str, current_user) -> bool:
-    """The knowledge base is shared: any signed-in user may delete any
-    judgment, whoever uploaded it. (The endpoint itself still requires an
-    authenticated user.)"""
-    return current_user is not None
+    """Deletion policy. The knowledge base is shared for reading, but
+    deleting is destructive and irreversible, so it is limited to:
+      * the user who uploaded the judgment, and
+      * administrators (who may also delete seeded/imported judgments).
+    Any other signed-in user gets 403 and nothing is deleted."""
+    if current_user is None:
+        return False
+    if getattr(current_user, "is_admin", False):
+        return True
+    owner = uploader_id(case_id)
+    return owner is not None and owner == str(current_user.id).lower()
 
 
 @router.get("/", response_model=list[LegalCaseSummary])

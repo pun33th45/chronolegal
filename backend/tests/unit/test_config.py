@@ -134,3 +134,27 @@ def test_production_env_rejects_debug_true():
     and local variable values into server-side logs."""
     with pytest.raises(ValidationError, match="Production startup blocked"):
         Settings(APP_ENV="production", DEBUG=True, **_prod_secrets())
+
+
+_PROD_SECRETS = dict(
+    APP_ENV="production",
+    SECRET_KEY="test-only-non-default-secret-abc123",
+    JWT_SECRET_KEY="test-only-non-default-jwt-secret-xyz789",
+    POSTGRES_PASSWORD="test-only-non-default-postgres-pw",
+    REDIS_PASSWORD="test-only-non-default-redis-pw",
+    DEBUG=False,
+    GOOGLE_CLIENT_ID="",
+)
+
+
+def test_production_makes_benchmark_runs_admin_only_by_default():
+    assert Settings(**_PROD_SECRETS).BENCHMARK_RUNS_ADMIN_ONLY is True
+
+
+def test_production_respects_an_explicit_benchmark_setting():
+    assert Settings(**_PROD_SECRETS, BENCHMARK_RUNS_ADMIN_ONLY=False).BENCHMARK_RUNS_ADMIN_ONLY is False
+
+
+def test_development_keeps_benchmark_runs_open_by_default():
+    dev = Settings(SECRET_KEY="dev-only-test-key", APP_ENV="development")
+    assert dev.is_development is True and dev.BENCHMARK_RUNS_ADMIN_ONLY is False

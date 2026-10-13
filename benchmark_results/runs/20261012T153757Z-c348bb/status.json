@@ -1,0 +1,105 @@
+{
+ "id": "20261012T153757Z-c348bb",
+ "state": "completed",
+ "source": "app",
+ "created_at": "2026-10-12T15:37:57.517113+00:00",
+ "started_at": "2026-10-12T15:37:57.539542+00:00",
+ "finished_at": "2026-10-12T15:38:14.361964+00:00",
+ "progress": {
+  "done": 60,
+  "total": 60,
+  "questions_done": 30,
+  "questions_total": 30,
+  "systems": [
+   "bm25",
+   "hybrid"
+  ]
+ },
+ "live": {
+  "questions": 30,
+  "systems": [
+   {
+    "system": "bm25",
+    "questions": 30,
+    "recall@5": 0.4667,
+    "recall@10": 0.5506,
+    "mrr@10": 0.6715,
+    "questions_with_hit@10": 24,
+    "candidate_recall": 1.0,
+    "candidates_mean": 1206.0,
+    "latency_ms_mean": 78.91,
+    "latency_ms_median": 70.26,
+    "latency_ms_p95": 85.02,
+    "latency_ms_max": 348.14
+   },
+   {
+    "system": "hybrid",
+    "questions": 30,
+    "recall@5": 0.5928,
+    "recall@10": 0.6433,
+    "mrr@10": 0.8111,
+    "questions_with_hit@10": 26,
+    "candidate_recall": 0.6656,
+    "candidates_mean": 20.6,
+    "latency_ms_mean": 466.89,
+    "latency_ms_median": 432.72,
+    "latency_ms_p95": 607.76,
+    "latency_ms_max": 1180.14
+   }
+  ],
+  "comparisons": [
+   {
+    "metric": "Recall@5",
+    "baseline": "bm25",
+    "candidate": "hybrid",
+    "baseline_value": 0.4667,
+    "candidate_value": 0.5928,
+    "difference_pp": 12.6,
+    "relative_change_pct": 27.0,
+    "better": "hybrid"
+   },
+   {
+    "metric": "Recall@10",
+    "baseline": "bm25",
+    "candidate": "hybrid",
+    "baseline_value": 0.5506,
+    "candidate_value": 0.6433,
+    "difference_pp": 9.3,
+    "relative_change_pct": 16.8,
+    "better": "hybrid"
+   },
+   {
+    "metric": "MRR@10",
+    "baseline": "bm25",
+    "candidate": "hybrid",
+    "baseline_value": 0.6715,
+    "candidate_value": 0.8111,
+    "difference_pp": 14.0,
+    "relative_change_pct": 20.8,
+    "better": "hybrid"
+   }
+  ]
+ },
+ "integrity": {
+  "before": "a581d87c674a8f00245ef13bd095eca0b888ff65e62306a1cb634d536c19e515",
+  "after": "a581d87c674a8f00245ef13bd095eca0b888ff65e62306a1cb634d536c19e515",
+  "unchanged": true
+ },
+ "request": {
+  "dataset_id": "retrieval_2026-10-12",
+  "experiment": "end_to_end",
+  "systems": [
+   "bm25",
+   "hybrid"
+  ],
+  "rewrite": "off",
+  "replay_run_id": null,
+  "cutoffs": [
+   5,
+   10
+  ],
+  "mrr_cutoff": 10
+ },
+ "requested_by": "d3342a2c-a3b4-42c1-92e0-f5c90352da8e",
+ "error": null
+}

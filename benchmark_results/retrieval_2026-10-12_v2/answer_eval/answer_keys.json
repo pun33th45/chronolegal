@@ -1,0 +1,1067 @@
+{
+ "written_by": "Claude (AI) from labelled source passages only; not yet human-reviewed",
+ "keys": [
+  {
+   "question_id": "ps01",
+   "question": "In Prakash Singh, why did the petitioners approach the Supreme Court under Article 32, and what reliefs did they seek against the Union and the States?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "The Article 32 petition was filed because the National Police Commission's recommendations were never implemented.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+       "page": "3",
+       "quote": "When the recommendations of National Police Commission were not implemented"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+       "page": "3",
+       "quote": "this petition under Article 32 of the Constitution of India was filed about 10 years back"
+      }
+     ]
+    },
+    {
+     "point": "Petitioners alleged violations of citizens' fundamental and human rights through non-enforcement and discriminatory application of laws, so that those with clout escape accountability.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_20",
+       "page": "3",
+       "quote": "violation of fundamental and human rights of the citizens are generally in the nature of non-enforcement and discriminatory application of the laws"
+      }
+     ]
+    },
+    {
+     "point": "They cited police abuses such as unauthorized detentions, torture, harassment, fabrication of evidence and malicious prosecutions, and examples of police inaction.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_21",
+       "page": "3",
+       "quote": "unauthorized detentions, torture, harassment, fabrication of evidence, malicious prosecutions etc."
+      }
+     ]
+    },
+    {
+     "point": "They traced the distortions in police functioning to the Police Act of 1861, police structure having remained basically unchanged.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_22",
+       "page": "3",
+       "quote": "have their roots in the Police Act of 1861, structure and organization of police having basically remained unchanged"
+      }
+     ]
+    },
+    {
+     "point": "They contended police had become a tool of unscrupulous masters, so its scope and functions must be redefined, it must be made accountable to the law, and the core NPC recommendations implemented.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_23",
+       "page": "3",
+       "quote": "reduced it to the status of a mere tool in the hands of unscrupulous masters"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_24",
+       "page": "3",
+       "quote": "law of the land, and implement the core recommendations of the National Police Commission"
+      }
+     ]
+    },
+    {
+     "point": "Relief against the Union: a direction to redefine the role and functions of police and frame a new Police Act on the lines of the NPC's model Act, so police are accountable primarily to the law and the people.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_27",
+       "page": "3",
+       "quote": "The petitioners seek that Union of India be directed to re- define the role and functions of the police and frame a new Police Act"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_28",
+       "page": "4",
+       "quote": "accountable essentially and primarily to the law of the land and the people"
+      }
+     ]
+    },
+    {
+     "point": "Relief against the Union and the State Governments: constitute Commissions and Boards that lay down policies and ensure police work free from pressure.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_28",
+       "page": "4",
+       "quote": "Directions are also sought against the Union of India and State Governments to constitute various Commissions and Boards"
+      }
+     ]
+    },
+    {
+     "point": "Relief: separation of investigation work from law and order.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_29",
+       "page": "4",
+       "quote": "separation of investigation work from that of law and order"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The petition was filed under Article 226 before a High Court.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_17",
+       "page": "3",
+       "quote": "this petition under Article 32 of the Constitution of India was filed"
+      }
+     ]
+    },
+    {
+     "error": "The directions to constitute Commissions and Boards were sought only against the Union (or only against the States).",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_28",
+       "page": "4",
+       "quote": "Directions are also sought against the Union of India and State Governments"
+      }
+     ]
+    }
+   ],
+   "notes": "Why: NPC recommendations never implemented, plus rights violations and police misuse rooted in the 1861 Act. Reliefs: new Police Act (Union); Commissions/Boards (Union and States); separation of investigation from law and order."
+  },
+  {
+   "question_id": "ps02",
+   "question": "Besides the National Police Commission, which committees and commissions examined police reform, and on which reforms did their views converge according to the Court?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "The other bodies were the National Human Rights Commission, the Law Commission, the Ribeiro Committee, the Padmanabhaiah Committee and the Malimath Committee on Reforms of Criminal Justice System.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_32",
+       "page": "4",
+       "quote": "(i) National Human Rights Commission (ii) Law Commission (iii) Ribeiro Committee (iv) Padmanabhaiah Committee and (v) Malimath Committee"
+      }
+     ]
+    },
+    {
+     "point": "In addition, by an Office Memorandum of 20 September 2005, the Government of India constituted the Soli Sorabjee Committee to draft a new Police Act.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_32",
+       "page": "4",
+       "quote": "constituted a Committee comprising Shri Soli Sorabjee, former Attorney General and five others to draft a new Police Act"
+      }
+     ]
+    },
+    {
+     "point": "The Court noted that these bodies (and the Home Minister) broadly reached the same conclusion on the urgent need for police reforms.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40",
+       "page": "5",
+       "quote": "all the Commissions and Committees above noted, have broadly come to the same"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_41",
+       "page": "5",
+       "quote": "conclusion on the issue of urgent need for police reforms."
+      }
+     ]
+    },
+    {
+     "point": "Convergence (a): a State Security Commission at State level.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_41",
+       "page": "5",
+       "quote": "There is convergence of views on the need to have (a) State Security Commission at State level"
+      }
+     ]
+    },
+    {
+     "point": "Convergence (b): a transparent procedure for appointing the Police Chief, and a minimum fixed tenure for him.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_41",
+       "page": "5",
+       "quote": "transparent procedure for the appointment of Police Chief and the desirability of giving him a minimum fixed tenure"
+      }
+     ]
+    },
+    {
+     "point": "Convergence (c): separation of investigation work from law and order.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_41",
+       "page": "5",
+       "quote": "(c) separation of investigation work from law and order"
+      }
+     ]
+    },
+    {
+     "point": "Convergence (d): a new Police Act reflecting the democratic aspirations of the people.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_41",
+       "page": "5",
+       "quote": "a new Police Act which should reflect the democratic aspirations of the people"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The commissions and committees reached divergent or conflicting conclusions.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_40",
+       "page": "5",
+       "quote": "all the Commissions and Committees above noted, have broadly come to the same"
+      }
+     ]
+    }
+   ],
+   "notes": "The Sorabjee Committee is mentioned separately ('In addition to above') as a drafting committee; listing it is acceptable but not required."
+  },
+  {
+   "question_id": "ps03",
+   "question": "What is the composition and role of the State Security Commission that States were directed to set up, and what effect do its recommendations have on the State Government?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "Role: ensure the State Government does not exercise unwarranted influence or pressure on the State police.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61",
+       "page": "7",
+       "quote": "to ensure that the State Government does not exercise unwarranted influence or pressure on the State police"
+      }
+     ]
+    },
+    {
+     "point": "Role: lay down broad policy guidelines so the State police always acts according to the laws of the land and the Constitution.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_61",
+       "page": "7",
+       "quote": "for laying down the broad policy guidelines so that the State police always acts according to the laws"
+      }
+     ]
+    },
+    {
+     "point": "Composition: headed by the Chief Minister or Home Minister as Chairman, with the State DGP as ex-officio Secretary.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_62",
+       "page": "7",
+       "quote": "headed by the Chief Minister or Home Minister as Chairman and have the DGP of the State as its ex-officio Secretary"
+      }
+     ]
+    },
+    {
+     "point": "Other members are to be chosen so the Commission can function independently of Government control; the State may follow the NHRC, Ribeiro Committee or Sorabjee Committee model.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_62",
+       "page": "7",
+       "quote": "chosen in such a manner that it is able to function independent of Government control"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_63",
+       "page": "7",
+       "quote": "National Human Rights Commission, the Ribeiro Committee or the Sorabjee Committee"
+      }
+     ]
+    },
+    {
+     "point": "Effect: the Commission's recommendations are binding on the State Government.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_80",
+       "page": "8",
+       "quote": "The recommendations of this Commission shall be binding on the State Government."
+      }
+     ]
+    },
+    {
+     "point": "Functions include laying down broad policies, giving directions for preventive tasks and service-oriented functions, evaluating State police performance, and preparing a report for the State legislature.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_80",
+       "page": "8",
+       "quote": "evaluation of the performance of the State police and preparing a report thereon for being placed before the State legislature"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The Commission's recommendations are merely advisory/recommendatory.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_80",
+       "page": "8",
+       "quote": "The recommendations of this Commission shall be binding on the State Government."
+      }
+     ]
+    },
+    {
+     "error": "The DGP chairs the State Security Commission.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9__chunk_62",
+       "page": "7",
+       "quote": "headed by the Chief Minister or Home Minister as Chairman and have the DGP of the State as its ex-officio Secretary"
+      }
+     ]
+    }
+   ],
+   "notes": "The passages only name the three models; their detailed membership tables are not in the labelled text."
+  },
+  {
+   "question_id": "rc01",
+   "question": "What did the May 1973 tripartite agreement on Sikkim provide about how the Legislative Assembly should be composed, and who were its parties?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "Parties: the Chogyal (Ruler) of Sikkim, the Government of India (through its Foreign Secretary), and the leaders of the political parties representing the people of Sikkim.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_7",
+       "page": "2",
+       "quote": "amongst the Chogyal (Ruler) of Sikkim, the Foreign Secretary to the Government of India and the leaders of the political parties"
+      },
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_182",
+       "page": "20",
+       "quote": "The 3 parties namely the Chogyal, the people of Sikkim represented by the leaders of the political parties, and the Government of India"
+      }
+     ]
+    },
+    {
+     "point": "It provided for elections on the basis of adult suffrage (one man one vote) to a Legislative Assembly to be reconstituted by election every four years.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_8",
+       "page": "2",
+       "quote": "contemplated setting up of a Legislative Assembly in Sikkim to be reconstituted by election every four years"
+      },
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_719",
+       "page": "73",
+       "quote": "right of election on the basis of adult suffrage to give effect to the principal of one man one vote"
+      }
+     ]
+    },
+    {
+     "point": "Para 5: the system of elections was to make the Assembly adequately representative of the various sections of the population, with size and composition as prescribed from time to time.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_9",
+       "page": "2",
+       "quote": "system of elections shall be so organised as to make the Assembly adequately representative of the various sections of the population"
+      }
+     ]
+    },
+    {
+     "point": "Para 5: care to be taken that no single section of the population acquires a dominating position due mainly to its ethnic origin.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_9",
+       "page": "2",
+       "quote": "care being taken to ensure that no single section of the population acquires a dominating position due mainly to its ethnic origin"
+      }
+     ]
+    },
+    {
+     "point": "Para 5: the rights and interests of Sikkimese of Bhutia-Lepcha origin and of Sikkimese Nepali (including Tsong and Scheduled Caste origin) to be fully protected.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_10",
+       "page": "2",
+       "quote": "the rights and interests of the Sikkimese Bhutia Lepcha origin and of the Sikkimese Nepali, which includes Tsong and Scheduled Caste origin"
+      }
+     ]
+    },
+    {
+     "point": "Elections were to be free and fair, overseen by a representative of the Election Commission of India.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_8",
+       "page": "2",
+       "quote": "commitment to free and fair elections to be overseen by a representative of the Election Commission of India"
+      }
+     ]
+    },
+    {
+     "point": "Agrawal J. notes that the resulting parity (16 Bhutia-Lepcha and 16 Nepali-origin seats in a 32-member Assembly) was meant to give effect to para 5.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_848",
+       "page": "85",
+       "quote": "This was expressly provided in para 5 of the Tripartite Agreement of May 8, 1973"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The Assembly was to be elected every five years.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_496",
+       "page": "51",
+       "quote": "Legislative Assembly in Sikkim to be re-constituted by election every four years"
+      }
+     ]
+    },
+    {
+     "error": "The agreement was between only the Chogyal and the Government of India (leaving out the political party leaders).",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_168",
+       "page": "18",
+       "quote": "Chogyal and the leaders of the political parties representing the people of Sikkim, were parties"
+      }
+     ]
+    }
+   ],
+   "notes": "The headnote and the Sharma CJ, Venkatachaliah J. and Agrawal J. opinions all reproduce the agreement in the same terms; attribution is not an issue for this question."
+  },
+  {
+   "question_id": "rc02",
+   "question": "Did the majority accept the argument that the terms on which Parliament admits a new State into the Union under Article 2 are political questions beyond judicial review?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "No. The majority (Venkatachaliah J.) rejected the contention that the Article 2 issues are non-justiciable political questions.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_596",
+       "page": "61",
+       "quote": "The contention that the vires of the provisions and effects of such a law are non- justiciable cannot be accepted."
+      },
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_593",
+       "page": "60",
+       "quote": "it cannot be said the issues raised are non-justiciable."
+      }
+     ]
+    },
+    {
+     "point": "The majority accepted that the Article 2 power is very wide and guided by complex political issues, many not judicially manageable.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_588",
+       "page": "60",
+       "quote": "very wide and its exercise necessarily guided by political issues of considerable complexity many of which may not be judicially manageable"
+      }
+     ]
+    },
+    {
+     "point": "But Article 2 does not give Parliament an unreviewable and unfettered power immune from judicial scrutiny; the power is limited by the fundamentals of Indian constitutionalism.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_589",
+       "page": "60",
+       "quote": "it cannot be predicated that Article 2 confers on the Parliament an unreviewable and unfettered power immune from judicial scrutiny"
+      }
+     ]
+    },
+    {
+     "point": "Admission terms cannot be inconsistent with the Constitution's foundational principles or subvert the constitutional scheme (though they need not be identical to those of other States).",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_590",
+       "page": "60",
+       "quote": "foundational principles of the Constitution and cannot violate or subvert the Constitutional scheme"
+      },
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_590",
+       "page": "60",
+       "quote": "This is not to say that the conditions subject to which a new State or territory is admitted"
+      }
+     ]
+    },
+    {
+     "point": "If the terms in a law under Article 2 read with Article 371-F(f) go beyond constitutionally permissible latitudes, the law's validity can be questioned.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_596",
+       "page": "61",
+       "quote": "go beyond the constitutionally permissible latitudes, that law can be questioned as to its validity"
+      }
+     ]
+    },
+    {
+     "point": "The headnote records it as held 'By the Court' that questions about the terms of accession of a new State are justiciable.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_30",
+       "page": "4",
+       "quote": "The questions raised in the petitions pertaining to the terms and conditions of accession of new State are justiciable."
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The majority held that the Article 2 terms are political questions beyond judicial review.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_596",
+       "page": "61",
+       "quote": "The contention that the vires of the provisions and effects of such a law are non- justiciable cannot be accepted."
+      }
+     ]
+    },
+    {
+     "error": "The majority held that a new State must be admitted on exactly the same terms as other States.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_590",
+       "page": "60",
+       "quote": "ought exactly be the same as those that govern all other States"
+      }
+     ]
+    }
+   ],
+   "notes": "The majority rejected contention (a). The headnote lists justiciability as held 'By the Court'."
+  },
+  {
+   "question_id": "rc03",
+   "question": "How did Agrawal J. read the words 'as it thinks fit' in Article 2, and what examples did he give of admission terms Parliament could not impose on a new State?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "Agrawal J.: the Article 2 power is circumscribed by the overall constitutional scheme, and Parliament cannot admit a new State on terms that derogate from the basic features of the Constitution.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_803",
+       "page": "81",
+       "quote": "the power conferred on Parliament under Article 2 is circumscribed by the overall constitutional scheme"
+      },
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_804",
+       "page": "81",
+       "quote": "on terms and conditions which derogate from the basic features of the Constitution"
+      }
+     ]
+    },
+    {
+     "point": "'As it thinks fit' cannot be read as letting Parliament set terms inconsistent with the basic features; it only means Parliament may prescribe terms within the framework of the Constitution.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808",
+       "page": "81",
+       "quote": "cannot, therefore, be construed as empowering Parliament to provide terms and conditions for admission of a new State"
+      },
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_809",
+       "page": "81",
+       "quote": "within the framework of the Constitution, it is permissible for Parliament to prescribe terms and conditions"
+      }
+     ]
+    },
+    {
+     "point": "Reason: otherwise an ordinary law under Article 2 could alter basic features that even the constituent amending power cannot alter.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_807",
+       "page": "81",
+       "quote": "by an ordinary law enacted by Parliament under Article 2 it would be possible to bring about a change which cannot be"
+      }
+     ]
+    },
+    {
+     "point": "Example 1: Parliament cannot let the new State continue as a monarchy, contrary to the republican form of Government.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_804",
+       "page": "81",
+       "quote": "It cannot make a law permitting the said State to continue as a monarchy"
+      }
+     ]
+    },
+    {
+     "point": "Example 2: Parliament cannot prescribe an autocratic form of administration when the Constitution envisages democratic government in all States.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_805",
+       "page": "81",
+       "quote": "prescribe that the new State would continue to have an autocratic form of administration"
+      }
+     ]
+    },
+    {
+     "point": "Example 3: Parliament cannot provide that the new State continue as a theocratic State in disregard of the secular set-up of other States.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_806",
+       "page": "81",
+       "quote": "the new State would continue to be a theocratic State in disregard of the secular set up prevailing in other States"
+      }
+     ]
+    },
+    {
+     "point": "So the Court can examine whether the terms in an Article 2 law are consistent with the constitutional scheme.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_815",
+       "page": "82",
+       "quote": "it is open to the Court to examine whether the terms and conditions as provided in the law enacted by Parliament"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "Agrawal J. read 'as it thinks fit' as giving Parliament unlimited discretion.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662__chunk_808",
+       "page": "81",
+       "quote": "cannot, therefore, be construed as empowering Parliament to provide terms and conditions for admission of a new State"
+      }
+     ]
+    }
+   ],
+   "notes": "The monarchy/autocracy/theocracy examples appear only in the full opinion (chunks 804-806), not in the headnote summary. The label notes disagree on Agrawal J.'s position: the headnote labels him 'Concurring', while other notes call his a separate, non-majority opinion that partly allows the cases. This does not change the answer here."
+  },
+  {
+   "question_id": "ak13",
+   "question": "What is the maximum punishment that can be imposed for an offence under Section 498-A IPC and for an offence under Section 4 of the Dowry Prohibition Act, 1961?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "Section 498-A IPC: imprisonment up to three years and fine.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+       "page": "1",
+       "quote": "The maximum sentence provided under Section 498-A IPC is imprisonment for a term which may extend to three years"
+      }
+     ]
+    },
+    {
+     "point": "Section 4 Dowry Prohibition Act: two years and fine.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+       "page": "1",
+       "quote": "Section 4 of the Dowry Prohibition Act is two years and with fine."
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "Section 498-A carries a maximum of seven years (or the two figures are swapped).",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_1",
+       "page": "1",
+       "quote": "imprisonment for a term which may extend to three years and fine"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "question_id": "ak14",
+   "question": "Which courts turned down the husband's plea for anticipatory bail before he approached the Supreme Court by special leave?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "The anticipatory bail application was rejected first by the Sessions Judge.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+       "page": "3",
+       "quote": "which was earlier rejected by the learned Sessions Judge"
+      }
+     ]
+    },
+    {
+     "point": "It was then rejected by the High Court.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+       "page": "3",
+       "quote": "Judge and thereafter by the High Court."
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "Only the High Court rejected it, or a Magistrate rejected it.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_4",
+       "page": "3",
+       "quote": "which was earlier rejected by the learned Sessions Judge and thereafter by the High Court."
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "question_id": "ak15",
+   "question": "Which Law Commission reports led to Section 41 CrPC being enacted in its present form, and why did Parliament have to step in?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "Section 41 CrPC in its present form was enacted on the recommendation of the Law Commission's 177th Report (2001).",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+       "page": "7",
+       "quote": "Report of the Law Commission submitted in the year 2001, Section 41 of the Code of Criminal Procedure"
+      }
+     ]
+    },
+    {
+     "point": "The same recommendation had already been made in the 152nd and 154th Reports (1994).",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+       "page": "7",
+       "quote": "recommendation was made by the Law Commission in its 152nd and 154th Report submitted as back in the year 1994"
+      }
+     ]
+    },
+    {
+     "point": "Parliament had to intervene because there was no improvement and arrests had not decreased, despite the legal position that arrests should follow reasonable satisfaction after some investigation.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_14",
+       "page": "6",
+       "quote": "the Legislature did not find any improvement. Numbers of arrest have not decreased."
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The 177th Report dates from 1994, or the 152nd/154th Reports from 2001.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2__chunk_15",
+       "page": "7",
+       "quote": "152nd and 154th Report submitted as back in the year 1994"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "question_id": "dk18",
+   "question": "What did the Royal Commission on Criminal Procedure (Sir Cyril Philips Committee) in England recommend about limiting the power of arrest and detention, including the 'necessity principle' and the Ontario appearance-notice scheme, and how were its suggestions implemented?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "The power to arrest without warrant should be tied to and limited by the object of the arrest (preventing destruction of evidence, interference with witnesses or warning of accomplices, or where repetition of the offence is suspected), not used in every case.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_24",
+       "page": "3",
+       "quote": "the power to arrest without a warrant must be related to and limited by the object to be served by the arrest"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_25",
+       "page": "4",
+       "quote": "or where there is a good reason to suspect the repetition of the offence"
+      }
+     ]
+    },
+    {
+     "point": "Under the 'necessity principle', detention after arrest should continue only on one or more listed criteria.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_25",
+       "page": "4",
+       "quote": "The Royal Commission suggested certain restrictions on the power of arrest on the basis of the ‘necessity principle’."
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_26",
+       "page": "4",
+       "quote": "detention upon arrest for a offence should continue only on one or more of the following criteria"
+      }
+     ]
+    },
+    {
+     "point": "The criteria: (a) unwillingness to identify himself for service of summons; (b) preventing continuation or repetition of the offence; (c) protecting the arrested person, others or property; (d) securing or preserving evidence, or obtaining it by questioning; (e) likelihood of failing to appear in court.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_26",
+       "page": "4",
+       "quote": "the person‘s‘s unwillingness to identify himself so that summons may be served upon him"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_27",
+       "page": "4",
+       "quote": "the likelihood of the person‘s failing to appear at court to answer anycharge made against him"
+      }
+     ]
+    },
+    {
+     "point": "To reduce the use of arrest, it proposed the Ontario scheme: police issue an appearance notice to secure attendance at the police station without arrest (where a power of arrest exists), e.g. for fingerprinting or an identification parade, possibly extended to interviews at a mutually convenient time.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28",
+       "page": "4",
+       "quote": "is used in Ontario enabling a police officer to issue what is called an appearance notice"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28",
+       "page": "4",
+       "quote": "attendance at the police station without resorting to arrest provided a power to arrest exists"
+      }
+     ]
+    },
+    {
+     "point": "Implementation: the suggestions were incorporated in the Police and Criminal Evidence Act, 1984, streamlining arrest, interrogation and detention in England.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29",
+       "page": "4",
+       "quote": "incorporated in police and Criminal Evidence Act, 1984"
+      }
+     ]
+    },
+    {
+     "point": "As a result, custodial violence in England was minimised to a very great extent.",
+     "required": false,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29",
+       "page": "4",
+       "quote": "the incidence of custodial violence has been minimised there to a very great extent"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "The suggestions were implemented through a statute other than the Police and Criminal Evidence Act 1984, or in a different year.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_29",
+       "page": "4",
+       "quote": "incorporated in police and Criminal Evidence Act, 1984"
+      }
+     ]
+    },
+    {
+     "error": "The Ontario appearance notice was meant for cases where no power of arrest exists.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_28",
+       "page": "4",
+       "quote": "without resorting to arrest provided a power to arrest exists"
+      }
+     ]
+    }
+   ],
+   "notes": "Report cited as Command Paper 8092 of 1981."
+  },
+  {
+   "question_id": "dk19",
+   "question": "Under the D.K. Basu requirements, what identification must police personnel conducting an arrest and interrogation carry, and what must be recorded in a register and in the diary at the place of detention?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "Police personnel carrying out the arrest and handling interrogation must bear accurate, visible and clear identification and name tags with their designations.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_116",
+       "page": "14",
+       "quote": "should bear accurate, visible and clear identification and name togs with their designations"
+      }
+     ]
+    },
+    {
+     "point": "Particulars of all police personnel who handle interrogation of the arrestee must be recorded in a register.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_116",
+       "page": "14",
+       "quote": "The particulars of all such police personnel who handle interrogation of the arrestee must be recorded in a register."
+      }
+     ]
+    },
+    {
+     "point": "An entry about the arrest must be made in the diary at the place of detention.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_120",
+       "page": "15",
+       "quote": "An entry must be made in the diary at the place of detention regarding the arrest"
+      }
+     ]
+    },
+    {
+     "point": "The diary entry must disclose the name of the next friend informed of the arrest, and the names and particulars of the police officials who have custody of the arrestee.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_121",
+       "page": "15",
+       "quote": "the name of he next friend of the person who has been informed of the arrest"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_121",
+       "page": "15",
+       "quote": "the names and particulars of the police officials in whose custody the arrestee is"
+      }
+     ]
+    }
+   ],
+   "common_errors": [],
+   "notes": "The source text has OCR typos ('name togs', 'he next friend'); the quotes keep them as-is."
+  },
+  {
+   "question_id": "dk20",
+   "question": "What role did the Court assign to a police control room at district and state headquarters, and how were the arrest guidelines to be circulated and publicised to police stations and the general public?",
+   "answerable_from_sources": true,
+   "key_points": [
+    {
+     "point": "A police control room should be provided at all district and state headquarters.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+       "page": "15",
+       "quote": "A police control room should be provided at all district and state headquarters"
+      }
+     ]
+    },
+    {
+     "point": "The officer causing the arrest must send the control room information on the arrest and the place of custody within 12 hours.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+       "page": "15",
+       "quote": "communicated by the officer causing the arrest, within 12 hours of effecting the arrest"
+      }
+     ]
+    },
+    {
+     "point": "The control room must display this information on a conspicuous notice board.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+       "page": "15",
+       "quote": "at the police control room it should be displayed on a conspicuous notice board."
+      }
+     ]
+    },
+    {
+     "point": "The requirements were to be forwarded to the DGP and Home Secretary of every State/UT, who must circulate them to every police station and have them notified at a conspicuous place in each.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_127",
+       "page": "15",
+       "quote": "shall be forwarded to the Director General of Police and the Home Secretary of every Stare/Union Territory"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_128",
+       "page": "15",
+       "quote": "get the same notified at every police station at conspicuous place"
+      }
+     ]
+    },
+    {
+     "point": "For the public: broadcast on All India Radio, shown on Doordarshan's national network, and published and distributed as pamphlets in the local language.",
+     "required": true,
+     "source": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_128",
+       "page": "15",
+       "quote": "It would also be useful and serve larger interest to broadcast the requirements on the All India"
+      },
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_129",
+       "page": "16",
+       "quote": "shown on the National network of Doordarshan and by publishing and distributing pamphlets in the local language"
+      }
+     ]
+    }
+   ],
+   "common_errors": [
+    {
+     "error": "Information must reach the control room within 24 hours.",
+     "contradicted_by": [
+      {
+       "passage_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23__chunk_124",
+       "page": "15",
+       "quote": "within 12 hours of effecting the arrest"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  }
+ ]
+}

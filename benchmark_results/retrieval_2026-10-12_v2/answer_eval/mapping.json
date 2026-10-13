@@ -1,0 +1,50 @@
+{
+ "ps01": {
+  "A": "bm25",
+  "B": "hybrid"
+ },
+ "ps02": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "ps03": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "rc01": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "rc02": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "rc03": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "ak13": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "ak14": {
+  "A": "bm25",
+  "B": "hybrid"
+ },
+ "ak15": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "dk18": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "dk19": {
+  "A": "hybrid",
+  "B": "bm25"
+ },
+ "dk20": {
+  "A": "hybrid",
+  "B": "bm25"
+ }
+}
