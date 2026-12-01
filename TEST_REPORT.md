@@ -7,7 +7,7 @@ Verified on 2026-12-01 (final QA pass), Windows 11, Python 3.13.5 (`backend/.ven
 
 | Check | Before the upgrade | Final | New |
 |---|---|---|---|
-| Backend unit + HTTP tests (`pytest tests/unit`) | 593 passed, 18 skipped | **734 passed, 18 skipped, 0 failed** | 141 |
+| Backend unit + HTTP tests (`pytest tests/unit`) | 593 passed, 18 skipped | **739 passed, 18 skipped, 0 failed** | 146 |
 | Frontend tests (`vitest run`) | 191 passed | **210 passed, 0 failed** (30 files) | 19 |
 | Frontend type-check (`tsc --noEmit`) | clean | clean | — |
 | Frontend lint (`eslint src`) | — | clean | — |
@@ -30,7 +30,7 @@ model, writes to PostgreSQL, or writes graphs outside a temporary directory.
 
 | Level | Tests |
 |---|---|
-| Module unit | `test_temporal_extraction.py` (41), `test_temporal_reasoning.py` (26), `test_claim_verification.py` (22), `test_derived_claims_and_citations.py` (21), `test_research_eval.py` (17) |
+| Module unit | `test_temporal_extraction.py` (41), `test_temporal_reasoning.py` (26), `test_claim_verification.py` (22), `test_derived_claims_and_citations.py` (21), `test_research_eval.py` (22: incl. ablation resume / mixed-commit refusal / completeness, human-review import) |
 | Pipeline integration (real temporal + verification code, faked retrieval and LLM) | `test_research_pipeline.py` (10): prompt contents, evidence gate, unsupported-claim removal, computed gap kept, features off = baseline, graph-only ablation, stream event order, saved verified answer + `messages.metadata`, `MessageRead.analysis` |
 | HTTP (real FastAPI app via TestClient; DB and vector store faked) | `test_temporal_api.py` (6): `/temporal/{id}/graph|events|extract|query`, `/verify/`; response keys checked against the frontend types; 404 / 409 / 422; auth required; upload hook with real `LegalChunker` output |
 | UI components | `features/temporal/temporal.test.tsx` (10), `lib/citations.test.ts` (2) |
@@ -51,8 +51,9 @@ model, writes to PostgreSQL, or writes graphs outside a temporary directory.
 
 ## Still not tested
 
-* **A browser session against a running backend.** This needs a signed-in user; no account was created in the
-  shared database. The page tests mount the real pages and real backend payloads, but with HTTP mocked.
+* **A browser session against a running backend — BLOCKED (2026-12-01 22:43).** The backend cannot start: the
+  configured Supabase project (`gfnmuqnsixnrvcsowfxz`) is rejected by the pooler ("tenant/user not found") and its
+  hostname does not exist in DNS (checked with the local resolver and 8.8.8.8). No browser result is recorded. The page tests mount the real pages and real backend payloads, but with HTTP mocked.
   The manual checklist is in `IMPLEMENTATION_STATUS.md`.
 * The non-streaming `POST /chat/` path end to end (the stream path and `RAGPipeline.run` are covered).
 * Database integration tests.

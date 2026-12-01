@@ -105,7 +105,12 @@ def cmd_ablation(a) -> None:
                                    graph_dir=str(Path(a.out) / "temporal_graphs"),
                                    checkpoint=Path(a.out) / "ablation_checkpoint.json"))
     p = _write(Path(a.out), "ablation_eval.json", res)
+    c = res["completeness"]
     print(f"-> {p}")
+    print(f"   completed {c['completed_questions']}/{c['expected_questions']} questions at commit {c['code_commit']}")
+    if c["missing"]:
+        print(f"   INCOMPLETE - missing: {c['missing']}")
+        sys.exit(1)
 
 
 def cmd_audit(a) -> None:
@@ -114,6 +119,21 @@ def cmd_audit(a) -> None:
     res = run(_collection())
     p = _write(Path(a.out), "label_audit.json", res)
     print(f"-> {p}  ({res['total_issues']} issue(s))")
+
+
+def cmd_review_export(a) -> None:
+    from benchmarks.research.review import export
+
+    for f in export(_collection(), Path(a.out)):
+        print(f"-> {f}")
+
+
+def cmd_review_import(a) -> None:
+    from benchmarks.research.review import import_review
+
+    if not a.reviewer:
+        sys.exit("--reviewer is required (the name recorded with every verdict)")
+    print(json.dumps(import_review(Path(a.out), a.reviewer), indent=1))
 
 
 def cmd_report(a) -> None:
@@ -127,11 +147,13 @@ if __name__ == "__main__":
 
     redis_cache._host_unresolvable = True  # keep caches in-process: never write to a shared Redis
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("command", choices=["audit", "temporal", "verification", "ablation", "report"])
+    p.add_argument("command", choices=["audit", "temporal", "verification", "ablation", "report", "review-export", "review-import"])
     p.add_argument("--out", required=True)
     p.add_argument("--synthetic-docs", type=int, default=40)
     p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--reviewer", help="review-import: reviewer name recorded with each verdict")
     p.add_argument("--limit", type=int, default=0, help="ablation: first N questions only (0 = all)")
     p.add_argument("--pause", type=float, default=8.0, help="ablation: seconds between LLM questions (rate limits)")
     a = p.parse_args()
-    {"audit": cmd_audit, "temporal": cmd_temporal, "verification": cmd_verification, "ablation": cmd_ablation, "report": cmd_report}[a.command](a)
+    {"audit": cmd_audit, "temporal": cmd_temporal, "verification": cmd_verification, "ablation": cmd_ablation, "report": cmd_report,
+     "review-export": cmd_review_export, "review-import": cmd_review_import}[a.command](a)

@@ -17,6 +17,10 @@ Earlier runs are kept unchanged in `benchmark_results/research_2026-12-01/` for 
 
 **No result in this report is human-validated.** `reviewed_by` is null in every gold file.
 
+A human-review package for all 166 labels (with the supporting passage text and correct / incorrect /
+uncertain columns) is in `benchmark_results/human_review_2026-12-01/`; see its README. Results stay
+preliminary until a reviewer completes it and `review-import` records the verdicts.
+
 ## 1. Label audit and data leakage
 
 `python scripts/run_research_eval.py audit` checks every label against the judgment text. It checks
