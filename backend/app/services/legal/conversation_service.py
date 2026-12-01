@@ -96,6 +96,7 @@ class ConversationService:
         content: str,
         citations: list[Any] | None = None,
         latency_ms: int | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> Message:
         citations_data = None
         if citations:
@@ -109,6 +110,9 @@ class ConversationService:
             content=content,
             citations=citations_data,
             latency_ms=latency_ms,
+            # Temporal analysis / claim verification for an assistant answer
+            # (the existing `metadata` JSONB column; no schema change).
+            metadata_=metadata or None,
         )
         self.db.add(msg)
         await self.db.execute(

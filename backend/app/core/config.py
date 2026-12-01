@@ -239,6 +239,25 @@ class Settings(BaseSettings):
     # gate. false = the fp32 baseline configuration.
     RERANKER_INT8: bool = True
 
+    # Temporal knowledge graph + reasoning (app/services/temporal). Graphs are
+    # derived from the indexed passages and stored as JSON files here (no DB
+    # tables). Reasoning runs for questions with a temporal intent.
+    TEMPORAL_DATA_DIR: str = "./temporal_data"
+    TEMPORAL_REASONING_ENABLED: bool = True
+    # Max event passages added to the LLM context for a temporal question.
+    TEMPORAL_MAX_EVIDENCE_PASSAGES: int = 6
+
+    # Claim-level evidence verification (app/services/verification). The NLI
+    # cross-encoder scores entailment between each answer claim and the
+    # retrieved passages; with VERIFIER_USE_NLI=false (or if the model cannot
+    # load) a lexical/key-fact verifier is used and reported as such.
+    CLAIM_VERIFICATION_ENABLED: bool = True
+    VERIFIER_USE_NLI: bool = True
+    VERIFIER_NLI_MODEL: str = "cross-encoder/nli-deberta-v3-small"
+    # Remove claims judged UNSUPPORTED from the displayed answer (the
+    # original draft is kept in the verification record).
+    VERIFIER_CORRECT_ANSWER: bool = True
+
     # Hybrid search (BM25 + dense fused with Reciprocal Rank Fusion)
     HYBRID_SEARCH: bool = True
     HYBRID_RRF_K: int = 60  # RRF constant; higher = smoother rank fusion

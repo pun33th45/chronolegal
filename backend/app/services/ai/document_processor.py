@@ -300,6 +300,18 @@ class DocumentProcessor:
             except OSError as e:
                 logger.warning(f"Could not store original file for {doc_id}: {e}")
 
+            # Legal events + temporal knowledge graph from the same passages
+            # (rule-based, ~0.1-0.7 s). Best effort: it is rebuilt on first
+            # use if this fails, and never fails the upload.
+            try:
+                from app.services.temporal import store as temporal_store
+
+                graph = await temporal_store.get_or_build(doc_id, chunks=list(chunks), force=True)
+                if graph:
+                    logger.info(f"Temporal graph built for {doc_id}: {graph['stats']}")
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"Temporal graph extraction failed for {doc_id}: {e}")
+
             run.finish()
             upload_estimator.record(run)
             _upload_runs.pop(task_id, None)

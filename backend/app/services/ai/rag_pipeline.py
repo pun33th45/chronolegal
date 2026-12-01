@@ -1,6 +1,13 @@
 """
 Full RAG pipeline:
-Query → Rewrite → Embed → [BM25] → RRF Fuse → Rerank → Build Context → LLM → Answer + Citations
+Query → Rewrite → Embed → [BM25] → RRF Fuse → Rerank
+      → [Temporal: intent → event graph → reasoning + event passages]
+      → Build Context → LLM → Answer + Citations
+      → [Claim-level verification → corrected answer]
+
+The bracketed stages are the research extensions (app/services/temporal,
+app/services/verification); each can be switched off through
+PipelineFeatures, which the ablation benchmark uses.
 """
 
 import asyncio
@@ -46,15 +53,49 @@ class RAGResult:
     sufficient_context: bool = True
     latency_ms: int = 0
     token_count: int | None = None
+    # Research extensions (None when disabled or not applicable)
+    temporal: dict | None = None
+    verification: dict | None = None
+
+
+@dataclass(frozen=True)
+class PipelineFeatures:
+    """Which research extensions run. ``temporal_graph`` adds the passages of
+    the events a temporal question is about to the LLM context;
+    ``temporal_reasoning`` also adds the graph's computed answer (order,
+    dates, gaps); ``verification`` checks every claim of the answer."""
+
+    temporal_graph: bool = True
+    temporal_reasoning: bool = True
+    verification: bool = True
+
+    @classmethod
+    def from_settings(cls) -> "PipelineFeatures":
+        return cls(
+            temporal_graph=settings.TEMPORAL_REASONING_ENABLED,
+            temporal_reasoning=settings.TEMPORAL_REASONING_ENABLED,
+            verification=settings.CLAIM_VERIFICATION_ENABLED,
+        )
+
+    def key(self) -> str:
+        return f"g{int(self.temporal_graph)}r{int(self.temporal_reasoning)}v{int(self.verification)}"
+
+
+_TEMPORAL_ANSWERED = {"answered", "answered_with_conflicts", "answered_empty", "undetermined", "insufficient_dates"}
 
 
 class RAGPipeline:
-    def __init__(self) -> None:
+    def __init__(self, features: PipelineFeatures | None = None) -> None:
         self._embedder: EmbeddingService | None = None
         self._reranker: Reranker | None = None
         # Set to a dict by the retrieval benchmark to receive per-stage
         # timings (lexical_ms); None in production.
         self.stage_timings: dict[str, float] | None = None
+        self._features = features
+
+    @property
+    def features(self) -> PipelineFeatures:
+        return self._features or PipelineFeatures.from_settings()
 
     @property
     def embedder(self) -> EmbeddingService:
@@ -192,11 +233,136 @@ class RAGPipeline:
         return sorted(best.items(), key=lambda s: s[1], reverse=True)[:top_k]
 
     @staticmethod
-    def _cache_key(query: str, top_k: int, filters: dict | None) -> str:
-        payload = json.dumps(
-            {"q": query, "k": top_k, "f": filters or {}}, sort_keys=True
-        )
+    def _cache_key(query: str, top_k: int, filters: dict | None, features: str = "") -> str:
+        body: dict[str, Any] = {"q": query, "k": top_k, "f": filters or {}}
+        if features:
+            body["x"] = features
+        payload = json.dumps(body, sort_keys=True)
         return f"rag:{hashlib.md5(payload.encode()).hexdigest()}"
+
+    # ------------------------------------------------------------------
+    # Research extensions: temporal reasoning and claim verification
+    # ------------------------------------------------------------------
+
+    async def _temporal_analysis(
+        self, query: str, filters: dict[str, Any] | None, top_meta: list[dict]
+    ) -> dict | None:
+        """Temporal reasoning over the judgment's event graph, for questions
+        with a temporal intent. The judgment is the scoped case, else the
+        case of the best-ranked passage. Never raises: any failure means the
+        answer is produced exactly as without the extension."""
+        f = self.features
+        if not (f.temporal_graph or f.temporal_reasoning):
+            return None
+        from app.services.temporal import store as temporal_store
+        from app.services.temporal.reasoning import answer_temporal_question, classify_intent
+
+        intent = classify_intent(query)
+        if not intent.is_temporal:
+            return None
+        case_id = (filters or {}).get("case_id") or next((m.get("case_id") for m in top_meta if m.get("case_id")), None)
+        if not case_id:
+            return None
+        t0 = time.perf_counter()
+        try:
+            graph = await temporal_store.get_or_build(case_id, self.embedder.collection)
+            if graph is None:
+                return None
+            result = answer_temporal_question(query, graph, intent)
+        except Exception as exc:  # noqa: BLE001 - extension must not break QA
+            logger.warning(f"Temporal analysis failed for case_id={case_id}: {exc}")
+            return None
+        result["latency_ms"] = int((time.perf_counter() - t0) * 1000)
+        result["graph_stats"] = graph.get("stats")
+        return result
+
+    async def _fetch_passages(self, chunk_ids: list[str]) -> dict[str, tuple[str, dict]]:
+        if not chunk_ids:
+            return {}
+        try:
+            got = await asyncio.get_running_loop().run_in_executor(
+                None, lambda: self.embedder.collection.get(ids=chunk_ids, include=["documents", "metadatas"])
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Could not load temporal evidence passages: {exc}")
+            return {}
+        return {
+            i: (d, m or {})
+            for i, d, m in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or [])
+            if d
+        }
+
+    async def _add_temporal_evidence(
+        self,
+        temporal: dict | None,
+        context_parts: list[str],
+        citations: list[dict],
+        passages: list[tuple[int, str, dict]],
+    ) -> str:
+        """Append the passages of the events the temporal answer rests on
+        (as cited documents) and return the analysis block for the prompt
+        ("" when reasoning is off or not applicable)."""
+        if not temporal:
+            return ""
+        f = self.features
+        have = {c["chunk_id"]: c["rank"] for c in citations}
+        wanted = [c for c in temporal.get("evidence_chunk_ids", []) if c not in have]
+        wanted = wanted[: settings.TEMPORAL_MAX_EVIDENCE_PASSAGES]
+        if f.temporal_graph and wanted:
+            fetched = await self._fetch_passages(wanted)
+            for chunk_id in wanted:
+                if chunk_id not in fetched:
+                    continue
+                doc, meta = fetched[chunk_id]
+                n = len(citations) + 1
+                context_parts.append(document_block(
+                    n, meta.get("case_id"),
+                    [f"Case: {meta.get('case_name', 'Unknown')}",
+                     f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
+                     "Selected as: source passage of an extracted event"],
+                    doc,
+                ))
+                citations.append({
+                    "rank": n, "case_id": meta.get("case_id", ""), "case_name": meta.get("case_name", "Unknown"),
+                    "chunk_id": chunk_id, "source_type": source_type(meta.get("case_id")),
+                    "page_number": meta.get("page_number"), "content": doc[:500], "similarity_score": 0.0,
+                    "court": meta.get("court"), "date": meta.get("date"), "selected_for": "temporal evidence",
+                })
+                passages.append((n, doc, meta))
+                have[chunk_id] = n
+        if not f.temporal_reasoning:
+            return ""
+        from app.services.temporal.reasoning import explain
+
+        temporal["citation_map"] = {k: v for k, v in have.items() if k in temporal.get("evidence_chunk_ids", [])}
+        body = explain(temporal, ref=have)
+        if not body:
+            return ""
+        return (
+            "TEMPORAL ANALYSIS — computed by ChronoLegal from the events extracted from the judgment "
+            "(dates and order come from the cited passages; do not recompute or guess dates; if the "
+            "analysis says an order or duration cannot be determined, say so):\n" + body
+        )
+
+    async def _verify(self, answer: str, passages: list[tuple[int, str, dict]]) -> dict | None:
+        if not self.features.verification or not answer.strip():
+            return None
+        from app.services.verification.verifier import EvidencePassage, verify_answer
+
+        evidence = [
+            EvidencePassage(
+                doc_number=n, text=doc, case_id=meta.get("case_id", ""), case_name=meta.get("case_name", ""),
+                chunk_id=f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
+            )
+            for n, doc, meta in passages
+        ]
+        try:
+            return await asyncio.get_running_loop().run_in_executor(
+                None, lambda: verify_answer(answer, evidence, correct=settings.VERIFIER_CORRECT_ANSWER)
+            )
+        except Exception as exc:  # noqa: BLE001 - verification failure must not lose the answer
+            logger.warning(f"Claim verification failed: {exc}")
+            return None
 
     async def run(
         self,
@@ -210,7 +376,7 @@ class RAGPipeline:
         top_k = top_k or settings.TOP_K_RERANKED
 
         # Check answer cache (conversation_history excluded — answers are query-specific)
-        cache_key = self._cache_key(query, top_k, filters)
+        cache_key = self._cache_key(query, top_k, filters, self.features.key())
         cached = await cache.get(cache_key)
         if cached:
             logger.debug(f"RAG cache hit: {cache_key}")
@@ -221,6 +387,8 @@ class RAGPipeline:
                 context_used=cached.get("context_used", True),
                 sufficient_context=cached.get("sufficient_context", True),
                 latency_ms=cached.get("latency_ms", 0),
+                temporal=cached.get("temporal"),
+                verification=cached.get("verification"),
             )
 
         # Step 1: Rewrite query
@@ -256,9 +424,11 @@ class RAGPipeline:
         # Step 4: Build context and citations (index into fused arrays)
         context_parts = []
         pre_citations = []
+        passages: list[tuple[int, str, dict]] = []  # full text of every cited document, for verification
         for rank, (orig_idx, score) in enumerate(reranked):
             doc = fused_docs[orig_idx]
             meta = fused_meta[orig_idx] if orig_idx < len(fused_meta) else {}
+            passages.append((rank + 1, doc, meta))
 
             context_parts.append(
                 document_block(
@@ -286,12 +456,19 @@ class RAGPipeline:
                 }
             )
 
-        context = "\n\n---\n\n".join(context_parts)
+        # Step 4b: Temporal reasoning over the judgment's event graph (temporal
+        # questions only): adds the events' source passages as documents and
+        # a computed analysis block that cites them.
+        temporal = await self._temporal_analysis(query, filters, [fused_meta[i] for i, _ in reranked])
+        analysis = await self._add_temporal_evidence(temporal, context_parts, pre_citations, passages)
+
+        context = "\n\n---\n\n".join(([analysis] if analysis else []) + context_parts)
         history_text = self._format_history(conversation_history or [])
 
-        # Step 5: Check context quality
+        # Step 5: Check context quality. Event passages found by the temporal
+        # graph are evidence in their own right for a temporal question.
         max_score = max(score for _, score in reranked) if reranked else 0
-        if max_score < settings.SIMILARITY_THRESHOLD:
+        if max_score < settings.SIMILARITY_THRESHOLD and not self._temporal_evidence_ok(temporal):
             return RAGResult(
                 answer=(
                     "The uploaded legal corpus does not contain sufficient "
@@ -302,6 +479,7 @@ class RAGPipeline:
                 context_used=True,
                 sufficient_context=False,
                 latency_ms=int((time.perf_counter() - start) * 1000),
+                temporal=temporal,
             )
 
         # Step 6: Generate answer
@@ -311,7 +489,12 @@ class RAGPipeline:
             question=query,
         )
         answer = await generate_text(user_prompt, system_prompt=LEGAL_QA_SYSTEM)
-        answer = self._strip_invalid_citations(answer, len(reranked))
+        answer = self._strip_invalid_citations(answer, len(pre_citations))
+
+        # Step 7: Claim-level verification (and correction) of the answer.
+        verification = await self._verify(answer, passages)
+        if verification is not None:
+            answer = verification["verified_answer"]
 
         citations = [Citation(**c) for c in pre_citations]
         latency_ms = int((time.perf_counter() - start) * 1000)
@@ -323,9 +506,11 @@ class RAGPipeline:
             context_used=True,
             sufficient_context=True,
             latency_ms=latency_ms,
+            temporal=temporal,
+            verification=verification,
         )
 
-        # Cache the result for identical (query, top_k, filters)
+        # Cache the result for identical (query, top_k, filters, features)
         await cache.set(
             cache_key,
             {
@@ -335,11 +520,19 @@ class RAGPipeline:
                 "context_used": True,
                 "sufficient_context": True,
                 "latency_ms": latency_ms,
+                "temporal": temporal,
+                "verification": verification,
             },
             ttl=_RAG_CACHE_TTL,
         )
 
         return result
+
+    @staticmethod
+    def _temporal_evidence_ok(temporal: dict | None) -> bool:
+        return bool(
+            temporal and temporal.get("status") in _TEMPORAL_ANSWERED and temporal.get("evidence_chunk_ids")
+        )
 
     async def stream(
         self,
@@ -376,17 +569,25 @@ class RAGPipeline:
 
         reranked = await self._rerank(query, rewritten, fused_docs, top_k)
 
+        # Temporal questions: reason over the judgment's event graph before
+        # the gate, since event passages can be the evidence the gate needs.
+        temporal = await self._temporal_analysis(query, filters, [fused_meta[i] for i, _ in reranked])
+
         # Gate: check reranker score before generating or yielding citations
         max_score = max(score for _, score in reranked) if reranked else 0
-        if max_score < settings.SIMILARITY_THRESHOLD:
+        if max_score < settings.SIMILARITY_THRESHOLD and not self._temporal_evidence_ok(temporal):
+            if temporal is not None:
+                yield StreamChunk(type="temporal", temporal=temporal)
             yield StreamChunk(type="text", content=_INSUFFICIENT)
             return
 
         context_parts = []
-        citations_data = []
+        pre_citations: list[dict] = []
+        passages: list[tuple[int, str, dict]] = []
         for rank, (orig_idx, score) in enumerate(reranked):
             doc = fused_docs[orig_idx]
             meta = fused_meta[orig_idx] if orig_idx < len(fused_meta) else {}
+            passages.append((rank + 1, doc, meta))
             context_parts.append(
                 document_block(
                     rank + 1,
@@ -398,26 +599,30 @@ class RAGPipeline:
                     doc,
                 )
             )
-            citations_data.append(
-                Citation(
-                    rank=rank + 1,
-                    case_id=meta.get("case_id", ""),
-                    case_name=meta.get("case_name", "Unknown"),
-                    chunk_id=f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
-                    source_type=source_type(meta.get("case_id")),
-                    page_number=meta.get("page_number"),
-                    content=doc[:500],
-                    similarity_score=round(score, 4),
-                    court=meta.get("court"),
-                    date=meta.get("date"),
-                )
+            pre_citations.append(
+                {
+                    "rank": rank + 1,
+                    "case_id": meta.get("case_id", ""),
+                    "case_name": meta.get("case_name", "Unknown"),
+                    "chunk_id": f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
+                    "source_type": source_type(meta.get("case_id")),
+                    "page_number": meta.get("page_number"),
+                    "content": doc[:500],
+                    "similarity_score": round(score, 4),
+                    "court": meta.get("court"),
+                    "date": meta.get("date"),
+                }
             )
+        analysis = await self._add_temporal_evidence(temporal, context_parts, pre_citations, passages)
+        citations_data = [Citation(**c) for c in pre_citations]
 
         # Yield citations only after the threshold gate passes
         yield StreamChunk(type="citation", citations=citations_data)
+        if temporal is not None:
+            yield StreamChunk(type="temporal", temporal=temporal)
         yield StreamChunk(type="status", content="generating")
 
-        context = "\n\n---\n\n".join(context_parts)
+        context = "\n\n---\n\n".join(([analysis] if analysis else []) + context_parts)
         history_text = self._format_history(conversation_history or [])
         user_prompt = LEGAL_QA_USER.format(
             context=context,
@@ -425,8 +630,19 @@ class RAGPipeline:
             question=query,
         )
 
+        full_answer = ""
         async for text_chunk in stream_text(user_prompt, system_prompt=LEGAL_QA_SYSTEM):
+            full_answer += text_chunk
             yield StreamChunk(type="text", content=text_chunk)
+
+        # Claim-level verification of the streamed answer. The UI replaces
+        # the streamed draft with the verified answer it carries.
+        if self.features.verification and full_answer.strip():
+            yield StreamChunk(type="status", content="verifying")
+            draft = self._strip_invalid_citations(full_answer, len(citations_data))
+            verification = await self._verify(draft, passages)
+            if verification is not None:
+                yield StreamChunk(type="verification", verification=verification)
 
     async def _case_evidence(
         self, question: str, case_id: str, case_name: str, top_k: int

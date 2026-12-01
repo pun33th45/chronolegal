@@ -67,3 +67,18 @@ def _no_real_redis(monkeypatch):
     monkeypatch.setattr(redis_module, "_redis_client", None)
     monkeypatch.setattr(redis_module, "_redis_down_until", 0.0)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def _research_extensions_off(monkeypatch, tmp_path):
+    """The temporal-reasoning and claim-verification stages are off by
+    default in unit tests, so the existing tests keep testing the baseline
+    pipeline they were written for; tests of the extensions turn them on
+    explicitly. Graphs never touch the real temporal_data directory, and
+    the NLI model is never downloaded/loaded in unit tests."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "TEMPORAL_REASONING_ENABLED", False)
+    monkeypatch.setattr(settings, "CLAIM_VERIFICATION_ENABLED", False)
+    monkeypatch.setattr(settings, "VERIFIER_USE_NLI", False)
+    monkeypatch.setattr(settings, "TEMPORAL_DATA_DIR", str(tmp_path / "temporal_data"))

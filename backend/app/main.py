@@ -59,6 +59,16 @@ async def _warmup_models() -> None:
             logger.info(f"Lexical candidate index warmed up ({ms:.0f} ms)")
         except Exception as exc:
             logger.warning(f"Lexical index warmup failed (non-fatal): {exc}")
+    if settings.CLAIM_VERIFICATION_ENABLED and settings.VERIFIER_USE_NLI:
+        try:
+            from app.services.verification.nli import get_nli
+
+            nli = await loop.run_in_executor(None, get_nli)
+            if nli is not None:
+                await loop.run_in_executor(None, lambda: nli.score([("warm up", "warm up")]))
+                logger.info("NLI claim verifier warmed up")
+        except Exception as exc:
+            logger.warning(f"NLI verifier warmup failed (non-fatal): {exc}")
 
 
 async def _ensure_demo_data_ready(session_factory=None) -> None:

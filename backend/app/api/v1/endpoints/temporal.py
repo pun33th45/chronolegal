@@ -1,0 +1,71 @@
+"""Legal event extraction, temporal knowledge graph and temporal QA.
+
+GET  /temporal/{case_id}/graph   — events, relations, contradictions, graph
+GET  /temporal/{case_id}/events  — events only (+ contradictions)
+POST /temporal/{case_id}/extract — rebuild the graph from the indexed passages
+POST /temporal/{case_id}/query   — answer a temporal question from the graph
+                                   (deterministic; no language model)
+"""
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.v1.endpoints.auth import get_current_user
+from app.core.database import get_db
+from app.schemas.chat import TemporalQueryRequest
+from app.services.legal.case_service import CaseService
+from app.services.temporal import store as temporal_store
+from app.services.temporal.reasoning import answer_temporal_question, classify_intent
+
+router = APIRouter()
+
+
+async def _graph(case_id: str, db: AsyncSession, force: bool = False) -> dict:
+    # Judgments are readable by every signed-in user (same check as /timeline).
+    case = await CaseService(db).get_summary_by_case_id(case_id)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    from app.services.ai.embedding_service import get_collection
+
+    try:
+        doc = await temporal_store.get_or_build(case_id, get_collection(), force=force)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Invalid case id")
+    if doc is None:
+        raise HTTPException(
+            status_code=409,
+            detail="This judgment has no indexed passages yet, so no events can be extracted.",
+        )
+    return doc
+
+
+@router.get("/{case_id}/graph")
+async def get_graph(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return await _graph(case_id, db)
+
+
+@router.get("/{case_id}/events")
+async def get_events(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    doc = await _graph(case_id, db)
+    return {
+        "case_id": doc["case_id"], "case_name": doc["case_name"], "events": doc["events"],
+        "contradictions": doc["contradictions"], "stats": doc["stats"],
+        "extractor_version": doc["extractor_version"],
+    }
+
+
+@router.post("/{case_id}/extract")
+async def extract(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return await _graph(case_id, db, force=True)
+
+
+@router.post("/{case_id}/query")
+async def query(
+    case_id: str,
+    payload: TemporalQueryRequest,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    doc = await _graph(case_id, db)
+    intent = classify_intent(payload.question)
+    return answer_temporal_question(payload.question, doc, intent)

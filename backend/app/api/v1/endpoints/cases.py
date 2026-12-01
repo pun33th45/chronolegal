@@ -447,6 +447,11 @@ async def delete_case(
         except OSError as e:
             logger.warning(f"Could not remove original file for case_id={case_id}: {e}")
 
+    # Its derived temporal event graph too (best effort).
+    from app.services.temporal import store as temporal_store
+
+    temporal_store.delete(case_id)
+
     # The RAG answer cache is keyed by a hash of (query, filters) — a
     # question identical to one asked before this deletion would otherwise
     # still resolve to its cached pre-deletion answer, even though the
