@@ -1,144 +1,166 @@
 # Evaluation Report — Temporal & Evidence-Grounded ChronoLegal
 
-All results were produced on 2026-12-01 by `backend/scripts/run_research_eval.py` and the
-retrieval benchmark CLI. Raw outputs, per-question rows, tables and charts are in
-`benchmark_results/research_2026-12-01/` (`RESULTS.md`, `charts/*.svg`).
+Final results: `benchmark_results/research_2026-12-01_final/` (`RESULTS.md`, JSON per evaluation, charts),
+produced from commit `5cc1d22` with a clean tree (recorded in each file's `provenance`).
+Earlier runs are kept unchanged in `benchmark_results/research_2026-12-01/` for comparison.
 
-> **Read before citing these numbers.** Every gold annotation (events, relations, temporal QA,
-> claims, end-to-end expected facts, and the earlier retrieval labels) was prepared by an AI
-> assistant and **has not been reviewed by a human**. The sets are small (20 temporal questions,
-> 39 claims, 18 end-to-end questions over 3 judgments). Several fixes were made after looking
-> at failures on these same sets; pre-fix numbers are reported next to post-fix numbers. Treat
-> the results as a pilot study, not validated findings.
+## 0. Status of every result
 
-## 1. Retrieval baselines (30 questions, whole corpus, 2 timed trials)
+| Result | Gold labels | Status |
+|---|---|---|
+| Retrieval baselines | AI-assigned relevance labels (earlier project work) | **Preliminary** — not human-validated |
+| Event extraction / relations / temporal QA, development set (3 judgments) | AI-drafted; the system was developed and fixed on these documents | **Preliminary, optimistic** |
+| Event extraction / temporal QA, **held-out** (Hussainara Khatoon) | AI-drafted *before* the extractor's output on it was seen | **Preliminary** — the most honest generalisation estimate available, but tiny (6 events, 6 questions) |
+| Synthetic judgments | By construction | Logic/consistency test only, not an accuracy estimate |
+| Claim verification (39 claims) | AI-written perturbations | **Preliminary** |
+| End-to-end ablation (18 questions) | AI-drafted expected facts | **Preliminary**; the final re-run is **pending** (LLM quota, §5) |
+
+**No result in this report is human-validated.** `reviewed_by` is null in every gold file.
+
+## 1. Label audit and data leakage
+
+`python scripts/run_research_eval.py audit` checks every label against the judgment text. It checks
+that quotes exist in the stated passage, that dates are stated, that QA answers follow from the gold events,
+that day counts are arithmetically correct, that supported claims' facts are present and perturbed facts absent,
+and that expected facts occur in the judgment.
+
+* Found and corrected (logged in each file's `changelog`):
+  * **R9**: the quote was abbreviated with "…" (label unchanged).
+  * **tq19**: the answer set was too narrow. The judgment says the Special Leave Petition was brought *because* bail was refused, so the later Supreme Court steps also follow. The system scores 0 under both versions.
+* Audit after the corrections: **0 mechanical issues**.
+* Judgement calls a reviewer must confirm:
+  * case-number years used as filing dates (R2, D2, A1, A2);
+  * an adjourned-to hearing counted as an event (R16, H6);
+  * "Leave granted" treated as an appeal (A4);
+  * several newspaper dates collapsed into one month (D4, H4).
+* Held-out annotation omission found after scoring: "Writ Petition No. 57 of 1979" is an event under the guidelines but was not annotated. Scores are reported as annotated, with the corrected value alongside.
+
+**Leakage and bias (not removable without new, human-labelled data):**
+1. The same AI wrote the system and the gold labels, and had seen extractor output on the development judgments.
+2. Extractor and reasoning fixes were made after failure analysis on the development judgments.
+3. Derived-claim verification was designed after seeing the ablation failure on question t4.
+4. Claim perturbations were written by the verifier's author. Thresholds were fixed beforehand.
+5. The synthetic templates were written by the rules' author.
+6. The ablation questions overlap the development documents.
+
+Only the Hussainara result is free of leakage 1 and 2.
+
+**Reproducibility:**
+* Every output records the git commit, dirty flag, Python and package versions, model ids, LLM temperature and the synthetic seed.
+* Re-running gave **identical** retrieval, temporal and verification metrics; only latency varied.
+* The ablation depends on the LLM (temperature 0.1). Two runs of the same configuration differed by one question (0.667 vs 0.722).
+
+## 2. Retrieval baselines (30 questions; final run)
 
 | System | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | Median latency |
 |---|---|---|---|---|---|
-| BM25 | 0.414 | 0.457 | 0.740 | 0.503 | 13 ms |
-| Dense (LegalBERT only) | 0.314 | 0.396 | 0.496 | 0.365 | 89 ms |
-| Hybrid (BM25 + LegalBERT + RRF + cross-encoder) | **0.478** | **0.587** | **0.769** | **0.589** | 627 ms |
+| BM25 | 0.414 | 0.457 | 0.740 | 0.503 | 12 ms |
+| Dense (LegalBERT) | 0.314 | 0.396 | 0.496 | 0.365 | 71 ms |
+| Hybrid (BM25 + LegalBERT + RRF + cross-encoder) | **0.478** | **0.587** | **0.769** | **0.589** | 471 ms |
 
-Query rewrites were replayed from the earlier recorded run, so no LLM was called. The research
-modules do not change retrieval; this is the shared baseline for every configuration below.
+## 3. Temporal modules (final run)
 
-## 2. Event extraction and temporal relations (Module A)
+| Set | Extraction P / R / F1 (lenient) | F1 strict | Relation acc. / macro-F1 | Temporal QA acc. |
+|---|---|---|---|---|
+| Development, 3 judgments (38 events, 33 pairs, 20 questions) | 0.923 / 0.947 / 0.935 | 0.909 | 0.849 / 0.853 | 0.85 (17/20) |
+| Development, run 1 before fixes | 0.865 / 0.842 / 0.853 | 0.827 | 0.818 / 0.861 | 0.60 |
+| **Held out, Hussainara (6 events, 6 pairs, 6 questions)** | **0.286 / 0.333 / 0.308** | 0.308 | **0.167** / 0.167 | **0.50 (3/6)** |
+| Held out, counting the annotation omission | 0.43 / 0.43 / 0.43 | — | — | — |
+| Synthetic, 40 docs, held-out seed 2027 | 1.00 / 1.00 / 1.00 | 1.00 | 1.00 / 1.00 | 0.996 |
 
-| Set | Run | Extraction P | R | F1 (lenient) | F1 (strict) | Relation acc. | Relation macro-F1 |
-|---|---|---|---|---|---|---|---|
-| Real, 3 judgments, 38 gold events / 33 pairs | run 1 (before fixes) | 0.865 | 0.842 | 0.853 | 0.827 | 0.818 | 0.861 |
-| Real | final (after fixes) | 0.923 | 0.947 | **0.935** | 0.909 | **0.849** | 0.853 |
-| Synthetic, 40 docs, seed 7 (development) | run 1 | 1.000 | 0.729 | 0.843 | 0.843 | 0.581 | 0.676 |
-| Synthetic, 40 docs, **seed 2027 (held out)** | final | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+**The development scores do not generalise.** The rule-based extractor fails on phrasing that the
+development judgments did not contain, in three ways:
 
-* *Lenient* matching accepts a date inside the gold date's span; *strict* matching needs an identical date and precision.
-* **Fixes made after run 1** (generic rules, found by failure analysis):
-  * Sentences that cite a precedent for its holding no longer switch on "cited-case narrative" mode. This was the main synthetic failure.
-  * Two triggers are no longer merged when a date separates them.
-  * Plural and present-perfect affidavits are recognised, as are "sent to" and relative-clause decisions.
-  * Anchor keywords now match from the start of a word only, so "petition" no longer matches "petitioner".
-* The real-judgment "final" row is **optimistic**: the fixes were found on these documents.
-* The synthetic templates were written by the author of the rules, so the held-out score of 1.0 shows the logic is consistent and robust to the distractors it includes. It does **not** estimate accuracy on real text.
-* Remaining real-text errors:
-  * A newspaper date ("in the Statesman … dated 17th August, 1986") is typed as a generic event.
-  * An elliptical second decision ("… and thereafter by the High Court") is missed.
-  * "In response to the notice" resolves to the latest notice event, not to the order that issued the notices.
+* **Unrecognised event phrasing:**
+  * "no one has appeared on behalf of the State" is a hearing;
+  * "the issues of the Indian Express dated 8th and 9th January" is a publication;
+  * "we shall now proceed to hear the writ petition on 19th February" is a hearing.
 
-## 3. Temporal reasoning (Module B), 20 questions on real judgments
+  These become generic "dated events", which counts as both a false positive and a false negative.
+* **A misattributed date:** "we issued notice … two weeks ago, it is unfortunate that on the 5th February, 1979 no one has appeared" gave the notice the 5 Feb date, which belongs to the non-appearance. The extractor never fabricates a date that is not in the text, but it **can attach a stated date to the wrong event**.
+* **A missed duplicate:** a restated order more than 400 characters away was not merged.
 
-| Run | Accuracy | BEFORE (2) | AFTER (4) | BETWEEN (1) | ORDER (4) | GAP (3) | WHEN (5) | SEQUENCE (1) | Set answers P/R/F1 |
-|---|---|---|---|---|---|---|---|---|---|
-| run 1 | 0.60 | 0.00 | 0.25 | 1.00 | 0.75 | 1.00 | 0.80 | 0.00 | 0.82 / 0.74 / 0.78 |
-| final | **0.85** | 0.50 | 0.50 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.94 / 0.84 / 0.89 |
+Temporal reasoning was correct whenever the needed events were extracted correctly:
+* held-out WHEN 2/3 (one of them the unanswerable question, correctly refused) and GAP 1/1 (14 days);
+* held-out BEFORE 0/1 and ORDER 0/1, both because the events involved were not extracted or were mistyped;
+* development ORDER, GAP, WHEN and SEQUENCE all correct.
 
-* All three unanswerable questions were correctly refused (anchor not found) in both runs.
-* "UNDETERMINED" order (a year-precise filing against a day-precise order in the same year) was answered correctly; no exact duration is ever computed from an imprecise date.
-* Synthetic held-out set: 269 / 270 questions correct.
+Its errors come from extraction.
 
-## 4. Claim-level verification (Module C), 39 claims over real passages
+## 4. Claim verification (39 claims over real passages; identical in the final run)
 
-Thresholds were fixed before this set was written; no tuning on it.
+| Method | Accuracy | Macro-F1 | Unsupported P / R / F1 | Supported F1 |
+|---|---|---|---|---|
+| NLI (`nli-deberta-v3-small`) + key facts | **0.846** | **0.812** | 0.833 / 0.769 / **0.800** | 0.923 |
+| Lexical + key facts (ablation) | 0.641 | 0.544 | 1.000 / 0.231 / 0.375 | 0.857 |
 
-| Method | Accuracy (3-way) | Macro-F1 | Unsupported P / R / F1 | Supported F1 | Time per claim |
-|---|---|---|---|---|---|
-| NLI (`nli-deberta-v3-small`) + key facts | **0.846** | **0.812** | 0.833 / 0.769 / **0.800** | 0.923 | 0.70 s (includes model load) |
-| Lexical + key facts (ablation) | 0.641 | 0.544 | 1.000 / 0.231 / 0.375 | 0.857 | 3 ms |
-
-Accuracy by perturbation type (NLI vs lexical):
+Accuracy by perturbation type, NLI vs lexical:
 
 | Perturbation | NLI | Lexical |
 |---|---|---|
 | Negation | 4/4 | 0/4 |
 | Number | 3/3 | 1/3 |
 | Date | 2/3 | 1/3 |
-| Entity | 0/2 | 0/2 |
-| True + fabricated | 5/6 | 4/6 |
+| Entity swap | 0/2 | 0/2 |
 
-The semantic check is what catches negations and changed numbers. Known weaknesses:
+These are open weaknesses, not fixed:
+* **Entity swaps** are not detected.
+* **A wrong year** that the NLI model still entails is only downgraded to PARTIAL.
 
-* **Entity swaps:** "The Superintendent of Police filed…" was not flagged.
-* **A wrong year that the NLI model still entails at 0.97:** it was downgraded only to PARTIAL by the date check. A rule that flags a different date in the same role is the obvious next step.
+**Derived (computed) claims — new in this pass.** A claim stating a duration is re-checked by
+recomputing it from endpoint dates that the passages themselves state:
+* a match is SUPPORTED, recorded as `claim_type: "derived"` with the calculation;
+* a mismatch is **UNSUPPORTED**.
 
-## 5. End-to-end ablation (18 questions × 5 configurations, Groq `openai/gpt-oss-20b`)
+The earlier approach fed the system's own analysis back to the verifier as evidence, which was circular; it has been removed.
 
-The configurations:
+This is unit-tested on the exact sentence that was wrongly removed in the ablation ("3,767 days"), on wrong values and on wrong breakdowns. On a real Rudul Sah answer (real NLI model) it accepted "5,248 days" and still removed a fabricated claim. It has **not yet been measured end to end** (§5).
 
+## 5. End-to-end ablation (18 questions)
+
+**The final re-run did not complete.** Groq's free tier allows 200,000 tokens per day. After three
+complete runs earlier the same day, the run stopped on question t3, with 198,445 tokens used. The
+script now saves every finished question and resumes (`ablation_checkpoint.json`). Re-run once the
+quota allows:
+
+```
+python scripts/run_research_eval.py ablation --out ../benchmark_results/research_2026-12-01_final
+```
+
+The latest **completed** ablation is run 2. It used commit `c743110`, i.e. *before* the citation
+normalisation and the derived-claim verification, with the circular analysis-as-evidence approach.
+
+Configurations:
 * **C1:** existing ChronoLegal.
-* **C2:** C1 + event passages from the temporal graph.
-* **C3:** C2 + the graph's computed temporal analysis.
-* **C4:** C1 + claim verification.
+* **C2:** C1 + graph event passages.
+* **C3:** C2 + computed temporal analysis.
+* **C4:** C1 + verification.
 * **C5:** everything.
 
-Every question was case-scoped. C4 and C5 are the verified versions of the C1 and C3 drafts from the same run. Accuracy is scored automatically against expected facts.
+| Config | Accuracy | Factual (5) | Temporal (6) | Multi-event (3) | Unanswerable (4) | Citation correctness* |
+|---|---|---|---|---|---|---|
+| C1 baseline | 0.722 | 0.80 | 0.83 | 0.00 | 1.00 | 0.44 |
+| C2 + graph | 0.778 | 0.80 | 0.83 | 0.67 | 0.75 | 0.55 |
+| C3 + reasoning | **0.944** | 0.80 | 1.00 | 1.00 | 1.00 | 0.71 |
+| C4 + verification | 0.667 | 0.80 | 0.67 | 0.00 | 1.00 | 0.54 |
+| C5 full | 0.889 | 0.80 | 0.83 | 1.00 | 1.00 | 0.83 |
 
-**Final run (run 2)**, after letting the verifier use the computed temporal analysis as evidence:
+\* Measured by the verifier. This is not independent evidence for C4 and C5.
 
-| Config | Accuracy | Factual (5) | Temporal (6) | Multi-event (3) | Unanswerable (4) | Claim support rate* | Unsupported claim rate* | Citation correctness* | Median latency |
-|---|---|---|---|---|---|---|---|---|---|
-| C1 baseline | 0.722 | 0.80 | 0.83 | 0.00 | 1.00 | 0.368 | 0.211 | 0.438 | 2.5 s |
-| C2 + graph | 0.778 | 0.80 | 0.83 | 0.67 | 0.75 | 0.293 | 0.220 | 0.550 | 2.0 s |
-| C3 + reasoning | **0.944** | 0.80 | **1.00** | **1.00** | 1.00 | 0.525 | 0.225 | 0.714 | 1.9 s |
-| C4 + verification | 0.667 | 0.80 | 0.67 | 0.00 | 1.00 | 0.467 | 0.000 | 0.539 | 3.3 s |
-| C5 full | 0.889 | 0.80 | 0.83 | **1.00** | 1.00 | **0.677** | 0.000 | **0.833** | 2.6 s |
+What the completed runs support (both runs agree):
+* Graph-based temporal reasoning is the clearest gain: multi-event questions 0/3 → 3/3, overall 0.72 → 0.94.
+* Verification raised citation correctness, but removed one correct computed answer in each run. That failure motivated the derived-claim fix, whose end-to-end effect is pending.
 
-\* Measured by the NLI verifier. For C4 and C5 this is the same component that removed the unsupported claims, so **these three columns are not independent evidence for C4 and C5**. The accuracy columns are.
+## 6. Reproduce
 
-**Run 1**, before that change, with the same answers rescored after a scorer fix (scores as originally computed are also in `ablation_eval_run1.json`):
-
-| C1 | C2 | C3 | C4 | C5 |
-|---|---|---|---|---|
-| 0.667 | 0.778 | 0.944 | 0.611 | 0.833 |
-
-### Findings
-
-1. **Graph-based temporal reasoning is the clearest gain.**
-   * Multi-event questions ("what happened before…", "between…") go from 0/3 with the existing pipeline to 3/3. Date recall rises from 0.05 to 1.0.
-   * Temporal accuracy reaches 6/6 in C3. Overall accuracy rises from 0.72 to 0.94 (run 2) and from 0.67 to 0.94 (run 1).
-   * Passages alone (C2) help less than passages plus the computed analysis (C3).
-2. **Verification improves grounding but can remove correct derived facts.**
-   * Citation correctness rises (C3 0.71 → C5 0.83), and the share of remaining claims the verifier itself rates SUPPORTED rises.
-   * Accuracy drops by one question in both pairs (C1 → C4, C3 → C5): a computed duration ("3,767 days") or a restated fact was judged unsupported and removed.
-   * In run 1 this cost three questions. Treating the deterministic temporal analysis as evidence reduced it to one, but did not remove it. The verifier is conservative by design, and that is a real trade-off.
-3. **Unanswerable questions** were refused in 4/4 cases by C1, C3, C4 and C5. C2 answered one ("What happened after the filing of the appeal?") from unrelated event passages. The analysis block in C3 prevents this.
-4. **Latency:**
-   * The temporal stages add almost nothing: graph reasoning takes milliseconds, and the graph is built once per judgment.
-   * C2 and C3 were faster than C1 here. That reflects LLM response-time variance, not a speed-up.
-   * Verification adds about 0.7–1 s per answer on CPU.
-5. **Run-to-run variation:** the same configuration scored 0.667 and 0.722 across the two runs (LLM non-determinism at temperature 0.1). With 18 questions, a one-question difference (0.056) is within noise.
-
-## 6. Pre-existing issue found
-
-The configured LLM marks citations as `【n】`, not `[n]`, so the app's existing invalid-citation cleanup and citation display do not recognise them. The verifier now reads both forms; normalising the output was left out because it changes baseline behaviour.
-
-## 7. Reproduce
-
-```bash
+```
 cd backend
+python scripts/run_research_eval.py audit        --out ../benchmark_results/<run>
 python scripts/run_retrieval_benchmark.py --dataset ../benchmark_results/retrieval_2026-10-12_v2/dataset/questions.json \
-  --out ../benchmark_results/<run>/retrieval_baselines --systems bm25,dense,hybrid --trials 2 \
-  --replay-rewrites ../benchmark_results/retrieval_2026-10-12_v2/exp_A2_end_to_end_llm_rewrite/rewrites.json
+   --out ../benchmark_results/<run>/retrieval_baselines --systems bm25,dense,hybrid --trials 2 \
+   --replay-rewrites ../benchmark_results/retrieval_2026-10-12_v2/exp_A2_end_to_end_llm_rewrite/rewrites.json
 python scripts/run_research_eval.py temporal     --out ../benchmark_results/<run> --seed 2027
 python scripts/run_research_eval.py verification --out ../benchmark_results/<run>
-python scripts/run_research_eval.py ablation     --out ../benchmark_results/<run>   # ~54 LLM calls, ~15 min
+python scripts/run_research_eval.py ablation     --out ../benchmark_results/<run>   # ~190k Groq tokens; resumable
 python scripts/run_research_eval.py report       --out ../benchmark_results/<run>
 ```

@@ -102,7 +102,8 @@ def cmd_ablation(a) -> None:
     from benchmarks.research.ablation import run_ablation
 
     res = asyncio.run(run_ablation(_collection(), limit=a.limit, pause_s=a.pause,
-                                   graph_dir=str(Path(a.out) / "temporal_graphs")))
+                                   graph_dir=str(Path(a.out) / "temporal_graphs"),
+                                   checkpoint=Path(a.out) / "ablation_checkpoint.json"))
     p = _write(Path(a.out), "ablation_eval.json", res)
     print(f"-> {p}")
 

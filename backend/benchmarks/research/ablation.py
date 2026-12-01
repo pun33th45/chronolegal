@@ -122,7 +122,12 @@ async def _run(rag: RAGPipeline, q: dict, case: dict, retries: int = 6):
     raise RuntimeError(f"{q['id']}: still rate limited after {retries} attempts")
 
 
-async def run_ablation(collection, limit: int = 0, pause_s: float = 8.0, graph_dir: str | None = None) -> dict[str, Any]:
+async def run_ablation(collection, limit: int = 0, pause_s: float = 8.0, graph_dir: str | None = None,
+                       checkpoint: Path | None = None) -> dict[str, Any]:
+    """With ``checkpoint``, every finished question is saved immediately and
+    a re-run resumes after the last saved one (a provider quota stopping the
+    run mid-way loses nothing). Resumed rows keep the code version they were
+    produced with: the run_config records the commit of each run segment."""
     spec = json.loads((DATA / "qa_benchmark.json").read_text(encoding="utf-8"))
     questions = spec["questions"][: limit or None]
     if graph_dir:
@@ -130,7 +135,13 @@ async def run_ablation(collection, limit: int = 0, pause_s: float = 8.0, graph_d
     embedder = EmbeddingService()
     embedder._collection = collection  # read-only wrapper
     rows: list[dict] = []
+    if checkpoint and checkpoint.exists():
+        rows = json.loads(checkpoint.read_text(encoding="utf-8"))["rows"]
+        logger.info(f"resuming after {len(rows)} saved question(s) from {checkpoint}")
+    done = {r["id"] for r in rows}
     for q in questions:
+        if q["id"] in done:
+            continue
         case = spec["cases"][q["doc"]]
         row: dict[str, Any] = {"id": q["id"], "category": q["category"], "question": q["question"], "configs": {}}
         for name, feats in GENERATION_CONFIGS.items():
@@ -156,6 +167,9 @@ async def run_ablation(collection, limit: int = 0, pause_s: float = 8.0, graph_d
             logger.info(f"{q['id']} {name}: correct={row['configs'][name]['score']['correct']} ({total_ms:.0f} ms)")
             await asyncio.sleep(pause_s)
         rows.append(row)
+        if checkpoint:
+            checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            checkpoint.write_text(json.dumps({"rows": rows}, ensure_ascii=False, default=str), encoding="utf-8")
     return {"annotation_status": spec["annotation_status"], "llm": f"{settings.LLM_PROVIDER}:{settings.GROQ_MODEL}",
             "verifier_model": settings.VERIFIER_NLI_MODEL, "questions": len(rows), "summary": summarise(rows), "rows": rows}
 
