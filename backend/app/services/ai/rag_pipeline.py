@@ -52,6 +52,9 @@ class RAGPipeline:
     def __init__(self) -> None:
         self._embedder: EmbeddingService | None = None
         self._reranker: Reranker | None = None
+        # Set to a dict by the retrieval benchmark to receive per-stage
+        # timings (lexical_ms); None in production.
+        self.stage_timings: dict[str, float] | None = None
 
     @property
     def embedder(self) -> EmbeddingService:
@@ -124,25 +127,45 @@ class RAGPipeline:
         With HYBRID_SEARCH, BM25's own top HYBRID_BM25_CANDIDATES passages
         (same queries, same filters) are appended after the dense ones, so
         RRF and the reranker can choose passages dense retrieval ranked too
-        low to return — before this, BM25 only re-ordered the dense pool."""
+        low to return — before this, BM25 only re-ordered the dense pool.
+
+        The lexical lookup needs no query vector, so it runs while the query
+        is embedded and searched; the merge order (dense first, then new
+        lexical passages) is unchanged."""
         where = self._build_chroma_filters(filters)
         n_results = self._retrieval_n_results(filters)
         queries = [query] if rewritten == query else [query, rewritten]
-        raws = await asyncio.gather(
-            *(
-                self.embedder.similarity_search(query=q, n_results=n_results, where=where)
-                for q in queries
-            )
-        )
-        documents, metadatas, _ = SearchService._merge_candidates(raws)
+        lexical = None
         if settings.HYBRID_SEARCH and settings.HYBRID_BM25_CANDIDATES > 0:
             from app.services.ai.lexical_index import lexical_candidates
 
+            async def timed_lexical():
+                t0 = time.perf_counter()
+                try:
+                    return await lexical_candidates(
+                        lambda: self.embedder.collection, queries, settings.HYBRID_BM25_CANDIDATES, where
+                    )
+                finally:
+                    if self.stage_timings is not None:
+                        self.stage_timings["lexical_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+
+            lexical = asyncio.ensure_future(timed_lexical())
+        try:
+            raws = await asyncio.gather(
+                *(
+                    self.embedder.similarity_search(query=q, n_results=n_results, where=where)
+                    for q in queries
+                )
+            )
+        except BaseException:
+            if lexical is not None:
+                lexical.cancel()
+            raise
+        documents, metadatas, _ = SearchService._merge_candidates(raws)
+        if lexical is not None:
             key = lambda m: (m.get("case_id"), m.get("chunk_index"))  # noqa: E731
             seen = {key(m) for m in metadatas}
-            for doc, meta in await lexical_candidates(
-                lambda: self.embedder.collection, queries, settings.HYBRID_BM25_CANDIDATES, where
-            ):
+            for doc, meta in await lexical:
                 if key(meta) not in seen:
                     seen.add(key(meta))
                     documents.append(doc)
@@ -225,6 +248,7 @@ class RAGPipeline:
         fused_order = self._fuse_results(rewritten, documents, dense_order)
         fused_docs = [documents[i] for i in fused_order]
         fused_meta = [metadatas[i] if i < len(metadatas) else {} for i in fused_order]
+        fused_docs, fused_meta = self._rerank_pool(fused_docs, fused_meta, filters)
 
         # Rerank against both the user's question and the rewrite.
         reranked = await self._rerank(query, rewritten, fused_docs, top_k)
@@ -348,6 +372,7 @@ class RAGPipeline:
         fused_order = self._fuse_results(rewritten, documents, dense_order)
         fused_docs = [documents[i] for i in fused_order]
         fused_meta = [metadatas[i] if i < len(metadatas) else {} for i in fused_order]
+        fused_docs, fused_meta = self._rerank_pool(fused_docs, fused_meta, filters)
 
         reranked = await self._rerank(query, rewritten, fused_docs, top_k)
 
@@ -419,6 +444,7 @@ class RAGPipeline:
         fused_order = self._fuse_results(rewritten, documents, list(range(len(documents))))
         fused_docs = [documents[i] for i in fused_order]
         fused_meta = [metadatas[i] if i < len(metadatas) else {} for i in fused_order]
+        fused_docs, fused_meta = self._rerank_pool(fused_docs, fused_meta, {"case_id": case_id})
         reranked = await self._rerank(question, rewritten, fused_docs, top_k)
         return [(fused_docs[i], fused_meta[i], score) for i, score in reranked]
 
@@ -548,6 +574,20 @@ class RAGPipeline:
         if filters.get("case_id"):
             where["case_id"] = {"$eq": filters["case_id"]}
         return where if where else None
+
+    @staticmethod
+    def _rerank_pool(
+        fused_docs: list[str], fused_meta: list[dict], filters: dict[str, Any] | None
+    ) -> tuple[list[str], list[dict]]:
+        """The candidates the cross-encoder scores: all of them, except for a
+        case-scoped query, where only the top TOP_K_RERANK_SCOPED in fused
+        (dense + BM25) order are reranked — scoring a whole judgment took
+        seconds. The case filter has already been applied, so every
+        candidate belongs to the selected judgment either way."""
+        cap = settings.TOP_K_RERANK_SCOPED
+        if filters and filters.get("case_id") and cap > 0:
+            return fused_docs[:cap], fused_meta[:cap]
+        return fused_docs, fused_meta
 
     @staticmethod
     def _retrieval_n_results(filters: dict[str, Any] | None) -> int:

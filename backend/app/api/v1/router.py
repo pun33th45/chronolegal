@@ -4,6 +4,7 @@ from app.api.v1.endpoints import (
     admin,
     analytics,
     auth,
+    benchmark_suites,
     benchmarks,
     cases,
     chat,
@@ -31,3 +32,4 @@ api_router.include_router(feedback.router, prefix="/feedback", tags=["Feedback"]
 api_router.include_router(documents.router, prefix="/documents", tags=["Documents"])
 api_router.include_router(admin.router, prefix="/admin", tags=["Admin"])
 api_router.include_router(benchmarks.router, prefix="/benchmarks", tags=["Benchmarks"])
+api_router.include_router(benchmark_suites.router, prefix="/benchmark-suites", tags=["Benchmarks"])

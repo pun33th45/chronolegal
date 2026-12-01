@@ -13,6 +13,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from loguru import logger
 
 from app.core.config import settings
+from app.core.exceptions import AppException, LLMError, LLMRateLimitedError
 
 
 @lru_cache(maxsize=4)
@@ -125,6 +126,16 @@ def _extract_text(content: str | list[str | dict]) -> str:
     return "".join(parts)
 
 
+def _provider_error(exc: Exception) -> AppException:
+    """A provider failure as an application error the API reports clearly:
+    429 with a "wait and retry" message for rate limits (Groq's free tier is
+    8,000 tokens per minute), otherwise a generic 503. Provider details stay
+    in the server log."""
+    if getattr(exc, "status_code", None) == 429 or type(exc).__name__ == "RateLimitError":
+        return LLMRateLimitedError()
+    return LLMError("the language model request failed")
+
+
 async def generate_text(prompt: str, system_prompt: str | None = None) -> str:
     llm = get_llm()
     messages: list[BaseMessage] = []
@@ -135,9 +146,11 @@ async def generate_text(prompt: str, system_prompt: str | None = None) -> str:
     try:
         response = await llm.ainvoke(messages)
         return _extract_text(response.content)
+    except AppException:
+        raise
     except Exception as e:
         logger.error(f"LLM generation failed: {e}")
-        raise
+        raise _provider_error(e) from e
 
 
 async def stream_text(
@@ -156,6 +169,8 @@ async def stream_text(
                 text = _extract_text(chunk.content)
                 if text:
                     yield text
+    except AppException:
+        raise
     except Exception as e:
         logger.error(f"LLM streaming failed: {e}")
-        raise
+        raise _provider_error(e) from e

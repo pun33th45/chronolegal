@@ -91,17 +91,43 @@ class Retrieval:
 
 
 class BM25System:
+    """BM25 over every passage in scope. The index for a scope (the whole
+    corpus, or one judgment) is built once — as a search engine would keep it
+    — and reused, so per-query latency is scoring and sorting only, like the
+    hybrid system's prebuilt lexical index. Tokens, scores and tie order are
+    exactly RAGPipeline._bm25_rank's (lowercase whitespace tokens, BM25Okapi
+    defaults, stable sort); test_retrieval_benchmark checks the rankings match.
+    Index builds are timed separately (build_ms) and never in a query's latency."""
+
     name = "bm25"
 
     def __init__(self, rag, corpus: Corpus) -> None:
         self.rag, self.corpus = rag, corpus
+        self._indexes: dict[str | None, Any] = {}
+        self.build_ms: dict[str, float] = {}
+
+    def index(self, case_id: str | None):
+        if case_id not in self._indexes:
+            from rank_bm25 import BM25Okapi
+
+            _, docs = self.corpus.scope(case_id)
+            t0 = time.perf_counter()
+            self._indexes[case_id] = BM25Okapi([d.lower().split() for d in docs]) if docs else None
+            self.build_ms[case_id or "all"] = round((time.perf_counter() - t0) * 1000, 2)
+        return self._indexes[case_id]
 
     async def retrieve(self, question, depth: int) -> Retrieval:
         ids, docs = self.corpus.scope(question.case_id)
+        bm25 = self.index(question.case_id)  # built before the clock starts
         t0 = time.perf_counter()
-        order = self.rag._bm25_rank(question.question, docs) if docs else []
+        if bm25 is not None:
+            scores = bm25.get_scores(question.question.lower().split())
+            order = sorted(range(len(docs)), key=lambda i: scores[i], reverse=True)
+        else:
+            order = []
         ms = (time.perf_counter() - t0) * 1000
-        return Retrieval([ids[i] for i in order[:depth]], ms, {"candidates": len(docs), "candidate_ids": ids})
+        return Retrieval([ids[i] for i in order[:depth]], ms,
+                         {"candidates": len(docs), "candidate_ids": ids, "score_ms": round(ms, 2)})
 
 
 # (question, case name) -> rewritten query; the Question is passed so replays key by id.
@@ -115,9 +141,18 @@ class HybridSystem:
         self.rag, self.corpus, self.rewrite = rag, corpus, rewrite
 
     async def retrieve(self, question, depth: int) -> Retrieval:
+        """Stage timings in details (ms): rewrite; candidates = the whole of
+        _retrieve_candidates, made of embed (query vector), vector_search
+        (Chroma) and lexical (BM25 candidates, concurrent with the other two);
+        fusion (RRF); rerank (cross-encoder over rerank_pairs passages)."""
         rag = self.rag
         filters = {"case_id": question.case_id} if question.case_id else None
         marks: dict[str, float] = {}
+        inner: dict[str, float] = {}
+        rag.stage_timings = inner
+        embedder = rag.embedder
+        if hasattr(embedder, "stage_timings"):
+            embedder.stage_timings = inner
         t0 = time.perf_counter()
 
         def mark(stage: str, since: float) -> float:
@@ -125,22 +160,31 @@ class HybridSystem:
             marks[f"{stage}_ms"] = round((now - since) * 1000, 2)
             return now
 
-        rewritten = await self.rewrite(question, self.corpus.case_name(question.case_id))
-        t = mark("rewrite", t0)
-        documents, metadatas = await rag._retrieve_candidates(question.question, rewritten, filters)
-        t = mark("dense", t)
-        if not documents:
-            return Retrieval([], (time.perf_counter() - t0) * 1000, {**marks, "rewritten_query": rewritten, "candidates": 0})
-        dense_order = list(range(len(documents)))
-        fused_order = rag._fuse_results(rewritten, documents, dense_order)
-        fused_docs = [documents[i] for i in fused_order]
-        fused_meta = [metadatas[i] if i < len(metadatas) else {} for i in fused_order]
-        t = mark("fusion", t)
-        reranked = await rag._rerank(question.question, rewritten, fused_docs, depth)
-        mark("rerank", t)
+        try:
+            rewritten = await self.rewrite(question, self.corpus.case_name(question.case_id))
+            t = mark("rewrite", t0)
+            documents, metadatas = await rag._retrieve_candidates(question.question, rewritten, filters)
+            t = mark("candidates", t)
+            if not documents:
+                return Retrieval([], (time.perf_counter() - t0) * 1000,
+                                 {**marks, **inner, "rewritten_query": rewritten, "candidates": 0})
+            dense_order = list(range(len(documents)))
+            fused_order = rag._fuse_results(rewritten, documents, dense_order)
+            fused_docs = [documents[i] for i in fused_order]
+            fused_meta = [metadatas[i] if i < len(metadatas) else {} for i in fused_order]
+            fused_docs, fused_meta = rag._rerank_pool(fused_docs, fused_meta, filters)
+            t = mark("fusion", t)
+            reranked = await rag._rerank(question.question, rewritten, fused_docs, depth)
+            mark("rerank", t)
+            total = (time.perf_counter() - t0) * 1000
+        finally:
+            rag.stage_timings = None
+            if hasattr(embedder, "stage_timings"):
+                embedder.stage_timings = None
         ranked = [passage_id(fused_meta[i]) for i, _ in reranked]
-        return Retrieval(ranked, (time.perf_counter() - t0) * 1000,
-                         {**marks, "rewritten_query": rewritten, "candidates": len(documents),
+        return Retrieval(ranked, total,
+                         {**marks, **inner, "rerank_pairs": len(fused_docs) * (1 if rewritten == question.question else 2),
+                          "rewritten_query": rewritten, "candidates": len(documents),
                           "candidate_ids": [passage_id(m) for m in fused_meta],
                           "rerank_scores": [round(float(s), 4) for _, s in reranked]})
 
@@ -250,6 +294,8 @@ def make_rewriter(mode: str, rewrite_query=None, replay: dict | None = None) -> 
             raise ValueError("replay needs the saved rewrites")
 
         async def rewrite(question, case_name=None):
+            if getattr(question, "warmup", False):
+                return question.question  # warm-up queries have no saved rewrite
             return replay[question.id]
         return rewrite, "replay"
     if mode == "llm":
@@ -257,6 +303,8 @@ def make_rewriter(mode: str, rewrite_query=None, replay: dict | None = None) -> 
             raise ValueError("llm rewriting needs rewrite_query")
 
         async def rewrite(question, case_name=None):
+            if getattr(question, "warmup", False):
+                return question.question  # warm-up warms models and indexes, not the LLM
             # Same call RAGPipeline.run() makes (case_name only for case-scoped questions).
             return await rewrite_query(question.question, case_name=case_name)
         return rewrite, "llm"
@@ -273,3 +321,86 @@ def build_systems(rag, corpus: Corpus, experiment: str, rewrite: Rewriter, syste
         pool = MatchedPool(rag, corpus, "all" if experiment == "matched_all" else "dense", rewrite)
         return [MatchedBM25(rag, pool), MatchedHybrid(rag, pool)]
     raise ValueError(f"unknown experiment {experiment!r}")
+
+
+# ─── Warm-up (before any timed query) ────────────────────────────────────────
+
+# Generic legal questions that are NOT in any dataset. Running them through
+# every system loads model weights into cache, allocates the first forward
+# passes and touches the vector index, so the first timed question measures
+# steady state. The hybrid system's query-vector cache is off during runs, so
+# these never pre-compute anything a benchmark question reuses.
+WARMUP_QUERIES = (
+    "What safeguards apply when the police arrest a person?",
+    "Which remedy is available when a fundamental right is violated?",
+    "How do courts interpret the purpose of a statute?",
+)
+
+
+@dataclass
+class _WarmupQuestion:
+    id: str
+    question: str
+    case_id: str | None = None
+    warmup: bool = True  # rewriters return the text as-is: no saved rewrite, no LLM call
+
+
+async def warm_up(rag, systems: list, dataset=None, queries=WARMUP_QUERIES) -> dict:
+    """Builds the indexes the systems use and runs `queries` through each
+    system once, untimed. Returns what it cost, in ms, for run_config.json."""
+    import asyncio
+
+    out: dict[str, Any] = {}
+    embedder = getattr(rag, "embedder", None)
+    if embedder is not None and any(s.name.startswith("hybrid") for s in systems):
+        from app.services.ai import lexical_index
+
+        out["lexical_index_build"] = round(await asyncio.to_thread(lexical_index.warm, embedder.collection), 1)
+    for s in systems:
+        if isinstance(s, BM25System):
+            scopes = {None} | {q.case_id for q in (dataset.questions if dataset else []) if q.case_id}
+            for case_id in scopes:
+                s.index(case_id)
+            out["bm25_index_build"] = dict(s.build_ms)
+    t0 = time.perf_counter()
+    for i, q in enumerate(queries):
+        for s in systems:
+            await s.retrieve(_WarmupQuestion(f"warmup-{i}", q), 10)
+    out["warmup_queries"] = len(queries)
+    out["warmup_queries_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    return out
+
+
+def measurement_conditions(rag, *, trials: int, warmup: dict) -> dict:
+    """What the latency numbers depend on, recorded in run_config.json."""
+    import os
+    import platform
+
+    conditions: dict[str, Any] = {
+        "trials": trials,
+        "warm_up": warmup,
+        "latency_statistics": "median, mean and p95 over every timed query (questions x trials)",
+        "query_embedding_cache": "off during the run (every timed query computes its query vector)"
+        if getattr(getattr(rag, "embedder", None), "query_cache", True) is False else "on",
+        "result_cache": "none (retrieval only; no answer cache involved)",
+        "llm_answer_generation": "not included (retrieval-only comparison)",
+        "cpu": platform.processor() or platform.machine(),
+        "logical_cpus": os.cpu_count(),
+        "reranker_batch_size": getattr(type(getattr(rag, "reranker", None)), "BATCH_SIZE", None),
+    }
+    try:
+        import torch
+
+        conditions["torch_threads"] = torch.get_num_threads()
+        conditions["device"] = "cpu" if not torch.cuda.is_available() else "cuda available (models run on settings.EMBEDDING_DEVICE / cpu)"
+    except Exception:
+        pass
+    try:
+        import psutil
+
+        battery = psutil.sensors_battery()
+        conditions["power"] = None if battery is None else ("ac" if battery.power_plugged else "battery")
+        conditions["memory_gb"] = round(psutil.virtual_memory().total / 2**30, 1)
+    except Exception:
+        pass
+    return conditions

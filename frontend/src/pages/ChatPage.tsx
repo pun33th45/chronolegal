@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
 import toast from 'react-hot-toast'
 import {
+  AlertTriangle,
   Bot,
   CheckCircle2,
   ChevronRight,
   Copy,
+  FileText,
+  Globe,
   History,
   Loader2,
   Plus,
@@ -20,16 +23,17 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { BASE_URL, chatApi, feedbackApi } from '@/services/api'
+import { BASE_URL, casesApi, chatApi, feedbackApi } from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils/cn'
 import { CitationCard } from '@/components/chat/CitationCard'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
-import type { Citation, Message } from '@/types'
+import type { Citation, LegalCaseSummary, Message } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
 import { createSseParser } from '@/lib/sse'
+import { CASE_STARTERS, chatHref, parseCaseScope, type CaseScope } from '@/lib/chatScope'
 
 const SUGGESTED = [
   'Explain Article 21 of the Indian Constitution.',
@@ -83,11 +87,31 @@ export default function ChatPage() {
   // chat into a cramped column) — below md it becomes a drawer instead.
   const [historyOpen, setHistoryOpen] = useState(false)
 
-  const [scopedCase, setScopedCase] = useState<{ id: string; name: string } | null>(() => {
-    const id = searchParams.get('case')
-    const name = searchParams.get('name')
-    return id && name ? { id, name } : null
+  // Research scope comes from the URL (?case=<id>), which every navigation
+  // below carries forward, so it survives refreshes, follow-up questions and
+  // "New Research". Only the case id is used for retrieval; the judgment is
+  // loaded first, and research stays disabled until it is confirmed.
+  const parsedScope = useMemo(() => parseCaseScope(searchParams), [searchParams])
+  const scope: CaseScope | null = parsedScope && 'id' in parsedScope ? parsedScope : null
+  const scopeCase = useQuery({
+    queryKey: ['case-summary', scope?.id],
+    queryFn: () => casesApi.getSummary(scope!.id),
+    enabled: !!scope,
+    staleTime: 60_000,
+    retry: (failures, err) => httpStatus(err) !== 404 && failures < 1,
   })
+  const scopeError = scopeErrorMessage(parsedScope, scopeCase.data, scopeCase.error)
+  const scopeStatus: 'global' | 'loading' | 'ready' | 'error' = !parsedScope
+    ? 'global'
+    : scopeError
+      ? 'error'
+      : scopeCase.data
+        ? 'ready'
+        : 'loading'
+  const scopeName = scopeCase.data?.case_name ?? scope?.name ?? null
+  const canAsk = scopeStatus === 'global' || scopeStatus === 'ready'
+  // Guards against a double submit before the isStreaming re-render lands.
+  const sendingRef = useRef(false)
 
   // RAG_REQUEST_TIMEOUT_MS: the backend's own real, measured round trip
   // (query rewrite -> embed -> Chroma retrieve -> rerank -> Groq generate)
@@ -132,7 +156,8 @@ export default function ChatPage() {
 
   async function sendMessage(messageOverride?: string) {
     const userMessage = (messageOverride ?? input).trim()
-    if (!userMessage || isStreaming) return
+    if (!userMessage || isStreaming || sendingRef.current || !canAsk) return
+    sendingRef.current = true
     if (!messageOverride) setInput('')
     setIsStreaming(true)
     setStreamingText('')
@@ -159,7 +184,7 @@ export default function ChatPage() {
           stream: true,
           top_k: 5,
           include_related_cases: true,
-          filters: scopedCase ? { case_id: scopedCase.id } : undefined,
+          filters: scope ? { case_id: scope.id } : undefined,
         }),
         signal: controller.signal,
       })
@@ -217,7 +242,7 @@ export default function ChatPage() {
 
       if (convId && convId !== activeConvId) {
         setActiveConvId(convId)
-        navigate(`/chat/${convId}`, { replace: true })
+        navigate(chatHref(convId, scope), { replace: true })
       }
 
       // The streamed answer stays on screen until the saved conversation
@@ -235,6 +260,7 @@ export default function ChatPage() {
       setLastFailedMessage(userMessage)
     } finally {
       clearTimeout(timeoutId)
+      sendingRef.current = false
       setIsStreaming(false)
       setStreamingText('')
       setStreamingCitations([])
@@ -264,7 +290,7 @@ export default function ChatPage() {
     setConvPendingDelete(null)
     if (id === activeConvId) {
       setActiveConvId(null)
-      navigate('/chat')
+      navigate(chatHref(null, scope))
     }
     try {
       await chatApi.deleteConversation(id)
@@ -303,7 +329,8 @@ export default function ChatPage() {
       >
         <div className="p-3 border-b border-border flex items-center gap-2">
           <button
-            onClick={() => { setActiveConvId(null); navigate('/chat'); setHistoryOpen(false) }}
+            onClick={() => { setActiveConvId(null); navigate(chatHref(null, scope)); setHistoryOpen(false) }}
+            title={scope ? 'New conversation about this judgment' : 'New conversation across all judgments'}
             className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
@@ -403,30 +430,18 @@ export default function ChatPage() {
           </span>
         </div>
 
-        {scopedCase && (
-          <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-primary/20 bg-primary/5 text-xs">
-            <span className="flex items-center gap-2 text-primary">
-              <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-primary/15">
-                Case-scoped research
-              </span>
-              <span className="text-sm">{displayCaseName(scopedCase.name)}</span>
-            </span>
-            <button
-              onClick={() => {
-                setScopedCase(null)
-                navigate('/chat', { replace: true })
-              }}
-              className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs"
-            >
-              <X className="w-3.5 h-3.5" />
-              Clear
-            </button>
-          </div>
-        )}
+        <ScopeBar
+          status={scopeStatus}
+          caseId={scope?.id ?? null}
+          name={scopeName}
+          error={scopeError}
+          onRetry={() => scopeCase.refetch()}
+          onExit={() => navigate(chatHref(activeConvId, null), { replace: true })}
+        />
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {!activeConvId && messages.length === 0 && !isStreaming && (
+          {!activeConvId && messages.length === 0 && !isStreaming && scopeStatus !== 'error' && (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <div className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center mb-5">
                 <Bot className="w-6 h-6 text-primary" />
@@ -435,22 +450,23 @@ export default function ChatPage() {
                 Legal AI Research
               </p>
               <h2 className="font-serif text-xl font-bold text-foreground mb-2 max-w-md text-balance">
-                {scopedCase
-                  ? `Research ${displayCaseName(scopedCase.name)}`
+                {scope
+                  ? scopeName ? `Research ${displayCaseName(scopeName)}` : 'Loading the selected judgment…'
                   : 'Search across your indexed judgments'}
               </h2>
               <p className="text-muted-foreground mb-8 max-w-sm text-[15px] leading-relaxed">
-                {scopedCase
-                  ? "I'll search this judgment's indexed passages and give you a grounded, cited answer."
+                {scope
+                  ? "I'll search only this judgment's indexed passages and give you a grounded, cited answer."
                   : 'Receive answers grounded in retrieved evidence from your legal knowledge base, with citations to the source judgments.'}
               </p>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                 Research Starters
               </p>
               <div className="space-y-2 w-full max-w-md">
-                {SUGGESTED.map((p) => (
+                {(scope ? CASE_STARTERS : SUGGESTED).map((p) => (
                   <button
                     key={p}
+                    disabled={!canAsk}
                     onClick={() => setInput(p)}
                     className="w-full flex items-center gap-2 text-left px-4 py-3 rounded-lg border border-border hover:border-primary/40 hover:bg-accent/40 text-sm text-foreground/90 transition-all group"
                   >
@@ -547,8 +563,8 @@ export default function ChatPage() {
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center gap-1.5 mb-1.5 px-1 text-[11px] text-muted-foreground">
               <span className="font-medium">Knowledge scope:</span>
-              <span className={cn(scopedCase && 'text-primary font-medium')}>
-                {scopedCase ? `Case — ${displayCaseName(scopedCase.name)}` : 'All indexed judgments'}
+              <span className={cn(scope && 'text-primary font-medium')}>
+                {scope ? `Case — ${scopeName ? displayCaseName(scopeName) : 'loading…'}` : 'All indexed judgments'}
               </span>
             </div>
             <div className="flex gap-3 items-end rounded-xl border border-border bg-card p-3 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/30 transition-colors">
@@ -557,7 +573,16 @@ export default function ChatPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask about a judgment, legal principle, statute, or reasoning..."
+                disabled={!canAsk}
+                placeholder={
+                  scopeStatus === 'ready' && scopeName
+                    ? `Ask about ${displayCaseName(scopeName)}…`
+                    : scopeStatus === 'loading'
+                      ? 'Loading the selected judgment…'
+                      : scopeStatus === 'error'
+                        ? 'Case-scoped research is unavailable — see the message above'
+                        : 'Ask about a judgment, legal principle, statute, or reasoning...'
+                }
                 rows={1}
                 className="flex-1 bg-transparent resize-none outline-none text-sm text-foreground placeholder:text-muted-foreground max-h-40 overflow-y-auto"
                 style={{ minHeight: '24px' }}
@@ -569,7 +594,8 @@ export default function ChatPage() {
               />
               <button
                 onClick={() => sendMessage()}
-                disabled={!input.trim() || isStreaming}
+                disabled={!input.trim() || isStreaming || !canAsk}
+                aria-label="Send question"
                 className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
               >
                 {isStreaming ? (
@@ -759,6 +785,109 @@ function CitationList({ citations }: { citations: Citation[] }) {
           <ChevronRight className={cn('w-3 h-3 transition-transform', expanded && 'rotate-90')} />
         </button>
       )}
+    </div>
+  )
+}
+
+function httpStatus(err: unknown): number | undefined {
+  return (err as { response?: { status?: number } } | null)?.response?.status
+}
+
+/** Why case-scoped research can't run, or null when it can (or is loading). */
+function scopeErrorMessage(
+  parsed: ReturnType<typeof parseCaseScope>,
+  data: LegalCaseSummary | undefined,
+  error: unknown,
+): string | null {
+  if (!parsed) return null
+  if ('invalid' in parsed) return 'This link does not name a valid judgment, so case-scoped research can’t start.'
+  if (error) {
+    return httpStatus(error) === 404
+      ? 'This judgment could not be found. It may have been deleted.'
+      : 'Couldn’t load the selected judgment. Check your connection and try again.'
+  }
+  if (data && data.chunk_count === 0) return 'This judgment has no indexed passages yet, so it can’t be researched in chat.'
+  return null
+}
+
+/** Always-visible research scope: which judgment is being searched, or that
+ * the whole indexed corpus is. */
+function ScopeBar({
+  status,
+  caseId,
+  name,
+  error,
+  onRetry,
+  onExit,
+}: {
+  status: 'global' | 'loading' | 'ready' | 'error'
+  caseId: string | null
+  name: string | null
+  error: string | null
+  onRetry: () => void
+  onExit: () => void
+}) {
+  if (status === 'global') {
+    return (
+      <div role="status" aria-label="Research scope" className="flex items-center gap-2 px-4 py-2 border-b border-border bg-muted/30 text-xs text-muted-foreground">
+        <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-muted text-foreground/80 flex items-center gap-1">
+          <Globe className="w-3 h-3" aria-hidden="true" />
+          Global research
+        </span>
+        <span>Searching all indexed judgments</span>
+      </div>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <div role="alert" aria-label="Research scope" className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-destructive/30 bg-destructive/10 text-xs">
+        <span className="flex items-center gap-2 text-destructive">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          <span>
+            <span className="uppercase tracking-wider font-semibold text-[10px] mr-2">Case-scoped research unavailable</span>
+            <span className="text-sm">{error}</span>
+          </span>
+        </span>
+        <span className="flex items-center gap-3">
+          {error?.startsWith('Couldn’t load') && (
+            <button onClick={onRetry} className="font-medium text-destructive hover:underline">Retry</button>
+          )}
+          <button onClick={onExit} className="text-muted-foreground hover:text-foreground">Switch to global research</button>
+        </span>
+      </div>
+    )
+  }
+  return (
+    <div role="status" aria-label="Research scope" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 border-b border-primary/20 bg-primary/5 text-xs">
+      <span className="flex items-center gap-2 text-primary min-w-0">
+        <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-primary/15 flex-shrink-0">
+          Case-scoped research
+        </span>
+        {status === 'loading' ? (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            Loading the selected judgment…
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" aria-hidden="true" />
+            <span className="sr-only">Active:</span>
+            <span className="text-sm font-medium text-foreground break-words">{name ? displayCaseName(name) : caseId}</span>
+          </span>
+        )}
+      </span>
+      <span className="flex items-center gap-3 flex-shrink-0">
+        {caseId && (
+          <Link to={`/cases/${encodeURIComponent(caseId)}`} className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            View judgment
+          </Link>
+        )}
+        <button onClick={onExit} className="text-muted-foreground hover:text-foreground flex items-center gap-1" title="Ask across all indexed judgments instead">
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
+          Exit case research
+        </button>
+      </span>
     </div>
   )
 }

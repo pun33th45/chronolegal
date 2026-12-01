@@ -25,6 +25,7 @@ text.
 - [Upload Pipeline](#upload-pipeline)
 - [Final Verification](#final-verification)
 - [Setup](#setup)
+- [Docker Deployment](#docker-deployment)
 - [Embedded Chroma — Single-Process Constraint](#embedded-chroma--single-process-constraint)
 - [Redis](#redis)
 - [Project Structure](#project-structure)
@@ -329,6 +330,36 @@ SIMILARITY_THRESHOLD=0.6
 `EMBEDDING_MODEL` can point at a Hugging Face model id (downloaded on
 first use) or a local directory containing a previously-downloaded
 checkpoint, as this project's own `backend/.env` does.
+
+## Docker Deployment
+
+`docker-compose.deploy.yml` runs the stack the app uses today on one host:
+the backend (LegalBERT, embedded Chroma, Groq, the Postgres database from
+`backend/.env`), Redis, and an nginx `web` container that serves the built
+frontend and proxies `/api`, `/ws` and `/health` to the backend — one origin,
+no CORS setup.
+
+1. Add a non-default `REDIS_PASSWORD=...` to `backend/.env` (production
+   startup refuses the default). Everything else is read from that file;
+   the compose file overrides only the host-specific paths.
+2. Build and start:
+
+   ```bash
+   docker compose -f docker-compose.deploy.yml up --build -d
+   ```
+
+3. Open http://localhost:8080 (set `APP_PORT` to change the port). The first
+   start takes a few minutes while the models warm up; `docker compose -f
+   docker-compose.deploy.yml ps` shows the backend as `healthy` when ready.
+
+Mounted from the host, so data survives rebuilds: `backend/chroma_data` (the
+vector index), `backend/uploads` (uploaded judgments) and `benchmark_results`.
+The backend runs a single worker (see below) and needs about 4 GB of RAM. If
+it is served under another URL, add it to `CORS_ORIGINS`, and for Google
+sign-in point `GOOGLE_REDIRECT_URI` / `FRONTEND_URL` at it.
+
+`docker-compose.yml` (+ `docker-compose.prod.yml`) is the older fully
+self-hosted variant with its own Postgres, Chroma server and Ollama.
 
 ## Embedded Chroma — Single-Process Constraint
 

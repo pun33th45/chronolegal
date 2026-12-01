@@ -298,13 +298,15 @@ def test_report_is_generated_from_measured_values(root):
 class _FakeSystem:
     def __init__(self, name, ranked_by, gate=None):
         self.name, self.ranked_by, self.gate = name, ranked_by, gate
+        self.seen: list[str] = []
 
     async def retrieve(self, question, depth):
         from benchmarks.retrieval.systems import Retrieval
 
+        self.seen.append(question.id)
         if self.gate is not None and question.id == "q2":
             await self.gate.wait()
-        return Retrieval(self.ranked_by[question.id], 10.0 if self.name == "bm25" else 200.0, {"candidates": 6})
+        return Retrieval(self.ranked_by.get(question.id, []), 10.0 if self.name == "bm25" else 200.0, {"candidates": 6})
 
 
 @pytest.fixture

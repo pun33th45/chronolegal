@@ -14,6 +14,7 @@ import re
 from loguru import logger
 from pydantic import BaseModel, model_validator
 
+from app.core.exceptions import AppException, LLMError
 from app.models.case import LegalCase
 from app.schemas.case import TimelineEvent
 from app.services.ai.json_parser import parse_llm_json
@@ -63,8 +64,9 @@ def _dedupe(events: list[TimelineEvent]) -> list[TimelineEvent]:
     return unique
 
 
-async def _extract_chunk(chunk: str) -> list[TimelineEvent]:
-    """Run TIMELINE_EXTRACTION LLM call on one chunk."""
+async def _extract_chunk(chunk: str) -> list[TimelineEvent] | Exception:
+    """Run TIMELINE_EXTRACTION LLM call on one chunk. A failure is returned
+    (not raised) so the other chunks still count; generate() decides."""
     prompt = TIMELINE_EXTRACTION.format(text=chunk)
     try:
         raw = await generate_text(prompt)
@@ -72,7 +74,7 @@ async def _extract_chunk(chunk: str) -> list[TimelineEvent]:
         return [e for e in parsed.events if e.date and e.event]
     except Exception as exc:
         logger.warning(f"Timeline chunk extraction failed: {exc}")
-        return []
+        return exc
 
 
 class TimelineService:
@@ -96,10 +98,16 @@ class TimelineService:
         # Map: extract events from each chunk concurrently
         chunk_results = await asyncio.gather(*[_extract_chunk(c) for c in chunks])
 
-        # Merge
+        # Merge. If every chunk failed (e.g. the provider's rate limit), that
+        # is reported as an error — an empty list would read as "no events".
+        failures = [r for r in chunk_results if isinstance(r, Exception)]
+        if failures and len(failures) == len(chunk_results):
+            first = failures[0]
+            raise first if isinstance(first, AppException) else LLMError("timeline extraction failed")
         all_events: list[TimelineEvent] = []
         for result in chunk_results:
-            all_events.extend(result)
+            if not isinstance(result, Exception):
+                all_events.extend(result)
 
         if not all_events:
             return []

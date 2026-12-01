@@ -43,6 +43,8 @@ class RunRequest(BaseModel):
     systems: list[str] = Field(default_factory=lambda: ["bm25", "hybrid"], max_length=2)
     rewrite: str = "off"
     replay_run_id: str | None = Field(default=None, max_length=200)
+    # Retrievals per question per system; latency statistics cover all of them.
+    trials: int = Field(default=svc.DEFAULT_TRIALS, ge=1, le=svc.MAX_TRIALS)
 
 
 @router.get("/config")

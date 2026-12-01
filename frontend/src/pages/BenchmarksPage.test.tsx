@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -61,10 +61,10 @@ const QUESTIONS = [{
 
 let Page: ComponentType
 
-function renderPage() {
+function renderPage(url = '/benchmarks') {
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter><Page /></MemoryRouter>
+      <MemoryRouter initialEntries={[url]}><Page /></MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -84,6 +84,13 @@ const RUNNING = {
   progress: { done: 15, total: 60, questions_done: 7, questions_total: 30, systems: ['bm25', 'hybrid'] },
   live: { questions: 7, systems: [sys('bm25', 0.5, 0.6, 0.71, 9), sys('hybrid', 0.4, 0.45, 0.6, 200)], comparisons: [] },
 }
+
+// Load the module under test once, outside any single test's 5 s budget: its cold
+// transform takes several seconds and, under CPU load, pushed the first test past
+// its timeout (an intermittent failure). Later in-test imports hit the module cache.
+beforeAll(async () => {
+  await import('./BenchmarksPage')
+}, 30_000)
 
 describe('BenchmarksPage', () => {
   it('empty: Run benchmark is the primary action and no scores are shown', async () => {
@@ -173,10 +180,10 @@ describe('BenchmarksPage', () => {
     expect(screen.queryByRole('button', { name: /Cancel run/ })).toBeNull()
   }, 20_000)
 
-  it('failed: shows the error and labels saved partial metrics as partial', async () => {
-    api.runs.mockResolvedValue([{ ...RUNNING, state: 'failed', error: 'RuntimeError: model missing' }])
+  it('failed: a run that fails while watched shows its error and labels partial metrics as partial', async () => {
+    api.runs.mockResolvedValueOnce([RUNNING]).mockResolvedValue([{ ...RUNNING, state: 'failed', error: 'RuntimeError: model missing' }])
     renderPage()
-    expect(await screen.findByText(/The latest run failed/)).toBeTruthy()
+    expect(await screen.findByText(/The latest run failed/, {}, { timeout: 6000 })).toBeTruthy()
     expect(screen.getByText('RuntimeError: model missing')).toBeTruthy()
     expect(screen.getByText(/Partial, not final results:/)).toBeTruthy()
   }, 20_000)
@@ -184,7 +191,7 @@ describe('BenchmarksPage', () => {
   it('completed: headline numbers, a plain table, details on demand, and a measured conclusion', async () => {
     api.runs.mockResolvedValue([COMPLETED])
     api.run.mockResolvedValue(COMPLETED)
-    renderPage()
+    renderPage('/benchmarks?run=run-1')
     expect(await screen.findByText('ChronoLegal retrieved relevant passages better than BM25 on this dataset.')).toBeTruthy()
     // A. headline numbers
     expect(screen.getByText('Questions tested')).toBeTruthy()
@@ -219,7 +226,7 @@ describe('BenchmarksPage', () => {
     }
     api.runs.mockResolvedValue([bm25Wins])
     api.run.mockResolvedValue(bm25Wins)
-    renderPage()
+    renderPage('/benchmarks?run=run-1')
     expect(await screen.findByText('BM25 retrieved relevant passages better than ChronoLegal on this dataset.')).toBeTruthy()
     expect(screen.queryByText(/ChronoLegal retrieved relevant passages better/)).toBeNull()
   }, 20_000)
@@ -231,7 +238,7 @@ describe('BenchmarksPage', () => {
     }
     api.runs.mockResolvedValue([mixed])
     api.run.mockResolvedValue(mixed)
-    renderPage()
+    renderPage('/benchmarks?run=run-1')
     expect(await screen.findByText('The result is mixed: each system did better on some measures.')).toBeTruthy()
   }, 20_000)
 
@@ -263,7 +270,7 @@ describe('BenchmarksPage judge-facing sections', () => {
   it('shows advantages, charts and meaning for the selected run, and follows a run switch', async () => {
     api.runs.mockResolvedValue([COMPLETED, OTHER])
     api.run.mockImplementation(async (id: string) => (id === OTHER.id ? OTHER : COMPLETED))
-    renderPage()
+    renderPage('/benchmarks?run=run-1')
     // run-1: ChronoLegal ahead on all three quality metrics, computed from its summary.
     expect(await screen.findByText('Where ChronoLegal Outperforms BM25')).toBeTruthy()
     const adv = screen.getByRole('list', { name: /ChronoLegal is better than BM25/ })
@@ -283,5 +290,59 @@ describe('BenchmarksPage judge-facing sections', () => {
     expect(screen.queryByRole('list', { name: /ChronoLegal is better than BM25/ })).toBeNull()
     expect(screen.getByText(/BM25 retrieved a larger share of labelled relevant passages in the top 5/)).toBeTruthy()
     expect(screen.getAllByText('run-0').length).toBeGreaterThan(0)
+    // The Recall@10 improvement follows the run: here BM25 is ahead, shown as a negative difference.
+    expect(screen.getByTestId('recall10-improvement').textContent).toBe('−10.0 pp')
+  }, 20_000)
+})
+
+describe('BenchmarksPage initial state', () => {
+  it('opens clean: no historical results, even when completed and failed runs exist', async () => {
+    api.runs.mockResolvedValue([{ ...RUNNING, id: 'run-9', state: 'failed', error: 'old failure' }, COMPLETED])
+    api.run.mockResolvedValue(COMPLETED)
+    renderPage()
+    expect(await screen.findByText('No results shown yet')).toBeTruthy()
+    expect(screen.queryByText('Side-by-side results')).toBeNull()
+    expect(screen.queryByText('Questions tested')).toBeNull()
+    expect(screen.queryByText(/The latest run failed/)).toBeNull() // an old failure is not shown as current
+    expect(screen.queryByText('old failure')).toBeNull()
+    expect(api.run).not.toHaveBeenCalled() // no run's results were even requested
+    expect(screen.getByRole('button', { name: /Run benchmark/ })).toBeTruthy()
+  }, 20_000)
+
+  it('a previous run is shown only when explicitly opened', async () => {
+    api.runs.mockResolvedValue([COMPLETED])
+    api.run.mockResolvedValue(COMPLETED)
+    renderPage()
+    fireEvent.click(await screen.findByText('Previous runs'))
+    fireEvent.click(await screen.findByRole('button', { name: 'View' }))
+    expect(await screen.findByText('Side-by-side results')).toBeTruthy()
+    expect(api.run).toHaveBeenCalledWith('run-1')
+  }, 20_000)
+})
+
+describe('Side-by-side Recall@10 Improvement row', () => {
+  it('replaces the response-time row and shows both Recall@10 values with the pp difference', async () => {
+    api.runs.mockResolvedValue([COMPLETED])
+    api.run.mockResolvedValue(COMPLETED)
+    renderPage('/benchmarks?run=run-1')
+    const table = await screen.findByRole('table', { name: /BM25 baseline compared with ChronoLegal/ })
+    const row = within(table).getByRole('row', { name: /Recall@10 Improvement/ })
+    expect(within(row).getByText('57%')).toBeTruthy() // BM25 Recall@10 0.569
+    expect(within(row).getByText('78%')).toBeTruthy() // ChronoLegal Recall@10 0.777
+    expect(within(row).getByTestId('recall10-improvement').textContent).toBe('+20.8 pp') // 0.777 − 0.569
+    expect(within(table).queryByText('Median response time')).toBeNull()
+    expect(within(table).queryByText('Response time')).toBeNull()
+    expect(screen.queryByText('Speed and relevance')).toBeNull() // section removed from the results
+  }, 20_000)
+
+  it('shows an unavailable state when a run lacks Recall@10', async () => {
+    const missing = { ...COMPLETED, summary: { ...COMPLETED.summary,
+      systems: COMPLETED.summary.systems.map((x) => (x.system === 'bm25' ? { ...x, 'recall@10': null } : x)) } }
+    api.runs.mockResolvedValue([missing])
+    api.run.mockResolvedValue(missing)
+    renderPage('/benchmarks?run=run-1')
+    const row = await screen.findByRole('row', { name: /Recall@10 Improvement/ })
+    expect(within(row).getByText('Not available for this run')).toBeTruthy()
+    expect(within(row).queryByTestId('recall10-improvement')).toBeNull()
   }, 20_000)
 })

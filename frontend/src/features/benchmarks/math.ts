@@ -24,6 +24,19 @@ export function better(baseline: number, candidate: number): 'baseline' | 'candi
   return candidate > baseline ? 'candidate' : baseline > candidate ? 'baseline' : 'tie'
 }
 
+/** Recall@10 improvement of ChronoLegal over BM25, in percentage points
+ * (ChronoLegal − BM25, rounded to 0.1 pp), from the run's own summary. Null
+ * when either value is missing — never an invented number. */
+export function recallAt10Improvement(
+  baseline: { 'recall@10'?: number | null } | undefined,
+  candidate: { 'recall@10'?: number | null } | undefined,
+): { baseline: number; candidate: number; pp: number } | null {
+  const b = baseline?.['recall@10']
+  const c = candidate?.['recall@10']
+  if (typeof b !== 'number' || typeof c !== 'number' || !Number.isFinite(b) || !Number.isFinite(c)) return null
+  return { baseline: b, candidate: c, pp: differencePp(b, c) }
+}
+
 export function formatPp(pp: number): string {
   return `${pp > 0 ? '+' : pp < 0 ? '−' : '±'}${Math.abs(pp).toFixed(1)} pp`
 }

@@ -31,6 +31,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { MetricCard, MetricCardSkeleton } from '@/components/ui/MetricCard'
 import { displayCaseName, courtLabel, formatCount, yearOf } from '@/lib/caseMeta'
 import { reconcileAfterMutation, removeCaseOptimistically, restoreSnapshot } from '@/lib/caseCache'
+import { canDeleteJudgment, DELETE_POLICY } from '@/lib/casePermissions'
 import type { LegalCaseSummary } from '@/types'
 
 const PAGE_SIZE = 10
@@ -339,7 +340,7 @@ export default function KnowledgeBasePage() {
   )
 }
 
-function JudgmentCard({
+export function JudgmentCard({
   caseData,
   onDelete,
 }: {
@@ -414,9 +415,11 @@ function JudgmentCard({
           <Link to={`/knowledge-base/${caseData.case_id}/chunks`}>
             <Button variant="ghost" size="sm">Chunks</Button>
           </Link>
-          {/* Shown only when the backend says this user may delete it
-              (uploader or admin) — never an action that would just 403. */}
-          {caseData.can_delete && (
+          {/* Same rule as the backend's DELETE authorisation (uploader or
+              admin), via the server's per-user can_delete flag. Every card
+              shows the action; where it isn't allowed it is disabled and
+              says why, instead of silently missing. */}
+          {canDeleteJudgment(caseData) ? (
             <Button
               variant="ghost"
               size="sm"
@@ -428,6 +431,22 @@ function JudgmentCard({
               <Trash2 className="w-3.5 h-3.5" />
               Delete
             </Button>
+          ) : (
+            // The wrapper carries the tooltip: a disabled button gets no hover events.
+            <span title={DELETE_POLICY} className="inline-flex">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled
+                aria-label={`Delete judgment "${displayCaseName(caseData.case_name)}" (not allowed)`}
+                aria-describedby={`delete-policy-${caseData.case_id}`}
+                className="gap-1.5 text-muted-foreground"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete
+              </Button>
+              <span id={`delete-policy-${caseData.case_id}`} className="sr-only">{DELETE_POLICY}</span>
+            </span>
           )}
         </div>
       </div>

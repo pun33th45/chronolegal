@@ -191,7 +191,14 @@ class Settings(BaseSettings):
     # RAG
     CHUNK_SIZE: int = 512
     CHUNK_OVERLAP: int = 128
-    TOP_K_RETRIEVAL: int = 12
+    # Dense (LegalBERT) candidates per query when a question is not scoped to
+    # one case. With HYBRID_BM25_CANDIDATES below, this sizes the pool the
+    # cross-encoder scores — and the cross-encoder is ~80% of retrieval time,
+    # ~15 ms per passage on the dev laptop's CPU. 6 dense + 10 BM25 (13.7
+    # passages on average, was 12 + 12 = 20.3) gave identical Recall@5,
+    # Recall@10 and MRR@10 on the labelled benchmark, on both its tuning and
+    # held-out halves (sweep: benchmark_results/latency_2026-10-26/).
+    TOP_K_RETRIEVAL: int = 6
     # When a query is scoped to one case (filters.case_id), the candidate
     # pool is already narrowed to that case's own chunks by the Chroma
     # metadata filter, so retrieving a wider pre-rerank set costs little and
@@ -203,6 +210,17 @@ class Settings(BaseSettings):
     # the answer was refused. Chroma returns min(n, chunks in the case), and
     # the bound caps rerank cost for very large judgments.
     TOP_K_RETRIEVAL_SCOPED: int = 200
+    # How many of that scoped pool's candidates the cross-encoder scores, in
+    # fused (dense + BM25, RRF) order. Reranking is ~15 ms per passage on the
+    # demo laptop's CPU, so scoring a whole judgment (median 186 passages)
+    # took ~2.6 s per case-scoped question. Swept on both labelled sets at
+    # judgment scope (artifacts/RETRIEVAL_LATENCY_FINAL_REPORT.md): 25 and 30
+    # clearly lost Recall@10 and nDCG@10 on v1; 60 kept Recall@5/10, MRR@10
+    # and nDCG@10 within +/-0.004 of reranking everything (59 questions
+    # pooled), the same top 5 for 52 of 59 questions and no change in the
+    # evidence gate's decisions, at roughly a third of the time. 40 is faster
+    # still but averaged -0.032 Recall@10 on v1. 0 = rerank the whole pool.
+    TOP_K_RERANK_SCOPED: int = 60
     TOP_K_RERANKED: int = 5
     SIMILARITY_THRESHOLD: float = 0.6
     # Search page: the LLM query rewrite (median ~0.6 s, up to ~2.4 s cold)
@@ -214,6 +232,12 @@ class Settings(BaseSettings):
     BENCHMARK_RESULTS_DIR: str = ""
     BENCHMARK_RUNS_ADMIN_ONLY: bool = False
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # Run the reranker with dynamic int8 weights (same model). Measured on the
+    # 30-question benchmark: general-search median ~25% lower, Recall@10
+    # 0.6739 -> 0.6672, MRR@10 0.8111 -> 0.8028, Recall@5 unchanged; scores
+    # shift (median 0.125), which moved 1/30 questions below the 0.6 evidence
+    # gate. false = the fp32 baseline configuration.
+    RERANKER_INT8: bool = True
 
     # Hybrid search (BM25 + dense fused with Reciprocal Rank Fusion)
     HYBRID_SEARCH: bool = True
@@ -223,8 +247,10 @@ class Settings(BaseSettings):
     # only). Chosen on the tuning half of the labelled retrieval benchmark
     # (benchmark_results/): with dense candidates alone every missed relevant
     # passage was lost before ranking; 12 was the smallest setting that beat
-    # the BM25 baseline there without making any tuning question worse.
-    HYBRID_BM25_CANDIDATES: int = 12
+    # the BM25 baseline there without making any tuning question worse (with
+    # 12 dense candidates). With TOP_K_RETRIEVAL=6, 10 matches 12 + 12 exactly
+    # on both halves; fewer lost recall (see TOP_K_RETRIEVAL).
+    HYBRID_BM25_CANDIDATES: int = 10
 
     # Dataset
     CHRONOLEGAL_DATA_PATH: str = "/data/chronolegal"

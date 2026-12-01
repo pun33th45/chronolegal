@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -76,6 +76,13 @@ async function renderPage() {
 
 beforeEach(() => insights.mockReset())
 afterEach(cleanup)
+
+// Load the module under test once, outside any single test's 5 s budget: its cold
+// transform takes several seconds and, under CPU load, pushed the first test past
+// its timeout (an intermittent failure). Later in-test imports hit the module cache.
+beforeAll(async () => {
+  await import('./AnalyticsPage')
+}, 30_000)
 
 describe('AnalyticsPage', () => {
   it('shows KPIs, every outcome category and no admin-only figures for a member', async () => {
