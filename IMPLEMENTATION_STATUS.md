@@ -1,21 +1,22 @@
 # Implementation Status
 
-Last updated: 2026-12-01 23:00, release-check pass. Nothing has been pushed or merged; no shared data was modified.
+Last updated: 2026-12-01 23:10, second release-check pass. Nothing has been pushed or merged; no shared data was modified. Owner decision: no merge/push until the browser walkthrough passes and the final ablation completes.
 
-## Release checklist (2026-12-01 23:00, branch `feature/temporal-evidence`)
+## Release checklist (2026-12-01 23:10, branch `feature/temporal-evidence` @ `be0b826`)
 
 | # | Check | Status | Evidence / next action |
 |---|---|---|---|
 | 1 | Starting state | PASS | On `feature/temporal-evidence`; tracked tree clean; untracked = pre-existing result/competition folders + regenerable `temporal_graphs` caches |
-| 2 | Supabase connection | **BLOCKED (owner action)** | Pooler: "tenant/user postgres.gfnmuqnsixnrvcsowfxz not found"; `gfnmuqnsixnrvcsowfxz.supabase.co` does not exist in DNS (local and 8.8.8.8) - most consistent with a deleted project or an outdated project reference. Owner checks the Supabase dashboard; credentials not changed |
+| 2 | Supabase connection | **BLOCKED (owner action; re-checked 22:55, still unresolvable, owner has not checked the dashboard yet)** | Pooler: "tenant/user postgres.gfnmuqnsixnrvcsowfxz not found"; `gfnmuqnsixnrvcsowfxz.supabase.co` does not exist in DNS (local and 8.8.8.8) - most consistent with a deleted project or an outdated project reference. Owner checks the Supabase dashboard; credentials not changed |
 | 3 | Backend startup | BLOCKED by 2 | Fails at the first DB connection; nothing read or written |
 | 4 | Frontend startup | BLOCKED by 3 | Not started (needs the backend for login) |
 | 5 | Live browser walkthrough | BLOCKED by 2-4 | No browser result recorded. Upload step replaced by an existing judgment (owner decision); chat steps after the Groq quota resets |
-| 6 | Snapshot `f367917` review | PASS - retain (owner decides) | No secrets, credentials or temp files; code covered by the passing suites; one note: an artifact mentions the public Tailscale Funnel URL, already public on `origin/main` |
+| 6 | Snapshot `f367917` review | PASS - retained | Re-scanned: 87 files, no secrets/credentials/absolute paths (one keyword hit is prose); covered by the passing suites; Tailscale Funnel URL already public on `origin/main`; benchmark-setup differences vs the latency reports now documented with a controlled check (EVALUATION_REPORT section 2) |
 | 7 | Final end-to-end ablation | **PENDING (Groq quota)** | 198,445 / 200,000 daily tokens used at 22:34; retry after ~22:40 on 2026-12-02. Resume refuses mixed code versions and reports completeness (18 expected) |
 | 8 | Human review of labels | PACKAGE READY, review not started | `benchmark_results/human_review_2026-12-01/` (166 items, README, `review-import`) |
-| 9 | Git integration | PASS | `origin/main` = `main-sync` = `4358775` (unchanged on the remote, read-only `ls-remote`); feature 0 behind / 8 ahead -> fast-forward; snapshot included; local `main` unrelated and excluded |
-| 10 | Automated tests | PASS | backend 739 passed / 18 skipped; frontend 210 passed; tsc, eslint, build clean |
+| 9 | Git integration (prepared, not executed) | PASS | `origin/main` = `main-sync` = `4358775` (re-checked with `ls-remote` 23:05, unchanged); feature 0 behind / 10 ahead -> fast-forward; `f367917` and `c9eea58` included; 142 added / 53 modified / 0 deleted; no env/secret/temp files; local `main` excluded |
+| 9b | Merge / GitHub push | PENDING (owner decision: wait for rows 5 and 7) | Commands in 'Branches' below |
+| 10 | Automated tests | PASS | re-run 23:00: backend 739 passed / 18 skipped; frontend 210 passed; tsc, eslint, build clean |
 
 ## Branches
 
@@ -23,6 +24,9 @@ Last updated: 2026-12-01 23:00, release-check pass. Nothing has been pushed or m
 * `feature/temporal-evidence`: the snapshot plus the research commits. Publishing destination is `origin/main`
   (the upstream of `main-sync`; there is no `main-sync` branch on the remote).
 * **Local `main` (`ecc934d`) shares no history with this work.** Do not merge into it.
+* Prepared commands (run only after owner approval):
+  `git switch main-sync && git merge --ff-only feature/temporal-evidence && git push origin main-sync:main`
+* Do not commit while a final-ablation checkpoint exists: resuming is refused across commits by design.
 
 ## Remaining issues (ordered)
 
