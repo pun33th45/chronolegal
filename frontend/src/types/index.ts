@@ -64,6 +64,178 @@ export interface Message {
   token_count: number | null
   latency_ms: number | null
   created_at: string
+  /** Assistant answers: temporal reasoning + claim verification records. */
+  analysis?: MessageAnalysis | null
+}
+
+// ─── Temporal knowledge graph (backend app/services/temporal) ─────────────────
+export type DatePrecision = 'day' | 'month' | 'year' | 'range' | 'unknown'
+export type TemporalRelationType = 'BEFORE' | 'AFTER' | 'SIMULTANEOUS' | 'INCLUDES' | 'DURING' | 'OVERLAP'
+
+export interface LegalEvent {
+  event_id: string
+  event_type: string
+  event_label: string
+  event_description: string
+  trigger: string | null
+  event_date: string | null
+  event_date_end: string | null
+  date_precision: DatePrecision
+  date_qualifier: string | null
+  temporal_expression: string | null
+  entities: Record<string, string[]>
+  source_document: { case_id: string; case_name: string }
+  source_passage: { chunk_id: string | null; chunk_index: number | null; page_number: number | null; sentence: string }
+  confidence: number
+  confidence_basis: Record<string, number | string>
+  narrative_scope: 'this_case' | 'cited_case'
+  doc_position: number
+  cue: { text: string; relation: TemporalRelationType; antecedent: string | null } | null
+  also_stated_in?: string[]
+  extraction_method: string
+}
+
+export interface TemporalRelation {
+  source: string
+  target: string
+  relation: TemporalRelationType
+  basis: 'date_comparison' | 'textual_cue'
+  cue: string | null
+  evidence: string
+  evidence_chunk_id: string | null
+  confidence: number
+}
+
+export interface TemporalContradiction {
+  type: 'RELATION_CONFLICT' | 'DATE_CONFLICT' | 'CYCLE' | 'CHRONOLOGY_ANOMALY'
+  severity: 'conflict' | 'possible' | 'warning'
+  events: string[]
+  detail: string
+  evidence: string[]
+}
+
+export interface TemporalGraph {
+  schema_version: number
+  extractor_version: string
+  extraction_method: string
+  case_id: string
+  case_name: string
+  generated_at: string
+  events: LegalEvent[]
+  relations: TemporalRelation[]
+  contradictions: TemporalContradiction[]
+  graph: { nodes: Record<string, unknown>[]; edges: Record<string, unknown>[] }
+  stats: {
+    events: number
+    dated_events: number
+    day_precision_events: number
+    cited_case_events: number
+    relations: Record<string, number>
+    entities: number
+    contradictions: number
+  }
+}
+
+export interface TemporalEventSummary {
+  event_id: string
+  event_label: string
+  event_type: string
+  event_date: string | null
+  date_precision: DatePrecision
+  temporal_expression: string | null
+  event_description: string
+  confidence: number
+  chunk_id: string | null
+  chunk_index: number | null
+  sentence: string | null
+  inferred_date?: string | null
+  inference_note?: string
+  reason?: string
+}
+
+export interface TemporalAnswer {
+  intent: { kind: string | null; anchors: string[]; asserted_relation: string | null }
+  question: string
+  status: string
+  case_id: string | null
+  case_name: string | null
+  anchors: { phrase: string; event_id: string | null; score: number; event_label: string | null; event_date: string | null }[]
+  events: TemporalEventSummary[]
+  undetermined: TemporalEventSummary[]
+  relation: { source: string; target: string; relation: string | null; reason: string; answer?: 'yes' | 'no' } | null
+  gap: {
+    computable: boolean
+    exact?: boolean
+    days?: number
+    breakdown?: { years: number; months: number; days: number }
+    min_days?: number
+    max_days?: number
+    reason?: string
+    notes?: string[]
+  } | null
+  excluded_cited_events: number
+  contradictions: TemporalContradiction[]
+  explanation: string
+  evidence_chunk_ids: string[]
+  citation_map?: Record<string, number>
+  latency_ms?: number
+}
+
+// ─── Claim-level verification (backend app/services/verification) ─────────────
+export type VerificationStatus = 'SUPPORTED' | 'PARTIALLY_SUPPORTED' | 'UNSUPPORTED'
+
+export interface ClaimVerification {
+  claim_id: string
+  claim: string
+  verification_status: VerificationStatus
+  supporting_passage: string | null
+  closest_passage: string | null
+  document_reference: { doc_number: number; case_id: string; case_name: string; chunk_id: string } | null
+  confidence: number
+  support_score: number
+  scores: {
+    entailment: number
+    contradiction: number
+    max_contradiction: number
+    fact_coverage: number
+    content_coverage: number
+  }
+  missing_facts: string[]
+  contradicted: boolean
+  cited_documents: number[]
+  invalid_citations: number[]
+  supporting_documents: number[]
+  citation_correct: boolean | null
+  method: 'nli' | 'lexical'
+}
+
+export interface VerificationRecord {
+  claims: ClaimVerification[]
+  skipped_statements: { text: string; reason: string }[]
+  summary: {
+    total_claims: number
+    supported: number
+    partially_supported: number
+    unsupported: number
+    support_rate: number | null
+    unsupported_rate: number | null
+    cited_claims: number
+    citation_correctness: number | null
+    uncited_claims: number
+    method: 'nli' | 'lexical'
+    model: string | null
+    latency_ms: number
+    claims_truncated: number
+  }
+  original_answer: string
+  verified_answer: string
+  corrected: boolean
+  changes: { removed: number; marked: number }
+}
+
+export interface MessageAnalysis {
+  temporal?: TemporalAnswer | null
+  verification?: VerificationRecord | null
 }
 
 export interface Conversation {

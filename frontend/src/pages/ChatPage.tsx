@@ -27,10 +27,12 @@ import { BASE_URL, casesApi, chatApi, feedbackApi } from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils/cn'
 import { CitationCard } from '@/components/chat/CitationCard'
+import { VerificationPanel } from '@/components/chat/VerificationPanel'
+import { TemporalAnswerView } from '@/features/temporal/TemporalAnswerView'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
-import type { Citation, LegalCaseSummary, Message } from '@/types'
+import type { Citation, LegalCaseSummary, Message, TemporalAnswer, VerificationRecord } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
 import { createSseParser } from '@/lib/sse'
 import { CASE_STARTERS, chatHref, parseCaseScope, type CaseScope } from '@/lib/chatScope'
@@ -46,7 +48,9 @@ const SUGGESTED = [
 // starts — "understanding" (query rewrite), "retrieving" (LegalBERT + BM25
 // search), "reranking" (cross-encoder + evidence check) and "generating"
 // (only after the evidence gate passes and citations are sent).
-type PipelineStage = 'question' | 'retrieving' | 'reranking' | 'answering' | null
+// "verifying" follows generation: each claim of the answer is checked
+// against the retrieved passages (claim-level evidence verification).
+type PipelineStage = 'question' | 'retrieving' | 'reranking' | 'answering' | 'verifying' | null
 const PIPELINE_STEPS: { key: Exclude<PipelineStage, null>; label: string }[] = [
   { key: 'question', label: 'Understanding question' },
   { key: 'retrieving', label: 'Finding relevant passages' },
@@ -58,6 +62,7 @@ const STATUS_TO_STAGE: Record<string, Exclude<PipelineStage, null>> = {
   retrieving: 'retrieving',
   reranking: 'reranking',
   generating: 'answering',
+  verifying: 'verifying',
 }
 
 export default function ChatPage() {
@@ -70,6 +75,8 @@ export default function ChatPage() {
   const [input, setInput] = useState(searchParams.get('q') || '')
   const [streamingText, setStreamingText] = useState('')
   const [streamingCitations, setStreamingCitations] = useState<Citation[]>([])
+  const [streamingTemporal, setStreamingTemporal] = useState<TemporalAnswer | null>(null)
+  const [streamingVerification, setStreamingVerification] = useState<VerificationRecord | null>(null)
   const [isStreaming, setIsStreaming] = useState(false)
   const [chatError, setChatError] = useState<string | null>(null)
   const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null)
@@ -162,6 +169,8 @@ export default function ChatPage() {
     setIsStreaming(true)
     setStreamingText('')
     setStreamingCitations([])
+    setStreamingTemporal(null)
+    setStreamingVerification(null)
     setChatError(null)
     setLastFailedMessage(null)
     setPipelineStage('question')
@@ -215,7 +224,15 @@ export default function ChatPage() {
           // outside this try so a backend `type: "error"` chunk always
           // propagates to the outer catch instead of being mistaken for a
           // parse failure and swallowed.
-          let chunk: { type?: string; content?: string; citations?: unknown; conversation_id?: string; error?: string }
+          let chunk: {
+            type?: string
+            content?: string
+            citations?: unknown
+            conversation_id?: string
+            error?: string
+            temporal?: TemporalAnswer | null
+            verification?: VerificationRecord | null
+          }
           try {
             chunk = JSON.parse(payload)
           } catch {
@@ -231,6 +248,10 @@ export default function ChatPage() {
           } else if (chunk.type === 'citation') {
             setPipelineStage('answering')
             setStreamingCitations((chunk.citations as typeof streamingCitations) || [])
+          } else if (chunk.type === 'temporal') {
+            setStreamingTemporal(chunk.temporal ?? null)
+          } else if (chunk.type === 'verification') {
+            setStreamingVerification(chunk.verification ?? null)
           } else if (chunk.type === 'done') {
             if (chunk.conversation_id) convId = chunk.conversation_id
           } else if (chunk.type === 'error') {
@@ -264,6 +285,8 @@ export default function ChatPage() {
       setIsStreaming(false)
       setStreamingText('')
       setStreamingCitations([])
+      setStreamingTemporal(null)
+      setStreamingVerification(null)
       setPipelineStage(null)
       setPendingUserMessage(null)
     }
@@ -513,14 +536,16 @@ export default function ChatPage() {
                     <PipelineIndicator stage={pipelineStage} collapsed />
                     <div className="legal-prose">
                       <ReactMarkdown {...SAFE_MARKDOWN}>
-                        {streamingText}
+                        {streamingVerification?.verified_answer ?? streamingText}
                       </ReactMarkdown>
-                      <span className="typing-cursor" />
+                      {!streamingVerification && <span className="typing-cursor" />}
                     </div>
                   </div>
                 ) : (
                   <PipelineIndicator stage={pipelineStage} />
                 )}
+                {streamingVerification && <div className="mt-2"><VerificationPanel record={streamingVerification} /></div>}
+                {streamingTemporal && <TemporalCard answer={streamingTemporal} />}
                 {streamingCitations.length > 0 && (
                   <CitationList citations={streamingCitations} />
                 )}
@@ -623,6 +648,14 @@ function PipelineIndicator({ stage, collapsed }: { stage: PipelineStage; collaps
   // retrieval + reranking (citations are only emitted after that gate) — show
   // a small, subtle "done" strip instead of the full step-by-step indicator.
   if (collapsed) {
+    if (stage === 'verifying') {
+      return (
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground" aria-live="polite">
+          <Loader2 className="w-3 h-3 text-primary animate-spin" />
+          Checking each claim against the cited passages…
+        </div>
+      )
+    }
     return (
       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <CheckCircle2 className="w-3 h-3 text-primary" />
@@ -712,6 +745,9 @@ function ChatMessage({ message }: { message: Message }) {
               </ReactMarkdown>
             </div>
 
+            {message.analysis?.verification && <VerificationPanel record={message.analysis.verification} />}
+            {message.analysis?.temporal && <TemporalCard answer={message.analysis.temporal} />}
+
             {message.citations && message.citations.length > 0 && (
               <CitationList citations={message.citations} />
             )}
@@ -752,6 +788,35 @@ function ChatMessage({ message }: { message: Message }) {
         )}
       </div>
     </motion.div>
+  )
+}
+
+/** Graph-based temporal reasoning behind a temporal question's answer. */
+function TemporalCard({ answer }: { answer: TemporalAnswer }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-2 rounded-lg border border-border bg-card/60 text-xs">
+      <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-2 px-3 py-2 text-left" aria-expanded={open}>
+        <span className="font-medium">Temporal reasoning used</span>
+        <span className="text-muted-foreground">
+          {answer.intent.kind} · {answer.events.length} event(s) · {answer.status.replace(/_/g, ' ')}
+        </span>
+        {answer.case_id && (
+          <Link
+            to={`/cases/${answer.case_id}?tab=events`}
+            onClick={(e) => e.stopPropagation()}
+            className="ml-auto text-primary hover:underline"
+          >
+            Open event graph
+          </Link>
+        )}
+      </button>
+      {open && (
+        <div className="border-t border-border px-3 py-2">
+          <TemporalAnswerView answer={answer} compact />
+        </div>
+      )}
+    </div>
   )
 }
 

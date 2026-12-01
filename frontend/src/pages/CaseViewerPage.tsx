@@ -11,6 +11,7 @@ import {
   Clock,
   FileText,
   Gavel,
+  GitBranch,
   List,
   Loader2,
   Quote,
@@ -27,6 +28,7 @@ import { cn } from '@/utils/cn'
 import type { CasePassage, LegalCase, LegalCaseSummary, LegalEntities, SummaryType } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
 import { chatHref } from '@/lib/chatScope'
+import { EventsPanel } from '@/features/temporal/EventsPanel'
 
 const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
   { value: 'concise', label: 'Concise' },
@@ -34,7 +36,8 @@ const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
   { value: 'bullet', label: 'Bullet Points' },
 ]
 
-type ViewerTab = 'judgment' | 'entities' | 'timeline' | 'summary'
+type ViewerTab = 'judgment' | 'entities' | 'timeline' | 'events' | 'summary'
+const VIEWER_TABS: ViewerTab[] = ['judgment', 'entities', 'timeline', 'events', 'summary']
 
 /** The API's own message (e.g. the AI model's rate limit: "wait about a
  * minute and try again"), else a fallback. */
@@ -96,7 +99,11 @@ export default function CaseViewerPage() {
   // ?passage=<chunk index> — set by a citation's "View Source" link.
   const passageParam = searchParams.get('passage')
   const passageIndex = passageParam !== null && /^\d+$/.test(passageParam) ? Number(passageParam) : null
-  const [activeTab, setActiveTab] = useState<ViewerTab>('judgment')
+  // ?tab=events — set by links from a chat answer's temporal analysis.
+  const tabParam = searchParams.get('tab') as ViewerTab | null
+  const [activeTab, setActiveTab] = useState<ViewerTab>(
+    tabParam && VIEWER_TABS.includes(tabParam) && passageIndex === null ? tabParam : 'judgment',
+  )
   const [summaryType, setSummaryType] = useState<SummaryType>('concise')
 
   const qc = useQueryClient()
@@ -237,6 +244,7 @@ export default function CaseViewerPage() {
             { id: 'judgment', label: 'Judgment', icon: FileText },
             { id: 'entities', label: 'Entities', icon: Tag },
             { id: 'timeline', label: 'Timeline', icon: Clock },
+            { id: 'events', label: 'Events & Graph', icon: GitBranch },
             { id: 'summary', label: 'Summary', icon: List },
           ].map((tab) => (
             <button
@@ -440,6 +448,10 @@ export default function CaseViewerPage() {
               <p className="text-sm text-muted-foreground">No timeline events extracted.</p>
             )}
           </div>
+        )}
+
+        {activeTab === 'events' && caseId && (
+          <EventsPanel caseId={caseId} caseName={caseData.case_name} />
         )}
 
         {activeTab === 'summary' && (
