@@ -100,10 +100,11 @@ def content_tokens(text: str) -> set[str]:
 
 def _numbers(text: str, skip: list[tuple[int, int]]) -> set[int]:
     out: set[int] = set()
-    for m in re.finditer(r"\b\d+\b", text):
+    # "3,767" and "3767" are the same number.
+    for m in re.finditer(r"\b\d{1,3}(?:,\d{3})+\b|\b\d+\b", text):
         if any(a <= m.start() < b for a, b in skip):
             continue
-        out.add(int(m.group()))
+        out.add(int(m.group().replace(",", "")))
     for w, v in _NUM_WORDS.items():
         if re.search(rf"\b{w}\b", text, re.I):
             out.add(v)

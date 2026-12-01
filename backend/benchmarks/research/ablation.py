@@ -60,7 +60,14 @@ def _has_date(text: str, iso: str) -> bool:
     return any(gi[0] <= a and b <= gi[1] for a, b in answer_dates(text))
 
 
+def _plain(text: str) -> str:
+    """LLM output uses non-breaking/narrow spaces and non-breaking hyphens."""
+    text = re.sub(r"[    ]", " ", text)
+    return re.sub(r"[‐‑‒–]", "-", text).replace("**", "")
+
+
 def score(q: dict, answer: str) -> dict[str, Any]:
+    answer = _plain(answer)
     low = answer.lower()
     cat = q["category"]
     if cat == "factual":
