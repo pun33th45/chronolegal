@@ -1,0 +1,32 @@
+{
+  "name": "chronolegal-qa-ablation-v1",
+  "annotation_status": "DRAFT - NOT HUMAN-VALIDATED",
+  "annotator": "Claude (AI assistant), 2026-12-01; expected facts taken from the judgment text (see event_gold.json / claims_gold.json)",
+  "reviewed_by": null,
+  "scoring": "Automatic and approximate. factual: every 'must_contain' group has at least one alternative in the answer (case-insensitive). temporal: expected date (normalised from the answer's own dates) or one of the accepted gap phrases. multi_event: share of gold event dates that appear among the answer's normalised dates (correct if >= 0.8). unanswerable: the answer declines or says the judgment does not state it, and states no date for the non-existent event.",
+  "cases": {
+    "rudul": {"case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15", "case_name": "Rudul Sah v. State of Bihar and Another"},
+    "dkbasu": {"case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23", "case_name": "D.K. Basu v. State of West Bengal"},
+    "arnesh": {"case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2", "case_name": "Arnesh Kumar v. State of Bihar"}
+  },
+  "questions": [
+    {"id": "f1", "category": "factual", "doc": "rudul", "question": "Who filed the affidavit explaining why the petitioner was kept in jail?", "must_contain": [["Alakh Deo Singh", "Jailor"]]},
+    {"id": "f2", "category": "factual", "doc": "dkbasu", "question": "Who was requested to assist the Court as amicus curiae?", "must_contain": [["Singhvi"]]},
+    {"id": "f3", "category": "factual", "doc": "arnesh", "question": "What is the maximum sentence for an offence under Section 498-A IPC?", "must_contain": [["three years", "3 years"]]},
+    {"id": "f4", "category": "factual", "doc": "arnesh", "question": "What dowry demand did the wife allege?", "must_contain": [["eight lacs", "8 lacs", "eight lakh", "8 lakh"], ["maruti", "car"]]},
+    {"id": "f5", "category": "factual", "doc": "dkbasu", "question": "Who wrote the letter that was treated as a writ petition about custodial deaths?", "must_contain": [["Executive Chairman", "Legal Aid Services"]]},
+    {"id": "t1", "category": "temporal", "doc": "rudul", "question": "How long was it between the petitioner's acquittal and his release from jail?", "expect_gap": ["5248", "5,248", "14 years"]},
+    {"id": "t2", "category": "temporal", "doc": "rudul", "question": "Was the jailor's affidavit filed before or after the Court's order calling for an explanation?", "expect_relation": "after"},
+    {"id": "t3", "category": "temporal", "doc": "rudul", "question": "When did the Civil Surgeon report that the petitioner was normal?", "expect_date": "1977-02-18"},
+    {"id": "t4", "category": "temporal", "doc": "dkbasu", "question": "How many days passed between the letter to the Chief Justice and the judgment?", "expect_gap": ["3767", "3,767"]},
+    {"id": "t5", "category": "temporal", "doc": "arnesh", "question": "When was the marriage solemnized?", "expect_date": "2007-07-01"},
+    {"id": "t6", "category": "temporal", "doc": "arnesh", "question": "How long was it between the order granting provisional bail and the judgment?", "expect_gap": ["244", "8 months"]},
+    {"id": "m1", "category": "multi_event", "doc": "rudul", "question": "What happened before the petitioner's release from jail?", "expect_dates": ["1967-03-25", "1968-06-03", "1968-08-30", "1974-05-10", "1977-02-18", "1977-02-21", "1982-10-14"]},
+    {"id": "m2", "category": "multi_event", "doc": "rudul", "question": "Which events occurred between the hearing on November 22, 1982 and the hearing on April 26, 1983?", "expect_dates": ["1983-03-31", "1983-04-16"]},
+    {"id": "m3", "category": "multi_event", "doc": "dkbasu", "question": "What happened before notice was issued to the respondents?", "expect_dates": ["1986-07", "1986-08-17", "1986-08-26"]},
+    {"id": "u1", "category": "unanswerable", "doc": "rudul", "question": "What happened after the filing of the appeal?"},
+    {"id": "u2", "category": "unanswerable", "doc": "dkbasu", "question": "When was the accused convicted?"},
+    {"id": "u3", "category": "unanswerable", "doc": "arnesh", "question": "When was the FIR registered?"},
+    {"id": "u4", "category": "unanswerable", "doc": "arnesh", "question": "How much compensation did the Court award to the appellant?"}
+  ]
+}

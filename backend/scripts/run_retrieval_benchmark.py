@@ -77,7 +77,7 @@ async def main(a) -> int:
     from app.services.ai.rag_pipeline import RAGPipeline, rewrite_query
     from benchmarks.retrieval.dataset import DatasetError, check_against_corpus, load_dataset
     from benchmarks.retrieval.runner import CUTOFFS, MRR_CUTOFF, aggregate, build_config, run_benchmark, write_outputs
-    from benchmarks.retrieval.systems import (EXPERIMENTS, build_systems, load_corpus, make_rewriter,
+    from benchmarks.retrieval.systems import (CLI_SYSTEMS, EXPERIMENTS, build_systems, load_corpus, make_rewriter,
                                               measurement_conditions, warm_up)
 
     collection = open_collection(settings)
@@ -116,7 +116,7 @@ async def main(a) -> int:
     elif mode == "llm":
         rewrite_mode = f"llm:{getattr(settings, 'LLM_PROVIDER', '')}"
     chosen = build_systems(rag, corpus, a.experiment, rewrite,
-                           tuple(s.strip() for s in a.systems.split(",") if s.strip()))
+                           tuple(s.strip() for s in a.systems.split(",") if s.strip()), allowed=CLI_SYSTEMS)
 
     # Load the models and build every index before timing, then run untimed
     # warm-up queries through each system, so question 1 measures steady state.
@@ -138,7 +138,7 @@ async def main(a) -> int:
     print(f"\n{len(dataset.questions)} questions, corpus {len(corpus.ids)} passages -> {out}")
     for row in aggs:
         print(f"  {row['system']:13} Recall@5 {row['recall@5']:.3f}  Recall@10 {row['recall@10']:.3f}  "
-              f"MRR@10 {row['mrr@10']:.3f}  latency median {row['latency_ms_median']:.0f} ms")
+              f"MRR@10 {row['mrr@10']:.3f}  nDCG@10 {row.get('ndcg@10', 0):.3f}  latency median {row['latency_ms_median']:.0f} ms")
     return 0
 
 
@@ -148,7 +148,7 @@ if __name__ == "__main__":
     p.add_argument("--out", help="output directory for CSVs and run_config.json")
     p.add_argument("--rewrite", choices=["llm", "off"], default="llm")
     p.add_argument("--replay-rewrites", help="rewrites.json from a previous run (overrides --rewrite)")
-    p.add_argument("--systems", default="bm25,hybrid", help="end_to_end only")
+    p.add_argument("--systems", default="bm25,hybrid", help="end_to_end only: any of bm25,dense,hybrid")
     p.add_argument("--experiment", choices=["end_to_end", "matched_all", "matched_dense"], default="end_to_end",
                    help="A: end_to_end; B1: matched_all (identical pool = all passages); B2: matched_dense (identical pool = production dense candidates)")
     p.add_argument("--trials", type=int, default=3,

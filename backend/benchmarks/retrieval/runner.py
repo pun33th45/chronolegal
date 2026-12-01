@@ -26,7 +26,7 @@ from importlib import metadata as importlib_metadata
 from pathlib import Path
 from typing import Any
 
-from benchmarks.retrieval.metrics import first_relevant_rank, mean, recall_at_k, reciprocal_rank_at_k
+from benchmarks.retrieval.metrics import first_relevant_rank, mean, ndcg_at_k, recall_at_k, reciprocal_rank_at_k
 
 CUTOFFS = (5, 10)
 MRR_CUTOFF = 10
@@ -74,6 +74,7 @@ async def run_benchmark(dataset, systems, cutoffs=CUTOFFS, mrr_cutoff=MRR_CUTOFF
             ranked = r.ranked_ids[:depth]
             m = {f"recall@{k}": recall_at_k(ranked, q.relevant_passage_ids, k) for k in cutoffs}
             m[f"rr@{mrr_cutoff}"] = reciprocal_rank_at_k(ranked, q.relevant_passage_ids, mrr_cutoff)
+            m[f"ndcg@{mrr_cutoff}"] = ndcg_at_k(ranked, q.relevant_passage_ids, mrr_cutoff)
             details = dict(r.details)
             # Candidate recall: share of the labelled passages that were in the
             # system's candidate set at all (the ceiling for its ranking). Labels
@@ -154,6 +155,8 @@ def aggregate(results: list[QuestionResult], cutoffs=CUTOFFS, mrr_cutoff=MRR_CUT
         for k in cutoffs:
             row[f"recall@{k}"] = round(mean([r.metrics[f"recall@{k}"] for r in rs]), 4)
         row[f"mrr@{mrr_cutoff}"] = round(mean([r.metrics[f"rr@{mrr_cutoff}"] for r in rs]), 4)
+        if all(f"ndcg@{mrr_cutoff}" in r.metrics for r in rs):
+            row[f"ndcg@{mrr_cutoff}"] = round(mean([r.metrics[f"ndcg@{mrr_cutoff}"] for r in rs]), 4)
         row["questions_with_hit@10"] = sum(1 for r in rs if r.first_relevant_rank is not None and r.first_relevant_rank <= 10)
         if all("candidate_recall" in r.metrics for r in rs):
             row["candidate_recall"] = round(mean([r.metrics["candidate_recall"] for r in rs]), 4)
@@ -172,13 +175,16 @@ def write_outputs(out_dir: str | Path, results: list[QuestionResult], aggregates
     with open(out / "aggregate_metrics.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(aggregates[0].keys()))
         w.writeheader(); w.writerows(aggregates)
-    metric_keys = list(results[0].metrics.keys()) if results else []
+    # Union over systems, in first-seen order (not every system reports every
+    # metric, e.g. candidate_recall); a missing value is written as "".
+    metric_keys = list(dict.fromkeys(k for r in results for k in r.metrics))
     with open(out / "per_question.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["question_id", "system", "question", "case_id", *metric_keys, "first_relevant_rank",
                     "latency_ms", "relevant_ids", "ranked_ids", "rewritten_query", "candidates", "details_json"])
         for r in results:
-            w.writerow([r.question_id, r.system, r.question, r.case_id or "", *[round(r.metrics[k], 4) for k in metric_keys],
+            w.writerow([r.question_id, r.system, r.question, r.case_id or "",
+                        *[round(r.metrics[k], 4) if k in r.metrics else "" for k in metric_keys],
                         r.first_relevant_rank or "", r.latency_ms, "|".join(r.relevant_ids), "|".join(r.ranked_ids),
                         r.details.get("rewritten_query", ""), r.details.get("candidates", ""),
                         json.dumps({k: v for k, v in r.details.items() if k not in ("rewritten_query", "candidates")})])
