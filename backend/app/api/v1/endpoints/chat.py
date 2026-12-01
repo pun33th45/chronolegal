@@ -26,6 +26,17 @@ router = APIRouter()
 _background_saves: set = set()
 
 
+def _analysis(temporal: dict | None, verification: dict | None) -> dict | None:
+    """What is stored with an assistant message besides its text."""
+    out = {k: v for k, v in (("temporal", temporal), ("verification", verification)) if v is not None}
+    return out or None
+
+
+def _metadata_kwarg(temporal: dict | None, verification: dict | None) -> dict:
+    analysis = _analysis(temporal, verification)
+    return {"metadata": analysis} if analysis else {}
+
+
 async def _resolve_case_name(filters: dict | None, db: AsyncSession) -> str | None:
     """When a question is scoped to one case, check the case exists and look
     up its real name so the query rewriter has something concrete to
@@ -107,6 +118,7 @@ async def chat(
         content=result.answer,
         citations=result.citations,
         latency_ms=result.latency_ms,
+        **_metadata_kwarg(result.temporal, result.verification),
     )
 
     # Auto-title conversation from first message
@@ -128,6 +140,8 @@ async def chat(
         latency_ms=result.latency_ms,
         token_count=result.token_count,
         generated_at=datetime.now(timezone.utc),
+        temporal=result.temporal,
+        verification=result.verification,
     )
 
 
@@ -180,6 +194,8 @@ async def chat_stream(
     async def event_generator():
         full_answer = ""
         citations = []
+        temporal = None
+        verification = None
         conversation_id = existing_id
         # Not cancelled if the client disconnects: the question is still saved.
         persist = asyncio.create_task(save_user_message())
@@ -197,6 +213,10 @@ async def chat_stream(
                     full_answer += chunk.content or ""
                 elif chunk.type == "citation":
                     citations = chunk.citations or []
+                elif chunk.type == "temporal":
+                    temporal = chunk.temporal
+                elif chunk.type == "verification":
+                    verification = chunk.verification
 
                 data = chunk.model_dump_json()
                 yield f"data: {data}\n\n"
@@ -206,6 +226,10 @@ async def chat_stream(
             # retrieved passage, so the saved answer (which replaces the
             # streamed text on screen) never cites a passage that isn't there.
             full_answer = rag._strip_invalid_citations(full_answer, len(citations))
+            # The verified answer (unsupported claims removed) is what is saved;
+            # the draft stays in the verification record.
+            if verification and verification.get("verified_answer"):
+                full_answer = verification["verified_answer"]
 
             # Persist final answer using a fresh session: by the time this
             # generator runs, FastAPI has already torn down the request-scoped
@@ -222,6 +246,7 @@ async def chat_stream(
                     role="assistant",
                     content=full_answer,
                     citations=citations,
+                    **_metadata_kwarg(temporal, verification),
                 )
                 if is_first_message:
                     title = payload.message[:80] + (

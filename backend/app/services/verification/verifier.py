@@ -1,0 +1,371 @@
+"""Claim-level evidence verification.
+
+For each factual claim of a generated answer:
+
+1. **Candidate evidence.** Every retrieved passage is cut into windows of
+   1–3 consecutive sentences. Windows are pre-ranked lexically (content-word
+   coverage + key-fact coverage); the best windows overall and the best
+   window of each passage the claim cites are kept.
+2. **Semantic check.** An NLI cross-encoder scores whether each candidate
+   window *entails* the claim (P(entailment), P(contradiction)). A citation
+   being present is not evidence by itself: the cited passage must entail
+   the claim to count as support.
+3. **Key facts.** Dates, numbers, statutory provisions and proper names in
+   the claim must appear in the supporting passage. A date in the passage
+   supports the claim's date only if it lies within it ("16 Oct 1982"
+   supports "in 1982"; "1982" does not support "16 Oct 1982").
+4. **Status.**
+     SUPPORTED            entailment >= 0.5 and every key fact present
+     PARTIALLY_SUPPORTED  entailed but a key fact missing, or not entailed
+                          while the passage covers most of the claim's words
+                          and facts without contradicting it
+     UNSUPPORTED          otherwise
+5. **Scores.** ``support_score`` = 0.6·entailment + 0.25·fact coverage +
+   0.15·content coverage (all of the best window/passage). ``confidence``
+   is the support score for SUPPORTED/PARTIAL and 1 − support score for
+   UNSUPPORTED. Neither is a calibrated probability.
+
+Without the NLI model the same pipeline runs with lexical coverage in place
+of entailment; results then carry ``method = "lexical"``.
+
+``correct_answer`` removes UNSUPPORTED claims from the answer, marks
+PARTIALLY_SUPPORTED ones, and states that something was removed.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from rapidfuzz import fuzz
+
+from app.services.temporal.sentences import split_sentences
+from app.services.temporal.temporal_expressions import find_temporal_expressions
+from app.services.verification.claims import Claim, extract_claims
+from app.services.verification.nli import NLIScorer, get_nli
+
+SUPPORTED = "SUPPORTED"
+PARTIAL = "PARTIALLY_SUPPORTED"
+UNSUPPORTED = "UNSUPPORTED"
+
+ENTAIL_T = 0.5
+MAX_CLAIMS = 15
+TOP_WINDOWS = 5
+_STOP = {
+    "the", "and", "was", "were", "that", "this", "with", "from", "for", "his", "her", "their", "had", "has",
+    "have", "been", "which", "who", "into", "upon", "said", "also", "than", "they", "its", "are", "not",
+    "court", "case", "judgment", "held", "under", "such", "any", "all", "would", "should", "could", "there",
+    "these", "those", "being", "made", "only", "other", "when", "where", "while", "what", "however",
+}
+_NUM_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+}
+_PROVISION = re.compile(r"\b(?:section|sec\.?|s\.|article|art\.?|rule|order)\s*(\d+[a-z]?)", re.I)
+_NAME = re.compile(r"\b(?:[A-Z][a-z]+|[A-Z]\.(?:[A-Z]\.)*)(?:\s+(?:[A-Z][a-z]+|[A-Z]\.(?:[A-Z]\.)*))*")
+_GENERIC_CAPS = {
+    "the", "this", "that", "in", "on", "a", "an", "it", "he", "she", "they", "court", "supreme", "high",
+    "article", "section", "act", "constitution", "india", "state", "government", "union", "however", "thus",
+    "therefore", "accordingly", "further", "also", "rule", "order", "code", "justice", "chief", "bench",
+    "judgment", "petitioner", "respondent", "appellant", "writ", "petition", "appeal", "january", "february",
+    "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+    "police", "commission", "law", "department", "criminal", "civil", "procedure", "penal", "we", "our",
+    "his", "her", "their", "its", "first", "second", "after", "before", "on", "by", "for", "with", "while",
+}
+
+
+@dataclass
+class EvidencePassage:
+    doc_number: int  # the [n] the answer cites
+    text: str
+    case_id: str = ""
+    case_name: str = ""
+    chunk_id: str = ""
+
+
+def _stem(w: str) -> str:
+    for suf in ("ing", "ed", "es", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+def content_tokens(text: str) -> set[str]:
+    return {_stem(w) for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2 and w not in _STOP}
+
+
+def _numbers(text: str, skip: list[tuple[int, int]]) -> set[int]:
+    out: set[int] = set()
+    for m in re.finditer(r"\b\d+\b", text):
+        if any(a <= m.start() < b for a, b in skip):
+            continue
+        out.add(int(m.group()))
+    for w, v in _NUM_WORDS.items():
+        if re.search(rf"\b{w}\b", text, re.I):
+            out.add(v)
+    return out
+
+
+def key_facts(text: str) -> dict[str, Any]:
+    exprs = [t for t in find_temporal_expressions(text, include_relative=False) if t.value_start]
+    spans = [(t.start, t.end) for t in exprs]
+    provisions = _norm_provisions(text)
+    prov_spans = [(m.start(), m.end()) for m in _PROVISION.finditer(text)]
+    names = []
+    for m in _NAME.finditer(text):
+        words = [w for w in m.group(0).split() if w.lower().strip(".") not in _GENERIC_CAPS]
+        name = " ".join(words)
+        if len(name.replace(".", "")) >= 3 and m.start() > 0:
+            names.append(name)
+    return {
+        "dates": [(t.text, t.value_start, t.value_end) for t in exprs],
+        "numbers": _numbers(text, spans + prov_spans) - {int(t.value_start.year) for t in exprs},
+        "provisions": provisions,
+        "names": sorted(set(names)),
+    }
+
+
+_PROVISION_KIND = {"sec": "section", "s": "section", "art": "article", "rul": "rule", "ord": "order"}
+
+
+def _norm_provisions(text: str) -> set[str]:
+    """{"section:41", "article:21", ...} — "S. 41", "Sec. 41", "Section 41(1)" alike."""
+    out = set()
+    for m in _PROVISION.finditer(text):
+        word = re.match(r"[a-z]+", m.group(0).lower()).group(0)[:3]
+        out.add(f"{_PROVISION_KIND.get(word, word)}:{m.group(1).lower()}")
+    return out
+
+
+def fact_coverage(facts: dict[str, Any], passage: str, passage_facts: dict[str, Any] | None = None) -> tuple[float, list[str]]:
+    """Share of the claim's key facts found in the passage, and the missing ones."""
+    pf = passage_facts or key_facts(passage)
+    total, missing = 0, []
+    for raw, start, end in facts["dates"]:
+        total += 1
+        if not any(start <= ps and pe <= end for _, ps, pe in pf["dates"]):
+            missing.append(f"date '{raw}'")
+    for n in facts["numbers"]:
+        total += 1
+        if n not in pf["numbers"] and not any(ps.year == n for _, ps, _ in pf["dates"]):
+            missing.append(f"number {n}")
+    passage_prov = _norm_provisions(passage)
+    for p in facts["provisions"]:
+        total += 1
+        if p not in passage_prov:
+            missing.append(f"provision {p.replace(':', ' ')}")
+    low = passage.lower()
+    for name in facts["names"]:
+        total += 1
+        if fuzz.partial_ratio(name.lower(), low) < 88:
+            missing.append(f"name '{name}'")
+    return (1.0 if total == 0 else (total - len(missing)) / total), missing
+
+
+def _windows(passage: EvidencePassage) -> list[str]:
+    spans = split_sentences(passage.text)
+    sents = [passage.text[s:e] for s, e in spans] or [passage.text]
+    out: list[str] = []
+    for size in (1, 2, 3):
+        for i in range(0, max(1, len(sents) - size + 1)):
+            w = " ".join(sents[i:i + size]).strip()
+            if w and len(w) <= 1200 and w not in out:
+                out.append(w)
+    if len(passage.text) <= 1200 and passage.text.strip() not in out:
+        out.append(passage.text.strip())
+    return out
+
+
+def _status(entail: float, contra: float, fact_cov: float, content_cov: float, nli: bool) -> str:
+    if nli:
+        if entail >= ENTAIL_T and fact_cov >= 1.0:
+            return SUPPORTED
+        if entail >= ENTAIL_T:
+            return PARTIAL
+        if content_cov >= 0.5 and fact_cov >= 0.5 and contra < 0.5:
+            return PARTIAL
+        return UNSUPPORTED
+    if content_cov >= 0.75 and fact_cov >= 1.0:
+        return SUPPORTED
+    if content_cov >= 0.45 and fact_cov >= 0.5:
+        return PARTIAL
+    return UNSUPPORTED
+
+
+def verify_claims(
+    claims: list[Claim], passages: list[EvidencePassage], nli: NLIScorer | None = None, use_nli: bool = True
+) -> list[dict[str, Any]]:
+    nli = nli if nli is not None else (get_nli() if use_nli else None)
+    method = "nli" if nli is not None else "lexical"
+    pinfo = []
+    for p in passages:
+        pinfo.append({"p": p, "windows": _windows(p), "facts": key_facts(p.text), "tokens": content_tokens(p.text)})
+    by_doc = {i["p"].doc_number: i for i in pinfo}
+
+    plans = []
+    pairs: list[tuple[str, str]] = []
+    for claim in claims[:MAX_CLAIMS]:
+        facts = key_facts(claim.text)
+        ctoks = content_tokens(claim.text)
+        cands: list[tuple[float, int, str, float, float, list[str]]] = []
+        for info in pinfo:
+            fcov, missing = fact_coverage(facts, info["p"].text, info["facts"])
+            for w in info["windows"]:
+                wt = content_tokens(w)
+                ccov = len(ctoks & wt) / len(ctoks) if ctoks else 0.0
+                cands.append((ccov + 0.5 * fcov, info["p"].doc_number, w, ccov, fcov, missing))
+        cands.sort(key=lambda c: -c[0])
+        chosen = cands[:TOP_WINDOWS]
+        for d in claim.cited_documents:
+            best_cited = next((c for c in cands if c[1] == d), None)
+            if best_cited and best_cited not in chosen:
+                chosen.append(best_cited)
+        start = len(pairs)
+        if nli is not None:
+            pairs += [(c[2], claim.text) for c in chosen]
+        plans.append((claim, facts, chosen, start))
+
+    scores = nli.score(pairs) if nli is not None and pairs else []
+
+    results = []
+    for claim, facts, chosen, start in plans:
+        best = None
+        doc_entail: dict[int, float] = {}
+        for k, (_, doc, window, ccov, fcov, missing) in enumerate(chosen):
+            if nli is not None:
+                s = scores[start + k]
+                ent, con = s["entailment"], s["contradiction"]
+            else:
+                ent, con = ccov, 0.0
+            doc_entail[doc] = max(doc_entail.get(doc, 0.0), ent)
+            support = 0.6 * ent + 0.25 * fcov + 0.15 * ccov
+            cand = {"doc": doc, "window": window, "entail": ent, "contra": con, "fcov": fcov, "ccov": ccov,
+                    "missing": missing, "support": support}
+            if best is None or (cand["support"], cand["entail"]) > (best["support"], best["entail"]):
+                best = cand
+        if best is None:
+            status, support = UNSUPPORTED, 0.0
+            best = {"doc": None, "window": None, "entail": 0.0, "contra": 0.0, "fcov": 0.0, "ccov": 0.0,
+                    "missing": [], "support": 0.0}
+        else:
+            status = _status(best["entail"], best["contra"], best["fcov"], best["ccov"], nli is not None)
+            support = best["support"]
+        max_contra = max((scores[start + k]["contradiction"] for k in range(len(chosen))), default=0.0) if nli else 0.0
+        supporting_docs = sorted(d for d, e in doc_entail.items() if e >= (ENTAIL_T if nli else 0.6))
+        info = by_doc.get(best["doc"]) if best["doc"] is not None else None
+        valid_cites = [d for d in claim.cited_documents if d in by_doc]
+        results.append({
+            "claim_id": claim.claim_id,
+            "claim": claim.text,
+            "verification_status": status,
+            "supporting_passage": best["window"] if status != UNSUPPORTED else None,
+            "closest_passage": best["window"],
+            "document_reference": (
+                {"doc_number": info["p"].doc_number, "case_id": info["p"].case_id, "case_name": info["p"].case_name,
+                 "chunk_id": info["p"].chunk_id} if info else None
+            ),
+            "confidence": round(support if status != UNSUPPORTED else 1.0 - support, 3),
+            "support_score": round(support, 3),
+            "scores": {
+                "entailment": round(best["entail"], 3), "contradiction": round(best["contra"], 3),
+                "max_contradiction": round(max_contra, 3), "fact_coverage": round(best["fcov"], 3),
+                "content_coverage": round(best["ccov"], 3),
+            },
+            "missing_facts": best["missing"] if status != SUPPORTED else [],
+            "contradicted": bool(nli is not None and status == UNSUPPORTED and max_contra >= 0.7),
+            "cited_documents": claim.cited_documents,
+            "invalid_citations": [d for d in claim.cited_documents if d not in by_doc],
+            "supporting_documents": supporting_docs,
+            "citation_correct": (bool(set(valid_cites) & set(supporting_docs)) if claim.cited_documents else None),
+            "method": method,
+            "span": [claim.start, claim.end],
+        })
+    return results
+
+
+_INSUFFICIENT = (
+    "The retrieved passages do not establish the statements in the generated answer, so no verified "
+    "answer can be given. The uploaded legal corpus does not contain sufficient evidence to answer this question."
+)
+
+
+def correct_answer(answer: str, results: list[dict[str, Any]]) -> tuple[str, dict[str, int]]:
+    """Remove UNSUPPORTED claims, mark PARTIALLY_SUPPORTED ones."""
+    removed = marked = 0
+    text = answer
+    for r in sorted(results, key=lambda r: -r["span"][0]):
+        s, e = r["span"]
+        if r["verification_status"] == UNSUPPORTED:
+            # A claim that was a whole line takes its line break with it.
+            line_start = s == 0 or text[s - 1] == "\n"
+            if line_start and e < len(text) and text[e] == "\n" and not text[s:e].strip(" -*•").strip() == "":
+                e += 1
+            text = text[:s] + text[e:]
+            removed += 1
+        elif r["verification_status"] == PARTIAL:
+            text = text[:e] + " *(only partly supported by the cited passages)*" + text[e:]
+            marked += 1
+    # Tidy: empty bullets, doubled spaces, blank-line runs.
+    lines = [ln for ln in text.splitlines() if not re.fullmatch(r"\s*(?:[-*•]|\d{1,2}[.)])\s*", ln)]
+    text = "\n".join(re.sub(r"[ \t]{2,}", " ", ln).rstrip() for ln in lines)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    kept = sum(1 for r in results if r["verification_status"] != UNSUPPORTED)
+    if results and kept == 0:
+        return _INSUFFICIENT, {"removed": removed, "marked": marked}
+    if removed:
+        text += (
+            f"\n\n*Evidence check: {removed} statement(s) from the draft answer were removed because the "
+            "retrieved passages do not establish them.*"
+        )
+    return text, {"removed": removed, "marked": marked}
+
+
+def summarise(results: list[dict[str, Any]]) -> dict[str, Any]:
+    n = len(results)
+    counts = {s: sum(1 for r in results if r["verification_status"] == s) for s in (SUPPORTED, PARTIAL, UNSUPPORTED)}
+    cited = [r for r in results if r["citation_correct"] is not None]
+    return {
+        "total_claims": n,
+        "supported": counts[SUPPORTED],
+        "partially_supported": counts[PARTIAL],
+        "unsupported": counts[UNSUPPORTED],
+        "support_rate": round(counts[SUPPORTED] / n, 3) if n else None,
+        "unsupported_rate": round(counts[UNSUPPORTED] / n, 3) if n else None,
+        "cited_claims": len(cited),
+        "citation_correctness": round(sum(1 for r in cited if r["citation_correct"]) / len(cited), 3) if cited else None,
+        "uncited_claims": n - len(cited),
+    }
+
+
+def verify_answer(
+    answer: str,
+    passages: list[EvidencePassage],
+    correct: bool = True,
+    nli: NLIScorer | None = None,
+    use_nli: bool = True,
+) -> dict[str, Any]:
+    """Full verification record for one answer (synchronous, CPU-bound)."""
+    t0 = time.perf_counter()
+    claims = extract_claims(answer)
+    factual = [c for c in claims if c.kind == "factual"]
+    skipped = [{"text": c.text, "reason": "statement about what the sources do not say"} for c in claims if c.kind != "factual"]
+    results = verify_claims(factual, passages, nli=nli, use_nli=use_nli)
+    verified, changes = correct_answer(answer, results) if correct else (answer, {"removed": 0, "marked": 0})
+    method = results[0]["method"] if results else ("nli" if (nli or (use_nli and get_nli())) else "lexical")
+    model = getattr(nli or (get_nli() if use_nli else None), "name", None) if method == "nli" else None
+    return {
+        "claims": results,
+        "skipped_statements": skipped,
+        "summary": {**summarise(results), "method": method, "model": model,
+                    "latency_ms": int((time.perf_counter() - t0) * 1000),
+                    "claims_truncated": max(0, len(factual) - MAX_CLAIMS)},
+        "original_answer": answer,
+        "verified_answer": verified,
+        "corrected": verified != answer,
+        "changes": changes,
+        "verified_at": date.today().isoformat(),
+    }
