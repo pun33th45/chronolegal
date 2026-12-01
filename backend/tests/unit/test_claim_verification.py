@@ -65,6 +65,11 @@ def test_claims_split_sentences_and_record_citations():
         assert answer[c.start:c.end].strip().startswith(c.text[:10].split()[0]) or c.text[:5] in answer[c.start:c.end]
 
 
+def test_lenticular_citation_markers_are_recognised():
+    c = extract_claims("The Jailor filed an affidavit on April 16, 1983【2】【3】.")[0]
+    assert c.cited_documents == [2, 3] and "【" not in c.text
+
+
 def test_questions_headings_and_meta_statements_are_not_claims():
     answer = "## Summary\nWhat did the court decide?\nNote: this is not legal advice.\nI couldn't find more."
     assert extract_claims(answer) == []

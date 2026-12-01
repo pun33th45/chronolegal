@@ -15,6 +15,7 @@ text.
 
 - [Project Objective](#project-objective)
 - [Key Features](#key-features)
+- [Research Extensions: Temporal Reasoning & Claim Verification](#research-extensions-temporal-reasoning--claim-verification)
 - [Architecture](#architecture)
 - [Technology Stack](#technology-stack)
 - [How the RAG Pipeline Works](#how-the-rag-pipeline-works)
@@ -80,6 +81,25 @@ real legal text.
 - Semantic/hybrid/keyword search with filters
 - Analytics dashboard (corpus trends, top acts/courts, decision types)
 - Admin panel (corpus stats, manual reindex trigger)
+
+## Research Extensions: Temporal Reasoning & Claim Verification
+
+Three modules added on top of the pipeline below (details: [ARCHITECTURE.md](ARCHITECTURE.md),
+API: [API_DOCUMENTATION.md](API_DOCUMENTATION.md), results: [EVALUATION_REPORT.md](EVALUATION_REPORT.md)):
+
+| Module | What it does | Where in the app |
+|---|---|---|
+| **A. Event extraction + temporal knowledge graph** | Rule-based extraction of legal events (filing, complaint, notice, order, hearing, affidavit, judgment, arrest, release, …) with dates at their stated precision, ordering cues and the exact source sentence/passage; NetworkX graph with BEFORE/AFTER/SIMULTANEOUS/INCLUDES/OVERLAP relations; contradiction reports | Case Viewer → **Events & Graph** tab; built automatically on upload |
+| **B. Temporal reasoning** | Answers before / after / between / order / time-gap / when / sequence questions from the graph (no LLM); exact day counts only for day-precise dates; feeds its result and the events' passages into the chat answer | Research Chat (temporal questions) and the Events tab's question box |
+| **C. Claim-level verification** | Splits every answer into claims, checks each against the retrieved passages with an NLI model plus date/number/name checks, labels SUPPORTED / PARTIALLY SUPPORTED / UNSUPPORTED, checks that citations point at supporting passages, and removes unsupported claims | Research Chat → *Claim-level evidence check* under each answer |
+
+Switches (in `backend/.env`): `TEMPORAL_REASONING_ENABLED`, `CLAIM_VERIFICATION_ENABLED`,
+`VERIFIER_USE_NLI`, `VERIFIER_NLI_MODEL` (default `cross-encoder/nli-deberta-v3-small`, downloaded
+from Hugging Face on first use, ~350 MB), `TEMPORAL_DATA_DIR` (default `./temporal_data`).
+
+Run the evaluation: `cd backend && python scripts/run_research_eval.py {temporal|verification|ablation|report} --out ../benchmark_results/<run>`.
+The gold annotations it uses are AI-prepared drafts awaiting human review — see
+[DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md).
 
 ## Architecture
 

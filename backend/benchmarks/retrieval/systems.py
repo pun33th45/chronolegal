@@ -130,6 +130,25 @@ class BM25System:
                          {"candidates": len(docs), "candidate_ids": ids, "score_ms": round(ms, 2)})
 
 
+class DenseSystem:
+    """Dense-only baseline: LegalBERT embedding of the user's question and
+    Chroma nearest neighbours (same collection, same case filter as the
+    pipeline) — no query rewrite, no BM25, no RRF, no reranking."""
+
+    name = "dense"
+
+    def __init__(self, rag, corpus: Corpus) -> None:
+        self.rag, self.corpus = rag, corpus
+
+    async def retrieve(self, question, depth: int) -> Retrieval:
+        where = {"case_id": {"$eq": question.case_id}} if question.case_id else None
+        t0 = time.perf_counter()
+        raw = await self.rag.embedder.similarity_search(query=question.question, n_results=depth, where=where)
+        ms = (time.perf_counter() - t0) * 1000
+        metas = (raw.get("metadatas") or [[]])[0]
+        return Retrieval([passage_id(m) for m in metas][:depth], ms, {"candidates": len(metas)})
+
+
 # (question, case name) -> rewritten query; the Question is passed so replays key by id.
 Rewriter = Callable[[Any, str | None], Awaitable[str]]
 
@@ -280,7 +299,8 @@ EXPERIMENTS = {
     "matched_dense": "B2: BM25 ranking vs hybrid ranking over an identical pool = the production dense pool "
                      "(_retrieve_candidates); latency = ranking only",
 }
-END_TO_END_SYSTEMS = ("bm25", "hybrid")
+END_TO_END_SYSTEMS = ("bm25", "hybrid")  # what the in-app benchmark API offers
+CLI_SYSTEMS = ("bm25", "dense", "hybrid")  # the CLI also runs the dense-only baseline
 
 
 def make_rewriter(mode: str, rewrite_query=None, replay: dict | None = None) -> tuple[Rewriter, str]:
@@ -311,11 +331,13 @@ def make_rewriter(mode: str, rewrite_query=None, replay: dict | None = None) -> 
     raise ValueError(f"unknown rewrite mode {mode!r}")
 
 
-def build_systems(rag, corpus: Corpus, experiment: str, rewrite: Rewriter, systems: tuple[str, ...] = END_TO_END_SYSTEMS) -> list:
+def build_systems(rag, corpus: Corpus, experiment: str, rewrite: Rewriter, systems: tuple[str, ...] = END_TO_END_SYSTEMS,
+                  allowed: tuple[str, ...] = END_TO_END_SYSTEMS) -> list:
     if experiment == "end_to_end":
-        if not systems or any(s not in END_TO_END_SYSTEMS for s in systems):
-            raise ValueError(f"systems must be a non-empty subset of {END_TO_END_SYSTEMS}")
-        built = {"bm25": BM25System(rag, corpus), "hybrid": HybridSystem(rag, corpus, rewrite)}
+        if not systems or any(s not in allowed for s in systems):
+            raise ValueError(f"systems must be a non-empty subset of {allowed}")
+        built = {"bm25": BM25System(rag, corpus), "dense": DenseSystem(rag, corpus),
+                 "hybrid": HybridSystem(rag, corpus, rewrite)}
         return [built[s] for s in systems]
     if experiment in ("matched_all", "matched_dense"):
         pool = MatchedPool(rag, corpus, "all" if experiment == "matched_all" else "dense", rewrite)

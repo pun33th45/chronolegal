@@ -18,7 +18,8 @@ from dataclasses import asdict, dataclass, field
 
 from app.services.temporal.sentences import split_sentences
 
-_CITE = re.compile(r"\s*\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]")
+# "[1]", "[1, 2]" and the "【1】" form some models (e.g. gpt-oss) emit.
+_CITE = re.compile(r"\s*[\[【](\d{1,2}(?:\s*[,，]\s*\d{1,2})*)[\]】]")
 _HEADING = re.compile(r"^\s*(?:#{1,6}\s|\*\*[^*]+\*\*\s*:?\s*$|[A-Z][^.!?]{0,60}:\s*$)")
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+")
 _META = re.compile(
@@ -57,7 +58,7 @@ def _strip_markup(text: str) -> str:
 def _citations(text: str) -> list[int]:
     nums: list[int] = []
     for grp in _CITE.findall(text):
-        for n in grp.split(","):
+        for n in re.split(r"[,，]", grp):
             v = int(n.strip())
             if v not in nums:
                 nums.append(v)

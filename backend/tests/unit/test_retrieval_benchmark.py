@@ -285,9 +285,15 @@ async def test_runner_metrics_aggregates_and_csv_outputs(tmp_path):
     results = await run_benchmark(ds, [bm25, hybrid])
 
     by = {(r.question_id, r.system): r for r in results}
-    assert by[("q1", "bm25")].metrics == {"recall@5": 0.5, "recall@10": 0.5, "rr@10": 0.5}
-    assert by[("q2", "bm25")].metrics == {"recall@5": 0.0, "recall@10": 0.0, "rr@10": 0.0}
-    assert by[("q1", "hybrid")].metrics == {"recall@5": 1.0, "recall@10": 1.0, "rr@10": 1.0}
+    # nDCG@10, binary relevance: q1 has 2 relevant passages; bm25 finds one at
+    # rank 2 -> (1/log2 3) / (1 + 1/log2 3).
+    import math
+
+    ndcg_q1_bm25 = (1 / math.log2(3)) / (1 + 1 / math.log2(3))
+    assert by[("q1", "bm25")].metrics == {"recall@5": 0.5, "recall@10": 0.5, "rr@10": 0.5,
+                                          "ndcg@10": pytest.approx(ndcg_q1_bm25)}
+    assert by[("q2", "bm25")].metrics == {"recall@5": 0.0, "recall@10": 0.0, "rr@10": 0.0, "ndcg@10": 0.0}
+    assert by[("q1", "hybrid")].metrics == {"recall@5": 1.0, "recall@10": 1.0, "rr@10": 1.0, "ndcg@10": 1.0}
 
     aggs = {a["system"]: a for a in aggregate(results)}
     assert aggs["bm25"]["recall@5"] == 0.25 and aggs["bm25"]["mrr@10"] == 0.25

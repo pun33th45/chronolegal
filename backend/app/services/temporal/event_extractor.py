@@ -48,7 +48,7 @@ from app.services.temporal.temporal_expressions import (
     relative_cue_relation,
 )
 
-EXTRACTOR_VERSION = "rule-1.1"
+EXTRACTOR_VERSION = "rule-1.2"
 
 # (type, human label, trigger pattern). Earlier entries win ties.
 EVENT_TYPES: list[tuple[str, str, str]] = [
@@ -76,19 +76,20 @@ EVENT_TYPES: list[tuple[str, str, str]] = [
      r"|treated\s+as\s+a\s+writ\s+petition"),
     ("COMMUNICATION", "Letter / communication",
      r"addressed\s+(?:a\s+)?letter|letter\s+(?:was\s+)?(?:addressed|written|sent|received)"
-     r"|wrote\s+(?:a\s+)?letter|(?:was|were)\s+communicated|communicated\s+to"),
+     r"|wrote\s+(?:a\s+)?letter|(?:was|were)\s+communicated|communicated\s+to|(?:was|were)\s+sent\s+to"),
     ("NOTICE_ISSUED", "Notice issued",
      r"notice\s+(?:was|were|had\s+been|has\s+been)\s+issued|issued\s+(?:a\s+)?(?:show\s+cause\s+)?notice"
      r"|show\s+cause\s+notice\s+(?:was\s+)?issued"),
     ("EVIDENCE_SUBMITTED", "Evidence / affidavit filed",
      r"filed\s+(?:an?\s+|the\s+|his\s+|its\s+|their\s+)?(?:counter[-\s]?)?(?:affidavit|counter|reply|return|written\s+statement|charge[-\s]?sheet)"
-     r"|(?:affidavit|counter[-\s]?affidavit|charge[-\s]?sheet|written\s+statement)\s+(?:was|were|had\s+been|has\s+been)\s+(?:filed|submitted|placed\s+on\s+record)"
+     r"|(?:affidavits?|counter[-\s]?affidavits?|charge[-\s]?sheets?|written\s+statements?)\s+(?:was|were|had\s+been|has\s+been|have\s+been)\s+(?:filed|submitted|placed\s+on\s+record)"
      r"|submitted\s+(?:a|the|its|his|their)\s+(?:\w+\s+)?reports?|reports?\s+(?:was|were)\s+submitted"
      r"|produced\s+(?:the\s+)?(?:evidence|documents|records)|(?:evidence|witnesses?)\s+(?:was|were)\s+(?:led|examined|recorded)"),
     ("DECISION", "Decision (allowed / dismissed)",
      r"(?:dismissed|allowed|disposed\s+of|rejected|quashed|upheld|set\s+aside)\s+(?:the\s+|his\s+|her\s+|their\s+|its\s+)?"
      r"(?:writ\s+|criminal\s+|civil\s+|bail\s+|review\s+)?(?:petition|appeal|application|suit|revision|complaint)"
-     r"|(?:petition|appeal|application|suit|revision)\s+(?:was|were|had\s+been|has\s+been)\s+(?:dismissed|allowed|disposed\s+of|rejected)"),
+     r"|(?:petition|appeal|application|suit|revision)\s+(?:was|were|had\s+been|has\s+been)\s+(?:dismissed|allowed|disposed\s+of|rejected)"
+     r"|which\s+(?:was|were|had\s+been)\s+(?:earlier\s+|subsequently\s+|later\s+)?(?:dismissed|rejected|allowed)"),
     ("ORDER_PASSED", "Order passed",
      r"(?:passed|made|issued)\s+(?:an?\s+|the\s+)?(?:specific\s+|following\s+|interim\s+|final\s+)?orders?"
      r"|orders?\s+(?:was|were|had\s+been|has\s+been)\s+(?:passed|made)|\border\s+dated"
@@ -127,10 +128,14 @@ _CUE_NOUN_TYPE = {
     "report": "EVIDENCE_SUBMITTED", "affidavit": "EVIDENCE_SUBMITTED",
 }
 
+# Only cues that introduce a precedent's own FACTS start a cited narrative.
+# A sentence that merely cites a precedent for its holding ("X Vs. Y
+# [1994 (4) SCC 260] held that ...") does not: the next sentence is usually
+# this case's own narrative again.
 _CITED_CASE_CUE = re.compile(
-    r"\bin\s+that\s+case\b|\bthe\s+facts\s+of\s+that\s+case\b|\bin\s+the\s+said\s+case\b|\(\s*supra\s*\)"
-    r"|\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?['’?]s\s+case\b|\bis\s+an\s+apt\s+case\b"
-    r"|\b[A-Z][\w.&]+(?:\s+[\w.&]+){0,6}\s+(?:Vs?\.?|v\.)\s+[A-Z][\w.]+.{0,60}?[\[(]\s*\d{4}",
+    r"\bin\s+that\s+case\b|\bthe\s+facts\s+of\s+that\s+case\b|\bin\s+the\s+said\s+case\b|\bis\s+an\s+apt\s+case\b"
+    r"|\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?['’?]s\s+case\s*(?:\(\s*supra\s*\)\s*)?(?:involved|concerned|arose)\b"
+    r"|\bthe\s+facts\s+(?:in|of)\s+[A-Z][\w.]+(?:\s+[\w.]+){0,4}\s+(?:Vs?\.?|v\.)\s",
 )
 # Only explicit references to the judgment's own matter end a cited-case
 # narrative ("the petitioner" is used inside precedents too).
@@ -281,6 +286,9 @@ def extract_entities(text: str) -> dict[str, list[str]]:
     }
 
 
+_HAS_DATE = re.compile(r"\b(?:1[6-9]|20)\d\d\b|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}")
+
+
 @dataclass
 class _Trigger:
     type: str
@@ -298,10 +306,13 @@ def _find_triggers(sentence: str) -> list[_Trigger]:
             found.append(_Trigger(etype, m.start(), m.end(), m.group(0)))
     found.sort(key=lambda t: t.start)
     # Two triggers of the same type within 40 chars describe one action
-    # ("filed a petition ... which was treated as a writ petition").
+    # ("filed a petition ... which was treated as a writ petition") — unless
+    # a date separates them ("came up before us on April 26, 1983 when we
+    # adjourned it to August 1983" is two hearings).
     merged: list[_Trigger] = []
     for t in found:
-        if merged and merged[-1].type == t.type and t.start - merged[-1].end < 40:
+        if (merged and merged[-1].type == t.type and t.start - merged[-1].end < 40
+                and not _HAS_DATE.search(sentence[merged[-1].end:t.start])):
             continue
         merged.append(t)
     return merged
