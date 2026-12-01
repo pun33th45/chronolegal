@@ -1,0 +1,107 @@
+{
+ "intent": {
+  "kind": "GAP",
+  "anchors": [
+   "acquittal",
+   "release from jail"
+  ],
+  "asserted_relation": null
+ },
+ "question": "How long was it between the acquittal and the release from jail?",
+ "status": "answered",
+ "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15",
+ "case_name": "Rudul Sah v. State of Bihar and Another",
+ "anchors": [
+  {
+   "phrase": "acquittal",
+   "event_id": "E004",
+   "score": 0.55,
+   "event_label": "Acquittal",
+   "event_date": "1968-06-03",
+   "candidates": [
+    {
+     "event_id": "E004",
+     "score": 0.55
+    },
+    {
+     "event_id": "E006",
+     "score": 0.55
+    },
+    {
+     "event_id": "E002",
+     "score": 0.45
+    }
+   ]
+  },
+  {
+   "phrase": "release from jail",
+   "event_id": "E005",
+   "score": 0.775,
+   "event_label": "Release",
+   "event_date": "1982-10-16",
+   "candidates": [
+    {
+     "event_id": "E005",
+     "score": 0.775
+    },
+    {
+     "event_id": "E006",
+     "score": 0.225
+    },
+    {
+     "event_id": "E008",
+     "score": 0.225
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "event_id": "E004",
+   "event_label": "Acquittal",
+   "event_type": "ACQUITTAL",
+   "event_date": "1968-06-03",
+   "date_precision": "day",
+   "temporal_expression": "June 3, 1968",
+   "event_description": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he",
+   "confidence": 0.9,
+   "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9",
+   "chunk_index": 9,
+   "sentence": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he was acquitted."
+  },
+  {
+   "event_id": "E005",
+   "event_label": "Release",
+   "event_type": "RELEASE",
+   "event_date": "1982-10-16",
+   "date_precision": "day",
+   "temporal_expression": "October 16, 1982",
+   "event_description": "by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he",
+   "confidence": 0.9,
+   "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9",
+   "chunk_index": 9,
+   "sentence": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he was acquitted."
+  }
+ ],
+ "undetermined": [],
+ "relation": null,
+ "gap": {
+  "computable": true,
+  "exact": true,
+  "days": 5248,
+  "breakdown": {
+   "years": 14,
+   "months": 4,
+   "days": 13
+  },
+  "from": "1968-06-03",
+  "to": "1982-10-16",
+  "notes": []
+ },
+ "excluded_cited_events": 0,
+ "contradictions": [],
+ "explanation": "From Acquittal (1968-06-03) to Release (1982-10-16): 5248 days (14 years, 4 months, 13 days).",
+ "evidence_chunk_ids": [
+  "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9"
+ ]
+}

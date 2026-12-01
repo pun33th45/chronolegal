@@ -16,102 +16,579 @@
       "key": "rudul",
       "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15",
       "case_name": "Rudul Sah v. State of Bihar and Another",
-      "annotated_chunks": [[0, 0], [9, 30]],
+      "annotated_chunks": [
+        [
+          0,
+          0
+        ],
+        [
+          9,
+          30
+        ]
+      ],
       "events": [
-        {"id": "R1", "type": "JUDGMENT_DELIVERED", "date": "1983-08-01", "precision": "day", "chunk": 0, "text": "DATE OF JUDGMENT01/08/1983"},
-        {"id": "R2", "type": "PETITION_FILED", "date": "1982", "precision": "year", "chunk": 9, "text": "Writ Petition (Criminal) No. 1987 of 1982"},
-        {"id": "R3", "type": "ACQUITTAL", "date": "1968-06-03", "precision": "day", "chunk": 9, "text": "acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968"},
-        {"id": "R4", "type": "RELEASE", "date": "1982-10-16", "precision": "day", "chunk": 9, "text": "released from the jail on October 16, 1982"},
-        {"id": "R5", "type": "HEARING", "date": "1982-11-22", "precision": "day", "chunk": 11, "text": "This petition came up before us on November 22, 1982"},
-        {"id": "R6", "type": "ORDER_PASSED", "date": null, "precision": "unknown", "chunk": 12, "text": "we directed that a Notice to show cause be issued to the State of Bihar"},
-        {"id": "R7", "type": "HEARING", "date": "1983-03-31", "precision": "day", "chunk": 13, "text": "The Writ Petition was listed before us on March 31, 1983"},
-        {"id": "R8", "type": "ORDER_PASSED", "date": null, "precision": "unknown", "chunk": 14, "text": "We passed a specific order on that date"},
-        {"id": "R9", "type": "EVIDENCE_SUBMITTED", "date": "1983-04-16", "precision": "day", "chunk": 15, "text": "On April 16, 1983, Shri Alakh Deo Singh, Jailor ... filed an affidavit in pursuance of that order"},
-        {"id": "R10", "type": "RECEIPT", "date": "1967-03-25", "precision": "day", "chunk": 15, "text": "the petitioner was received on 25.3.67 from Hazaribagh Central Jail"},
-        {"id": "R11", "type": "ORDER_PASSED", "date": "1968-08-30", "precision": "day", "chunk": 15, "text": "on 30.8.68 the learned Judge passed the following order"},
-        {"id": "R12", "type": "COMMUNICATION", "date": "1974-05-10", "precision": "day", "chunk": 17, "text": "letter No. 1838 dated 10.5.74 of the Superintendent, Central Jail"},
-        {"id": "R13", "type": "REPORT", "date": "1977-02-18", "precision": "day", "chunk": 18, "text": "the Civil Surgeon, Muzaffarpur, reported on 18.2.77"},
-        {"id": "R14", "type": "COMMUNICATION", "date": "1977-02-21", "precision": "day", "chunk": 18, "text": "communicated to the Law Department on 21.2.77"},
-        {"id": "R15", "type": "HEARING", "date": "1983-04-26", "precision": "day", "chunk": 19, "text": "The Writ Petition came up before us on April 26, 1983"},
-        {"id": "R16", "type": "HEARING", "date": "1983-08", "precision": "month", "chunk": 19, "text": "we adjourned it to the first week of August 1983"},
-        {"id": "R17", "type": "ORDER_PASSED", "date": "1982-10-14", "precision": "day", "chunk": 27, "text": "It was on october 14, 1982 that the Law Department of the Government of Bihar directed that the petitioner should be released"}
+        {
+          "id": "R1",
+          "type": "JUDGMENT_DELIVERED",
+          "date": "1983-08-01",
+          "precision": "day",
+          "chunk": 0,
+          "text": "DATE OF JUDGMENT01/08/1983"
+        },
+        {
+          "id": "R2",
+          "type": "PETITION_FILED",
+          "date": "1982",
+          "precision": "year",
+          "chunk": 9,
+          "text": "Writ Petition (Criminal) No. 1987 of 1982"
+        },
+        {
+          "id": "R3",
+          "type": "ACQUITTAL",
+          "date": "1968-06-03",
+          "precision": "day",
+          "chunk": 9,
+          "text": "acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968"
+        },
+        {
+          "id": "R4",
+          "type": "RELEASE",
+          "date": "1982-10-16",
+          "precision": "day",
+          "chunk": 9,
+          "text": "released from the jail on October 16, 1982"
+        },
+        {
+          "id": "R5",
+          "type": "HEARING",
+          "date": "1982-11-22",
+          "precision": "day",
+          "chunk": 11,
+          "text": "This petition came up before us on November 22, 1982"
+        },
+        {
+          "id": "R6",
+          "type": "ORDER_PASSED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 12,
+          "text": "we directed that a Notice to show cause be issued to the State of Bihar"
+        },
+        {
+          "id": "R7",
+          "type": "HEARING",
+          "date": "1983-03-31",
+          "precision": "day",
+          "chunk": 13,
+          "text": "The Writ Petition was listed before us on March 31, 1983"
+        },
+        {
+          "id": "R8",
+          "type": "ORDER_PASSED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 14,
+          "text": "We passed a specific order on that date"
+        },
+        {
+          "id": "R9",
+          "type": "EVIDENCE_SUBMITTED",
+          "date": "1983-04-16",
+          "precision": "day",
+          "chunk": 15,
+          "text": "On April 16, 1983, Shri Alakh Deo Singh, Jailor, Muzaffarpur Central Jail, filed an affidavit in pursuance of that order"
+        },
+        {
+          "id": "R10",
+          "type": "RECEIPT",
+          "date": "1967-03-25",
+          "precision": "day",
+          "chunk": 15,
+          "text": "the petitioner was received on 25.3.67 from Hazaribagh Central Jail"
+        },
+        {
+          "id": "R11",
+          "type": "ORDER_PASSED",
+          "date": "1968-08-30",
+          "precision": "day",
+          "chunk": 15,
+          "text": "on 30.8.68 the learned Judge passed the following order"
+        },
+        {
+          "id": "R12",
+          "type": "COMMUNICATION",
+          "date": "1974-05-10",
+          "precision": "day",
+          "chunk": 17,
+          "text": "letter No. 1838 dated 10.5.74 of the Superintendent, Central Jail"
+        },
+        {
+          "id": "R13",
+          "type": "REPORT",
+          "date": "1977-02-18",
+          "precision": "day",
+          "chunk": 18,
+          "text": "the Civil Surgeon, Muzaffarpur, reported on 18.2.77"
+        },
+        {
+          "id": "R14",
+          "type": "COMMUNICATION",
+          "date": "1977-02-21",
+          "precision": "day",
+          "chunk": 18,
+          "text": "communicated to the Law Department on 21.2.77"
+        },
+        {
+          "id": "R15",
+          "type": "HEARING",
+          "date": "1983-04-26",
+          "precision": "day",
+          "chunk": 19,
+          "text": "The Writ Petition came up before us on April 26, 1983"
+        },
+        {
+          "id": "R16",
+          "type": "HEARING",
+          "date": "1983-08",
+          "precision": "month",
+          "chunk": 19,
+          "text": "we adjourned it to the first week of August 1983"
+        },
+        {
+          "id": "R17",
+          "type": "ORDER_PASSED",
+          "date": "1982-10-14",
+          "precision": "day",
+          "chunk": 27,
+          "text": "It was on october 14, 1982 that the Law Department of the Government of Bihar directed that the petitioner should be released"
+        }
       ],
       "relations": [
-        {"a": "R8", "b": "R7", "relation": "SIMULTANEOUS", "basis": "cue", "evidence": "We passed a specific order on that date"},
-        {"a": "R9", "b": "R8", "relation": "AFTER", "basis": "cue", "evidence": "filed an affidavit in pursuance of that order"},
-        {"a": "R3", "b": "R4", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R10", "b": "R3", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R11", "b": "R3", "relation": "AFTER", "basis": "dates"},
-        {"a": "R13", "b": "R14", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R17", "b": "R4", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R5", "b": "R7", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R9", "b": "R15", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R15", "b": "R1", "relation": "BEFORE", "basis": "dates"},
-        {"a": "R2", "b": "R4", "relation": "UNDETERMINED", "basis": "dates", "evidence": "1982 (year) vs 16 Oct 1982"},
-        {"a": "R2", "b": "R5", "relation": "UNDETERMINED", "basis": "dates", "evidence": "1982 (year) vs 22 Nov 1982"},
-        {"a": "R16", "b": "R1", "relation": "UNDETERMINED", "basis": "dates", "evidence": "August 1983 (month) vs 1 Aug 1983"},
-        {"a": "R8", "b": "R15", "relation": "BEFORE", "basis": "cue+dates", "evidence": "order on 31 Mar 1983 (via 'on that date') before 26 Apr 1983"},
-        {"a": "R6", "b": "R7", "relation": "UNDETERMINED", "basis": "none", "evidence": "undated; the text links it to the hearing only implicitly"}
+        {
+          "a": "R8",
+          "b": "R7",
+          "relation": "SIMULTANEOUS",
+          "basis": "cue",
+          "evidence": "We passed a specific order on that date"
+        },
+        {
+          "a": "R9",
+          "b": "R8",
+          "relation": "AFTER",
+          "basis": "cue",
+          "evidence": "filed an affidavit in pursuance of that order"
+        },
+        {
+          "a": "R3",
+          "b": "R4",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R10",
+          "b": "R3",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R11",
+          "b": "R3",
+          "relation": "AFTER",
+          "basis": "dates"
+        },
+        {
+          "a": "R13",
+          "b": "R14",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R17",
+          "b": "R4",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R5",
+          "b": "R7",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R9",
+          "b": "R15",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R15",
+          "b": "R1",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "R2",
+          "b": "R4",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "1982 (year) vs 16 Oct 1982"
+        },
+        {
+          "a": "R2",
+          "b": "R5",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "1982 (year) vs 22 Nov 1982"
+        },
+        {
+          "a": "R16",
+          "b": "R1",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "August 1983 (month) vs 1 Aug 1983"
+        },
+        {
+          "a": "R8",
+          "b": "R15",
+          "relation": "BEFORE",
+          "basis": "cue+dates",
+          "evidence": "order on 31 Mar 1983 (via 'on that date') before 26 Apr 1983"
+        },
+        {
+          "a": "R6",
+          "b": "R7",
+          "relation": "UNDETERMINED",
+          "basis": "none",
+          "evidence": "undated; the text links it to the hearing only implicitly"
+        }
       ]
     },
     {
       "key": "dkbasu",
       "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23",
       "case_name": "D.K. Basu v. State of West Bengal",
-      "annotated_chunks": [[0, 10]],
+      "annotated_chunks": [
+        [
+          0,
+          10
+        ]
+      ],
       "events": [
-        {"id": "D1", "type": "JUDGMENT_DELIVERED", "date": "1996-12-18", "precision": "day", "chunk": 0, "text": "DATE OF JUDGMENT: 18/12/1996"},
-        {"id": "D2", "type": "PETITION_FILED", "date": "1987", "precision": "year", "chunk": 1, "text": "WITH WRIT PETITION (CRL) NO. 592 OF 1987"},
-        {"id": "D3", "type": "COMMUNICATION", "date": "1986-08-26", "precision": "day", "chunk": 1, "text": "on 26th August, 1986 addressed a letter to the Chief Justice of India"},
-        {"id": "D4", "type": "PUBLICATION", "date": "1986-07", "precision": "month", "chunk": 1, "text": "news items published in the Telegraph dated 20, 21 and 22 of July, 1986"},
-        {"id": "D5", "type": "PUBLICATION", "date": "1986-08-17", "precision": "day", "chunk": 1, "text": "in the Statesman and India express dated 17th August, 1986"},
-        {"id": "D6", "type": "PETITION_FILED", "date": null, "precision": "unknown", "chunk": 4, "text": "the letter was treated as a writ petition"},
-        {"id": "D7", "type": "NOTICE_ISSUED", "date": "1987-02-09", "precision": "day", "chunk": 4, "text": "notice was issued on 9.2.1987 to the respondents"},
-        {"id": "D8", "type": "EVIDENCE_SUBMITTED", "date": null, "precision": "unknown", "chunk": 4, "text": "In response to the notice, the State of West Bengal filed a counter"},
-        {"id": "D9", "type": "COMMUNICATION", "date": "1987-07-29", "precision": "day", "chunk": 5, "text": "a letter addressed by Shri Ashok Kumar Johri on 29.7.87"},
-        {"id": "D10", "type": "PETITION_FILED", "date": null, "precision": "unknown", "chunk": 6, "text": "That letter was also treated as a writ petition"},
-        {"id": "D11", "type": "ORDER_PASSED", "date": "1987-08-14", "precision": "day", "chunk": 6, "text": "On 14.8.1987 this Court made the following order"},
-        {"id": "D12", "type": "EVIDENCE_SUBMITTED", "date": null, "precision": "unknown", "chunk": 8, "text": "In response to the notice, affidavits have been filed on behalf of the States"}
+        {
+          "id": "D1",
+          "type": "JUDGMENT_DELIVERED",
+          "date": "1996-12-18",
+          "precision": "day",
+          "chunk": 0,
+          "text": "DATE OF JUDGMENT: 18/12/1996"
+        },
+        {
+          "id": "D2",
+          "type": "PETITION_FILED",
+          "date": "1987",
+          "precision": "year",
+          "chunk": 1,
+          "text": "WITH WRIT PETITION (CRL) NO. 592 OF 1987"
+        },
+        {
+          "id": "D3",
+          "type": "COMMUNICATION",
+          "date": "1986-08-26",
+          "precision": "day",
+          "chunk": 1,
+          "text": "on 26th August, 1986 addressed a letter to the Chief Justice of India"
+        },
+        {
+          "id": "D4",
+          "type": "PUBLICATION",
+          "date": "1986-07",
+          "precision": "month",
+          "chunk": 1,
+          "text": "news items published in the Telegraph dated 20, 21 and 22 of July, 1986"
+        },
+        {
+          "id": "D5",
+          "type": "PUBLICATION",
+          "date": "1986-08-17",
+          "precision": "day",
+          "chunk": 1,
+          "text": "in the Statesman and India express dated 17th August, 1986"
+        },
+        {
+          "id": "D6",
+          "type": "PETITION_FILED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 4,
+          "text": "the letter was treated as a writ petition"
+        },
+        {
+          "id": "D7",
+          "type": "NOTICE_ISSUED",
+          "date": "1987-02-09",
+          "precision": "day",
+          "chunk": 4,
+          "text": "notice was issued on 9.2.1987 to the respondents"
+        },
+        {
+          "id": "D8",
+          "type": "EVIDENCE_SUBMITTED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 4,
+          "text": "In response to the notice, the State of West Bengal filed a counter"
+        },
+        {
+          "id": "D9",
+          "type": "COMMUNICATION",
+          "date": "1987-07-29",
+          "precision": "day",
+          "chunk": 5,
+          "text": "a letter addressed by Shri Ashok Kumar Johri on 29.7.87"
+        },
+        {
+          "id": "D10",
+          "type": "PETITION_FILED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 6,
+          "text": "That letter was also treated as a writ petition"
+        },
+        {
+          "id": "D11",
+          "type": "ORDER_PASSED",
+          "date": "1987-08-14",
+          "precision": "day",
+          "chunk": 6,
+          "text": "On 14.8.1987 this Court made the following order"
+        },
+        {
+          "id": "D12",
+          "type": "EVIDENCE_SUBMITTED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 8,
+          "text": "In response to the notice, affidavits have been filed on behalf of the States"
+        }
       ],
       "relations": [
-        {"a": "D8", "b": "D7", "relation": "AFTER", "basis": "cue", "evidence": "In response to the notice, the State of West Bengal filed a counter"},
-        {"a": "D12", "b": "D11", "relation": "AFTER", "basis": "cue", "evidence": "In response to the notice [issued by the order of 14.8.1987], affidavits have been filed"},
-        {"a": "D4", "b": "D3", "relation": "BEFORE", "basis": "dates"},
-        {"a": "D5", "b": "D3", "relation": "BEFORE", "basis": "dates"},
-        {"a": "D3", "b": "D7", "relation": "BEFORE", "basis": "dates"},
-        {"a": "D7", "b": "D9", "relation": "BEFORE", "basis": "dates"},
-        {"a": "D9", "b": "D11", "relation": "BEFORE", "basis": "dates"},
-        {"a": "D11", "b": "D1", "relation": "BEFORE", "basis": "dates"},
-        {"a": "D2", "b": "D7", "relation": "UNDETERMINED", "basis": "dates", "evidence": "1987 (year) vs 9 Feb 1987"},
-        {"a": "D2", "b": "D11", "relation": "UNDETERMINED", "basis": "dates", "evidence": "1987 (year) vs 14 Aug 1987"},
-        {"a": "D10", "b": "D9", "relation": "AFTER", "basis": "text", "evidence": "That letter [of 29.7.87] was also treated as a writ petition"}
+        {
+          "a": "D8",
+          "b": "D7",
+          "relation": "AFTER",
+          "basis": "cue",
+          "evidence": "In response to the notice, the State of West Bengal filed a counter"
+        },
+        {
+          "a": "D12",
+          "b": "D11",
+          "relation": "AFTER",
+          "basis": "cue",
+          "evidence": "In response to the notice [issued by the order of 14.8.1987], affidavits have been filed"
+        },
+        {
+          "a": "D4",
+          "b": "D3",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "D5",
+          "b": "D3",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "D3",
+          "b": "D7",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "D7",
+          "b": "D9",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "D9",
+          "b": "D11",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "D11",
+          "b": "D1",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "D2",
+          "b": "D7",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "1987 (year) vs 9 Feb 1987"
+        },
+        {
+          "a": "D2",
+          "b": "D11",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "1987 (year) vs 14 Aug 1987"
+        },
+        {
+          "a": "D10",
+          "b": "D9",
+          "relation": "AFTER",
+          "basis": "text",
+          "evidence": "That letter [of 29.7.87] was also treated as a writ petition"
+        }
       ]
     },
     {
       "key": "arnesh",
       "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2",
       "case_name": "Arnesh Kumar v. State of Bihar",
-      "annotated_chunks": [[0, 5], [47, 51]],
+      "annotated_chunks": [
+        [
+          0,
+          5
+        ],
+        [
+          47,
+          51
+        ]
+      ],
       "events": [
-        {"id": "A1", "type": "APPEAL_FILED", "date": "2014", "precision": "year", "chunk": 0, "text": "CRIMINAL APPEAL NO. 1277 OF 2014"},
-        {"id": "A2", "type": "PETITION_FILED", "date": "2013", "precision": "year", "chunk": 0, "text": "SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013"},
-        {"id": "A3", "type": "OTHER", "date": "2007-07-01", "precision": "day", "chunk": 1, "text": "The marriage between them was solemnized on 1st July, 2007"},
-        {"id": "A4", "type": "APPEAL_FILED", "date": null, "precision": "unknown", "chunk": 2, "text": "Leave granted."},
-        {"id": "A5", "type": "PETITION_FILED", "date": null, "precision": "unknown", "chunk": 3, "text": "the appellant preferred an application for anticipatory bail"},
-        {"id": "A6", "type": "DECISION", "date": null, "precision": "unknown", "chunk": 3, "text": "which was earlier rejected by the learned Sessions Judge"},
-        {"id": "A7", "type": "DECISION", "date": null, "precision": "unknown", "chunk": 3, "text": "and thereafter by the High Court"},
-        {"id": "A8", "type": "ORDER_PASSED", "date": "2013-10-31", "precision": "day", "chunk": 50, "text": "By order dated 31st of October, 2013, this Court had granted provisional bail"},
-        {"id": "A9", "type": "JUDGMENT_DELIVERED", "date": "2014-07-02", "precision": "day", "chunk": 51, "text": "NEW DELHI, July 2, 2014"}
+        {
+          "id": "A1",
+          "type": "APPEAL_FILED",
+          "date": "2014",
+          "precision": "year",
+          "chunk": 0,
+          "text": "CRIMINAL APPEAL NO. 1277 OF 2014"
+        },
+        {
+          "id": "A2",
+          "type": "PETITION_FILED",
+          "date": "2013",
+          "precision": "year",
+          "chunk": 0,
+          "text": "SPECIAL LEAVE PETITION (CRL.) No.9127 of 2013"
+        },
+        {
+          "id": "A3",
+          "type": "OTHER",
+          "date": "2007-07-01",
+          "precision": "day",
+          "chunk": 1,
+          "text": "The marriage between them was solemnized on 1st July, 2007"
+        },
+        {
+          "id": "A4",
+          "type": "APPEAL_FILED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 2,
+          "text": "Leave granted."
+        },
+        {
+          "id": "A5",
+          "type": "PETITION_FILED",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 3,
+          "text": "the appellant preferred an application for anticipatory bail"
+        },
+        {
+          "id": "A6",
+          "type": "DECISION",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 3,
+          "text": "which was earlier rejected by the learned Sessions Judge"
+        },
+        {
+          "id": "A7",
+          "type": "DECISION",
+          "date": null,
+          "precision": "unknown",
+          "chunk": 3,
+          "text": "and thereafter by the High Court"
+        },
+        {
+          "id": "A8",
+          "type": "ORDER_PASSED",
+          "date": "2013-10-31",
+          "precision": "day",
+          "chunk": 50,
+          "text": "By order dated 31st of October, 2013, this Court had granted provisional bail"
+        },
+        {
+          "id": "A9",
+          "type": "JUDGMENT_DELIVERED",
+          "date": "2014-07-02",
+          "precision": "day",
+          "chunk": 51,
+          "text": "NEW DELHI, July 2, 2014"
+        }
       ],
       "relations": [
-        {"a": "A7", "b": "A6", "relation": "AFTER", "basis": "cue", "evidence": "earlier rejected by the learned Sessions Judge and thereafter by the High Court"},
-        {"a": "A6", "b": "A5", "relation": "AFTER", "basis": "text", "evidence": "an application ... which was earlier rejected"},
-        {"a": "A3", "b": "A8", "relation": "BEFORE", "basis": "dates"},
-        {"a": "A8", "b": "A9", "relation": "BEFORE", "basis": "dates"},
-        {"a": "A2", "b": "A8", "relation": "UNDETERMINED", "basis": "dates", "evidence": "2013 (year) vs 31 Oct 2013"},
-        {"a": "A1", "b": "A9", "relation": "UNDETERMINED", "basis": "dates", "evidence": "2014 (year) vs 2 Jul 2014"},
-        {"a": "A2", "b": "A9", "relation": "BEFORE", "basis": "dates"}
+        {
+          "a": "A7",
+          "b": "A6",
+          "relation": "AFTER",
+          "basis": "cue",
+          "evidence": "earlier rejected by the learned Sessions Judge and thereafter by the High Court"
+        },
+        {
+          "a": "A6",
+          "b": "A5",
+          "relation": "AFTER",
+          "basis": "text",
+          "evidence": "an application ... which was earlier rejected"
+        },
+        {
+          "a": "A3",
+          "b": "A8",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "A8",
+          "b": "A9",
+          "relation": "BEFORE",
+          "basis": "dates"
+        },
+        {
+          "a": "A2",
+          "b": "A8",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "2013 (year) vs 31 Oct 2013"
+        },
+        {
+          "a": "A1",
+          "b": "A9",
+          "relation": "UNDETERMINED",
+          "basis": "dates",
+          "evidence": "2014 (year) vs 2 Jul 2014"
+        },
+        {
+          "a": "A2",
+          "b": "A9",
+          "relation": "BEFORE",
+          "basis": "dates"
+        }
       ]
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-01",
+      "id": "R9",
+      "change": "quoted text made verbatim (was abbreviated with '...'); found by audit_labels.py; label unchanged"
     }
   ]
 }

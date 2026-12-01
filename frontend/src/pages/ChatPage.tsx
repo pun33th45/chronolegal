@@ -27,6 +27,7 @@ import { BASE_URL, casesApi, chatApi, feedbackApi } from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils/cn'
 import { CitationCard } from '@/components/chat/CitationCard'
+import { normalizeCitationMarkers } from '@/lib/citations'
 import { VerificationPanel } from '@/components/chat/VerificationPanel'
 import { TemporalAnswerView } from '@/features/temporal/TemporalAnswerView'
 import { Button } from '@/components/ui/Button'
@@ -536,7 +537,7 @@ export default function ChatPage() {
                     <PipelineIndicator stage={pipelineStage} collapsed />
                     <div className="legal-prose">
                       <ReactMarkdown {...SAFE_MARKDOWN}>
-                        {streamingVerification?.verified_answer ?? streamingText}
+                        {normalizeCitationMarkers(streamingVerification?.verified_answer ?? streamingText)}
                       </ReactMarkdown>
                       {!streamingVerification && <span className="typing-cursor" />}
                     </div>
@@ -741,7 +742,7 @@ function ChatMessage({ message }: { message: Message }) {
             </p>
             <div className="legal-prose">
               <ReactMarkdown {...SAFE_MARKDOWN}>
-                {message.content}
+                {normalizeCitationMarkers(message.content)}
               </ReactMarkdown>
             </div>
 

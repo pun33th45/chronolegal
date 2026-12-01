@@ -225,7 +225,11 @@ async def chat_stream(
             # Same clean-up run() applies: drop [N] markers that point at no
             # retrieved passage, so the saved answer (which replaces the
             # streamed text on screen) never cites a passage that isn't there.
-            full_answer = rag._strip_invalid_citations(full_answer, len(citations))
+            # Streamed tokens are passed through as generated; the saved answer
+            # uses "[n]" markers ("【n】" from gpt-oss normalised), as run() does.
+            from app.services.ai.citations import normalize_citation_markers
+
+            full_answer = rag._strip_invalid_citations(normalize_citation_markers(full_answer), len(citations))
             # The verified answer (unsupported claims removed) is what is saved;
             # the draft stays in the verification record.
             if verification and verification.get("verified_answer"):

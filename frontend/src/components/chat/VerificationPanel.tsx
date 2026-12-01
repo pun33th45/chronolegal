@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import { AlertCircle, CheckCircle2, ChevronDown, CircleDashed, ShieldCheck, XCircle } from 'lucide-react'
 import type { ClaimVerification, VerificationRecord, VerificationStatus } from '@/types'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
-import { sourceHref } from '@/lib/citations'
+import { normalizeCitationMarkers, sourceHref } from '@/lib/citations'
 import { cn } from '@/utils/cn'
 
 export const STATUS_STYLE: Record<VerificationStatus, { label: string; className: string; icon: typeof CheckCircle2 }> = {
@@ -65,7 +65,7 @@ export function VerificationPanel({ record }: { record: VerificationRecord }) {
       )}
       {showDraft && (
         <div className="mx-3 mb-2 rounded-md border border-dashed border-border p-2 text-xs legal-prose opacity-80">
-          <ReactMarkdown {...SAFE_MARKDOWN}>{record.original_answer}</ReactMarkdown>
+          <ReactMarkdown {...SAFE_MARKDOWN}>{normalizeCitationMarkers(record.original_answer)}</ReactMarkdown>
         </div>
       )}
       {open && (
@@ -129,7 +129,18 @@ function ClaimRow({ claim }: { claim: ClaimVerification }) {
             {claim.cited_documents.length === 0 && ' · no citation'}
             {claim.contradicted && <span className="text-red-700 dark:text-red-400"> · contradicted by a passage</span>}
           </p>
-          {claim.missing_facts.length > 0 && (
+          {claim.derivation && (
+            <p className="text-[11px] text-muted-foreground" data-testid="derivation">
+              <strong>Computed claim</strong> — recalculated from evidence dates{' '}
+              {claim.derivation.endpoints.map((e) => `${e.date} [${e.doc_number}]`).join(' → ')}:{' '}
+              {claim.derivation.computed.days} days
+              {claim.derivation.computed.breakdown &&
+                ` (${claim.derivation.computed.breakdown.years} y, ${claim.derivation.computed.breakdown.months} m, ${claim.derivation.computed.breakdown.days} d)`}
+              ; stated “{claim.derivation.stated.join('”, “')}” —{' '}
+              {claim.derivation.status === 'SUPPORTED' ? 'matches' : 'does not match'}
+            </p>
+          )}
+          {claim.missing_facts.length > 0 && !claim.derivation && (
             <p className="text-[11px] text-muted-foreground">Not found in the evidence: {claim.missing_facts.join(', ')}</p>
           )}
           {passage && (

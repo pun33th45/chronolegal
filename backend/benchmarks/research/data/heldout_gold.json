@@ -1,0 +1,39 @@
+{
+  "name": "chronolegal-heldout-v1",
+  "annotation_status": "DRAFT - NOT HUMAN-VALIDATED",
+  "annotator": "Claude (AI assistant), 2026-12-01",
+  "reviewed_by": null,
+  "held_out": "Hussainara Khatoon was not used while developing or fixing the extractor or the reasoning: its extracted events were never inspected, and these labels were written from the judgment text (passages 0-30 and the passages containing month names or numeric dates) BEFORE the extractor's output for this judgment was looked at. The event guidelines are those of event_gold.json. Note: the judgment is the 12 Feb 1979 reasons for the interim order of 5 Feb 1979; a final hearing was posted for 19 Feb 1979.",
+  "documents": [
+    {
+      "key": "hussainara",
+      "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_5d35d3a7",
+      "case_name": "Hussainara Khatoon & Ors. v. Home Secretary",
+      "annotated_chunks": [[0, 123]],
+      "events": [
+        {"id": "H1", "type": "JUDGMENT_DELIVERED", "date": "1979-02-12", "precision": "day", "chunk": 0, "text": "DATE OF JUDGMENT12/02/1979"},
+        {"id": "H2", "type": "NOTICE_ISSUED", "date": null, "precision": "unknown", "chunk": 47, "text": "Though we issued notice to the State of Bihar two weeks ago"},
+        {"id": "H3", "type": "HEARING", "date": "1979-02-05", "precision": "day", "chunk": 47, "text": "on the 5th February, 1979 no one has appeared on behalf of the State"},
+        {"id": "H4", "type": "PUBLICATION", "date": "1979-01", "precision": "month", "chunk": 48, "text": "the issues of the Indian Express dated 8th and 9th January, 1979"},
+        {"id": "H5", "type": "ORDER_PASSED", "date": "1979-02-05", "precision": "day", "chunk": 106, "text": "These are the reasons for which we made our order dated 5th February, 1979"},
+        {"id": "H6", "type": "HEARING", "date": "1979-02-19", "precision": "day", "chunk": 106, "text": "We shall now proceed to hear the writ petition on 19th February, 1979"}
+      ],
+      "relations": [
+        {"a": "H4", "b": "H3", "relation": "BEFORE", "basis": "dates"},
+        {"a": "H3", "b": "H5", "relation": "SIMULTANEOUS", "basis": "dates"},
+        {"a": "H5", "b": "H1", "relation": "BEFORE", "basis": "dates"},
+        {"a": "H1", "b": "H6", "relation": "BEFORE", "basis": "dates"},
+        {"a": "H2", "b": "H3", "relation": "BEFORE", "basis": "text", "evidence": "we issued notice to the State of Bihar two weeks ago [relative to 5 Feb 1979]"},
+        {"a": "H4", "b": "H5", "relation": "BEFORE", "basis": "dates"}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "hq1", "doc": "hussainara", "kind": "WHEN", "question": "When was the order directing the release of the undertrials made?", "gold": {"type": "date", "value": "1979-02-05"}},
+    {"id": "hq2", "doc": "hussainara", "kind": "BEFORE", "question": "What happened before the order of 5th February, 1979?", "gold": {"type": "set", "events": ["H4", "H2"]}},
+    {"id": "hq3", "doc": "hussainara", "kind": "GAP", "question": "How many days were there between the order of 5th February 1979 and the hearing on 19th February 1979?", "gold": {"type": "gap_days", "value": 14}},
+    {"id": "hq4", "doc": "hussainara", "kind": "ORDER", "question": "Was the final hearing before or after the judgment?", "gold": {"type": "relation", "value": "AFTER"}},
+    {"id": "hq5", "doc": "hussainara", "kind": "WHEN", "question": "When was the appeal filed?", "gold": {"type": "unanswerable"}},
+    {"id": "hq6", "doc": "hussainara", "kind": "WHEN", "question": "When were the newspaper reports published in the Indian Express?", "gold": {"type": "date_within", "value": "1979-01", "precision": "month"}}
+  ]
+}

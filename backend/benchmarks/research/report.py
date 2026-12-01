@@ -86,17 +86,19 @@ def build_report(run_dir: Path) -> Path:
             continue
         t = json.loads(p.read_text(encoding="utf-8"))
         r, s = t["real_judgments"], t["synthetic"]
+
+        def row(name, x):
+            return [name, x["extraction_micro"]["lenient"]["precision"], x["extraction_micro"]["lenient"]["recall"],
+                    x["extraction_micro"]["lenient"]["f1"], x["extraction_micro"]["strict"]["f1"],
+                    x["relations"]["accuracy"], x["relations"]["macro_f1"], x["qa"]["accuracy"], x["qa"]["n"]]
+
+        rows = [row("real, development (3 judgments)", r)]
+        if "held_out" in t:
+            rows.append(row("real, held out (Hussainara)", t["held_out"]))
+        rows.append(row(f"synthetic ({s['documents']} docs, seed {s['seed']})", s))
         md += [f"## Temporal modules — {label}", "",
                _table(["Set", "Extraction P (lenient)", "R", "F1", "F1 strict", "Relation acc.", "Relation macro-F1",
-                       "Temporal QA acc.", "QA n"],
-                      [["real (3 judgments)", r["extraction_micro"]["lenient"]["precision"],
-                        r["extraction_micro"]["lenient"]["recall"], r["extraction_micro"]["lenient"]["f1"],
-                        r["extraction_micro"]["strict"]["f1"], r["relations"]["accuracy"], r["relations"]["macro_f1"],
-                        r["qa"]["accuracy"], r["qa"]["n"]],
-                       [f"synthetic ({s['documents']} docs, seed {s['seed']})", s["extraction_micro"]["lenient"]["precision"],
-                        s["extraction_micro"]["lenient"]["recall"], s["extraction_micro"]["lenient"]["f1"],
-                        s["extraction_micro"]["strict"]["f1"], s["relations"]["accuracy"], s["relations"]["macro_f1"],
-                        s["qa"]["accuracy"], s["qa"]["n"]]]), ""]
+                       "Temporal QA acc.", "QA n"], rows), ""]
         md += ["Temporal QA accuracy by question type (real judgments):", "",
                _table(["Type", "n", "Accuracy"], [[k, v["n"], v["accuracy"]] for k, v in r["qa"]["accuracy_by_kind"].items()]),
                "", f"Set answers (before/after/between), micro P/R/F1: {r['qa']['set_answers_micro']['precision']:.3f} / "
