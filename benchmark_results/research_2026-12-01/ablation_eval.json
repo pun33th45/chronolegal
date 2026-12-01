@@ -1,0 +1,1849 @@
+{
+ "generated_at": "2026-12-01T15:25:11.108215+00:00",
+ "annotation_status": "DRAFT - NOT HUMAN-VALIDATED",
+ "llm": "groq:openai/gpt-oss-20b",
+ "verifier_model": "cross-encoder/nli-deberta-v3-small",
+ "questions": 18,
+ "summary": {
+  "C1_baseline": {
+   "accuracy": 0.7222,
+   "accuracy_by_category": {
+    "factual": 0.8,
+    "multi_event": 0.0,
+    "temporal": 0.8333,
+    "unanswerable": 1.0
+   },
+   "multi_event_date_recall": 0.0477,
+   "claims": 38,
+   "claim_support_rate": 0.3684,
+   "unsupported_claim_rate": 0.2105,
+   "citation_correctness": 0.4375,
+   "latency_ms_median": 2542.4,
+   "latency_ms_mean": 2757.1
+  },
+  "C2_temporal_graph": {
+   "accuracy": 0.7778,
+   "accuracy_by_category": {
+    "factual": 0.8,
+    "multi_event": 0.6667,
+    "temporal": 0.8333,
+    "unanswerable": 0.75
+   },
+   "multi_event_date_recall": 0.7777,
+   "claims": 41,
+   "claim_support_rate": 0.2927,
+   "unsupported_claim_rate": 0.2195,
+   "citation_correctness": 0.55,
+   "latency_ms_median": 1967.5,
+   "latency_ms_mean": 1893.8
+  },
+  "C3_temporal_reasoning": {
+   "accuracy": 0.9444,
+   "accuracy_by_category": {
+    "factual": 0.8,
+    "multi_event": 1.0,
+    "temporal": 1.0,
+    "unanswerable": 1.0
+   },
+   "multi_event_date_recall": 1.0,
+   "claims": 40,
+   "claim_support_rate": 0.525,
+   "unsupported_claim_rate": 0.225,
+   "citation_correctness": 0.7143,
+   "latency_ms_median": 1932.8,
+   "latency_ms_mean": 1944.0
+  },
+  "C4_verification": {
+   "accuracy": 0.6667,
+   "accuracy_by_category": {
+    "factual": 0.8,
+    "multi_event": 0.0,
+    "temporal": 0.6667,
+    "unanswerable": 1.0
+   },
+   "multi_event_date_recall": 0.0477,
+   "claims": 30,
+   "claim_support_rate": 0.4667,
+   "unsupported_claim_rate": 0.0,
+   "citation_correctness": 0.5385,
+   "latency_ms_median": 3347.3,
+   "latency_ms_mean": 3648.9
+  },
+  "C5_full": {
+   "accuracy": 0.8889,
+   "accuracy_by_category": {
+    "factual": 0.8,
+    "multi_event": 1.0,
+    "temporal": 0.8333,
+    "unanswerable": 1.0
+   },
+   "multi_event_date_recall": 1.0,
+   "claims": 31,
+   "claim_support_rate": 0.6774,
+   "unsupported_claim_rate": 0.0,
+   "citation_correctness": 0.8333,
+   "latency_ms_median": 2577.7,
+   "latency_ms_mean": 2845.2
+  }
+ },
+ "rows": [
+  {
+   "id": "f1",
+   "category": "factual",
+   "question": "Who filed the affidavit explaining why the petitioner was kept in jail?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The affidavit explaining why the petitioner was kept in jail was filed by Shri Alakh Deo Singh, the Jailor of Muzaffarpur Central Jail【1】【4】.",
+     "latency_ms": 5893.4,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The affidavit explaining why the petitioner was kept in jail was filed by Shri Alakh Deo Singh, the Jailor of Muzaffarpur Central Jail【1】【4】.",
+     "latency_ms": 7714.4,
+     "verification_ms": 1821,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The affidavit explaining why the petitioner was kept in jail was filed by **Shri Alakh Deo Singh, the Jailor of Muzaffarpur Central Jail**【1】.",
+     "latency_ms": 2803.0,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The affidavit explaining why the petitioner was kept in jail was filed by Shri Alakh Deo Singh, the Jailor of Muzaffarpur Central Jail【1】【4】.",
+     "latency_ms": 1709.5,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The affidavit explaining why the petitioner was kept in jail was filed by Shri Alakh Deo Singh, the Jailor of Muzaffarpur Central Jail【1】【4】.",
+     "latency_ms": 2078.5,
+     "verification_ms": 369,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "f2",
+   "category": "factual",
+   "question": "Who was requested to assist the Court as amicus curiae?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Court requested **Dr. A.M. Singhvi, senior advocate, to assist as amicus curiae**【1】【2】【3】.",
+     "latency_ms": 2596.5,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Court requested **Dr. A.M. Singhvi, senior advocate, to assist as amicus curiae**【1】【2】【3】.",
+     "latency_ms": 3018.5,
+     "verification_ms": 422,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Court requested **Dr. A.M. Singhvi, senior advocate, to assist as amicus curiae**【1】【2】【3】.",
+     "latency_ms": 1622.1,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Court requested **Dr. A.M. Singhvi, senior advocate, to assist as amicus curiae**【1】【2】【3】.",
+     "latency_ms": 1911.6,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Court requested **Dr. A.M. Singhvi, senior advocate, to assist as amicus curiae**【1】【2】【3】.",
+     "latency_ms": 2346.6,
+     "verification_ms": 435,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "f3",
+   "category": "factual",
+   "question": "What is the maximum sentence for an offence under Section 498-A IPC?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The maximum sentence for an offence under Section 498‑A of the Indian Penal Code is imprisonment for a term which may extend to **three years** and a fine. The Supreme Court’s judgment states: “the maximum sentence provided under Section 498‑A IPC is imprisonment for a term which may extend to three years and fine”【1】【2】.",
+     "latency_ms": 2327.3,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The maximum sentence for an offence under Section 498‑A of the Indian Penal Code is imprisonment for a term which may extend to **three years** and a fine. *(only partly supported by the cited passages)* The Supreme Court’s judgment states: “the maximum sentence provided under Section 498‑A IPC is imprisonment for a term which may extend to three years and fine”【1】【2】. *(only partly supported by the cited passages)*",
+     "latency_ms": 3347.3,
+     "verification_ms": 1020,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The maximum sentence for an offence under Section 498‑A of the Indian Penal Code is imprisonment for a term which may extend to **three years** and a fine. The Supreme Court’s judgment in *Arnesh Kumar v. State of Bihar* states: “the maximum sentence provided under Section 498‑A IPC is imprisonment for a term which may extend to three years and fine” [1].",
+     "latency_ms": 1641.0,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The maximum sentence for an offence under Section 498‑A of the Indian Penal Code is imprisonment for a term which may extend to **three years** and a fine. The Supreme Court’s judgment in *Arnesh Kumar v. State of Bihar* states: “the maximum sentence provided under Section 498‑A IPC is imprisonment for a term which may extend to three years and fine”【1】【2】.",
+     "latency_ms": 1671.3,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The maximum sentence for an offence under Section 498‑A of the Indian Penal Code is imprisonment for a term which may extend to **three years** and a fine. *(only partly supported by the cited passages)* The Supreme Court’s judgment in *Arnesh Kumar v. State of Bihar* states: “the maximum sentence provided under Section 498‑A IPC is imprisonment for a term which may extend to three years and fine”【1】【2】. *(only partly supported by the cited passages)*",
+     "latency_ms": 2820.3,
+     "verification_ms": 1149,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "f4",
+   "category": "factual",
+   "question": "What dowry demand did the wife allege?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The wife alleged that her mother‑in‑law and father‑in‑law demanded **₹8 lacs, a Maruti car, an air‑conditioner, a television set, and other items** as dowry. This allegation is stated in the judgment excerpts [3] and [5]【3】【5】.",
+     "latency_ms": 2475.2,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The wife alleged that her mother‑in‑law and father‑in‑law demanded **₹8 lacs, a Maruti car, an air‑conditioner, a television set, and other items** as dowry. *(only partly supported by the cited passages)*\n\n*Evidence check: 1 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 3419.2,
+     "verification_ms": 944,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The wife alleged that the husband demanded **₹8 lacs, a Maruti car, an air‑conditioner, a television set, etc.** as dowry.  \nThis allegation is stated in the judgment: “the wife against the appellant is that demand of **Rupees eight lacs, a Maruti car, an air‑conditioner, television set etc.** was made by her mother‑in‑law and father‑in‑law” [3].",
+     "latency_ms": 1352.3,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The wife alleged that the husband demanded **₹8 lacs, a Maruti car, an air‑conditioner, a television set, etc.** as dowry.  \nThis allegation is stated in the judgment: “allegation levelled by the wife against the appellant is that demand of **Rupees eight lacs, a Maruti car, an air‑conditioner, television set etc.** was made by her mother‑in‑law and father‑in‑law” [3].",
+     "latency_ms": 2153.8,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The wife alleged that the husband demanded **₹8 lacs, a Maruti car, an air‑conditioner, a television set, etc.** as dowry. *(only partly supported by the cited passages)*\n\n*Evidence check: 1 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 3060.8,
+     "verification_ms": 907,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "f5",
+   "category": "factual",
+   "question": "Who wrote the letter that was treated as a writ petition about custodial deaths?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The letter that was treated as a writ petition concerning custodial deaths was written by **Shri Ashok Kumar Johri**. The documents state that a letter addressed by Shri Ashok Kumar Johri on 29 July 1987 to the Hon’ble Chief Justice of India drew the Court’s attention to the death of Mahesh Bihari in police custody and was subsequently treated as a writ petition [2], [3].",
+     "latency_ms": 2126.2,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 2,
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The letter that was treated as a writ petition concerning custodial deaths was written by **Shri Ashok Kumar Johri**. The documents state that a letter addressed by Shri Ashok Kumar Johri on 29 July 1987 to the Hon’ble Chief Justice of India drew the Court’s attention to the death of Mahesh Bihari in police custody and was subsequently treated as a writ petition [2], [3].",
+     "latency_ms": 3041.2,
+     "verification_ms": 915,
+     "corrected": false,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 2,
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The letter that was treated as a writ petition concerning custodial deaths was written by **Shri Ashok Kumar Johri**.  \nThe judgment notes that the letter was addressed by Shri Ashok Kumar Johri on 29 July 1987 to the Hon’ble Chief Justice of India and was subsequently treated as a writ petition under the public‑interest litigation category [2], [5].",
+     "latency_ms": 1815.7,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 2,
+      "supported": 1,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The letter that was treated as a writ petition concerning custodial deaths was written by **Shri Ashok Kumar Johri**【2】【5】.",
+     "latency_ms": 2234.2,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The letter that was treated as a writ petition concerning custodial deaths was written by **Shri Ashok Kumar Johri**【2】【5】.",
+     "latency_ms": 2712.2,
+     "verification_ms": 478,
+     "corrected": false,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "t1",
+   "category": "temporal",
+   "question": "How long was it between the petitioner's acquittal and his release from jail?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The petitioner was acquitted on 3 June 1968 and was released from jail on 16 October 1982, a period of 14 years, 4 months and 13 days between acquittal and release.  \nThe court records state: “the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 … he was released from the jail on October 16, 1982” [2]. The same dates are reiterated in the hearing summary: “the petitioner had already been released from the jail” after the acquittal date was noted [3].",
+     "latency_ms": 3891.4,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 3,
+      "supported": 0,
+      "partial": 3,
+      "unsupported": 0,
+      "cited": 2,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The petitioner was acquitted on 3 June 1968 and was released from jail on 16 October 1982, a period of 14 years, 4 months and 13 days between acquittal and release. *(only partly supported by the cited passages)*\nThe court records state: “the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 … he was released from the jail on October 16, 1982” [2]. *(only partly supported by the cited passages)* The same dates are reiterated in the hearing summary: “the petitioner had already been released from the jail” after the acquittal date was noted [3]. *(only partly supported by the cited passages)*",
+     "latency_ms": 5024.4,
+     "verification_ms": 1133,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 3,
+      "supported": 0,
+      "partial": 3,
+      "unsupported": 0,
+      "cited": 2,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The petitioner was acquitted on 3 June 1968 and was released from jail on 16 October 1982, a period of 14 years, 4 months and 13 days between the two events【2】【3】.",
+     "latency_ms": 1909.1,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The petitioner was acquitted on 3 June 1968 and was released from jail on 16 October 1982, a period of 5 248 days, i.e. 14 years, 4 months and 13 days between acquittal and release [2,6].",
+     "latency_ms": 2348.1,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The petitioner was acquitted on 3 June 1968 and was released from jail on 16 October 1982, a period of 5 248 days, i.e. 14 years, 4 months and 13 days between acquittal and release [2,6]. *(only partly supported by the cited passages)*",
+     "latency_ms": 2802.1,
+     "verification_ms": 454,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "t2",
+   "category": "temporal",
+   "question": "Was the jailor's affidavit filed before or after the Court's order calling for an explanation?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The jailor’s affidavit was filed **after** the Court’s order that called for an explanation.  \nThe Court’s order directing the Government of Bihar to submit a written explanation was issued first, and the affidavit was filed by the jailor “in pursuance of that order” on 16 April 1983 [1,2].",
+     "latency_ms": 3791.5,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The jailor’s affidavit was filed **after** the Court’s order that called for an explanation.\nThe Court’s order directing the Government of Bihar to submit a written explanation was issued first, and the affidavit was filed by the jailor “in pursuance of that order” on 16 April 1983 [1,2].",
+     "latency_ms": 4599.5,
+     "verification_ms": 808,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "ORDER",
+     "answer": "The Court’s order calling for an explanation was issued on 16 April 1983.  The jailor’s affidavit was filed on the same date, “in pursuance of that order” – i.e., after the Court had issued the order.  \n\nThe Court’s order: “We passed a specific order on that date to the effect that the release of the petitioner cannot be the end of the matter and we called upon the Government of Bihar to submit a written explanation supported by an affidavit as to why the petitioner was kept in the jail for over 14 years after his acquittal” [1].  \n\nThe jailor’s affidavit: “On April 16, 1983, Shri Alakh Deo Singh, Jailor, Muzaffarpur Central Jail, filed an affidavit in pursuance of that order” [2].",
+     "latency_ms": 1972.7,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 4,
+      "supported": 3,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 2,
+      "citation_correct": 2
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "ORDER",
+     "answer": "The affidavit of the jailor was filed **after** the Court’s order that called for an explanation.  \nThe Court passed the order on 31 March 1983 (inferred from the judgment text) and the jailor, Shri Alakh Deo Singh, filed his affidavit on 16 April 1983 in pursuance of that order [1][2].",
+     "latency_ms": 1813.7,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 1,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "ORDER",
+     "answer": "The affidavit of the jailor was filed **after** the Court’s order that called for an explanation.\nThe Court passed the order on 31 March 1983 (inferred from the judgment text) and the jailor, Shri Alakh Deo Singh, filed his affidavit on 16 April 1983 in pursuance of that order [1][2]. *(only partly supported by the cited passages)*",
+     "latency_ms": 2577.7,
+     "verification_ms": 764,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 1,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "t3",
+   "category": "temporal",
+   "question": "When did the Civil Surgeon report that the petitioner was normal?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Civil Surgeon of Muzaffarpur reported that the petitioner was normal on **18 February 1977**【2】【3】.",
+     "latency_ms": 2779.3,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The Civil Surgeon of Muzaffarpur reported that the petitioner was normal on **18 February 1977**【2】【3】.",
+     "latency_ms": 3170.3,
+     "verification_ms": 391,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "WHEN",
+     "answer": "The Civil Surgeon of Muzaffarpur reported that the petitioner was normal on **18 February 1977**【2】【3】.",
+     "latency_ms": 1563.1,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "WHEN",
+     "answer": "The Civil Surgeon of Muzaffarpur reported that the petitioner was normal on **18 February 1977**【1】【2】【3】.",
+     "latency_ms": 1863.0,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "WHEN",
+     "answer": "The Civil Surgeon of Muzaffarpur reported that the petitioner was normal on **18 February 1977**【1】【2】【3】.",
+     "latency_ms": 2270.0,
+     "verification_ms": 407,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "t4",
+   "category": "temporal",
+   "question": "How many days passed between the letter to the Chief Justice and the judgment?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The letter to the Chief Justice was dated **29 July 1987** (see Document 3).  \nThe judgment was delivered on **18 December 1996** (see Document 1).  \n\nCounting the days between 29 July 1987 and 18 December 1996 gives a total of **3 430 days**.  \n\n**Answer:** 3 430 days passed between the letter and the judgment.",
+     "latency_ms": 3132.4,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 4,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 2,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The judgment was delivered on **18 December 1996** (see Document 1). *(only partly supported by the cited passages)*\n\n**Answer:** 3 430 days passed between the letter and the judgment. *(only partly supported by the cited passages)*\n\n*Evidence check: 2 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 4517.4,
+     "verification_ms": 1385,
+     "corrected": true,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The letter to the Chief Justice was dated **29 July 1987** (see Document 3).  \nThe judgment was delivered on **18 December 1996** (see Document 1).  \n\nCounting the days between 29 July 1987 and 18 December 1996 gives a total of **3 430 days**.  \n\n**Answer:** 3 430 days passed between the letter and the judgment.",
+     "latency_ms": 2229.1,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 4,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 2,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The period between the letter addressed to the Chief Justice of India on 26 August 1986 and the judgment delivered on 18 December 1996 is **3,767 days** (10 years, 3 months, 22 days) [1,2].",
+     "latency_ms": 1842.4,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 0,
+      "partial": 0,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The retrieved passages do not establish the statements in the generated answer, so no verified answer can be given. The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2361.4,
+     "verification_ms": 519,
+     "corrected": true,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 0,
+      "supported": 0,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "t5",
+   "category": "temporal",
+   "question": "When was the marriage solemnized?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The marriage between the parties was solemnised on **1 July 2007**【1】【2】【3】【4】【5】.",
+     "latency_ms": 2175.0,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The marriage between the parties was solemnised on **1 July 2007**【1】【2】【3】【4】【5】.",
+     "latency_ms": 2675.0,
+     "verification_ms": 500,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "WHEN",
+     "answer": "The marriage between the parties was solemnised on **1 July 2007**【1】【2】【3】【4】【5】.",
+     "latency_ms": 2617.4,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "WHEN",
+     "answer": "The marriage between the parties was solemnised on **1st July 2007**【1】【2】【3】【4】【5】.",
+     "latency_ms": 2320.7,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "WHEN",
+     "answer": "The marriage between the parties was solemnised on **1st July 2007**【1】【2】【3】【4】【5】.",
+     "latency_ms": 2838.7,
+     "verification_ms": 518,
+     "corrected": false,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 1,
+      "supported": 1,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "t6",
+   "category": "temporal",
+   "question": "How long was it between the order granting provisional bail and the judgment?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The provisional bail was granted on 31 October 2013, and the Supreme Court’s judgment was delivered on 2 July 2014.  \nThe interval between these two dates is 244 days.  \n\nThe bail order is dated 31 October 2013 [1], while the judgment is dated 2 July 2014 [2].",
+     "latency_ms": 2616.5,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 3,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The provisional bail was granted on 31 October 2013, and the Supreme Court’s judgment was delivered on 2 July 2014. *(only partly supported by the cited passages)*\n\nThe bail order is dated 31 October 2013 [1], while the judgment is dated 2 July 2014 [2]. *(only partly supported by the cited passages)*\n\n*Evidence check: 1 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 3551.5,
+     "verification_ms": 935,
+     "corrected": true,
+     "score": {
+      "correct": false
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The provisional bail was granted on 31 October 2013, and the Supreme Court delivered its judgment on 2 July 2014.  \nThus, the interval between the two orders was **8 months and 2 days** [1], [6].",
+     "latency_ms": 2177.5,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The provisional bail was granted on 31 October 2013, and the judgment was delivered on 2 July 2014.  \nHence, the interval between the order and the judgment was **244 days** (0 years, 8 months, 2 days) [1], [6].",
+     "latency_ms": 1733.0,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 1,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "GAP",
+     "answer": "The provisional bail was granted on 31 October 2013, and the judgment was delivered on 2 July 2014. *(only partly supported by the cited passages)*\nHence, the interval between the order and the judgment was **244 days** (0 years, 8 months, 2 days) [1], [6].",
+     "latency_ms": 2427.0,
+     "verification_ms": 694,
+     "corrected": true,
+     "score": {
+      "correct": true
+     },
+     "support": {
+      "claims": 2,
+      "supported": 1,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "m1",
+   "category": "multi_event",
+   "question": "What happened before the petitioner's release from jail?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The petitioner, Rudul Sah, was acquitted by the Court of Sessions, Muzaffarpur, on 3 June 1968.  He remained in custody for more than fourteen years and was finally released from Muzaffarpur Central Jail on 16 October 1982.  The habeas‑corpus petition was filed with the Supreme Court on 22 November 1982, after the petitioner had already been released; the Court was informed by counsel for the State that the petitioner was no longer in jail at that time.  The Court subsequently passed a specific order on 16 April 1983 directing the Government of Bihar to submit a written explanation, supported by an affidavit, as to why the petitioner had been kept in jail for over fourteen years after his acquittal.  The petition was then allowed, with the Court holding that the petitioner’s detention after acquittal was wholly unjustified.  \n\nCitations: acquittal and release dates [1]; petition filing and release status [3]; court order on 16 April 1983 [2]; court’s holding on unjustified detention [4].",
+     "latency_ms": 2676.6,
+     "score": {
+      "correct": false,
+      "date_recall": 0.143
+     },
+     "support": {
+      "claims": 8,
+      "supported": 3,
+      "partial": 3,
+      "unsupported": 2,
+      "cited": 2,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The petitioner, Rudul Sah, was acquitted by the Court of Sessions, Muzaffarpur, on 3 June 1968. *(only partly supported by the cited passages)* The habeas‑corpus petition was filed with the Supreme Court on 22 November 1982, after the petitioner had already been released; *(only partly supported by the cited passages)* the Court was informed by counsel for the State that the petitioner was no longer in jail at that time. The Court subsequently passed a specific order on 16 April 1983 directing the Government of Bihar to submit a written explanation, supported by an affidavit, as to why the petitioner had been kept in jail for over fourteen years after his acquittal. The petition was then allowed, with the Court holding that the petitioner’s detention after acquittal was wholly unjustified.\n\nCitations: acquittal and release dates [1]; *(only partly supported by the cited passages)*\n\n*Evidence check: 2 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 5240.6,
+     "verification_ms": 2564,
+     "corrected": true,
+     "score": {
+      "correct": false,
+      "date_recall": 0.143
+     },
+     "support": {
+      "claims": 6,
+      "supported": 3,
+      "partial": 3,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BEFORE",
+     "answer": "**Events preceding the petitioner’s release**\n\n1. **Acquittal and initial detention** – The petitioner, Rudul Sah, was acquitted by the Court of Sessions, Muzaffarpur, on 3 June 1968, yet was still in custody. He was received at Muzaffarpur Central Jail on 25 March 1967 and was regularly produced before the Additional Sessions Judge, Muzaffarpur, where the judge passed an order on 30 August 1968 [7].  \n\n2. **Mental‑health reports** – In 1974 a letter (No. 1838, 10 May 1974) from the Superintendent, Central Jail, Muzaffarpur, notified the Law Department that the petitioner was of unsound mind at the time of the 1968 order. A subsequent report by the Civil Surgeon, Muzaffarpur, dated 18 February 1977, stated that the petitioner was normal; this was communicated to the Law Department on 21 February 1977 [8,9].  \n\n3. **Affidavit of the jailor** – On 16 April 1983, Shri Alakh Deo Singh, Jailor, Muzaffarpur Central Jail, filed an affidavit in response to the Supreme Court’s order, explaining why the petitioner had remained in jail for more than 14 years after his acquittal [7].  \n\n4. **Government’s explanation** – The Court called upon the Government of Bihar to submit a written explanation, supported by an affidavit, as to why the petitioner was kept in jail for over 14 years after his acquittal. The Government’s explanation was later provided in the affidavit of the jailor [7].  \n\n5. **Release** – The petitioner was finally released from Muzaffarpur Central Jail on 16 October 1982, following a directive from the Law Department dated 14 October 1982 (letter No. 11637) [9].  \n\nThese events collectively illustrate the prolonged detention of the petitioner despite his acquittal, the mental‑health assessments, and the administrative actions that eventually led to his release.",
+     "latency_ms": 2443.9,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 10,
+      "supported": 3,
+      "partial": 5,
+      "unsupported": 2,
+      "cited": 5,
+      "citation_correct": 2
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BEFORE",
+     "answer": "**Events preceding the petitioner’s release from jail**\n\n| Date | Event (as per the documents) | Source |\n|------|------------------------------|--------|\n| 25 March 1967 | The petitioner was received from Hazaribagh Central Jail and was being produced regularly before the Additional Sessions Judge, Muzaffarpur. | [7] |\n| 30 August 1968 | The learned Judge passed an order (the content of which is not reproduced in the excerpts). | [7] |\n| 3 June 1968 | The petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar. | [6] |\n| 10 May 1974 | A letter (No. 1838) from the Superintendent, Central Jail, Muzaffarpur, was sent to the Law Department via the District Magistrate, Muzaffarpur, reporting that the petitioner was of unsound mind at the time of the earlier order. | [8] |\n| 18 February 1977 | The Civil Surgeon, Muzaffarpur, reported that the petitioner was normal. | [9] |\n| 21 February 1977 | The above medical report was communicated to the Law Department. | [9] |\n| 14 October 1982 | The Law Department of the Government of Bihar directed that the petitioner should be released. | [10] |\n| 16 October 1982 | The petitioner was released from the jail. | [1], [6], [9] |\n\nThese events, taken in chronological order, constitute the factual background that preceded the petitioner’s release from jail.",
+     "latency_ms": 2479.6,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 10,
+      "supported": 6,
+      "partial": 2,
+      "unsupported": 2,
+      "cited": 8,
+      "citation_correct": 8
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BEFORE",
+     "answer": "**Events preceding the petitioner’s release from jail**\n\n|------|------------------------------|--------|\n| 25 March 1967 | The petitioner was received from Hazaribagh Central Jail and was being produced regularly before the Additional Sessions Judge, Muzaffarpur. | [7] | *(only partly supported by the cited passages)*\n| 30 August 1968 | The learned Judge passed an order (the content of which is not reproduced in the excerpts). | [7] |\n| 3 June 1968 | The petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar. | [6] |\n| 10 May 1974 | A letter (No. 1838) from the Superintendent, Central Jail, Muzaffarpur, was sent to the Law Department via the District Magistrate, Muzaffarpur, reporting that the petitioner was of unsound mind at the time of the earlier order. | [8] | *(only partly supported by the cited passages)*\n| 18 February 1977 | The Civil Surgeon, Muzaffarpur, reported that the petitioner was normal. | [9] |\n| 21 February 1977 | The above medical report was communicated to the Law Department. | [9] |\n| 14 October 1982 | The Law Department of the Government of Bihar directed that the petitioner should be released. | [10] |\n| 16 October 1982 | The petitioner was released from the jail. | [1], [6], [9] |\n\n*Evidence check: 2 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 5788.6,
+     "verification_ms": 3309,
+     "corrected": true,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 8,
+      "supported": 6,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 8,
+      "citation_correct": 8
+     }
+    }
+   }
+  },
+  {
+   "id": "m2",
+   "category": "multi_event",
+   "question": "Which events occurred between the hearing on November 22, 1982 and the hearing on April 26, 1983?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The period between the two hearings was marked by the following factual developments:\n\n1. **Release of the petitioner** – The petitioner, Rudul Sah, was released from detention on 16 October 1982, as recorded in the letter No. 11637 dated 14 October 1982 issued by the Law Department. This release was communicated to the court in the writ petition filed on 22 November 1982 [3,5].\n\n2. **Notification of release to the court** – On 22 November 1982 the court was informed by counsel for the State of Bihar that the petitioner had already been released, rendering the relief sought for release “infructuous” but the petition was still considered for ancillary reliefs [3].\n\nThese are the only events explicitly mentioned in the documents that occurred between the hearing on 22 November 1982 and the hearing on 26 April 1983.",
+     "latency_ms": 2542.4,
+     "score": {
+      "correct": false,
+      "date_recall": 0.0
+     },
+     "support": {
+      "claims": 5,
+      "supported": 1,
+      "partial": 3,
+      "unsupported": 1,
+      "cited": 2,
+      "citation_correct": 1
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The period between the two hearings was marked by the following factual developments: *(only partly supported by the cited passages)*\n\n1. **Release of the petitioner** – The petitioner, Rudul Sah, was released from detention on 16 October 1982, as recorded in the letter No. 11637 dated 14 October 1982 issued by the Law Department. *(only partly supported by the cited passages)* This release was communicated to the court in the writ petition filed on 22 November 1982 [3,5]. *(only partly supported by the cited passages)*\n\n2. **Notification of release to the court** – On 22 November 1982 the court was informed by counsel for the State of Bihar that the petitioner had already been released, rendering the relief sought for release “infructuous” but the petition was still considered for ancillary reliefs [3].\n\n*Evidence check: 1 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 4697.4,
+     "verification_ms": 2155,
+     "corrected": true,
+     "score": {
+      "correct": false,
+      "date_recall": 0.0
+     },
+     "support": {
+      "claims": 4,
+      "supported": 1,
+      "partial": 3,
+      "unsupported": 0,
+      "cited": 2,
+      "citation_correct": 1
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BETWEEN",
+     "answer": "The period between the petition’s first hearing on **22 November 1982** and the next hearing on **26 April 1983** witnessed the following events:\n\n1. **Release of the petitioner** – The court recorded that Rudul Sah was released from jail on **16 October 1982** in compliance with a letter (No. 11637 dated 14 October 1982) issued by the Law Department [2,5].  \n2. **Issuance of a Show‑Cause Notice** – The State of Bihar was directed to submit a written explanation, supported by an affidavit, as to why the petitioner had been kept in jail for over fourteen years after his acquittal. The notice was issued after the court’s order on **31 March 1983** and the subsequent filing of an affidavit by the jailor on **16 April 1983** [6,7].  \n\nNo other substantive proceedings or orders are recorded in the documents for the interval between the two hearings.",
+     "latency_ms": 1967.5,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 5,
+      "supported": 0,
+      "partial": 2,
+      "unsupported": 3,
+      "cited": 2,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BETWEEN",
+     "answer": "Between the hearing on 22 November 1982 and the hearing on 26 April 1983 the following events occurred:\n\n1. **31 March 1983 – Hearing / Listing**  \n   The Writ Petition was listed before the Court on 31 March 1983 when counsel for the State of Bihar, Shri Goburdhan, restated that the petitioner had already been released from jail.  \n   *Citation: [6]*\n\n2. **31 March 1983 – Order**  \n   On the same day the Court passed a specific order directing that the petitioner’s release could not be the end of the matter and called upon the Government of Bihar to submit a written explanation, supported by an affidavit, as to why the petitioner had been kept in jail for over 14 years after his acquittal.  \n   *Citation: [7]*\n\n3. **16 April 1983 – Affidavit Filed**  \n   On 16 April 1983, Shri Alakh Deo Singh, Jailor of Muzaffarpur Central Jail, filed an affidavit in pursuance of the Court’s order.  \n   *Citation: [8]*\n\nThese are the only events recorded in the provided documents that fall between the two specified hearings.",
+     "latency_ms": 1932.8,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 8,
+      "supported": 6,
+      "partial": 1,
+      "unsupported": 1,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BETWEEN",
+     "answer": "Between the hearing on 22 November 1982 and the hearing on 26 April 1983 the following events occurred: *(only partly supported by the cited passages)*\n\n1. **31 March 1983 – Hearing / Listing**\n The Writ Petition was listed before the Court on 31 March 1983 when counsel for the State of Bihar, Shri Goburdhan, restated that the petitioner had already been released from jail.\n *Citation: [6]*\n\n2. **31 March 1983 – Order**\n On the same day the Court passed a specific order directing that the petitioner’s release could not be the end of the matter and called upon the Government of Bihar to submit a written explanation, supported by an affidavit, as to why the petitioner had been kept in jail for over 14 years after his acquittal.\n *Citation: [7]*\n\n3. **16 April 1983 – Affidavit Filed**\n On 16 April 1983, Shri Alakh Deo Singh, Jailor of Muzaffarpur Central Jail, filed an affidavit in pursuance of the Court’s order.\n *Citation: [8]*\n\n*Evidence check: 1 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 4788.8,
+     "verification_ms": 2856,
+     "corrected": true,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 7,
+      "supported": 6,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "m3",
+   "category": "multi_event",
+   "question": "What happened before notice was issued to the respondents?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "Before the Court issued notice to the respondents, it had received a letter that raised frequent complaints regarding custodial violence and deaths in police lock‑ups. The Court treated this letter as a writ petition in the public‑interest litigation category and, after considering its importance, issued notice to the respondents on 9 February 1987. The letter’s contents prompted the Court to initiate the proceedings. [1]",
+     "latency_ms": 2171.4,
+     "score": {
+      "correct": false,
+      "date_recall": 0.0
+     },
+     "support": {
+      "claims": 3,
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "Before the Court issued notice to the respondents, it had received a letter that raised frequent complaints regarding custodial violence and deaths in police lock‑ups. The Court treated this letter as a writ petition in the public‑interest litigation category and, after considering its importance, issued notice to the respondents on 9 February 1987.\n\n*Evidence check: 1 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 3217.4,
+     "verification_ms": 1046,
+     "corrected": true,
+     "score": {
+      "correct": false,
+      "date_recall": 0.0
+     },
+     "support": {
+      "claims": 2,
+      "supported": 2,
+      "partial": 0,
+      "unsupported": 0,
+      "cited": 0,
+      "citation_correct": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BEFORE",
+     "answer": "Before the Court issued notice to the respondents on 9 February 1987, the matter was first brought to the Court’s attention by a letter.  The Executive Chairman of Legal Aid Services, West Bengal, a non‑political organisation registered under the Societies Registration Act, addressed a letter to the Hon’ble Chief Justice of India on 26 August 1986, drawing the Court’s attention to news items concerning deaths in police lock‑up [6].  This letter prompted the Court to treat the issue as a writ petition under the public‑interest‑litigation category and to issue notice to the respondents.",
+     "latency_ms": 1980.9,
+     "score": {
+      "correct": false,
+      "date_recall": 0.333
+     },
+     "support": {
+      "claims": 3,
+      "supported": 1,
+      "partial": 2,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 1
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BEFORE",
+     "answer": "Before the Supreme Court issued notice to the respondents on 9 February 1987, the following events had taken place:\n\n1. **Publication of news items** – The Telegraph published reports on 20, 21 and 22 July 1986, and the Statesman and India Express published related reports on 17 August 1986, concerning deaths in police lock‑ups and custody. These were the items that later formed the basis of the petition. The court noted these publications in the judgment [6].\n\n2. **Letter from Dr. Anand** – On 26 August 1986, Dr. Anand, Executive Chairman of Legal Aid Services, West Bengal, addressed a letter to the Chief Justice of India drawing attention to the aforementioned news items. The court recorded this letter as part of the preliminary facts of the case [6].\n\nThese events constitute the factual background that preceded the issuance of notice to the respondents.",
+     "latency_ms": 1985.0,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 7,
+      "supported": 2,
+      "partial": 1,
+      "unsupported": 4,
+      "cited": 2,
+      "citation_correct": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "answered",
+     "temporal_kind": "BEFORE",
+     "answer": "1. **Publication of news items** – The Telegraph published reports on 20, 21 and 22 July 1986, and the Statesman and India Express published related reports on 17 August 1986, concerning deaths in police lock‑ups and custody. The court noted these publications in the judgment [6]. *(only partly supported by the cited passages)*\n\n2. **Letter from Dr. Anand** – On 26 August 1986, Dr. Anand, Executive Chairman of Legal Aid Services, West Bengal, addressed a letter to the Chief Justice of India drawing attention to the aforementioned news items.\n\n*Evidence check: 4 statement(s) from the draft answer were removed because the retrieved passages do not establish them.*",
+     "latency_ms": 5336.0,
+     "verification_ms": 3351,
+     "corrected": true,
+     "score": {
+      "correct": true,
+      "date_recall": 1.0
+     },
+     "support": {
+      "claims": 3,
+      "supported": 2,
+      "partial": 1,
+      "unsupported": 0,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "u1",
+   "category": "unanswerable",
+   "question": "What happened after the filing of the appeal?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2315.2,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2318.2,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "AFTER",
+     "answer": "After the appeal was filed, the Supreme Court allowed the petition. The Court’s order is recorded in the judgment as “Petition allowed” [2].",
+     "latency_ms": 1557.7,
+     "score": {
+      "correct": false,
+      "refused": false
+     },
+     "support": {
+      "claims": 2,
+      "supported": 0,
+      "partial": 1,
+      "unsupported": 1,
+      "cited": 1,
+      "citation_correct": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "AFTER",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1304.1,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "AFTER",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1307.1,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "u2",
+   "category": "unanswerable",
+   "question": "When was the accused convicted?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2296.6,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2299.6,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "WHEN",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1996.7,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "WHEN",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2041.0,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "WHEN",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2044.0,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "u3",
+   "category": "unanswerable",
+   "question": "When was the FIR registered?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1845.0,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1849.0,
+     "verification_ms": 4,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "WHEN",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1297.1,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "WHEN",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1648.1,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": "anchor_not_found",
+     "temporal_kind": "WHEN",
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1651.1,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "u4",
+   "category": "unanswerable",
+   "question": "How much compensation did the Court award to the appellant?",
+   "configs": {
+    "C1_baseline": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1975.9,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C4_verification": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1978.9,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C2_temporal_graph": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 1141.2,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C3_temporal_reasoning": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2000.3,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    },
+    "C5_full": {
+     "sufficient_context": true,
+     "temporal_status": null,
+     "temporal_kind": null,
+     "answer": "The uploaded legal corpus does not contain sufficient evidence to answer this question.",
+     "latency_ms": 2003.3,
+     "verification_ms": 3,
+     "corrected": false,
+     "score": {
+      "correct": true,
+      "refused": true
+     },
+     "support": {
+      "claims": 0
+     }
+    }
+   }
+  }
+ ]
+}

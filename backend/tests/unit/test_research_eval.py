@@ -88,6 +88,7 @@ def test_synthetic_generation_is_deterministic():
     ({"category": "temporal", "expect_date": "1977-02-18"}, "The report was made on 18.2.77 [3].", True),
     ({"category": "temporal", "expect_date": "1977-02-18"}, "The report was made in 1978.", False),
     ({"category": "temporal", "expect_gap": ["5248", "14 years"]}, "It took more than 14 years.", True),
+    ({"category": "temporal", "expect_gap": ["14 years"]}, "a period of **14 years, 4 months**", True),
     ({"category": "unanswerable"}, "The judgment does not mention any appeal.", True),
     ({"category": "unanswerable"}, "The appeal was filed on 3 May 1984.", False),
 ])

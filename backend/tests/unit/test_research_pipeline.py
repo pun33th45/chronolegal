@@ -129,6 +129,19 @@ async def test_unsupported_claims_are_removed_from_the_answer(research_on):
 
 
 @pytest.mark.asyncio
+async def test_computed_gap_is_supported_by_the_temporal_analysis(research_on):
+    """No passage states "36 days"; the graph computed it from two cited
+    events, so a claim restating it must survive verification."""
+    p = _pipeline(retrieved=(1,))
+    a, b, c = _patches("The arrest and the release on bail were 36 days apart [1].")
+    with a, b, c:
+        r = await p.run("How many days between the arrest and the release?", filters={"case_id": CASE})
+    assert r.temporal["gap"]["days"] == 36
+    assert "36 days" in r.answer
+    assert r.verification["claims"][0]["verification_status"] != "UNSUPPORTED"
+
+
+@pytest.mark.asyncio
 async def test_features_off_is_the_baseline(research_on):
     p = _pipeline(features=PipelineFeatures(False, False, False))
     draft = "The High Court granted compensation of Rs. 2 lakhs in 2011 [1]."

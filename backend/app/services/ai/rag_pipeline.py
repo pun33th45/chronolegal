@@ -344,7 +344,7 @@ class RAGPipeline:
             "analysis says an order or duration cannot be determined, say so):\n" + body
         )
 
-    async def _verify(self, answer: str, passages: list[tuple[int, str, dict]]) -> dict | None:
+    async def _verify(self, answer: str, passages: list[tuple[int, str, dict]], analysis: str = "") -> dict | None:
         if not self.features.verification or not answer.strip():
             return None
         from app.services.verification.verifier import EvidencePassage, verify_answer
@@ -356,6 +356,15 @@ class RAGPipeline:
             )
             for n, doc, meta in passages
         ]
+        if analysis:
+            # Durations and orderings the graph computed from the cited events
+            # are evidence for claims that restate them (no passage states
+            # "3,767 days"). Number 0: it supports claims but is never a citation.
+            body = analysis.split(":\n", 1)[-1]
+            evidence.append(EvidencePassage(
+                doc_number=0, text=re.sub(r"\s*\[\d+\]", "", body), case_name="Temporal analysis (computed)",
+                chunk_id="temporal_analysis",
+            ))
         try:
             return await asyncio.get_running_loop().run_in_executor(
                 None, lambda: verify_answer(answer, evidence, correct=settings.VERIFIER_CORRECT_ANSWER)
@@ -492,7 +501,7 @@ class RAGPipeline:
         answer = self._strip_invalid_citations(answer, len(pre_citations))
 
         # Step 7: Claim-level verification (and correction) of the answer.
-        verification = await self._verify(answer, passages)
+        verification = await self._verify(answer, passages, analysis)
         if verification is not None:
             answer = verification["verified_answer"]
 
@@ -640,7 +649,7 @@ class RAGPipeline:
         if self.features.verification and full_answer.strip():
             yield StreamChunk(type="status", content="verifying")
             draft = self._strip_invalid_citations(full_answer, len(citations_data))
-            verification = await self._verify(draft, passages)
+            verification = await self._verify(draft, passages, analysis)
             if verification is not None:
                 yield StreamChunk(type="verification", verification=verification)
 
