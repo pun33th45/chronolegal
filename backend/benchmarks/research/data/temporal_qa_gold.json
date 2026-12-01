@@ -5,25 +5,254 @@
   "reviewed_by": null,
   "notes": "Answers are gold event ids of event_gold.json (same documents). 'set' = the events that the judgment's dates/wording place before/after/between the anchor(s); events whose order is undetermined at the stated precision are excluded. Day gaps were computed with Python's date arithmetic. 'unanswerable' = the judgment states no such event.",
   "questions": [
-    {"id": "tq01", "doc": "rudul", "kind": "BEFORE", "question": "What happened before the release of the petitioner from jail?", "gold": {"type": "set", "events": ["R10", "R3", "R11", "R12", "R13", "R14", "R17"]}},
-    {"id": "tq02", "doc": "rudul", "kind": "AFTER", "question": "What happened after the affidavit was filed by the jailor?", "gold": {"type": "set", "events": ["R15", "R16", "R1"]}},
-    {"id": "tq03", "doc": "rudul", "kind": "GAP", "question": "How long was it between the acquittal and the release from jail?", "gold": {"type": "gap_days", "value": 5248}},
-    {"id": "tq04", "doc": "rudul", "kind": "ORDER", "question": "Was the affidavit filed before or after the specific order calling for an explanation?", "gold": {"type": "relation", "value": "AFTER"}},
-    {"id": "tq05", "doc": "rudul", "kind": "WHEN", "question": "When did the Civil Surgeon report that the petitioner was normal?", "gold": {"type": "date", "value": "1977-02-18"}},
-    {"id": "tq06", "doc": "rudul", "kind": "BETWEEN", "question": "Which events occurred between the hearing on November 22, 1982 and the hearing on April 26, 1983?", "gold": {"type": "set", "events": ["R7", "R8", "R9"]}},
-    {"id": "tq07", "doc": "rudul", "kind": "AFTER", "question": "What happened after the filing of the appeal?", "gold": {"type": "unanswerable"}},
-    {"id": "tq08", "doc": "rudul", "kind": "SEQUENCE", "question": "What is the chronological sequence of events?", "gold": {"type": "sequence", "events": ["R10", "R3", "R11", "R12", "R13", "R14", "R17", "R4", "R5", "R7", "R9", "R15", "R1"]}},
-    {"id": "tq09", "doc": "rudul", "kind": "ORDER", "question": "Was the petitioner received in jail before his acquittal?", "gold": {"type": "relation", "value": "BEFORE", "answer": "yes"}},
-    {"id": "tq10", "doc": "dkbasu", "kind": "BEFORE", "question": "What happened before notice was issued to the respondents?", "gold": {"type": "set", "events": ["D4", "D5", "D3"]}},
-    {"id": "tq11", "doc": "dkbasu", "kind": "AFTER", "question": "What happened after the order of 14 August 1987?", "gold": {"type": "set", "events": ["D12", "D1"]}},
-    {"id": "tq12", "doc": "dkbasu", "kind": "GAP", "question": "How many days passed between the letter to the Chief Justice and the judgment?", "gold": {"type": "gap_days", "value": 3767}},
-    {"id": "tq13", "doc": "dkbasu", "kind": "ORDER", "question": "Was the counter filed by the State of West Bengal before or after the notice was issued?", "gold": {"type": "relation", "value": "AFTER"}},
-    {"id": "tq14", "doc": "dkbasu", "kind": "WHEN", "question": "When did Ashok Kumar Johri address his letter?", "gold": {"type": "date", "value": "1987-07-29"}},
-    {"id": "tq15", "doc": "dkbasu", "kind": "WHEN", "question": "When was the accused convicted?", "gold": {"type": "unanswerable"}},
-    {"id": "tq16", "doc": "arnesh", "kind": "WHEN", "question": "When was the marriage solemnized?", "gold": {"type": "date", "value": "2007-07-01"}},
-    {"id": "tq17", "doc": "arnesh", "kind": "GAP", "question": "How long was it between the order granting provisional bail and the judgment?", "gold": {"type": "gap_days", "value": 244}},
-    {"id": "tq18", "doc": "arnesh", "kind": "ORDER", "question": "Was the special leave petition filed before or after the order granting provisional bail?", "gold": {"type": "relation", "value": "UNDETERMINED"}},
-    {"id": "tq19", "doc": "arnesh", "kind": "AFTER", "question": "What happened after the anticipatory bail application was rejected by the Sessions Judge?", "gold": {"type": "set", "events": ["A7"]}},
-    {"id": "tq20", "doc": "arnesh", "kind": "WHEN", "question": "When was the FIR registered?", "gold": {"type": "unanswerable"}}
+    {
+      "id": "tq01",
+      "doc": "rudul",
+      "kind": "BEFORE",
+      "question": "What happened before the release of the petitioner from jail?",
+      "gold": {
+        "type": "set",
+        "events": [
+          "R10",
+          "R3",
+          "R11",
+          "R12",
+          "R13",
+          "R14",
+          "R17"
+        ]
+      }
+    },
+    {
+      "id": "tq02",
+      "doc": "rudul",
+      "kind": "AFTER",
+      "question": "What happened after the affidavit was filed by the jailor?",
+      "gold": {
+        "type": "set",
+        "events": [
+          "R15",
+          "R16",
+          "R1"
+        ]
+      }
+    },
+    {
+      "id": "tq03",
+      "doc": "rudul",
+      "kind": "GAP",
+      "question": "How long was it between the acquittal and the release from jail?",
+      "gold": {
+        "type": "gap_days",
+        "value": 5248
+      }
+    },
+    {
+      "id": "tq04",
+      "doc": "rudul",
+      "kind": "ORDER",
+      "question": "Was the affidavit filed before or after the specific order calling for an explanation?",
+      "gold": {
+        "type": "relation",
+        "value": "AFTER"
+      }
+    },
+    {
+      "id": "tq05",
+      "doc": "rudul",
+      "kind": "WHEN",
+      "question": "When did the Civil Surgeon report that the petitioner was normal?",
+      "gold": {
+        "type": "date",
+        "value": "1977-02-18"
+      }
+    },
+    {
+      "id": "tq06",
+      "doc": "rudul",
+      "kind": "BETWEEN",
+      "question": "Which events occurred between the hearing on November 22, 1982 and the hearing on April 26, 1983?",
+      "gold": {
+        "type": "set",
+        "events": [
+          "R7",
+          "R8",
+          "R9"
+        ]
+      }
+    },
+    {
+      "id": "tq07",
+      "doc": "rudul",
+      "kind": "AFTER",
+      "question": "What happened after the filing of the appeal?",
+      "gold": {
+        "type": "unanswerable"
+      }
+    },
+    {
+      "id": "tq08",
+      "doc": "rudul",
+      "kind": "SEQUENCE",
+      "question": "What is the chronological sequence of events?",
+      "gold": {
+        "type": "sequence",
+        "events": [
+          "R10",
+          "R3",
+          "R11",
+          "R12",
+          "R13",
+          "R14",
+          "R17",
+          "R4",
+          "R5",
+          "R7",
+          "R9",
+          "R15",
+          "R1"
+        ]
+      }
+    },
+    {
+      "id": "tq09",
+      "doc": "rudul",
+      "kind": "ORDER",
+      "question": "Was the petitioner received in jail before his acquittal?",
+      "gold": {
+        "type": "relation",
+        "value": "BEFORE",
+        "answer": "yes"
+      }
+    },
+    {
+      "id": "tq10",
+      "doc": "dkbasu",
+      "kind": "BEFORE",
+      "question": "What happened before notice was issued to the respondents?",
+      "gold": {
+        "type": "set",
+        "events": [
+          "D4",
+          "D5",
+          "D3"
+        ]
+      }
+    },
+    {
+      "id": "tq11",
+      "doc": "dkbasu",
+      "kind": "AFTER",
+      "question": "What happened after the order of 14 August 1987?",
+      "gold": {
+        "type": "set",
+        "events": [
+          "D12",
+          "D1"
+        ]
+      }
+    },
+    {
+      "id": "tq12",
+      "doc": "dkbasu",
+      "kind": "GAP",
+      "question": "How many days passed between the letter to the Chief Justice and the judgment?",
+      "gold": {
+        "type": "gap_days",
+        "value": 3767
+      }
+    },
+    {
+      "id": "tq13",
+      "doc": "dkbasu",
+      "kind": "ORDER",
+      "question": "Was the counter filed by the State of West Bengal before or after the notice was issued?",
+      "gold": {
+        "type": "relation",
+        "value": "AFTER"
+      }
+    },
+    {
+      "id": "tq14",
+      "doc": "dkbasu",
+      "kind": "WHEN",
+      "question": "When did Ashok Kumar Johri address his letter?",
+      "gold": {
+        "type": "date",
+        "value": "1987-07-29"
+      }
+    },
+    {
+      "id": "tq15",
+      "doc": "dkbasu",
+      "kind": "WHEN",
+      "question": "When was the accused convicted?",
+      "gold": {
+        "type": "unanswerable"
+      }
+    },
+    {
+      "id": "tq16",
+      "doc": "arnesh",
+      "kind": "WHEN",
+      "question": "When was the marriage solemnized?",
+      "gold": {
+        "type": "date",
+        "value": "2007-07-01"
+      }
+    },
+    {
+      "id": "tq17",
+      "doc": "arnesh",
+      "kind": "GAP",
+      "question": "How long was it between the order granting provisional bail and the judgment?",
+      "gold": {
+        "type": "gap_days",
+        "value": 244
+      }
+    },
+    {
+      "id": "tq18",
+      "doc": "arnesh",
+      "kind": "ORDER",
+      "question": "Was the special leave petition filed before or after the order granting provisional bail?",
+      "gold": {
+        "type": "relation",
+        "value": "UNDETERMINED"
+      }
+    },
+    {
+      "id": "tq19",
+      "doc": "arnesh",
+      "kind": "AFTER",
+      "question": "What happened after the anticipatory bail application was rejected by the Sessions Judge?",
+      "gold": {
+        "type": "set",
+        "events": [
+          "A7",
+          "A2",
+          "A4",
+          "A8",
+          "A1",
+          "A9"
+        ]
+      }
+    },
+    {
+      "id": "tq20",
+      "doc": "arnesh",
+      "kind": "WHEN",
+      "question": "When was the FIR registered?",
+      "gold": {
+        "type": "unanswerable"
+      }
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-01",
+      "id": "tq19",
+      "change": "gold set widened from [A7] to [A7, A2, A4, A8, A1, A9]: the judgment states the Special Leave Petition was brought because the bail attempt failed ('has failed and hence he has knocked the door of this Court'), so the SLP, leave, the bail order, the appeal and the judgment also follow the Sessions Judge's rejection. Found in manual review; the system's prediction (empty) was not used to make the change and scores 0 under both versions."
+    }
   ]
 }

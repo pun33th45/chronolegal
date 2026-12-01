@@ -84,6 +84,14 @@ def qa_outcome(q: dict, graph: dict, alignment: dict[str, dict]) -> dict[str, An
         ev = r["events"][0] if r["events"] else {}
         res["predicted"] = ev.get("event_date")
         res["correct"] = r["status"] in _ANSWERED and ev.get("event_date") == g["value"]
+    elif t == "date_within":
+        from benchmarks.research.metrics import date_interval
+
+        ev = r["events"][0] if r["events"] else {}
+        res["predicted"] = ev.get("event_date")
+        gi = date_interval(g["precision"], g["value"])
+        pi = date_interval(ev.get("date_precision"), ev.get("event_date")) if ev else None
+        res["correct"] = bool(r["status"] in _ANSWERED and gi and pi and gi[0] <= pi[0] and pi[1] <= gi[1])
     elif t == "date_inferred":
         ev = r["events"][0] if r["events"] else {}
         res["predicted"] = ev.get("inferred_date")
@@ -122,9 +130,17 @@ def summarise_qa(outcomes: list[dict]) -> dict[str, Any]:
     }
 
 
-def evaluate_real(collection) -> dict[str, Any]:
-    gold = json.loads((DATA / "event_gold.json").read_text(encoding="utf-8"))
-    qa = json.loads((DATA / "temporal_qa_gold.json").read_text(encoding="utf-8"))
+def evaluate_heldout(collection) -> dict[str, Any]:
+    """Hussainara Khatoon: annotated before its extractor output was seen."""
+    spec = json.loads((DATA / "heldout_gold.json").read_text(encoding="utf-8"))
+    res = evaluate_real(collection, gold=spec, qa={"questions": spec["questions"]})
+    res["held_out"] = spec["held_out"]
+    return res
+
+
+def evaluate_real(collection, gold: dict | None = None, qa: dict | None = None) -> dict[str, Any]:
+    gold = gold or json.loads((DATA / "event_gold.json").read_text(encoding="utf-8"))
+    qa = qa or json.loads((DATA / "temporal_qa_gold.json").read_text(encoding="utf-8"))
     out: dict[str, Any] = {"annotation_status": gold["annotation_status"], "documents": {}}
     all_g, all_p, rel_g, rel_p, qa_out = [], [], [], [], []
     graphs, aligns = {}, {}

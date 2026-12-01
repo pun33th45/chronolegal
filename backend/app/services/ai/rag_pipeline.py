@@ -344,7 +344,11 @@ class RAGPipeline:
             "analysis says an order or duration cannot be determined, say so):\n" + body
         )
 
-    async def _verify(self, answer: str, passages: list[tuple[int, str, dict]], analysis: str = "") -> dict | None:
+    async def _verify(self, answer: str, passages: list[tuple[int, str, dict]], temporal: dict | None = None) -> dict | None:
+        """Claim-level verification against the passages the answer was
+        generated from. Durations the answer computes are re-derived from the
+        passages' own dates (``temporal`` only locates the endpoint events);
+        the system's computed analysis is never used as evidence itself."""
         if not self.features.verification or not answer.strip():
             return None
         from app.services.verification.verifier import EvidencePassage, verify_answer
@@ -356,18 +360,9 @@ class RAGPipeline:
             )
             for n, doc, meta in passages
         ]
-        if analysis:
-            # Durations and orderings the graph computed from the cited events
-            # are evidence for claims that restate them (no passage states
-            # "3,767 days"). Number 0: it supports claims but is never a citation.
-            body = analysis.split(":\n", 1)[-1]
-            evidence.append(EvidencePassage(
-                doc_number=0, text=re.sub(r"\s*\[\d+\]", "", body), case_name="Temporal analysis (computed)",
-                chunk_id="temporal_analysis",
-            ))
         try:
             return await asyncio.get_running_loop().run_in_executor(
-                None, lambda: verify_answer(answer, evidence, correct=settings.VERIFIER_CORRECT_ANSWER)
+                None, lambda: verify_answer(answer, evidence, correct=settings.VERIFIER_CORRECT_ANSWER, temporal=temporal)
             )
         except Exception as exc:  # noqa: BLE001 - verification failure must not lose the answer
             logger.warning(f"Claim verification failed: {exc}")
@@ -501,7 +496,7 @@ class RAGPipeline:
         answer = self._strip_invalid_citations(answer, len(pre_citations))
 
         # Step 7: Claim-level verification (and correction) of the answer.
-        verification = await self._verify(answer, passages, analysis)
+        verification = await self._verify(answer, passages, temporal)
         if verification is not None:
             answer = verification["verified_answer"]
 
@@ -648,8 +643,10 @@ class RAGPipeline:
         # the streamed draft with the verified answer it carries.
         if self.features.verification and full_answer.strip():
             yield StreamChunk(type="status", content="verifying")
-            draft = self._strip_invalid_citations(full_answer, len(citations_data))
-            verification = await self._verify(draft, passages, analysis)
+            from app.services.ai.citations import normalize_citation_markers
+
+            draft = self._strip_invalid_citations(normalize_citation_markers(full_answer), len(citations_data))
+            verification = await self._verify(draft, passages, temporal)
             if verification is not None:
                 yield StreamChunk(type="verification", verification=verification)
 

@@ -115,5 +115,10 @@ def test_gold_files_are_marked_draft_and_consistent():
     for q in qa["questions"]:
         for e in q["gold"].get("events", []):
             assert e in ids[q["doc"]], (q["id"], e)
+    held = json.loads((DATA / "heldout_gold.json").read_text(encoding="utf-8"))
+    assert held["annotation_status"].startswith("DRAFT") and held["reviewed_by"] is None
+    hids = {e["id"] for e in held["documents"][0]["events"]}
+    assert all(r["a"] in hids and r["b"] in hids for r in held["documents"][0]["relations"])
+    assert all(e in hids for q in held["questions"] for e in q["gold"].get("events", []))
     claims = json.loads((DATA / "claims_gold.json").read_text(encoding="utf-8"))
     assert {i["gold"] for i in claims["items"]} == {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED"}

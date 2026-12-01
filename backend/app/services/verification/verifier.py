@@ -342,19 +342,63 @@ def summarise(results: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def apply_derived_checks(
+    answer: str, claims: list[Claim], results: list[dict[str, Any]], passages: list[EvidencePassage],
+    temporal: dict | None,
+) -> None:
+    """Re-verify claims that state a duration by recomputing it from evidence
+    dates (see derived.py). A matching calculation makes the claim SUPPORTED
+    (claim_type "derived"); a contradicting one makes it UNSUPPORTED even if
+    the NLI check accepted it. Every other claim is claim_type "direct"."""
+    from app.services.verification.derived import verify_derived
+
+    evidence = [(p.doc_number, p.text) for p in passages]
+    by_id = {c.claim_id: (i, c) for i, c in enumerate(claims)}
+    for r in results:
+        r.setdefault("claim_type", "direct")
+        i, claim = by_id[r["claim_id"]]
+        prev = claims[i - 1] if i > 0 else None
+        context = prev.text if prev and "\n\n" not in answer[prev.end:claim.start] else ""
+        d = verify_derived(claim.text, context, evidence, temporal)
+        if d is None:
+            continue
+        r["claim_type"] = "derived"
+        r["derivation"] = d
+        r["verification_status"] = d["status"]
+        endpoint_docs = sorted({e["doc_number"] for e in d["endpoints"]})
+        if d["status"] == SUPPORTED:
+            r["supporting_passage"] = " … ".join(dict.fromkeys(d["evidence"]))
+            r["missing_facts"] = []
+            r["support_score"] = r["confidence"] = 1.0  # deterministic check, not a probability
+            r["supporting_documents"] = sorted(set(r["supporting_documents"]) | set(endpoint_docs))
+        else:
+            r["supporting_passage"] = None
+            r["missing_facts"] = [f"{d['reason']} (computed {d['computed']['days']} days; stated {', '.join(d['stated'])})"]
+            r["support_score"] = 0.0
+            r["confidence"] = 1.0
+        valid = [n for n in r["cited_documents"] if n not in r["invalid_citations"]]
+        if r["cited_documents"]:
+            r["citation_correct"] = bool(set(valid) & set(r["supporting_documents"]))
+
+
 def verify_answer(
     answer: str,
     passages: list[EvidencePassage],
     correct: bool = True,
     nli: NLIScorer | None = None,
     use_nli: bool = True,
+    temporal: dict | None = None,
 ) -> dict[str, Any]:
-    """Full verification record for one answer (synchronous, CPU-bound)."""
+    """Full verification record for one answer (synchronous, CPU-bound).
+    ``temporal`` is the temporal-reasoning result, used only to find the
+    endpoint events of a derived duration (their dates must still be stated
+    in the passages)."""
     t0 = time.perf_counter()
     claims = extract_claims(answer)
     factual = [c for c in claims if c.kind == "factual"]
     skipped = [{"text": c.text, "reason": "statement about what the sources do not say"} for c in claims if c.kind != "factual"]
     results = verify_claims(factual, passages, nli=nli, use_nli=use_nli)
+    apply_derived_checks(answer, factual, results, passages, temporal)
     verified, changes = correct_answer(answer, results) if correct else (answer, {"removed": 0, "marked": 0})
     method = results[0]["method"] if results else ("nli" if (nli or (use_nli and get_nli())) else "lexical")
     model = getattr(nli or (get_nli() if use_nli else None), "name", None) if method == "nli" else None

@@ -207,6 +207,16 @@ export interface ClaimVerification {
   supporting_documents: number[]
   citation_correct: boolean | null
   method: 'nli' | 'lexical'
+  /** "derived": a computed value (duration) re-checked by recomputation from evidence dates. */
+  claim_type?: 'direct' | 'derived'
+  derivation?: {
+    status: VerificationStatus
+    basis: 'claim' | 'context' | 'temporal_graph'
+    endpoints: { date: string; doc_number: number }[]
+    computed: { days: number; breakdown?: { years: number; months: number; days: number } }
+    stated: string[]
+    reason?: string
+  }
 }
 
 export interface VerificationRecord {

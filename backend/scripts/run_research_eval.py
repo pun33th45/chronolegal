@@ -27,22 +27,57 @@ def _collection():
     return open_collection(settings)
 
 
+def _provenance() -> dict:
+    """What a re-run needs to match: code version, libraries, models, config."""
+    import platform
+    import subprocess
+    from importlib.metadata import PackageNotFoundError, version
+
+    from app.core.config import settings
+    from app.services.temporal.event_extractor import EXTRACTOR_VERSION
+
+    def git(*args):
+        try:
+            return subprocess.run(["git", *args], capture_output=True, text=True, timeout=10).stdout.strip()
+        except Exception:  # noqa: BLE001
+            return None
+
+    def ver(p):
+        try:
+            return version(p)
+        except PackageNotFoundError:
+            return None
+
+    return {
+        "git_commit": git("rev-parse", "HEAD"),
+        "git_dirty": bool(git("status", "--porcelain", "--", "backend/app", "backend/benchmarks", "backend/scripts")),
+        "python": platform.python_version(),
+        "packages": {p: ver(p) for p in ("torch", "transformers", "sentence-transformers", "chromadb", "networkx", "rank-bm25")},
+        "extractor_version": EXTRACTOR_VERSION,
+        "models": {"embedding": settings.EMBEDDING_MODEL, "reranker": settings.RERANKER_MODEL,
+                   "verifier_nli": settings.VERIFIER_NLI_MODEL,
+                   "llm": f"{settings.LLM_PROVIDER}:{settings.GROQ_MODEL}", "llm_temperature": settings.LLM_TEMPERATURE},
+    }
+
+
 def _write(out: Path, name: str, data: dict) -> Path:
     out.mkdir(parents=True, exist_ok=True)
-    data = {"generated_at": datetime.now(timezone.utc).isoformat(), **data}
+    data = {"generated_at": datetime.now(timezone.utc).isoformat(), "provenance": _provenance(), **data}
     path = out / name
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     return path
 
 
 def cmd_temporal(a) -> None:
-    from benchmarks.research.eval_temporal import evaluate_real, evaluate_synthetic
+    from benchmarks.research.eval_temporal import evaluate_heldout, evaluate_real, evaluate_synthetic
 
-    real = evaluate_real(_collection())
+    col = _collection()
+    real = evaluate_real(col)
+    held = evaluate_heldout(col)
     syn = evaluate_synthetic(a.synthetic_docs, a.seed)
-    p = _write(Path(a.out), "temporal_eval.json", {"real_judgments": real, "synthetic": syn})
+    p = _write(Path(a.out), "temporal_eval.json", {"real_judgments": real, "held_out": held, "synthetic": syn})
     print(f"-> {p}")
-    for name, r in (("real", real), ("synthetic", syn)):
+    for name, r in (("real (development)", real), ("held-out", held), ("synthetic", syn)):
         e = r["extraction_micro"]
         print(f"[{name}] extraction strict F1 {e['strict']['f1']:.3f} lenient F1 {e['lenient']['f1']:.3f} | "
               f"relations acc {r['relations']['accuracy']:.3f} macro-F1 {r['relations']['macro_f1']:.3f} | "
@@ -72,6 +107,14 @@ def cmd_ablation(a) -> None:
     print(f"-> {p}")
 
 
+def cmd_audit(a) -> None:
+    from benchmarks.research.audit_labels import run
+
+    res = run(_collection())
+    p = _write(Path(a.out), "label_audit.json", res)
+    print(f"-> {p}  ({res['total_issues']} issue(s))")
+
+
 def cmd_report(a) -> None:
     from benchmarks.research.report import build_report
 
@@ -83,11 +126,11 @@ if __name__ == "__main__":
 
     redis_cache._host_unresolvable = True  # keep caches in-process: never write to a shared Redis
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("command", choices=["temporal", "verification", "ablation", "report"])
+    p.add_argument("command", choices=["audit", "temporal", "verification", "ablation", "report"])
     p.add_argument("--out", required=True)
     p.add_argument("--synthetic-docs", type=int, default=40)
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--limit", type=int, default=0, help="ablation: first N questions only (0 = all)")
     p.add_argument("--pause", type=float, default=8.0, help="ablation: seconds between LLM questions (rate limits)")
     a = p.parse_args()
-    {"temporal": cmd_temporal, "verification": cmd_verification, "ablation": cmd_ablation, "report": cmd_report}[a.command](a)
+    {"audit": cmd_audit, "temporal": cmd_temporal, "verification": cmd_verification, "ablation": cmd_ablation, "report": cmd_report}[a.command](a)

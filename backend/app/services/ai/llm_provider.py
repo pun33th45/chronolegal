@@ -14,6 +14,7 @@ from loguru import logger
 
 from app.core.config import settings
 from app.core.exceptions import AppException, LLMError, LLMRateLimitedError
+from app.services.ai.citations import normalize_citation_markers
 
 
 @lru_cache(maxsize=4)
@@ -145,7 +146,8 @@ async def generate_text(prompt: str, system_prompt: str | None = None) -> str:
 
     try:
         response = await llm.ainvoke(messages)
-        return _extract_text(response.content)
+        # "【1】" (gpt-oss) -> "[1]": every citation parser expects brackets.
+        return normalize_citation_markers(_extract_text(response.content))
     except AppException:
         raise
     except Exception as e:
