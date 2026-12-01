@@ -1,68 +1,58 @@
 # Test Report
 
-Run on 2026-12-01, Windows 11, Python 3.13.5 (backend `.venv`), Node (frontend), branch
+Verified on 2026-12-01 (final QA pass), Windows 11, Python 3.13.5 (`backend/.venv`), branch
 `feature/temporal-evidence`.
 
 ## Summary
 
-| Suite | Before the upgrade | After | New tests |
+| Check | Before the upgrade | Final | New |
 |---|---|---|---|
-| Backend unit (`pytest tests/unit`) | 593 passed, 18 skipped | **707 passed, 18 skipped, 0 failed** | 114 |
-| Frontend (`vitest run`) | 191 passed | **201 passed, 0 failed** | 10 |
+| Backend unit + HTTP tests (`pytest tests/unit`) | 593 passed, 18 skipped | **734 passed, 18 skipped, 0 failed** | 141 |
+| Frontend tests (`vitest run`) | 191 passed | **210 passed, 0 failed** (30 files) | 19 |
 | Frontend type-check (`tsc --noEmit`) | clean | clean | — |
-| Frontend lint (ESLint, changed files) | — | clean | — |
+| Frontend lint (`eslint src`) | — | clean | — |
 | Frontend production build (`vite build`) | — | builds (pre-existing chunk-size warning) | — |
+| Backend lint (flake8, new code) | — | clean | — |
 
-The 18 skipped backend tests need an isolated PostgreSQL test database
-(`CHRONOLEGAL_TEST_DATABASE=1`); they were skipped before the upgrade as well and were not run,
-because the configured database is a shared Supabase instance.
-
-## How to run
+The 18 skipped backend tests need an isolated PostgreSQL test database. They were skipped before the
+upgrade too. They were not run, because the configured database is a shared Supabase instance.
 
 ```bash
-cd backend && .venv/Scripts/python -m pytest tests/unit -q          # all backend unit tests
-cd backend && .venv/Scripts/python -m pytest tests/unit/test_temporal_extraction.py tests/unit/test_temporal_reasoning.py \
-    tests/unit/test_claim_verification.py tests/unit/test_research_pipeline.py tests/unit/test_research_eval.py -q
-cd frontend && npx vitest run && npx tsc --noEmit
+cd backend  && .venv/Scripts/python -m pytest tests/unit -q
+cd frontend && npx vitest run && npx tsc --noEmit && npx eslint src
 ```
 
-Unit tests run with the research extensions **off by default** (`tests/unit/conftest.py`) so the
-existing tests keep testing the baseline pipeline; the new tests turn them on explicitly. Unit
-tests never load or download the NLI model (a deterministic fake scorer is used) and write graphs
-only to a temporary directory.
+In unit tests the research extensions are off by default (`tests/unit/conftest.py`), so the existing
+tests keep testing the baseline pipeline; the new tests switch them on. No test downloads the NLI
+model, writes to PostgreSQL, or writes graphs outside a temporary directory.
 
-## Coverage of the required test areas
+## What is covered, by level
 
-| Required area | Tests |
+| Level | Tests |
 |---|---|
-| Event extraction | `test_temporal_extraction.py`: types, dates, source passages, entities, case-number years, judgment-date header, real Arnesh Kumar fixture |
-| Missing dates | `test_dates_are_never_invented`, `test_missing_dates_give_null_with_explicit_precision`, `test_gap_with_undated_event_is_not_computed` |
-| Uncertain temporal expressions | `test_approximate_month_keeps_month_precision`, `test_two_digit_year_is_flagged`, `test_imprecise_dates_give_no_relation`, `test_no_exact_gap_for_imprecise_dates`, citation/statute years excluded |
-| Temporal relation classification | `test_interval_relations` (6 relation types), `test_cue_points_at_the_named_earlier_event` |
-| Chronological ordering | `test_before`, `test_after_is_chronological`, `test_between`, `test_sequence_separates_undated_events`, frontend layout tests |
-| Contradictory relationships | `test_cue_contradicting_dates_is_reported_not_resolved`, `test_cycle_in_stated_order_is_detected`, `test_conflicting_judgment_dates_are_reported`, `test_procedural_event_after_judgment_is_flagged`, `test_contradictions_are_surfaced_with_the_answer` |
-| Time-gap calculation | `test_exact_gap_for_day_precise_dates` (36 days, 1 m 5 d), `test_no_exact_gap_for_imprecise_dates` |
-| Claim extraction | `test_claims_split_sentences_and_record_citations`, semicolon splitting, meta/heading/question filtering, `【n】` markers |
-| Evidence matching | `test_key_facts_require_dates_inside_the_claims_date`, `test_numbers_and_provisions`, `test_supported_claim` (document reference) |
-| Unsupported claims | `test_wrong_date_is_unsupported_even_with_a_citation`, `test_fabricated_claim_is_unsupported`, `test_answer_correction_removes_unsupported_and_keeps_supported`, `test_all_unsupported_becomes_insufficient_evidence` |
-| Citation correctness | `test_wrong_date_is_unsupported_even_with_a_citation` (`citation_correct=False`), `test_citation_to_a_missing_passage_is_reported`, `test_uncited_claim_has_no_citation_verdict` |
-| Unanswerable questions | `test_unanswerable_anchor`, `test_anchor_with_a_conflicting_date_does_not_match`, `test_unanswerable_temporal_question_still_refuses` (pipeline gate) |
-| Pipeline integration | `test_research_pipeline.py`: computed gap survives verification, event passages + analysis in the prompt, gate opened by graph evidence, unsupported claims removed, features-off = baseline, graph-only ablation, stream event order, chat endpoint saves the verified answer + metadata, `MessageRead.analysis` |
-| Existing functionality | all 593 pre-existing backend tests and 191 frontend tests still pass unchanged, except two assertions extended for the new nDCG metric (`test_retrieval_benchmark.py`) |
-| Evaluation code | `test_research_eval.py`: P/R/F1, macro-F1, alignment rules, nDCG, synthetic gold relations, deterministic generation, automatic answer scoring, gold-file consistency and DRAFT status |
-| UI | `features/temporal/temporal.test.tsx`: graph layout (chronological columns, cue placement, undated lane), temporal answer view (gap, not-found, bounds), verification panel (status counts, per-claim evidence, draft toggle) |
+| Module unit | `test_temporal_extraction.py` (41), `test_temporal_reasoning.py` (26), `test_claim_verification.py` (22), `test_derived_claims_and_citations.py` (21), `test_research_eval.py` (17) |
+| Pipeline integration (real temporal + verification code, faked retrieval and LLM) | `test_research_pipeline.py` (10): prompt contents, evidence gate, unsupported-claim removal, computed gap kept, features off = baseline, graph-only ablation, stream event order, saved verified answer + `messages.metadata`, `MessageRead.analysis` |
+| HTTP (real FastAPI app via TestClient; DB and vector store faked) | `test_temporal_api.py` (6): `/temporal/{id}/graph|events|extract|query`, `/verify/`; response keys checked against the frontend types; 404 / 409 / 422; auth required; upload hook with real `LegalChunker` output |
+| UI components | `features/temporal/temporal.test.tsx` (10), `lib/citations.test.ts` (2) |
+| UI page integration with **real backend output** (graph, temporal answer and verification record exported from the backend for Rudul Sah, real NLI model) | `EventsTab.integration.test.tsx` (4): Case Viewer `?tab=events`, graph nodes = extracted events, event inspector with highlighted source passage and link, temporal QA, 409 error. `ChatResearch.integration.test.tsx` (3): SSE stream in backend order, verified answer replaces the draft, `【1】` shown as `[1]`, derived-claim calculation shown, panels restored after reload from `message.analysis`, old messages without analysis |
+| Live, non-mocked | event graphs for all 6 judgments; NLI on real passages; `RAGPipeline.run` with real LegalBERT, Chroma, reranker, Groq and NLI in the completed ablation runs |
 
-## Live (non-mocked) checks performed
+## Required areas
 
-* Event extraction and graph building on all six indexed judgments (0.05–0.7 s each).
-* Temporal reasoning on real judgments (e.g. Rudul Sah acquittal → release = 5,248 days).
-* NLI verification on real passages (wrong date → contradiction 0.993 → UNSUPPORTED).
-* End-to-end `RAGPipeline.run` with real LegalBERT, Chroma, cross-encoder, Groq LLM, graph and
-  NLI for 18 questions × 3 configurations (see `EVALUATION_REPORT.md`).
+| Area | Where |
+|---|---|
+| Event extraction; missing dates; uncertain expressions | `test_temporal_extraction.py` |
+| Relation classification; ordering; contradictions; time gaps | `test_temporal_extraction.py`, `test_temporal_reasoning.py` |
+| Claim extraction; evidence matching; unsupported claims | `test_claim_verification.py` |
+| Derived (computed) claims, correct and wrong | `test_derived_claims_and_citations.py` |
+| Citation correctness and the `【n】` / `[n]` formats | `test_claim_verification.py`, `test_derived_claims_and_citations.py`, `lib/citations.test.ts`, chat integration test |
+| Unanswerable questions | reasoning (`anchor_not_found`), pipeline gate, HTTP query |
+| Existing functionality | all 593 + 191 pre-existing tests pass. Two assertions in `test_retrieval_benchmark.py` were extended for the new nDCG metric |
 
-## Not tested (pending)
+## Still not tested
 
-* The HTTP endpoints against a running server and the UI in a browser: this needs a signed-in
-  user, and no account was created in the shared database. See `IMPLEMENTATION_STATUS.md` for the
-  manual check list.
-* Database integration tests (need an isolated test database).
+* **A browser session against a running backend.** This needs a signed-in user; no account was created in the
+  shared database. The page tests mount the real pages and real backend payloads, but with HTTP mocked.
+  The manual checklist is in `IMPLEMENTATION_STATUS.md`.
+* The non-streaming `POST /chat/` path end to end (the stream path and `RAGPipeline.run` are covered).
+* Database integration tests.

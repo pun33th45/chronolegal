@@ -106,7 +106,7 @@ def build_report(run_dir: Path) -> Path:
 
     p = run_dir / "verification_eval.json"
     if p.exists():
-        v = {k: x for k, x in json.loads(p.read_text(encoding="utf-8")).items() if isinstance(x, dict)}
+        v = {k: x for k, x in json.loads(p.read_text(encoding="utf-8")).items() if isinstance(x, dict) and "three_way" in x}
         md += ["## Claim verification (39 claims over real passages)", "",
                _table(["Method", "Accuracy (3-way)", "Macro-F1", "Unsupported P", "Unsupported R", "Unsupported F1",
                        "Supported F1", "ms / claim"],
