@@ -3,6 +3,7 @@ Cross-encoder reranker — scores query-document pairs for precise ranking.
 """
 
 import asyncio
+import threading
 from functools import lru_cache
 
 import torch
@@ -12,13 +13,38 @@ from sentence_transformers import CrossEncoder
 from app.core.config import settings
 
 
+# lru_cache lets two threads that miss the cache at once both load the model
+# (seconds and ~90 MB each); loads are serialised so it is built once.
+_load_lock = threading.Lock()
+
+
+def quantize_encoder(encoder: CrossEncoder) -> CrossEncoder:
+    """Dynamic int8 weights for the transformer's Linear layers (the
+    classification head stays fp32). Same model and weights, lower precision:
+    on the 30-question benchmark the general-search median fell ~25% (rerank
+    ~185 -> ~124 ms) for Recall@10 0.6739 -> 0.6672 and MRR@10 0.8111 ->
+    0.8028; Recall@5 unchanged (benchmark_results/general_latency_2026-10-26/)."""
+    body = getattr(encoder.model, encoder.model.base_model_prefix)
+    torch.ao.quantization.quantize_dynamic(body, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
+    return encoder
+
+
 @lru_cache(maxsize=1)
 def _get_cross_encoder() -> CrossEncoder:
-    logger.info(f"Loading reranker: {settings.RERANKER_MODEL}")
-    return CrossEncoder(settings.RERANKER_MODEL, max_length=512)
+    with _load_lock:
+        logger.info(f"Loading reranker: {settings.RERANKER_MODEL} (int8: {settings.RERANKER_INT8})")
+        encoder = CrossEncoder(settings.RERANKER_MODEL, max_length=512)
+        if settings.RERANKER_INT8:
+            if isinstance(getattr(encoder, "model", None), torch.nn.Module):
+                return quantize_encoder(encoder)
+            logger.warning("RERANKER_INT8 is set but the reranker has no torch model; using it unquantized")
+        return encoder
 
 
 class Reranker:
+    # Pairs per forward pass. The unscoped pool is ~14 passages, so one pass.
+    BATCH_SIZE = 16
+
     def __init__(self) -> None:
         self._model: CrossEncoder | None = None
 
@@ -57,7 +83,7 @@ class Reranker:
         def _predict():
             return self.model.predict(  # type: ignore[arg-type]
                 pairs,
-                batch_size=16,
+                batch_size=self.BATCH_SIZE,
                 show_progress_bar=False,
                 activation_fn=torch.sigmoid,
             )

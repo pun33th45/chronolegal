@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -33,6 +33,13 @@ vi.mock('@/services/api', () => ({
   },
   compareApi: { compare: vi.fn() },
 }))
+
+// Load the module under test once, outside any single test's 5 s budget: its cold
+// transform takes several seconds and, under CPU load, pushed the first test past
+// its timeout (an intermittent failure). Later in-test imports hit the module cache.
+beforeAll(async () => {
+  await import('./ComparePage')
+}, 30_000)
 
 describe('ComparePage metadata table', () => {
   it('shows the agreed rows, judge names, and "Not recorded" for missing data', async () => {

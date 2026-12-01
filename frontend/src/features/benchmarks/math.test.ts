@@ -5,6 +5,7 @@ import {
   better, differencePp, elapsedSeconds, formatMs, formatPct, formatPp, latencySentence, latestCompleted, pairOf,
   relativeChangePct, verdict,
 } from './math'
+import { recallAt10Improvement } from './math'
 import { outcome } from './QuestionEvidence'
 
 const s = (system: string, median: number | null): SystemSummary => ({
@@ -113,5 +114,20 @@ describe('question outcome', () => {
     expect(outcome(q(0.5, 0.5, 0.5, 1))).toBe('hybrid')
     expect(outcome(q(0.5, 1, 0.5, 1))).toBe('tie')
     expect(outcome(q(0, 0, 0, 0))).toBe('missed')
+  })
+})
+
+
+describe('recallAt10Improvement', () => {
+  it('is ChronoLegal minus BM25 in percentage points, from the run values', () => {
+    expect(recallAt10Improvement({ 'recall@10': 0.5272 }, { 'recall@10': 0.6739 })).toEqual({ baseline: 0.5272, candidate: 0.6739, pp: 14.7 })
+    expect(recallAt10Improvement({ 'recall@10': 0.8 }, { 'recall@10': 0.7 })?.pp).toBe(-10) // a loss stays a loss
+    expect(recallAt10Improvement({ 'recall@10': 0.5 }, { 'recall@10': 0.5 })?.pp).toBe(0)
+  })
+  it('is null, never invented, when either value is missing', () => {
+    expect(recallAt10Improvement(undefined, { 'recall@10': 0.6 })).toBeNull()
+    expect(recallAt10Improvement({ 'recall@10': null }, { 'recall@10': 0.6 })).toBeNull()
+    expect(recallAt10Improvement({ 'recall@10': 0.5 }, {})).toBeNull()
+    expect(recallAt10Improvement({ 'recall@10': Number.NaN }, { 'recall@10': 0.6 })).toBeNull()
   })
 })

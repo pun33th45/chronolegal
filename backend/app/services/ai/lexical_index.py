@@ -9,8 +9,9 @@ many of them. Adding BM25's own top candidates lifts the pool's recall.
 
 The index holds (id, text, metadata) for all passages; it is built lazily
 from the collection with read-only `get` calls, in a worker thread, and
-rebuilt after any committed upload or delete (filter_cache.on_invalidate) or
-after INDEX_TTL_SECONDS for writes made by other processes.
+rebuilt after any committed upload or delete (filter_cache.on_invalidate),
+whenever the store's passage count differs from the index's, or after
+INDEX_TTL_SECONDS (for an edit that keeps the count, made by another process).
 
 Tokenisation is lowercase alphanumeric runs (`tokenize`), so a word with
 punctuation attached ("custody,", "arrest.", "(Article 22)") still matches
@@ -95,9 +96,29 @@ def _source_key(collection: Any) -> tuple[str, str]:
     return (str(getattr(collection, "name", "")), str(getattr(collection, "id", "")))
 
 
+def _store_count(collection: Any) -> int | None:
+    """Passages in the store now, or None if the store can't say (a fake)."""
+    try:
+        n = collection.count()
+    except Exception:
+        return None
+    if asyncio.iscoroutine(n):  # an async fake; the real store is synchronous
+        n.close()
+        return None
+    return n if isinstance(n, int) else None
+
+
 def _get_index(collection: Any) -> LexicalIndex:
     with _lock:
         fresh = time.monotonic() - _cache["built_at"] < INDEX_TTL_SECONDS
+        # A different passage count means vectors were added or removed since the
+        # build — e.g. an upload whose vectors landed after its database commit
+        # fired invalidate(), or a write by another process. count() is ~0.5 ms
+        # on the embedded store, so this is checked on every query and a new
+        # upload is never missing from the lexical pool for the TTL.
+        count = _store_count(collection)
+        if count is not None and _cache["index"] is not None and count != len(_cache["index"].ids):
+            fresh = False
         if _cache["index"] is None or _cache["source"] != _source_key(collection) or not fresh:
             t0 = time.perf_counter()
             _cache.update(index=LexicalIndex.from_collection(collection), source=_source_key(collection), built_at=time.monotonic())
@@ -106,6 +127,14 @@ def _get_index(collection: Any) -> LexicalIndex:
                 f"in {(time.perf_counter() - t0) * 1000:.0f} ms"
             )
         return _cache["index"]
+
+
+def warm(collection: Any) -> float:
+    """Build the index now (if needed) so the first query doesn't pay for it.
+    Returns the milliseconds spent."""
+    t0 = time.perf_counter()
+    _get_index(collection)
+    return (time.perf_counter() - t0) * 1000
 
 
 async def lexical_candidates(

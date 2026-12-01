@@ -26,6 +26,7 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { cn } from '@/utils/cn'
 import type { CasePassage, LegalCase, LegalCaseSummary, LegalEntities, SummaryType } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
+import { chatHref } from '@/lib/chatScope'
 
 const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
   { value: 'concise', label: 'Concise' },
@@ -34,6 +35,13 @@ const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
 ]
 
 type ViewerTab = 'judgment' | 'entities' | 'timeline' | 'summary'
+
+/** The API's own message (e.g. the AI model's rate limit: "wait about a
+ * minute and try again"), else a fallback. */
+function apiErrorMessage(error: unknown, fallback: string): string {
+  const detail = (error as { response?: { data?: { detail?: unknown } } } | null)?.response?.data?.detail
+  return typeof detail === 'string' && detail.trim() ? detail : fallback
+}
 
 const ENTITY_LABELS: Partial<Record<keyof LegalEntities, string>> = {
   judges: 'Judges',
@@ -109,10 +117,13 @@ export default function CaseViewerPage() {
     mutationFn: () => nerApi.extract(caseId),
   })
 
-  const { data: timeline } = useQuery({
+  const { data: timeline, isError: timelineFailed, error: timelineError, refetch: refetchTimeline, isFetching: timelineFetching } = useQuery({
     queryKey: ['timeline', caseId],
     queryFn: () => timelineApi.get(caseId!),
     enabled: activeTab === 'timeline' && !!caseId,
+    // Each attempt is a dozen LLM calls; retrying a rate limit at once only
+    // repeats it. The tab shows the error with a Try Again button instead.
+    retry: false,
   })
 
   const { data: similar } = useQuery({
@@ -204,7 +215,7 @@ export default function CaseViewerPage() {
               {displayCaseName(caseData.case_name)}
             </h1>
             <Link
-              to={`/chat?case=${caseData.case_id}&name=${encodeURIComponent(displayCaseName(caseData.case_name))}`}
+              to={chatHref(null, { id: caseData.case_id, name: displayCaseName(caseData.case_name) })}
               className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0"
             >
               <BotMessageSquare className="w-3.5 h-3.5" />
@@ -336,6 +347,11 @@ export default function CaseViewerPage() {
                 Extracting entities...
               </div>
             )}
+            {nerMutation.isError && (
+              <ErrorState variant="banner" className="mb-4"
+                description={apiErrorMessage(nerMutation.error, 'Entity extraction failed.')}
+                onRetry={() => nerMutation.mutate()} />
+            )}
             {nerMutation.data && (
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
                 {(Object.entries(ENTITY_LABELS) as [keyof LegalEntities, string][]).map(([key, label]) => {
@@ -367,7 +383,7 @@ export default function CaseViewerPage() {
                 })}
               </div>
             )}
-            {!nerMutation.data && !nerMutation.isPending && (
+            {!nerMutation.data && !nerMutation.isPending && !nerMutation.isError && (
               <button
                 onClick={() => nerMutation.mutate()}
                 className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20 transition-colors"
@@ -380,7 +396,12 @@ export default function CaseViewerPage() {
 
         {activeTab === 'timeline' && (
           <div className="rounded-xl border border-border bg-card p-6">
-            {!timeline && (
+            {timelineFailed && !timelineFetching && (
+              <ErrorState variant="banner"
+                description={apiErrorMessage(timelineError, 'The timeline could not be generated.')}
+                onRetry={() => refetchTimeline()} />
+            )}
+            {!timeline && (!timelineFailed || timelineFetching) && (
               <div className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Generating timeline...
@@ -448,6 +469,11 @@ export default function CaseViewerPage() {
               </button>
             </div>
 
+            {summaryMutation.isError && !summaryMutation.isPending && (
+              <ErrorState variant="banner"
+                description={apiErrorMessage(summaryMutation.error, 'The summary could not be generated.')}
+                onRetry={() => summaryMutation.mutate()} />
+            )}
             {summaryMutation.isPending && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
                 <Loader2 className="w-4 h-4 animate-spin" />

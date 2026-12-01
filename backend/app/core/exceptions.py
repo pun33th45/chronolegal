@@ -40,6 +40,20 @@ class LLMError(AppException):
         super().__init__(f"LLM error: {message}", status_code=503)
 
 
+class LLMRateLimitedError(AppException):
+    """The LLM provider refused the request for rate (e.g. Groq's free tier,
+    8,000 tokens per minute). Returned as a 429 with a message the UI shows,
+    instead of an unhandled 500 (which also loses the CORS headers, so the
+    browser only reports a network error)."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The AI model is busy right now (its rate limit was reached). "
+            "Please wait about a minute and try again.",
+            status_code=429,
+        )
+
+
 class EmbeddingError(AppException):
     def __init__(self, message: str) -> None:
         super().__init__(f"Embedding error: {message}", status_code=503)

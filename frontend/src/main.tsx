@@ -5,6 +5,7 @@ import { Toaster } from 'react-hot-toast'
 import App from './App'
 import { QueryDevtoolsShortcut } from './components/dev/QueryDevtoolsShortcut'
 import './styles/globals.css'
+import { clearCacheOnUserChange } from './lib/sessionCache'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +19,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// Per-user data (permissions, history) must not outlive the user who loaded it.
+clearCacheOnUserChange(queryClient)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

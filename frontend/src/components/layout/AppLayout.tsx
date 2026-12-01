@@ -20,7 +20,11 @@ export default function AppLayout() {
   // Animations honour the OS 'reduce motion' setting.
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-screen bg-background overflow-hidden">
+      {/* relative: absolutely positioned descendants (sr-only chart labels,
+          chart tooltips) are positioned against this shell and <main>, not the
+          page — otherwise they sit at their spot deep in the scrolled content
+          and make the whole page scroll past the app into empty space. */}
+      <div className="relative flex h-screen bg-background overflow-hidden">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
           <Header onMenuClick={() => setSidebarOpen(true)} />
@@ -30,8 +34,8 @@ export default function AppLayout() {
           <main
             className={
               onChat
-                ? 'flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]'
-                : 'flex-1 overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
+                ? 'relative flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]'
+                : 'relative flex-1 overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
             }
           >
             <Outlet />

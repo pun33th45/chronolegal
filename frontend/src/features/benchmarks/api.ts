@@ -77,6 +77,30 @@ export interface RunRequestInfo {
   systems?: string[] | null
   rewrite?: string | null
   replay_run_id?: string | null
+  /** Retrievals per question per system (latency statistics cover all of them); absent on older runs (= 1). */
+  trials?: number | null
+}
+
+/** One pipeline stage's timing over every timed query (questions × trials), in ms. */
+export interface StageTiming { median: number; mean: number; p95: number; n: number }
+/** Per system: stage (embed, vector_search, lexical, candidates, fusion, rerank, score, total) → timing. */
+export type LatencyBreakdown = Record<string, Record<string, StageTiming | number>>
+
+/** How the latency numbers were measured (run_config.json "measurement"); absent on older runs. */
+export interface MeasurementConditions {
+  trials?: number
+  warm_up?: Record<string, unknown>
+  latency_statistics?: string
+  query_embedding_cache?: string
+  result_cache?: string
+  llm_answer_generation?: string
+  cpu?: string
+  logical_cpus?: number
+  torch_threads?: number
+  reranker_batch_size?: number | null
+  device?: string
+  power?: 'ac' | 'battery' | null
+  memory_gb?: number
 }
 
 export interface RunConfigFile {
@@ -86,6 +110,7 @@ export interface RunConfigFile {
   corpus?: { collection: string; passages: number; judgments: Record<string, number>; sha256: string }
   settings?: Record<string, unknown>
   systems?: Record<string, Record<string, unknown>>
+  measurement?: MeasurementConditions
   libraries?: Record<string, string | null>
   git?: { commit: string; dirty: boolean }
   integrity?: { before: string; after: string | null; unchanged: boolean | null }
@@ -123,6 +148,8 @@ export interface BenchmarkRun {
   answer_quality?: AnswerQuality | null
   /** In the run list: whether an answer-quality evaluation is linked to this run. */
   answer_quality_status?: AnswerQuality['status'] | null
+  /** Per-stage latency (completed runs; recomputed from per-question timings for older runs). */
+  latency_breakdown?: LatencyBreakdown | null
 }
 
 export interface RankedPassage {
