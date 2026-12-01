@@ -62,6 +62,27 @@ Only the Hussainara result is free of leakage 1 and 2.
 | Dense (LegalBERT) | 0.314 | 0.396 | 0.496 | 0.365 | 71 ms |
 | Hybrid (BM25 + LegalBERT + RRF + cross-encoder) | **0.478** | **0.587** | **0.769** | **0.589** | 471 ms |
 
+### Why these numbers differ from the earlier latency reports
+
+`artifacts/RETRIEVAL_LATENCY_FINAL_REPORT.md` reports hybrid nDCG@10 **0.626** (fp32) / **0.611** (int8) on the
+same 30 v2 questions and the same whole-corpus scope. (An earlier version of this section said "60 pooled
+questions"; that was wrong.) The setups differ in three ways:
+
+| | Latency report (26 Oct) | This report |
+|---|---|---|
+| Corpus | 1,362 passages, 5 judgments | 1,486 passages, 6 judgments (Hussainara added) |
+| Query rewrite | off | replayed LLM rewrites from the 12 Oct run |
+| Reranker | fp32 (0.626) and int8 (0.611) | int8 |
+
+A controlled check, hybrid with rewrites **off** on today's corpus with int8, single trial
+(`retrieval_rewrite_off/`), gives R@5 0.468, R@10 0.597, MRR@10 0.821, **nDCG@10 0.610**. That matches the
+latency report's int8 figure (0.611), so:
+* the added judgment has almost no effect;
+* the replayed rewrites account for most of the difference (0.610 → 0.589).
+
+Both sets of numbers are correct for their configurations. The BM25 / dense / hybrid comparison above uses one
+configuration throughout.
+
 ## 3. Temporal modules (final run)
 
 | Set | Extraction P / R / F1 (lenient) | F1 strict | Relation acc. / macro-F1 | Temporal QA acc. |
