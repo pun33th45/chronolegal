@@ -24,6 +24,11 @@ import type {
   ChunkVector,
   RetrievalResult,
   IndexInfo,
+  LegalEvent,
+  TemporalAnswer,
+  TemporalContradiction,
+  TemporalGraph,
+  VerificationRecord,
 } from '@/types'
 
 // VITE_API_URL is the backend's public origin (e.g. the Render service URL);
@@ -230,6 +235,30 @@ export const nerApi = {
 export const timelineApi = {
   get: (caseId: string) =>
     api.get<TimelineEvent[]>(`/timeline/${caseId}`).then((r) => r.data),
+}
+
+// ─── Temporal knowledge graph & temporal QA ─────────────────────────────────
+export const temporalApi = {
+  graph: (caseId: string) =>
+    api.get<TemporalGraph>(`/temporal/${caseId}/graph`).then((r) => r.data),
+  events: (caseId: string) =>
+    api
+      .get<{ case_id: string; case_name: string; events: LegalEvent[]; contradictions: TemporalContradiction[] }>(
+        `/temporal/${caseId}/events`,
+      )
+      .then((r) => r.data),
+  /** Rebuild the graph from the judgment's indexed passages. */
+  extract: (caseId: string) =>
+    api.post<TemporalGraph>(`/temporal/${caseId}/extract`).then((r) => r.data),
+  /** Deterministic graph reasoning (no language model). */
+  query: (caseId: string, question: string) =>
+    api.post<TemporalAnswer>(`/temporal/${caseId}/query`, { question }).then((r) => r.data),
+}
+
+// ─── Claim-level verification ───────────────────────────────────────────────
+export const verifyApi = {
+  verify: (answer: string, passages: { doc_number: number; text: string; case_id?: string; chunk_id?: string }[]) =>
+    api.post<VerificationRecord>('/verify/', { answer, passages }).then((r) => r.data),
 }
 
 // ─── Analytics ────────────────────────────────────────────────────────────────
