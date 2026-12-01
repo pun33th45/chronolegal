@@ -110,6 +110,19 @@ def _support(ver: dict | None, final: bool) -> dict[str, Any]:
     }
 
 
+def _code_commit() -> str | None:
+    """HEAD commit, suffixed '+dirty' if app/benchmark code has uncommitted changes."""
+    import subprocess
+
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "backend/app", "backend/benchmarks"],
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return None
+    return head + ("+dirty" if dirty else "")
+
+
 async def _run(rag: RAGPipeline, q: dict, case: dict, retries: int = 6):
     for attempt in range(retries):
         try:
@@ -135,9 +148,16 @@ async def run_ablation(collection, limit: int = 0, pause_s: float = 8.0, graph_d
     embedder = EmbeddingService()
     embedder._collection = collection  # read-only wrapper
     rows: list[dict] = []
+    commit = _code_commit()
     if checkpoint and checkpoint.exists():
-        rows = json.loads(checkpoint.read_text(encoding="utf-8"))["rows"]
-        logger.info(f"resuming after {len(rows)} saved question(s) from {checkpoint}")
+        saved = json.loads(checkpoint.read_text(encoding="utf-8"))
+        if saved.get("commit") != commit:
+            raise RuntimeError(
+                f"{checkpoint} was produced by commit {saved.get('commit')} but the code is now at {commit}; "
+                "results from different code versions must not be mixed. Move the checkpoint aside to start over."
+            )
+        rows = saved["rows"]
+        logger.info(f"resuming after {len(rows)} saved question(s) from {checkpoint} (commit {commit})")
     done = {r["id"] for r in rows}
     for q in questions:
         if q["id"] in done:
@@ -169,8 +189,19 @@ async def run_ablation(collection, limit: int = 0, pause_s: float = 8.0, graph_d
         rows.append(row)
         if checkpoint:
             checkpoint.parent.mkdir(parents=True, exist_ok=True)
-            checkpoint.write_text(json.dumps({"rows": rows}, ensure_ascii=False, default=str), encoding="utf-8")
-    return {"annotation_status": spec["annotation_status"], "llm": f"{settings.LLM_PROVIDER}:{settings.GROQ_MODEL}",
+            checkpoint.write_text(json.dumps({"commit": commit, "rows": rows}, ensure_ascii=False, default=str),
+                                  encoding="utf-8")
+    expected = [q["id"] for q in questions]
+    got = {r["id"] for r in rows}
+    completeness = {
+        "expected_questions": len(expected),
+        "completed_questions": sum(1 for i in expected if i in got),
+        "missing": [i for i in expected if i not in got],
+        "configs_per_question": {r["id"]: sorted(r["configs"]) for r in rows},
+        "code_commit": commit,
+    }
+    return {"completeness": completeness,
+            "annotation_status": spec["annotation_status"], "llm": f"{settings.LLM_PROVIDER}:{settings.GROQ_MODEL}",
             "verifier_model": settings.VERIFIER_NLI_MODEL, "questions": len(rows), "summary": summarise(rows), "rows": rows}
 
 

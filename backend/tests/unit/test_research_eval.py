@@ -122,3 +122,101 @@ def test_gold_files_are_marked_draft_and_consistent():
     assert all(e in hids for q in held["questions"] for e in q["gold"].get("events", []))
     claims = json.loads((DATA / "claims_gold.json").read_text(encoding="utf-8"))
     assert {i["gold"] for i in claims["items"]} == {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED"}
+
+
+async def test_ablation_resumes_refuses_mixed_code_and_reports_completeness(tmp_path, monkeypatch):
+    """No LLM: _run is faked. A checkpoint from another commit is refused;
+    a resumed run skips saved questions and reports every expected id."""
+    from types import SimpleNamespace
+
+    from benchmarks.research import ablation
+
+    calls = []
+
+    async def fake_run(rag, q, case, retries=6):
+        calls.append(q["id"])
+        return SimpleNamespace(answer="The petitioner was released [1].", sufficient_context=True,
+                               temporal=None, verification=None)
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr(ablation, "_run", fake_run)
+    monkeypatch.setattr(ablation, "EmbeddingService", lambda: SimpleNamespace())
+    monkeypatch.setattr(ablation.asyncio, "sleep", no_sleep)
+    monkeypatch.setattr(ablation, "_code_commit", lambda: "abc123")
+    ck = tmp_path / "ablation_checkpoint.json"
+
+    first = await ablation.run_ablation(None, limit=2, pause_s=0, checkpoint=ck)
+    assert first["completeness"]["completed_questions"] == 2 and first["completeness"]["missing"] == []
+    assert len(calls) == 2 * len(ablation.GENERATION_CONFIGS)
+
+    calls.clear()
+    resumed = await ablation.run_ablation(None, limit=3, pause_s=0, checkpoint=ck)
+    assert {c for c in calls} == {resumed["rows"][2]["id"]}  # only the new question ran
+    assert resumed["completeness"]["expected_questions"] == 3 and resumed["completeness"]["missing"] == []
+    assert set(resumed["completeness"]["configs_per_question"][resumed["rows"][0]["id"]]) == set(ablation.CONFIG_ORDER)
+
+    monkeypatch.setattr(ablation, "_code_commit", lambda: "def456")
+    with pytest.raises(RuntimeError, match="must not be mixed"):
+        await ablation.run_ablation(None, limit=3, pause_s=0, checkpoint=ck)
+
+
+def _review_csv(path, rows):
+    import csv
+
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["key", "verdict", "correction", "notes"])
+        w.writerows(rows)
+
+
+def test_human_review_import_records_verdicts_and_only_reviewer_corrections(tmp_path, monkeypatch):
+    import shutil
+
+    from benchmarks.research import review
+
+    data = tmp_path / "data"
+    shutil.copytree(DATA, data)  # never touch the real gold files
+    monkeypatch.setattr(review, "DATA", data)
+    folder = tmp_path / "review"
+    folder.mkdir()
+    _review_csv(folder / "4_claims.csv", [
+        ["claims_gold.json#v01", "correct", "", "ok"],
+        ["claims_gold.json#v08", "incorrect", "gold=PARTIALLY_SUPPORTED", "Jailor vs SP is a role error"],
+        ["claims_gold.json#v09", "uncertain", "", "ambiguous date format"],
+        ["claims_gold.json#v10", "", "", ""],  # not reviewed: left alone
+    ])
+    res = review.import_review(folder, reviewer="Test Reviewer")
+    assert res == {"recorded": 3, "corrections": 1,
+                   "status": {"claims_gold.json": "DRAFT - HUMAN REVIEW IN PROGRESS (3/39 items)"}}
+    spec = json.loads((data / "claims_gold.json").read_text(encoding="utf-8"))
+    items = {i["id"]: i for i in spec["items"]}
+    assert items["v08"]["gold"] == "PARTIALLY_SUPPORTED"
+    assert items["v08"]["human_review"]["verdict"] == "incorrect"
+    assert items["v01"]["gold"] == "SUPPORTED" and "human_review" not in items["v10"]
+    assert spec["changelog"][-1]["change"] == {"gold": {"old": "UNSUPPORTED", "new": "PARTIALLY_SUPPORTED"}}
+    assert spec["reviewed_by"] is None  # not every item reviewed yet
+    assert (folder / "review_log.json").exists()
+
+
+@pytest.mark.parametrize("row,msg", [
+    (["claims_gold.json#v01", "maybe", "", ""], "not one of"),
+    (["claims_gold.json#v01", "correct", "gold=UNSUPPORTED", ""], "needs verdict 'incorrect'"),
+    (["claims_gold.json#v01", "incorrect", "perturbation=none", ""], "cannot be corrected"),
+])
+def test_human_review_import_rejects_bad_input_before_writing(tmp_path, monkeypatch, row, msg):
+    import shutil
+
+    from benchmarks.research import review
+
+    data = tmp_path / "data"
+    shutil.copytree(DATA, data)
+    monkeypatch.setattr(review, "DATA", data)
+    before = (data / "claims_gold.json").read_text(encoding="utf-8")
+    folder = tmp_path / "review"
+    folder.mkdir()
+    _review_csv(folder / "4_claims.csv", [row])
+    with pytest.raises(ValueError, match=msg):
+        review.import_review(folder, reviewer="R")
+    assert (data / "claims_gold.json").read_text(encoding="utf-8") == before

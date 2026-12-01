@@ -1,47 +1,39 @@
 # Implementation Status
 
-Last updated: 2026-12-01, after the final QA pass. Nothing has been pushed or merged.
+Last updated: 2026-12-01 23:00, release-check pass. Nothing has been pushed or merged; no shared data was modified.
+
+## Release checklist (2026-12-01 23:00, branch `feature/temporal-evidence`)
+
+| # | Check | Status | Evidence / next action |
+|---|---|---|---|
+| 1 | Starting state | PASS | On `feature/temporal-evidence`; tracked tree clean; untracked = pre-existing result/competition folders + regenerable `temporal_graphs` caches |
+| 2 | Supabase connection | **BLOCKED (owner action)** | Pooler: "tenant/user postgres.gfnmuqnsixnrvcsowfxz not found"; `gfnmuqnsixnrvcsowfxz.supabase.co` does not exist in DNS (local and 8.8.8.8) - most consistent with a deleted project or an outdated project reference. Owner checks the Supabase dashboard; credentials not changed |
+| 3 | Backend startup | BLOCKED by 2 | Fails at the first DB connection; nothing read or written |
+| 4 | Frontend startup | BLOCKED by 3 | Not started (needs the backend for login) |
+| 5 | Live browser walkthrough | BLOCKED by 2-4 | No browser result recorded. Upload step replaced by an existing judgment (owner decision); chat steps after the Groq quota resets |
+| 6 | Snapshot `f367917` review | PASS - retain (owner decides) | No secrets, credentials or temp files; code covered by the passing suites; one note: an artifact mentions the public Tailscale Funnel URL, already public on `origin/main` |
+| 7 | Final end-to-end ablation | **PENDING (Groq quota)** | 198,445 / 200,000 daily tokens used at 22:34; retry after ~22:40 on 2026-12-02. Resume refuses mixed code versions and reports completeness (18 expected) |
+| 8 | Human review of labels | PACKAGE READY, review not started | `benchmark_results/human_review_2026-12-01/` (166 items, README, `review-import`) |
+| 9 | Git integration | PASS | `origin/main` = `main-sync` = `4358775` (unchanged on the remote, read-only `ls-remote`); feature 0 behind / 8 ahead -> fast-forward; snapshot included; local `main` unrelated and excluded |
+| 10 | Automated tests | PASS | backend 739 passed / 18 skipped; frontend 210 passed; tsc, eslint, build clean |
 
 ## Branches
 
-* `snapshot/pre-temporal-upgrade` → `f367917`: the previously uncommitted `main-sync` work, preserved.
-* `feature/temporal-evidence`: the snapshot plus 7 commits. `origin/main` and `main-sync` (`4358775`) are
-  ancestors, so the branch **fast-forwards** onto them.
-* **Local `main` (`ecc934d`) shares no history with this work** (a separate "Initial commit" lineage).
-  Merging into it conflicts everywhere. Merge into `main-sync` / `origin/main` instead, or ask why local
-  `main` diverged.
-
-## Status by area
-
-| Area | Status | Verified by |
-|---|---|---|
-| A. Event extraction + temporal graph | implemented, integrated (upload, Events tab, API) | unit, HTTP, page tests; runs on all 6 judgments. **Generalisation is weak on unseen phrasing**: held-out F1 0.31 (EVALUATION_REPORT §3) |
-| B. Temporal reasoning | implemented, integrated (chat prompt + citations + gate, `/temporal/query`) | unit, pipeline, HTTP, page tests |
-| C. Claim verification | implemented, integrated (chat panel, `/verify`); derived-claim recomputation added | unit, pipeline, HTTP, page tests |
-| Citation normalisation (`【n】` → `[n]`) | done, backend and frontend | unit + page tests |
-| UI: Events & Graph, temporal answers, claim panel, persistence after reload | implemented | page-level tests with real backend payloads; **not yet checked in a browser** |
-| Evaluation framework, label audit, held-out set, provenance | done | `research_2026-12-01_final/` |
-| End-to-end ablation on the final code | **pending** — Groq daily token quota exhausted; the run is resumable | — |
-| Human validation of gold labels | **not done** | — |
+* `snapshot/pre-temporal-upgrade` -> `f367917`: the previously uncommitted `main-sync` work, preserved.
+* `feature/temporal-evidence`: the snapshot plus the research commits. Publishing destination is `origin/main`
+  (the upstream of `main-sync`; there is no `main-sync` branch on the remote).
+* **Local `main` (`ecc934d`) shares no history with this work.** Do not merge into it.
 
 ## Remaining issues (ordered)
 
-1. **Human review** of `backend/benchmarks/research/data/*.json`: confirm or correct the labels and the listed
-   judgement calls, set `reviewed_by`, then re-run the evaluation.
-2. **Final ablation**: re-run when the Groq quota allows (about 190k tokens; resumes from
-   `ablation_checkpoint.json`): `python scripts/run_research_eval.py ablation --out ../benchmark_results/research_2026-12-01_final`.
-   Then run `... report`.
-3. **Manual browser walkthrough** with a real account:
-   1. Upload a judgment.
-   2. Open its *Events & Graph* tab, click events, check the passages, then ask a temporal question.
-   3. Ask a case-scoped Research Chat question ("How long between X and Y?").
-   4. Check the temporal card, the claim panel and the computed-claim line, and that citations read `[n]`.
-   5. Reload: both panels should persist.
-   6. Run Compare on two judgments: both must be cited.
-4. **Extractor recall on unseen phrasing** (held-out): non-appearance hearings, "proceed to hear on",
-   newspaper "issues … dated", and date misattribution across clauses. Options: more triggers validated on new
-   held-out data, or LLM-assisted extraction with verbatim-quote grounding.
-5. **Verifier**: entity swaps are not detected; a wrong year entailed by NLI only becomes PARTIAL.
+1. Restore or re-point the Supabase database (owner), then run the live walkthrough (checklist row 5).
+2. Run the final ablation after the Groq quota resets:
+   `python scripts/run_research_eval.py ablation --out ../benchmark_results/research_2026-12-01_final`
+   then `... report`, and update EVALUATION_REPORT section 5 only if all 18 questions complete.
+3. Human review of the labels (package above).
+4. Extractor generalisation: held-out (Hussainara Khatoon) event extraction F1 **0.31** vs 0.935 on the
+   development judgments; one misattributed date. Preliminary, not human-validated.
+5. Verifier: entity swaps not detected; a wrong year entailed by NLI only becomes PARTIAL.
 
 ## Dependencies
 
