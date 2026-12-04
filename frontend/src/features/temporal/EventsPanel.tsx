@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Switch from '@radix-ui/react-switch'
@@ -45,7 +45,22 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
   // ?event=E004 (from the command palette) opens that event's details.
   const eventParam = searchParams.get('event')
   const [selectedId, setSelectedId] = useState<string | null>(eventParam)
-  useEffect(() => { if (eventParam) setSelectedId(eventParam) }, [eventParam])
+  // Re-open on every push / back-forward, so picking the same event again in the palette works.
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  useEffect(() => {
+    if (eventParam && navigationType !== 'REPLACE') setSelectedId(eventParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run per navigation only
+  }, [location.key])
+  const closeEvent = () => {
+    setSelectedId(null)
+    // Drop ?event= so returning to the tab or reloading does not reopen it.
+    if (searchParams.has('event')) {
+      const next = new URLSearchParams(searchParams)
+      next.delete('event')
+      setSearchParams(next, { replace: true })
+    }
+  }
   const [includeCited, setIncludeCited] = useState(false)
   const [cats, setCats] = useState<Set<EventCategory>>(new Set())
   const [query, setQuery] = useState('')
@@ -293,7 +308,7 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
       <TemporalQA caseId={caseId} />
 
       <EventDrawer event={selected} graph={graph} caseId={caseId} caseName={caseName} ordered={ordered}
-        onSelect={setSelectedId} onClose={() => setSelectedId(null)} />
+        onSelect={setSelectedId} onClose={closeEvent} />
 
       <Modal
         open={confirmRebuild}

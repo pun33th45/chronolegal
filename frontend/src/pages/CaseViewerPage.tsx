@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
@@ -95,6 +95,14 @@ function formatDate(value: string | null | undefined): string | null {
 }
 
 export default function CaseViewerPage() {
+  // One instance per case: the route is reused across /cases/:caseId, and with a cached
+  // summary as placeholder the page never unmounts, so tab, event selection, filters and
+  // entity results would otherwise carry over to the next case.
+  const { caseId } = useParams<{ caseId: string }>()
+  return <CaseViewer key={caseId} />
+}
+
+function CaseViewer() {
   const { caseId } = useParams<{ caseId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   // ?passage=<chunk index> — set by a citation's "View Source" link.
@@ -105,6 +113,14 @@ export default function CaseViewerPage() {
   const [activeTab, setActiveTab] = useState<ViewerTab>(
     tabParam && VIEWER_TABS.includes(tabParam) && passageIndex === null ? tabParam : 'judgment',
   )
+  // A link to this same page (command palette: ?tab=events&event=…) does not remount it, so
+  // follow ?tab on every push or back/forward. The page's own replace() updates are ignored.
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  useEffect(() => {
+    if (navigationType !== 'REPLACE' && tabParam && VIEWER_TABS.includes(tabParam) && passageIndex === null) setActiveTab(tabParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run per navigation only
+  }, [location.key])
   const [summaryType, setSummaryType] = useState<SummaryType>('concise')
 
   const qc = useQueryClient()
