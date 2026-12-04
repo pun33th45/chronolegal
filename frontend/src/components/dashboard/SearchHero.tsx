@@ -52,7 +52,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
           run(query)
         }}
       >
-        <label htmlFor="dashboard-research" id="search-heading" className="font-serif text-xl font-semibold text-foreground sm:text-2xl">
+        <label htmlFor="dashboard-research" id="search-heading" className="text-xl font-semibold text-foreground sm:text-2xl">
           What are you researching?
         </label>
         {scopeHint && <p className="mt-1.5 text-sm text-muted-foreground">{scopeHint}</p>}
@@ -127,7 +127,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
       <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           Prefer to ask a question?{' '}
-          <Link to="/chat" className={`whitespace-nowrap font-medium text-foreground transition-colors hover:text-[#8A6A1F] ${LINK_FOCUS}`}>
+          <Link to="/chat" className={`whitespace-nowrap font-medium text-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
             Open Legal AI Chat →
           </Link>
         </p>

@@ -61,7 +61,7 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 md:py-8 lg:px-8">
       <motion.header {...fade} className="mb-6 md:mb-8">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A6A1F]">Legal Research Workspace</p>
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Legal Research Workspace</p>
         <h1 className="font-serif text-3xl font-bold leading-tight text-foreground md:text-[2.5rem]">
           {greeting}
           {firstName ? `, ${firstName}` : ''}.
@@ -83,7 +83,7 @@ export default function DashboardPage() {
               title="Recently indexed"
               action={
                 recent.data && recent.data.length > 0 ? (
-                  <Link to="/knowledge-base" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-[#8A6A1F] ${LINK_FOCUS}`}>
+                  <Link to="/knowledge-base" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
                     View all
                   </Link>
                 ) : undefined
@@ -98,7 +98,7 @@ export default function DashboardPage() {
                 <p className="font-medium text-foreground">No judgments indexed yet</p>
                 <p className="mt-1 text-muted-foreground">
                   Judgments you upload appear here.{' '}
-                  <Link to="/upload" className={`font-medium text-foreground hover:text-[#8A6A1F] ${LINK_FOCUS}`}>
+                  <Link to="/upload" className={`font-medium text-foreground hover:text-primary ${LINK_FOCUS}`}>
                     Upload Judgment →
                   </Link>
                 </p>
