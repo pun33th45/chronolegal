@@ -121,7 +121,7 @@ describe('AnalyticsPage', () => {
     })
     await renderPage()
     await screen.findByText('1996–2014')
-    expect(screen.queryByText('Top Legal Concepts')).toBeNull()
+    expect(screen.queryByText('Top legal concepts')).toBeNull()
     expect(screen.getByText(/No searches yet/)).toBeTruthy()
     expect(screen.getByText(/No statutes have been extracted yet/)).toBeTruthy()
   })
@@ -154,7 +154,7 @@ describe('AnalyticsPage partial failures', () => {
   it('shows Try Again only on the section that failed', async () => {
     insights.mockResolvedValue({ ...TWO_JUDGMENTS, provision_graph: null, errors: ['provision_graph'] })
     await renderPage()
-    const overlap = (await screen.findByRole('heading', { name: 'Provision Overlap' })).closest('section')!
+    const overlap = (await screen.findByRole('heading', { name: 'Provision overlap' })).closest('section')!
     expect(within(overlap).getByText('Couldn’t load this chart.')).toBeTruthy()
     expect(screen.getAllByText('Couldn’t load this chart.')).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: /Try Again/ })).toHaveLength(1)
@@ -187,7 +187,32 @@ describe('AnalyticsPage partial failures', () => {
   it('accepts a response from a backend without the errors field', async () => {
     insights.mockResolvedValue(TWO_JUDGMENTS)
     await renderPage()
-    expect(await screen.findByRole('heading', { name: 'Provision Overlap' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Provision overlap' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Try Again/ })).toBeNull()
   }, 20_000)
+})
+
+describe('AnalyticsPage table view', () => {
+  it('every chart can be switched to a table of the same data, by keyboard', async () => {
+    insights.mockResolvedValue(TWO_JUDGMENTS)
+    await renderPage()
+    const groups = await screen.findAllByRole('radiogroup', { name: /: show as$/ })
+    // Provision overlap, timeline, outcomes, courts, statutes, articles, searches over time
+    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Provision overlap: show as', 'Timeline: show as', 'Outcomes: show as', 'Courts: show as',
+      'Most-referenced statutes: show as', 'Constitutional articles: show as', 'Searches over time: show as',
+    ])
+
+    const outcomes = screen.getByRole('heading', { name: 'Outcomes' }).closest('section')!
+    const chart = within(outcomes).getByRole('radio', { name: 'Chart' })
+    fireEvent.keyDown(chart, { key: 'ArrowRight' })
+    const table = within(outcomes).getByRole('table', { name: 'Outcomes' })
+    const rows = within(table).getAllByRole('row').map((r) => r.textContent)
+    expect(rows).toEqual(['OutcomeJudgmentsShare', 'Allowed150%', 'Disposed with directions150%'])
+
+    const overlap = screen.getByRole('heading', { name: 'Provision overlap' }).closest('section')!
+    fireEvent.click(within(overlap).getByRole('radio', { name: 'Table' }))
+    const cells = within(within(overlap).getByRole('table')).getAllByRole('row')[1].textContent
+    expect(cells).toBe('Section 41 CrPC (shared)2Arnesh Kumar v. State of Bihar; D.K. Basu v. State of West Bengal')
+  })
 })

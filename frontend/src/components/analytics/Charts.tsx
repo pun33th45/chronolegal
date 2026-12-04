@@ -93,7 +93,9 @@ export type DonutSlice = { name: string; count: number; percentage: number; colo
 export function DonutChart({ slices, centerLabel, unit = 'judgment' }: { slices: DonutSlice[]; centerLabel: string; unit?: string }) {
   const total = slices.reduce((s, d) => s + d.count, 0)
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-5">
+    // The legend sits beside the ring when there is room, and wraps below it
+    // in a narrow card instead of squeezing names into broken words.
+    <div className="flex flex-wrap items-center justify-center gap-5">
       <div className="relative w-[168px] h-[168px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -126,11 +128,11 @@ export function DonutChart({ slices, centerLabel, unit = 'judgment' }: { slices:
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-serif text-2xl font-bold text-foreground tabular-nums leading-none">{fmt(total)}</span>
+          <span className="text-2xl font-bold text-foreground tabular-nums leading-none">{fmt(total)}</span>
           <span className="text-[11px] text-muted-foreground mt-1">{centerLabel}</span>
         </div>
       </div>
-      <ul className="w-full space-y-2.5 min-w-0">
+      <ul className="flex-1 basis-48 min-w-[12rem] space-y-2.5">
         {slices.map((s) => (
           <li key={s.name} className="flex items-center gap-2.5 text-sm min-w-0">
             <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: s.color }} aria-hidden="true" />

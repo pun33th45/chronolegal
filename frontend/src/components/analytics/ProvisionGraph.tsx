@@ -134,7 +134,7 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
                   fill={BAR}
                   stroke="hsl(var(--card))"
                   strokeWidth={2}
-                  className="group-focus-visible:[stroke:#C29A3E] group-focus-visible:[stroke-width:3]"
+                  className="group-focus-visible:[stroke:var(--chart-2)] group-focus-visible:[stroke-width:3]"
                 />
                 <text
                   x={leftX - 13}
