@@ -212,7 +212,7 @@ export default function KnowledgeBasePage() {
       {/* Corpus totals — each card follows its own query, so one being ready
           never sits next to a placeholder for another. */}
       <section aria-label="Library totals" className="space-y-2">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {stats ? <MetricCard icon={FileText} label="Judgments" value={formatCount(stats.total_cases)} /> : <MetricCardSkeleton />}
           {stats ? <MetricCard icon={Layers} label="Indexed passages" value={formatCount(stats.total_embeddings)} /> : <MetricCardSkeleton />}
           {filters ? <MetricCard icon={Scale} label="Courts" value={filters.courts.length} /> : <MetricCardSkeleton />}
