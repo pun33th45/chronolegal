@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Layers } from 'lucide-react'
 import { Tooltip } from '@/components/ui/Tooltip'
-import { courtLabel, displayCaseName, formatCount, formatJudgmentDate } from '@/lib/caseMeta'
+import { courtLabel, displayCaseName, formatCount, formatJudgmentDate, judgeNames } from '@/lib/caseMeta'
 import type { LegalCaseSummary } from '@/types'
 
 /**
@@ -12,7 +12,7 @@ import type { LegalCaseSummary } from '@/types'
 export function CaseRow({ caseData }: { caseData: LegalCaseSummary }) {
   const court = courtLabel(caseData.court)
   const date = formatJudgmentDate(caseData.judgment_date)
-  const judges = caseData.judges?.filter(Boolean) ?? []
+  const judges = judgeNames(caseData.judges)
   const passages = `${formatCount(caseData.chunk_count)} indexed ${caseData.chunk_count === 1 ? 'passage' : 'passages'}`
 
   return (

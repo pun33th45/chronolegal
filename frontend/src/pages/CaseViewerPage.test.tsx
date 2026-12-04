@@ -125,6 +125,15 @@ describe('CaseViewerPage header and tabs', () => {
     expect(document.body.textContent).not.toMatch(/\(cj\)|Bench:/i)
   })
 
+  it('cleans a bench name the backend still returns with a "Bench:" label (Hussainara Khatoon)', async () => {
+    // Verbatim from GET /cases on 2026-12-04 (TODO_BACKEND B10).
+    api.get.mockResolvedValue({ ...CASE, judges: ['P.N. Bench: Bhagwati', 'P.N. Pathak', 'R.S. Koshal'] })
+    await renderViewer()
+    expect(screen.getByRole('banner').textContent).toContain('3-judge bench')
+    for (const j of ['P.N. Bhagwati', 'P.N. Pathak', 'R.S. Koshal']) expect(screen.getByText(j)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/Bench:/)
+  })
+
   it('is an ARIA tablist: arrow keys move between tabs', async () => {
     await renderViewer()
     const judgment = screen.getByRole('tab', { name: /Judgment/ })

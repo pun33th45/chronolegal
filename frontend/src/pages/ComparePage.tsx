@@ -13,7 +13,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { CitationCard } from '@/components/chat/CitationCard'
-import { courtLabel, displayCaseName, yearOf } from '@/lib/caseMeta'
+import { courtLabel, displayCaseName, judgeNames, yearOf } from '@/lib/caseMeta'
 import type { Citation, LegalCase, LegalCaseSummary } from '@/types'
 
 function errorMessage(err: unknown): string {
@@ -324,7 +324,7 @@ function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
   const rows: { label: string; render: (c: LegalCase) => ReactNode }[] = [
     { label: 'Court', render: (c) => <CellValue value={courtLabel(c.court)} /> },
     { label: 'Year', render: (c) => <CellValue value={yearOf(c.judgment_date)} /> },
-    { label: 'Bench', render: (c) => <CellValue value={c.judges} /> },
+    { label: 'Bench', render: (c) => <CellValue value={judgeNames(c.judges)} /> },
     { label: 'Constitutional provisions', render: (c) => <CellValue value={c.constitutional_provisions} /> },
     { label: 'Statutes', render: (c) => <CellValue value={c.acts} /> },
     { label: 'Key provisions', render: (c) => <CellValue value={c.sections} /> },

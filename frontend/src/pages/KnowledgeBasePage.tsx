@@ -34,7 +34,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { MetricCard, MetricCardSkeleton } from '@/components/ui/MetricCard'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { cn } from '@/lib/utils'
-import { displayCaseName, courtLabel, formatCount, yearOf } from '@/lib/caseMeta'
+import { displayCaseName, courtLabel, formatCount, judgeNames, yearOf } from '@/lib/caseMeta'
 import { reconcileAfterMutation, removeCaseOptimistically, restoreSnapshot } from '@/lib/caseCache'
 import { canDeleteJudgment, DELETE_POLICY } from '@/lib/casePermissions'
 import type { LegalCaseSummary } from '@/types'
@@ -435,6 +435,7 @@ export function JudgmentCard({
   layout?: LibraryView
 }) {
   const name = displayCaseName(caseData.case_name)
+  const judges = judgeNames(caseData.judges)
   const grid = layout === 'grid'
   return (
     <motion.article
@@ -465,12 +466,12 @@ export function JudgmentCard({
             <span className="flex items-center gap-1">
               <Layers className="w-3 h-3" aria-hidden /> {formatCount(caseData.chunk_count)} passages
             </span>
-            {caseData.judges && caseData.judges.length > 0 && (
+            {judges.length > 0 && (
               <span className="flex items-center gap-1 min-w-0 max-w-full">
                 <Gavel className="w-3 h-3 shrink-0" aria-hidden />
                 <span className="truncate">
-                  {caseData.judges.slice(0, 2).join(', ')}
-                  {caseData.judges.length > 2 ? ` +${caseData.judges.length - 2}` : ''}
+                  {judges.slice(0, 2).join(', ')}
+                  {judges.length > 2 ? ` +${judges.length - 2}` : ''}
                 </span>
               </span>
             )}
