@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Menu, Search } from 'lucide-react'
 import { SEARCH_SHORTCUT_LABEL } from '@/hooks/useSearchShortcut'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 interface HeaderProps {
   onMenuClick: () => void
@@ -59,6 +60,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
           </kbd>
         </form>
       )}
+      <ThemeToggle className="ml-auto" />
     </header>
   )
 }

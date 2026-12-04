@@ -30,10 +30,13 @@ createRoot(document.getElementById('root')!).render(
       <Toaster
         position="top-right"
         toastOptions={{
+          // Theme tokens, so toasts follow light/dark mode.
           style: {
-            background: 'hsl(222, 47%, 8%)',
-            color: 'hsl(210, 40%, 96%)',
-            border: '1px solid hsl(217, 33%, 18%)',
+            background: 'hsl(var(--popover))',
+            color: 'hsl(var(--popover-foreground))',
+            border: '1px solid hsl(var(--border))',
+            boxShadow: 'var(--shadow-lg)',
+            fontSize: '14px',
           },
           success: { iconTheme: { primary: '#C8A951', secondary: '#0F1B3D' } },
           error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
