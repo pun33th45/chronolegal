@@ -195,3 +195,58 @@ def test_no_claims_no_change():
 def test_empty_answer(bad):
     r = _verify(bad)
     assert r["claims"] == []
+
+
+# ─── Markdown tables ────────────────────────────────────────────────────────
+# A table's header and |---| rows are layout, not statements; each data row is
+# one claim; correcting the answer must never break the table's column count.
+
+TABLE = ("| Date | Event | Source |\n"
+         "|------|-------|--------|\n"
+         "| 3 June 1968 | The petitioner was acquitted by the Court of Sessions | [1] |\n"
+         "| 1984 | The State paid compensation of Rs. 5 lakhs to the petitioner | [2] |\n"
+         "| 16 April 1983 | Shri Alakh Deo Singh, Jailor, filed an affidavit | [2] |\n")
+
+
+def _gfm_table_ok(text: str) -> bool:
+    """Every table line has the header's column count (GFM's own rule)."""
+    rows = [ln for ln in text.splitlines() if ln.strip().startswith("|")]
+    return bool(rows) and len({ln.strip().strip("|").count("|") for ln in rows}) == 1
+
+
+def test_table_header_and_delimiter_rows_are_not_claims():
+    claims = extract_claims(TABLE)
+    assert len(claims) == 3
+    assert all(c.block == "table_row" for c in claims)
+    assert not any("Date" in c.text and "Event" in c.text for c in claims)
+
+
+def test_table_row_claim_joins_cells_and_keeps_citations():
+    c = extract_claims(TABLE)[0]
+    assert c.text == "3 June 1968: The petitioner was acquitted by the Court of Sessions"
+    assert c.cited_documents == [1]
+    # The span is inside the outer pipes.
+    assert TABLE[c.start] != "|" and TABLE[c.end] in " |"
+
+
+def test_pipes_outside_a_table_are_ordinary_text():
+    claims = extract_claims("The petitioner | was acquitted on June 3, 1968 [1].")
+    assert len(claims) == 1 and claims[0].block == "text"
+
+
+def test_partial_marker_stays_inside_the_last_cell():
+    claims = extract_claims(TABLE)
+    results = [{"verification_status": PARTIAL, "span": [claims[0].start, claims[0].end], "block": "table_row"}]
+    text, changes = correct_answer(TABLE, results)
+    assert changes["marked"] == 1 and _gfm_table_ok(text)
+    assert "[1] *(only partly supported by the cited passages)* |" in text
+
+
+def test_unsupported_table_row_is_removed_whole():
+    r = _verify(TABLE)
+    statuses = [c["verification_status"] for c in r["claims"]]
+    assert statuses[1] == UNSUPPORTED  # the compensation row
+    assert "compensation" not in r["verified_answer"]
+    assert _gfm_table_ok(r["verified_answer"])
+    assert "| Date | Event | Source |" in r["verified_answer"]
+    assert all(c["block"] == "table_row" for c in r["claims"])
