@@ -99,6 +99,6 @@ describe('Search states', () => {
     api.search.mockResolvedValue(response([RESULT]))
     fireEvent.click(screen.getByRole('button', { name: /Clear filters/ }))
     await screen.findByRole('link', { name: RESULT.case_name })
-    expect(api.search.mock.calls.at(-1)![0].filters).toEqual({})
+    expect(api.search.mock.calls.slice(-1)[0][0].filters).toEqual({})
   })
 })
