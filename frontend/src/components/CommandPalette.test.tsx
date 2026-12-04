@@ -85,4 +85,36 @@ describe('command palette', () => {
     fireEvent.keyDown(box, { key: 'Enter' })
     expect(screen.getByTestId('where').textContent).toBe('/search?q=custodial+violence')
   })
+
+  it('says when nothing matches, keeping Search / Ask as the next step, all by keyboard', async () => {
+    list.mockResolvedValue([])
+    setup()
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    const box = await screen.findByRole('combobox')
+    fireEvent.change(box, { target: { value: 'zzqx nothing' } })
+    const status = screen.getByRole('status')
+    await waitFor(() => expect(status.textContent).toBe('No cases, events or pages match “zzqx nothing”. Search the full text or ask instead.'))
+    const options = within(screen.getByRole('listbox')).getAllByRole('option')
+    expect(options.map((o) => o.textContent)).toEqual([
+      expect.stringMatching(/^Search judgments for “zzqx nothing”/),
+      expect.stringMatching(/^Ask Legal AI Chat: “zzqx nothing”/),
+    ])
+    fireEvent.keyDown(box, { key: 'End' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByTestId('where').textContent).toBe('/chat?q=zzqx+nothing')
+  })
+
+  it('a failed case lookup is reported with a retry; pages still match', async () => {
+    list.mockImplementation(async (p: { q?: string }) => { if (p.q) throw new Error('network'); return [] })
+    setup()
+    act(() => usePaletteStore.getState().setOpen(true))
+    const box = await screen.findByRole('combobox')
+    fireEvent.change(box, { target: { value: 'analytics' } })
+    const status = screen.getByRole('status')
+    await waitFor(() => expect(status.textContent).toMatch(/^Case search failed\./))
+    expect(within(screen.getByRole('listbox')).getByRole('option', { name: /Analytics/ })).toBeTruthy()
+    list.mockResolvedValue([])
+    fireEvent.click(within(status).getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(status.textContent).toBe(''))
+  })
 })
