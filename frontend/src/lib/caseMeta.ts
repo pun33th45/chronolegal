@@ -81,3 +81,34 @@ export function yearRange(from: string | null | undefined, to: string | null | u
   if (!a || !b || a === b) return a ?? b
   return `${a} – ${b}`
 }
+
+// Labels the bench parser sometimes leaves inside a stored name ("P.N. Bench: Bhagwati").
+const BENCH_LABEL = /\b(?:bench|coram|before)\s*:\s*/gi
+// Designation markers, with the stray or doubled brackets seen in stored names:
+// "(j)", "(cj)", "((cj)", "[CJI]".
+const DESIGNATION = /[([]+\s*(?:hon'?ble\s+)?(?:c\.?\s?j\.?\s?i?|j)\.?\s*[)\]]+/gi
+// A trailing ", J." / ", CJ" / ", CJI" designation. Only after a comma, so an initial
+// such as "J. Chelameswar" is never touched.
+const TRAILING_DESIGNATION = /,\s*(?:c\.?\s?j\.?\s?i?|j)\.?\s*$/i
+
+/**
+ * Bench names as they should be shown: removes "Bench:" labels, designation
+ * markers and bracket noise, keeps initials, and drops empty entries and
+ * duplicates (compared without case, dots or spaces). It only deletes noise;
+ * it never invents, reorders or completes a name, so a surname-only entry
+ * such as "Agrawal" stays as it is. Workaround for TODO_BACKEND B10.
+ */
+export function judgeNames(judges: readonly (string | null | undefined)[] | null | undefined): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  for (const raw of judges ?? []) {
+    let n = (raw ?? '').replace(BENCH_LABEL, ' ').replace(DESIGNATION, ' ').replace(TRAILING_DESIGNATION, '')
+    if ((n.match(/\(/g)?.length ?? 0) !== (n.match(/\)/g)?.length ?? 0)) n = n.replace(/[()]/g, ' ')
+    n = n.replace(/\s+/g, ' ').replace(/^[\s,;:.-]+|[\s,;:-]+$/g, '').trim()
+    const key = n.toLowerCase().replace(/[.\s]/g, '')
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    out.push(n)
+  }
+  return out
+}

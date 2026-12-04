@@ -27,7 +27,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { cn } from '@/utils/cn'
 import type { CasePassage, LegalCase, LegalCaseSummary, LegalEntities, SummaryType } from '@/types'
-import { displayCaseName } from '@/lib/caseMeta'
+import { displayCaseName, judgeNames } from '@/lib/caseMeta'
 import { chatHref } from '@/lib/chatScope'
 import { EventsPanel } from '@/features/temporal/EventsPanel'
 
@@ -240,7 +240,7 @@ export default function CaseViewerPage() {
                 {[
                   caseData.court,
                   formattedDate,
-                  caseData.judges && caseData.judges.length > 0 ? `${caseData.judges.length}-judge bench` : null,
+                  judgeNames(caseData.judges).length > 0 ? `${judgeNames(caseData.judges).length}-judge bench` : null,
                   caseData.decision_type,
                   citationCounts ? `Cites ${citationCounts.cites} · Cited by ${citationCounts.citedBy}` : null,
                 ]
@@ -585,12 +585,12 @@ export default function CaseViewerPage() {
           </SidebarSection>
         )}
 
-        {caseData.judges && caseData.judges.length > 0 && (
+        {judgeNames(caseData.judges).length > 0 && (
           <SidebarSection title="Judicial Panel">
             <div className="flex items-start gap-1.5">
               <Gavel className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
               <ul className="space-y-1">
-                {caseData.judges.map((j) => (
+                {judgeNames(caseData.judges).map((j) => (
                   <li key={j} className="text-foreground text-sm">{j}</li>
                 ))}
               </ul>
