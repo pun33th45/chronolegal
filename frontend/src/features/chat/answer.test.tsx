@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Citation, ClaimVerification, Message, VerificationRecord } from '@/types'
 import verification from '@/features/temporal/__fixtures__/rudul_verification.json'
 import temporal from '@/features/temporal/__fixtures__/rudul_temporal_answer.json'
-import { buildDisplayAnswer, stripVerificationText } from './answerModel'
+import { answerKind, buildDisplayAnswer, stripVerificationText } from './answerModel'
 import { AssistantMessage } from './AssistantMessage'
 import type { EvidenceSelection } from './AnswerContext'
 import { EvidencePanel } from './EvidencePanel'
@@ -155,5 +155,24 @@ describe('citation chip → evidence panel', () => {
     render(<Harness message={msg('Held so [7].', null)} />)
     expect(screen.queryByRole('button', { name: /^Source 7/ })).toBeNull()
     expect(screen.getByTitle('This number does not match a retrieved source')).toBeTruthy()
+  })
+})
+
+describe('C3: answer kind with the refusal sentence', () => {
+  const REFUSAL = 'The uploaded legal corpus does not contain sufficient evidence to answer this question.'
+  const withClaims = (statuses: ClaimVerification['verification_status'][]) =>
+    ({ ...record, claims: statuses.map((s, i) => ({ ...record.claims[0], claim_id: `C${i}`, verification_status: s })) }) as unknown as VerificationRecord
+
+  it('an answer with established claims is not hidden because the model also appended the refusal', () => {
+    const content = `Rudul Sah was acquitted on 3 June 1968 [1]. ${REFUSAL}`
+    expect(answerKind({ content, analysis: { verification: withClaims(['SUPPORTED', 'UNSUPPORTED']), temporal: null } })).toBe('factual')
+    render(<Harness message={msg(content, withClaims(['SUPPORTED', 'UNSUPPORTED']))} />)
+    expect(screen.queryByText(/Not enough evidence/)).toBeNull()
+  })
+
+  it('without claim results, cited text is a partial answer; the bare refusal is unanswerable', () => {
+    expect(answerKind({ content: `He was acquitted in 1968 [1]. ${REFUSAL}`, analysis: null })).toBe('factual')
+    expect(answerKind({ content: REFUSAL, analysis: null })).toBe('unanswerable')
+    expect(answerKind({ content: `Some text. ${REFUSAL}`, analysis: { verification: withClaims(['UNSUPPORTED']), temporal: null } })).toBe('unanswerable')
   })
 })
