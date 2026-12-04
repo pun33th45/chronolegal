@@ -1,28 +1,54 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, GitBranch, Loader2, RefreshCw, Search, X } from 'lucide-react'
-import { casesApi, temporalApi } from '@/services/api'
-import type { LegalEvent, TemporalGraph as TemporalGraphDoc } from '@/types'
-import { Badge } from '@/components/ui/Badge'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import * as Switch from '@radix-ui/react-switch'
+import toast from 'react-hot-toast'
+import {
+  AlertTriangle, CalendarClock, CalendarX2, ChevronDown, Download, GitBranch, Loader2, MoreHorizontal, RefreshCw, Search,
+  Sparkles, Table2, X,
+} from 'lucide-react'
+import { temporalApi } from '@/services/api'
+import type { TemporalGraph as TemporalGraphDoc } from '@/types'
 import { ErrorState } from '@/components/ui/ErrorState'
+import { Modal } from '@/components/ui/Modal'
+import { Button } from '@/components/ui/Button'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { cn } from '@/utils/cn'
-import { TemporalGraph } from './TemporalGraph'
+import { CATEGORIES, CATEGORY_BG, categoryOf, eventTitle, spanSummary, type EventCategory } from './eventModel'
+import { EventDrawer } from './EventDrawer'
+import { EventTableView } from './EventTableView'
+import { exportJson, exportPng, exportSvg, fileSlug } from './exportImage'
+import { GraphView } from './GraphView'
 import { TemporalAnswerView, TEMPORAL_EXAMPLES } from './TemporalAnswerView'
-import { formatEventDate, sortKey } from './layout'
+import { TimelineView } from './TimelineView'
+import { buildTimeline, compareEvents } from './timelineModel'
+
+type View = 'timeline' | 'graph' | 'table'
 
 function errorMessage(error: unknown, fallback: string): string {
   const detail = (error as { response?: { data?: { detail?: unknown } } } | null)?.response?.data?.detail
   return typeof detail === 'string' && detail.trim() ? detail : fallback
 }
 
-/** Case Viewer "Events" tab: Module A (event extraction + temporal knowledge
- * graph) and Module B (temporal question answering) for one judgment. */
+/**
+ * Case Viewer "Events & Graph" tab: the events read from the judgment on a
+ * timeline, as a relation graph or as a table, with one shared detail drawer,
+ * plus graph-based temporal questions. `?highlight=E004,E005` (from a chat
+ * answer's "View in graph") marks the events that answer used.
+ */
 export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: string }) {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [view, setView] = useState<View>(() => (['timeline', 'graph', 'table'].includes(searchParams.get('view') ?? '') ? (searchParams.get('view') as View) : 'timeline'))
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [includeCited, setIncludeCited] = useState(false)
-  const [typeFilter, setTypeFilter] = useState<string>('all')
+  const [cats, setCats] = useState<Set<EventCategory>>(new Set())
+  const [query, setQuery] = useState('')
+  const [showAllRelations, setShowAllRelations] = useState(false)
+  const [confirmRebuild, setConfirmRebuild] = useState(false)
+  const svgRef = useRef<SVGSVGElement>(null)
 
   const { data: graph, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['temporal-graph', caseId],
@@ -31,27 +57,67 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
   })
   const rebuild = useMutation({
     mutationFn: () => temporalApi.extract(caseId),
-    onSuccess: (doc) => qc.setQueryData(['temporal-graph', caseId], doc),
+    onSuccess: (doc) => {
+      qc.setQueryData(['temporal-graph', caseId], doc)
+      toast.success(`Events re-read: ${doc.stats.events} found`)
+    },
+    onError: (e) => toast.error(errorMessage(e, 'Re-extraction failed.')),
+    onSettled: () => setConfirmRebuild(false),
   })
 
-  const visible = useMemo(() => {
-    if (!graph) return []
-    return graph.events.filter(
-      (e) => (includeCited || e.narrative_scope === 'this_case') && (typeFilter === 'all' || e.event_type === typeFilter),
-    )
-  }, [graph, includeCited, typeFilter])
+  // ── Derived data ──
+  const scoped = useMemo(() => (graph?.events ?? []).filter((e) => includeCited || e.narrative_scope === 'this_case'), [graph, includeCited])
+  const counts = useMemo(() => {
+    const c = new Map<EventCategory, number>()
+    for (const e of scoped) c.set(categoryOf(e.event_type), (c.get(categoryOf(e.event_type)) ?? 0) + 1)
+    return c
+  }, [scoped])
+  const visible = useMemo(() => scoped.filter((e) => !cats.size || cats.has(categoryOf(e.event_type))), [scoped, cats])
   const visibleIds = useMemo(() => new Set(visible.map((e) => e.event_id)), [visible])
   const relations = useMemo(
     () => (graph?.relations ?? []).filter((r) => visibleIds.has(r.source) && visibleIds.has(r.target)),
     [graph, visibleIds],
   )
+  const model = useMemo(() => buildTimeline(visible), [visible])
+  const ordered = useMemo(() => [...visible].sort(compareEvents).map((e) => e.event_id), [visible])
   const conflictIds = useMemo(() => new Set((graph?.contradictions ?? []).flatMap((c) => c.events)), [graph])
+
+  const highlightParam = searchParams.get('highlight')
+  const highlighted = useMemo(() => {
+    if (!highlightParam || !graph) return null
+    const known = new Set(graph.events.map((e) => e.event_id))
+    const ids = highlightParam.split(',').map((s) => s.trim()).filter((id) => known.has(id))
+    return ids.length ? new Set(ids) : null
+  }, [highlightParam, graph])
+  const focusSpan = useMemo<[number, number] | null>(() => {
+    if (!highlighted) return null
+    const ts = model.placed.filter((p) => highlighted.has(p.event.event_id)).map((p) => p.t)
+    return ts.length ? [Math.min(...ts), Math.max(...ts)] : null
+  }, [highlighted, model])
+
+  const q = query.trim().toLowerCase()
+  const matches = useMemo(() => {
+    if (!q) return null
+    return new Set(
+      visible
+        .filter((e) => [eventTitle(e), e.event_label, e.event_description, e.source_passage.sentence, e.temporal_expression ?? '', ...Object.values(e.entities ?? {}).flat()]
+          .join(' ').toLowerCase().includes(q))
+        .map((e) => e.event_id),
+    )
+  }, [visible, q])
+  const isDimmed = (id: string) => (!!highlighted && !highlighted.has(id)) || (!!matches && !matches.has(id))
+  const tableEvents = useMemo(() => (matches ? visible.filter((e) => matches.has(e.event_id)) : visible), [visible, matches])
+
   const selected = graph?.events.find((e) => e.event_id === selectedId) ?? null
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-muted-foreground text-sm rounded-xl border border-border bg-card p-6">
-        <Loader2 className="w-4 h-4 animate-spin" /> Extracting legal events…
+      <div className="space-y-4 rounded-xl border border-border bg-card p-5" aria-busy="true">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Reading events and dates from the judgment…
+        </p>
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-64 w-full" />
       </div>
     )
   }
@@ -59,216 +125,301 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
     return <ErrorState variant="banner" description={errorMessage(error, 'Events could not be extracted.')} onRetry={() => refetch()} />
   }
 
-  const types = Array.from(new Set(graph.events.map((e) => e.event_type))).sort()
+  const span = spanSummary(scoped)
+  const dated = scoped.filter((e) => e.event_date).length
+  const name = `${fileSlug(caseName)}-${view}`
+
+  const clearHighlight = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('highlight')
+    setSearchParams(next, { replace: true })
+  }
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-border bg-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <GitBranch className="w-4 h-4 text-primary" />
-          <h3 className="font-serif font-semibold">Temporal knowledge graph</h3>
-          <span className="text-xs text-muted-foreground">
-            {graph.stats.events} events · {graph.stats.dated_events} dated ({graph.stats.day_precision_events} to the day) ·{' '}
-            {Object.entries(graph.stats.relations).map(([k, v]) => `${v} ${k}`).join(', ') || 'no relations'}
-            {graph.stats.cited_case_events > 0 && ` · ${graph.stats.cited_case_events} from cited precedents`}
-          </span>
-          <button
-            onClick={() => rebuild.mutate()}
-            disabled={rebuild.isPending}
-            className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
-            title="Re-run event extraction on this judgment's indexed passages"
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5', rebuild.isPending && 'animate-spin')} /> Re-extract
-          </button>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="rounded-md border border-border bg-background px-2 py-1"
-            aria-label="Filter by event type"
-          >
-            <option value="all">All event types</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {graph.events.find((e) => e.event_type === t)?.event_label ?? t}
-              </option>
-            ))}
-          </select>
-          <label className="inline-flex items-center gap-1.5">
-            <input type="checkbox" checked={includeCited} onChange={(e) => setIncludeCited(e.target.checked)} />
-            Show events narrated from cited precedents
-          </label>
-          <span className="text-muted-foreground">
-            Extraction: rule-based ({graph.extractor_version}); every event is linked to the sentence it was read from.
-          </span>
+      <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="events-h">
+        {/* Header */}
+        <div className="flex flex-col-reverse items-start gap-3 sm:flex-row">
+          <div className="min-w-0 flex-1">
+            <h2 id="events-h" className="flex items-center gap-2 font-serif text-lg font-semibold">
+              <CalendarClock className="h-5 w-5 text-primary" aria-hidden="true" /> What happened, and when
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {scoped.length} event{scoped.length === 1 ? '' : 's'} read from the judgment
+              {span && <> between <strong className="font-medium text-foreground">{span.from}</strong> and <strong className="font-medium text-foreground">{span.to}</strong>{span.years >= 1 && ` (${span.years} years)`}</>}
+              . {dated} with a stated date{scoped.length - dated > 0 && `, ${scoped.length - dated} without`}. Every event links to the sentence it comes from.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 self-end sm:self-auto">
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <Button variant="secondary" size="sm" className="gap-1.5">
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" /> Export <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                </Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="end" sideOffset={4} className="z-dropdown min-w-[12rem] rounded-lg border border-border bg-popover p-1 text-sm shadow-lg">
+                  <MenuItem disabled={view === 'table'} onSelect={() => svgRef.current && exportPng(svgRef.current, name).catch((e) => toast.error(String(e.message ?? e)))}>
+                    Image (PNG){view === 'table' && ' — switch to a chart'}
+                  </MenuItem>
+                  <MenuItem disabled={view === 'table'} onSelect={() => svgRef.current && exportSvg(svgRef.current, name)}>Vector (SVG)</MenuItem>
+                  <MenuItem onSelect={() => exportJson(graph, `${fileSlug(caseName)}-events`)}>Events and relations (JSON)</MenuItem>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <Button variant="ghost" size="sm" aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="end" sideOffset={4} className="z-dropdown min-w-[14rem] rounded-lg border border-border bg-popover p-1 text-sm shadow-lg">
+                  <MenuItem onSelect={() => setConfirmRebuild(true)}>
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Re-extract events…
+                  </MenuItem>
+                  <p className="px-2 py-1.5 text-[11px] text-muted-foreground">Extractor {graph.extractor_version} · rule-based</p>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          </div>
         </div>
 
-        <TemporalGraph
-          events={visible}
-          relations={relations}
-          selectedId={selectedId}
-          conflictIds={conflictIds}
-          onSelect={setSelectedId}
-        />
+        {/* Banners */}
+        {highlighted && (
+          <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>Showing the <strong className="font-semibold">{highlighted.size}</strong> event{highlighted.size === 1 ? '' : 's'} used in your chat answer; others are faded.</span>
+            <button type="button" onClick={clearHighlight} className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> Show all equally
+            </button>
+          </div>
+        )}
+        {graph.contradictions.length > 0 && <ContradictionBanner graph={graph} onSelect={setSelectedId} />}
 
-        {selected && <EventInspector event={selected} graph={graph} caseId={caseId} caseName={caseName} onClose={() => setSelectedId(null)} onSelect={setSelectedId} />}
+        {/* Toolbar */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              label="View"
+              value={view}
+              onChange={setView}
+              segments={[
+                { value: 'timeline', label: 'Timeline', icon: <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> },
+                { value: 'graph', label: 'Graph', icon: <GitBranch className="h-3.5 w-3.5" aria-hidden="true" /> },
+                { value: 'table', label: 'Table', icon: <Table2 className="h-3.5 w-3.5" aria-hidden="true" /> },
+              ]}
+            />
+            <label className="relative min-w-[12rem] flex-1 sm:max-w-xs">
+              <span className="sr-only">Search events</span>
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search events, people, courts…"
+                className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </label>
+            {matches && <span className="text-xs text-muted-foreground" aria-live="polite">{matches.size} match{matches.size === 1 ? '' : 'es'}</span>}
+            <div className="ml-auto flex flex-wrap items-center gap-4">
+              {view === 'timeline' && (
+                <ToggleSwitch checked={showAllRelations} onChange={setShowAllRelations} label="Show all relations" />
+              )}
+              {graph.stats.cited_case_events > 0 && (
+                <ToggleSwitch checked={includeCited} onChange={setIncludeCited} label={`Cited precedents (${graph.stats.cited_case_events})`} />
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
+            {CATEGORIES.filter((c) => counts.get(c.key)).map((c) => {
+              const on = cats.has(c.key)
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setCats((s) => { const n = new Set(s); if (n.has(c.key)) n.delete(c.key); else n.add(c.key); return n })}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'border-border text-muted-foreground hover:text-foreground',
+                    cats.size > 0 && !on && 'opacity-60',
+                  )}
+                >
+                  <span className={cn('h-2.5 w-2.5 rounded-full', CATEGORY_BG[c.key])} aria-hidden="true" />
+                  {c.label}
+                  <span className="tabular-nums text-muted-foreground">{counts.get(c.key)}</span>
+                </button>
+              )
+            })}
+            {cats.size > 0 && (
+              <button type="button" onClick={() => setCats(new Set())} className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                Show all categories
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* View */}
+        {view === 'timeline' && (
+          <>
+            <TimelineView
+              model={model}
+              relations={relations}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              isDimmed={isDimmed}
+              highlighted={highlighted}
+              conflictIds={conflictIds}
+              showAllRelations={showAllRelations}
+              svgRef={svgRef}
+              focusSpan={focusSpan}
+            />
+            <TimelineKey model={model} />
+            {model.undated.length > 0 && <UndatedTray events={model.undated} selectedId={selectedId} onSelect={setSelectedId} isDimmed={isDimmed} />}
+          </>
+        )}
+        {view === 'graph' && (
+          <GraphView events={visible} relations={relations} selectedId={selectedId} onSelect={setSelectedId}
+            isDimmed={isDimmed} highlighted={highlighted} conflictIds={conflictIds} svgRef={svgRef} />
+        )}
+        {view === 'table' && (
+          <EventTableView events={tableEvents} selectedId={selectedId} onSelect={setSelectedId}
+            isDimmed={(id) => !!highlighted && !highlighted.has(id)} highlighted={highlighted} conflictIds={conflictIds} />
+        )}
       </section>
-
-      {graph.contradictions.length > 0 && <Contradictions graph={graph} onSelect={setSelectedId} />}
 
       <TemporalQA caseId={caseId} />
 
-      <EventTable events={visible} selectedId={selectedId} onSelect={setSelectedId} />
+      <EventDrawer event={selected} graph={graph} caseId={caseId} caseName={caseName} ordered={ordered}
+        onSelect={setSelectedId} onClose={() => setSelectedId(null)} />
+
+      <Modal
+        open={confirmRebuild}
+        onClose={() => !rebuild.isPending && setConfirmRebuild(false)}
+        title="Re-extract events?"
+        description="Reads this judgment’s indexed passages again and replaces the stored events and relations. Use it after the extractor has been updated."
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setConfirmRebuild(false)} disabled={rebuild.isPending}>Cancel</Button>
+            <Button size="sm" onClick={() => rebuild.mutate()} disabled={rebuild.isPending}>
+              {rebuild.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />} Re-extract
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm text-muted-foreground">Event IDs may change, so links from earlier chat answers may no longer highlight the same events.</p>
+      </Modal>
     </div>
   )
 }
 
-function EventInspector({
-  event,
-  graph,
-  caseId,
-  caseName,
-  onClose,
-  onSelect,
-}: {
-  event: LegalEvent
-  graph: TemporalGraphDoc
-  caseId: string
-  caseName: string
-  onClose: () => void
-  onSelect: (id: string) => void
+function MenuItem({ children, onSelect, disabled }: { children: React.ReactNode; onSelect: () => void; disabled?: boolean }) {
+  return (
+    <DropdownMenu.Item
+      disabled={disabled}
+      onSelect={onSelect}
+      className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none data-[disabled]:cursor-default data-[highlighted]:bg-accent data-[disabled]:opacity-50"
+    >
+      {children}
+    </DropdownMenu.Item>
+  )
+}
+
+function ToggleSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+      <Switch.Root
+        checked={checked}
+        onCheckedChange={onChange}
+        className="relative h-5 w-9 flex-shrink-0 rounded-full bg-muted-foreground/30 transition-colors data-[state=checked]:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-card shadow-sm transition-transform duration-150 data-[state=checked]:translate-x-[18px]" />
+      </Switch.Root>
+      {label}
+    </label>
+  )
+}
+
+/** What the marks mean (categories are the filter chips above). */
+function TimelineKey({ model }: { model: ReturnType<typeof buildTimeline> }) {
+  const cuePlaced = model.placed.filter((p) => p.placedBy).length
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground" aria-label="Timeline key">
+      <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" aria-hidden="true" /> Stated date</span>
+      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-5 rounded-full bg-muted-foreground/30" aria-hidden="true" /> Month or year only</span>
+      {cuePlaced > 0 && (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-muted-foreground" aria-hidden="true" />
+          No date; placed by the judgment’s wording ({cuePlaced})
+        </span>
+      )}
+      <span className="inline-flex items-center gap-1.5"><span className="flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground text-[9px] font-bold" aria-hidden="true">3</span> Events close together</span>
+      <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-2 ring-destructive" aria-hidden="true" /> Inconsistent in the source</span>
+    </div>
+  )
+}
+
+function UndatedTray({ events, selectedId, onSelect, isDimmed }: {
+  events: TemporalGraphDoc['events']; selectedId: string | null; onSelect: (id: string) => void; isDimmed: (id: string) => boolean
 }) {
-  const idx = event.source_passage.chunk_index
-  const { data: passage, isFetching } = useQuery({
-    queryKey: ['passage', caseId, idx],
-    queryFn: () => casesApi.getPassage(caseId, idx!),
-    enabled: idx !== null && idx !== undefined,
-  })
-  const related = graph.relations.filter((r) => r.source === event.event_id || r.target === event.event_id)
-  const entities = Object.entries(event.entities ?? {}).filter(([, v]) => v.length)
-  const sentence = event.source_passage.sentence
-  const text = (passage?.content ?? '').split(/\s+/).join(' ').trim()
-  const at = sentence ? text.indexOf(sentence.slice(0, 60)) : -1
-
   return (
-    <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3 text-sm" data-testid="event-inspector">
-      <div className="flex items-start gap-2">
-        <div className="flex-1">
-          <p className="text-xs text-muted-foreground">
-            {event.event_id} · {event.event_type}
-            {event.narrative_scope === 'cited_case' && ' · narrated from a cited precedent'}
-          </p>
-          <p className="font-serif font-semibold">{event.event_label}</p>
-          <p className="text-primary font-medium">{formatEventDate(event)}</p>
-        </div>
-        <button onClick={onClose} aria-label="Close event details" className="text-muted-foreground hover:text-foreground">
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
-        <dt className="text-muted-foreground">Temporal expression</dt>
-        <dd>{event.temporal_expression ? `“${event.temporal_expression}”` : '—'}</dd>
-        <dt className="text-muted-foreground">Trigger</dt>
-        <dd>{event.trigger ?? '— (dated sentence without an action word)'}</dd>
-        <dt className="text-muted-foreground">Extraction confidence</dt>
-        <dd title={JSON.stringify(event.confidence_basis)}>
-          {event.confidence.toFixed(2)} <span className="text-muted-foreground">(rule feature score, not a probability)</span>
-        </dd>
-        {event.cue && (
-          <>
-            <dt className="text-muted-foreground">Ordering cue</dt>
-            <dd>
-              “{event.cue.text}” → {event.cue.relation} {event.cue.antecedent && (
-                <button className="text-primary hover:underline" onClick={() => onSelect(event.cue!.antecedent!)}>
-                  {event.cue.antecedent}
-                </button>
+    <div className="rounded-lg border border-dashed border-border bg-muted/20 p-3" data-testid="undated-tray">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+        <CalendarX2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /> Without a stated date ({events.length})
+      </p>
+      <p className="mt-0.5 text-[11px] text-muted-foreground">The judgment gives no date for these and no wording ties them to a dated event, so they are not placed on the axis. Listed in the order they appear in the judgment.</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {events.map((e) => (
+          <li key={e.event_id}>
+            <button
+              type="button"
+              onClick={() => onSelect(e.event_id)}
+              aria-pressed={selectedId === e.event_id}
+              className={cn(
+                'inline-flex max-w-[18rem] items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-left text-xs transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                selectedId === e.event_id && 'border-foreground/50 ring-1 ring-foreground/20',
+                isDimmed(e.event_id) && 'opacity-45',
               )}
-            </dd>
-          </>
-        )}
-      </dl>
-      {entities.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {entities.flatMap(([kind, names]) =>
-            names.map((n) => (
-              <Badge key={kind + n} variant="secondary" title={kind}>
-                {n}
-              </Badge>
-            )),
-          )}
-        </div>
-      )}
-      <div>
-        <p className="text-xs font-semibold text-muted-foreground mb-1">
-          Supporting passage {idx !== null && `(passage #${idx}${event.source_passage.page_number ? `, page ${event.source_passage.page_number}` : ''})`}
-        </p>
-        <blockquote className="border-l-2 border-primary pl-3 text-xs leading-relaxed whitespace-pre-wrap">
-          {isFetching && <Loader2 className="w-3 h-3 animate-spin inline mr-1" />}
-          {text && at >= 0 ? (
-            <>
-              {text.slice(0, at)}
-              <mark className="bg-yellow-200/60 dark:bg-yellow-500/30">{text.slice(at, at + sentence.length)}</mark>
-              {text.slice(at + sentence.length)}
-            </>
-          ) : (
-            sentence
-          )}
-        </blockquote>
-        {idx !== null && (
-          <Link
-            to={`/cases/${caseId}/source?passage=${idx}&name=${encodeURIComponent(caseName)}`}
-            className="text-xs text-primary hover:underline"
-          >
-            Open in the judgment
-          </Link>
-        )}
-        {event.also_stated_in && event.also_stated_in.length > 0 && (
-          <p className="text-[11px] text-muted-foreground">Also stated in: {event.also_stated_in.join(', ')}</p>
-        )}
-      </div>
-      {related.length > 0 && (
-        <div>
-          <p className="text-xs font-semibold text-muted-foreground mb-1">Temporal relations</p>
-          <ul className="space-y-1 text-xs">
-            {related.map((r, i) => (
-              <li key={i}>
-                <button className="text-primary hover:underline" onClick={() => onSelect(r.source)}>{r.source}</button>{' '}
-                <strong>{r.relation}</strong>{' '}
-                <button className="text-primary hover:underline" onClick={() => onSelect(r.target)}>{r.target}</button>{' '}
-                <span className="text-muted-foreground">
-                  — {r.basis === 'textual_cue' ? `stated in the judgment (“${r.cue}”)` : `from the dates (${r.evidence})`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Contradictions({ graph, onSelect }: { graph: TemporalGraphDoc; onSelect: (id: string) => void }) {
-  return (
-    <section className="rounded-xl border border-red-500/30 bg-red-500/5 p-5 space-y-2">
-      <h3 className="font-semibold text-sm flex items-center gap-2">
-        <AlertTriangle className="w-4 h-4 text-red-500" /> Temporal inconsistencies in the source ({graph.contradictions.length})
-      </h3>
-      <p className="text-xs text-muted-foreground">Reported as found; ChronoLegal does not pick one side.</p>
-      <ul className="space-y-2 text-xs">
-        {graph.contradictions.map((c, i) => (
-          <li key={i}>
-            <Badge variant={c.severity === 'conflict' ? 'danger' : 'warning'}>{c.type.replace('_', ' ')}</Badge>{' '}
-            {c.detail}{' '}
-            {c.events.map((id) => (
-              <button key={id} className="text-primary hover:underline mr-1" onClick={() => onSelect(id)}>
-                {id}
-              </button>
-            ))}
+            >
+              <span className={cn('h-2 w-2 flex-shrink-0 rounded-full', CATEGORY_BG[categoryOf(e.event_type)])} aria-hidden="true" />
+              <span className="truncate">{eventTitle(e)}</span>
+            </button>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
+  )
+}
+
+function ContradictionBanner({ graph, onSelect }: { graph: TemporalGraphDoc; onSelect: (id: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const byId = new Map(graph.events.map((e) => [e.event_id, e]))
+  const n = graph.contradictions.length
+  return (
+    <div role="note" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden="true" />
+        <span>The judgment is inconsistent about the dates or order of <strong className="font-semibold">{n}</strong> event group{n === 1 ? '' : 's'}. They are ringed in red; ChronoLegal reports both sides and does not pick one.</span>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="ml-auto text-xs font-medium text-destructive hover:underline">
+          {open ? 'Hide' : 'Show'} details
+        </button>
+      </div>
+      {open && (
+        <ul className="mt-2 space-y-1.5 text-xs">
+          {graph.contradictions.map((c, i) => (
+            <li key={i} className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="font-medium">{c.severity === 'conflict' ? 'Conflict' : c.severity === 'possible' ? 'Possible conflict' : 'Warning'}:</span>
+              <span>{c.detail}</span>
+              {c.events.map((id) => (
+                <button key={id} type="button" onClick={() => onSelect(id)} className="font-medium text-primary hover:underline">
+                  {byId.get(id) ? eventTitle(byId.get(id)!) : id}
+                </button>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -281,85 +432,35 @@ function TemporalQA({ caseId }: { caseId: string }) {
     ask.mutate(q.trim())
   }
   return (
-    <section className="rounded-xl border border-border bg-card p-5 space-y-3">
-      <h3 className="font-serif font-semibold">Ask a temporal question</h3>
-      <p className="text-xs text-muted-foreground">
-        Answered directly from the event graph (no language model): order, intervals and durations come from the stated dates
-        and the judgment’s own ordering words. Ask in Research Chat for a written answer that uses the same reasoning.
-      </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit(question)
-        }}
-        className="flex gap-2"
-      >
+    <section className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="tqa-h">
+      <div>
+        <h3 id="tqa-h" className="font-serif font-semibold">Ask about order and durations</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Answered from the events above by rules, without a language model: order and time gaps come from the stated dates and the
+          judgment’s own ordering words. For a written answer, ask in Research Chat.
+        </p>
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); submit(question) }} className="flex gap-2">
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="e.g. What happened after the acquittal?"
-          className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+          className="h-9 flex-1 rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Temporal question"
         />
-        <button type="submit" disabled={ask.isPending} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50">
-          {ask.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Ask
-        </button>
+        <Button type="submit" size="sm" disabled={ask.isPending} className="h-9 gap-1.5">
+          {ask.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />} Ask
+        </Button>
       </form>
       <div className="flex flex-wrap gap-1.5">
-        {TEMPORAL_EXAMPLES.map((q) => (
-          <button key={q} onClick={() => submit(q)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground">
-            {q}
+        {TEMPORAL_EXAMPLES.map((ex) => (
+          <button key={ex} type="button" onClick={() => submit(ex)} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground">
+            {ex}
           </button>
         ))}
       </div>
       {ask.isError && <ErrorState variant="banner" description={errorMessage(ask.error, 'The question could not be answered.')} />}
       {ask.data && <TemporalAnswerView answer={ask.data} />}
-    </section>
-  )
-}
-
-function EventTable({ events, selectedId, onSelect }: { events: LegalEvent[]; selectedId: string | null; onSelect: (id: string) => void }) {
-  const ordered = [...events].sort((a, b) => {
-    const ka = sortKey(a)
-    const kb = sortKey(b)
-    if (ka && kb) return ka < kb ? -1 : ka > kb ? 1 : a.doc_position - b.doc_position
-    if (ka) return -1
-    if (kb) return 1
-    return a.doc_position - b.doc_position
-  })
-  return (
-    <section className="rounded-xl border border-border bg-card p-5">
-      <h3 className="font-serif font-semibold mb-3">Extracted events ({events.length})</h3>
-      <div className="overflow-x-auto">
-        <table className="w-full text-xs">
-          <thead className="text-left text-muted-foreground">
-            <tr>
-              <th className="py-1.5 pr-3">ID</th>
-              <th className="py-1.5 pr-3">Date</th>
-              <th className="py-1.5 pr-3">Event</th>
-              <th className="py-1.5 pr-3">Description (verbatim)</th>
-              <th className="py-1.5 pr-3">Passage</th>
-              <th className="py-1.5">Conf.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ordered.map((e) => (
-              <tr
-                key={e.event_id}
-                onClick={() => onSelect(e.event_id)}
-                className={cn('border-t border-border cursor-pointer hover:bg-muted/40', selectedId === e.event_id && 'bg-primary/10')}
-              >
-                <td className="py-1.5 pr-3 font-mono">{e.event_id}</td>
-                <td className="py-1.5 pr-3 whitespace-nowrap">{formatEventDate(e)}</td>
-                <td className="py-1.5 pr-3 whitespace-nowrap">{e.event_label}</td>
-                <td className="py-1.5 pr-3 min-w-[260px]">{e.event_description}</td>
-                <td className="py-1.5 pr-3">#{e.source_passage.chunk_index}</td>
-                <td className="py-1.5">{e.confidence.toFixed(2)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </section>
   )
 }
