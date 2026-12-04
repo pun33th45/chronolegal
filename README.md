@@ -113,13 +113,45 @@ React 19 + Vite + Tailwind with a token-based design system (light and dark them
 - **Timeline & graph** (case page) — events and dates read from the judgment on a proportional timeline (zoom, pan,
   minimap), a relation graph and a table; one drawer separates what the judgment states from what was inferred.
   Undated events are listed, never placed by guesswork. "View in graph" from a chat answer highlights its events.
-- **Ctrl/⌘ + K** — command palette for cases, events, pages and search.
+- **Library, Search, Compare, Analytics, Dashboard** — each fetch shows a skeleton, an empty state with the next step,
+  or an error with Retry. Library has grid / list views; Search shows passage cards with the query words marked
+  (raw scores behind **Show scores**); Compare lines up each judgment's evidence by topic under sticky headers;
+  every Analytics chart has a table view.
+- **Navigation** — "Skip to content" link; the sidebar collapses to an icon rail (`[`), becomes a modal drawer on
+  phones; **Ctrl/⌘ + K** opens the command palette for cases, events, pages and search.
 
 ```bash
 cd frontend
 npm test                 # vitest + Testing Library
-npx playwright install chromium   # once, for screenshots (dev dependency)
+npm run lint && npm run type-check
+npx playwright install chromium   # once, for the e2e scripts (dev dependency)
 ```
+
+### Screenshots and the test account
+
+`frontend/e2e/` holds two scripts that drive the real app with Playwright (real backend, real data, no mocks):
+
+1. **`test-account.mjs`** registers a throwaway non-admin account through `POST /api/v1/auth/register` (or reuses
+   one), signs it in through the login form and saves the browser session. Both files must live **outside the
+   repository**; the script refuses paths inside it and never prints the password.
+2. **`screenshots.mjs`** captures landing, chat (factual, temporal, unanswerable), the case timeline / graph / table /
+   event drawer, the case page, Library, Search, Compare, Analytics and two dark-mode views.
+
+```bash
+# backend running on :8000 with PUBLIC_UPLOADER_IDS set (see Environment Variables), frontend on :5173
+cd frontend
+mkdir -p ~/cl-e2e                  # outside the repository
+ACCOUNT_FILE=~/cl-e2e/account.json AUTH_STATE=~/cl-e2e/state.json \
+  BASE_URL=http://localhost:5173 node e2e/test-account.mjs
+AUTH_STATE=~/cl-e2e/state.json CONV_FILE=~/cl-e2e/conversations.json \
+  BASE_URL=http://localhost:5173 OUT=../docs/screenshots/after ASK=1 node e2e/screenshots.mjs
+```
+
+`ASK=1` asks the three chat questions once (three LLM calls) and stores the conversation links in `CONV_FILE`; later
+runs (another build, `ONLY=library,search`) reopen them without new chat calls. Compare runs one real comparison.
+If the LLM is rate-limited the chat captures are logged as skipped, never faked. The sign-in state is tied to the
+origin, so run `test-account.mjs` once per `BASE_URL`. The committed images are in `docs/screenshots/{before,after}/`
+(see [`UI_CHANGES.md`](UI_CHANGES.md) §7).
 
 ChronoLegal is a research aid; it does not give legal advice. Always verify with official sources.
 
