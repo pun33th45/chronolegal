@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-// Module A/B/C UI: temporal graph layout, temporal answer view and the
+// Module A/B/C UI: timeline model, temporal answer view and the
 // claim-level verification panel (pure components, no API).
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { LegalEvent, TemporalAnswer, TemporalRelation, VerificationRecord } from '@/types'
-import { formatEventDate, laneOf, layoutGraph, sortKey } from './layout'
+import { buildTimeline, clusterLane, longGaps, makeScale, relationFrom, sortKey, timeTicks } from './timelineModel'
 import { TemporalAnswerView } from './TemporalAnswerView'
 import { VerificationSummary } from '@/features/chat/VerificationSummary'
 
@@ -22,43 +22,72 @@ function ev(id: string, date: string | null, type = 'HEARING', extra: Partial<Le
   }
 }
 
-describe('temporal graph layout', () => {
-  it('orders dated events chronologically and shares columns for the same date', () => {
-    const events = [ev('E3', '1983-04-16'), ev('E1', '1968-06-03'), ev('E2', '1983-04-16', 'ORDER_PASSED')]
-    const layout = layoutGraph(events, [])
-    const col = Object.fromEntries(layout.nodes.map((n) => [n.event.event_id, n.column]))
-    expect(col.E1).toBeLessThan(col.E3)
-    expect(col.E2).toBe(col.E3)
-    expect(layout.columns.map((c) => c.label)).toEqual(['1968-06-03', '1983-04-16'])
+const DAY = 86_400_000
+describe('timeline model', () => {
+  it('orders dated events chronologically and keeps only lanes that have events', () => {
+    const m = buildTimeline([ev('E3', '1983-04-16'), ev('E1', '1968-06-03', 'ACQUITTAL'), ev('E2', '1983-04-16', 'ORDER_PASSED')])
+    expect(m.placed.map((p) => p.event.event_id)).toEqual(['E1', 'E2', 'E3']) // same date: order in the judgment
+    expect(m.lanes).toEqual(['court', 'custody'])
+    expect(m.anchors).toHaveLength(2)
   })
 
-  it('places an undated event next to the event its cue points to', () => {
-    const events = [ev('E1', '1983-03-31'), ev('E2', null, 'ORDER_PASSED', { cue: { text: 'on that date', relation: 'SIMULTANEOUS', antecedent: 'E1' } }), ev('E3', '1990-01-01')]
-    const layout = layoutGraph(events, [])
-    const col = Object.fromEntries(layout.nodes.map((n) => [n.event.event_id, n.column]))
-    expect(col.E2).toBe(col.E1)
-    expect(layout.undatedFrom).toBeNull()
+  it('places an undated event at the event its wording points to, marked as placed by the text', () => {
+    const m = buildTimeline([ev('E1', '1983-03-31'), ev('E2', null, 'ORDER_PASSED', { cue: { text: 'on that date', relation: 'SIMULTANEOUS', antecedent: 'E1' } })])
+    const e2 = m.placed.find((p) => p.event.event_id === 'E2')!
+    expect(e2.t).toBe(Date.UTC(1983, 2, 31))
+    expect(e2.date).toBeNull()
+    expect(e2.placedBy?.cue).toBe('on that date')
+    expect(m.undated).toHaveLength(0)
   })
 
-  it('puts unanchored undated events after all dated ones', () => {
-    const layout = layoutGraph([ev('E1', '1983-03-31'), ev('E2', null)], [])
-    const n2 = layout.nodes.find((n) => n.event.event_id === 'E2')!
-    expect(n2.dated).toBe(false)
-    expect(n2.column).toBeGreaterThan(0)
-    expect(layout.undatedFrom).not.toBeNull()
+  it('sends undated events with no anchor to the undated tray, never onto the axis', () => {
+    const m = buildTimeline([ev('E1', '1983-03-31'), ev('E2', null)])
+    expect(m.placed.map((p) => p.event.event_id)).toEqual(['E1'])
+    expect(m.undated.map((e) => e.event_id)).toEqual(['E2'])
   })
 
-  it('keeps only edges whose both ends are shown', () => {
-    const rel: TemporalRelation = { source: 'E1', target: 'E9', relation: 'BEFORE', basis: 'date_comparison', cue: null, evidence: '', evidence_chunk_id: null, confidence: 1 }
-    expect(layoutGraph([ev('E1', '1990-01-01')], [rel]).edges).toHaveLength(0)
+  it('proportional scale spaces by elapsed time; compact gives each date an equal step', () => {
+    const m = buildTimeline([ev('E1', '1960-01-01'), ev('E2', '1961-01-01'), ev('E3', '1990-01-01')])
+    const prop = makeScale(m, 'proportional', 300)
+    const comp = makeScale(m, 'compact', 300)
+    expect(prop.x(Date.UTC(1961, 0, 1))).toBeLessThan(15)
+    expect(comp.x(Date.UTC(1961, 0, 1))).toBe(150)
+    expect(comp.t(150)).toBe(Date.UTC(1961, 0, 1))
   })
 
-  it('sort keys and labels respect precision', () => {
+  it('a year-only date spans the whole year (drawn as a bar)', () => {
+    const m = buildTimeline([ev('E1', '1982')])
+    expect(m.placed[0].tEnd - m.placed[0].t).toBeGreaterThan(360 * DAY)
     expect(sortKey(ev('E1', '1983'))).toBe('1983-01-01')
-    expect(formatEventDate({ event_date: '1983', date_precision: 'year', date_qualifier: null })).toBe('1983 (year precision)')
-    expect(formatEventDate({ event_date: null, date_precision: 'unknown', date_qualifier: null })).toBe('Date not stated')
-    expect(laneOf('APPEAL_FILED')).toBe(0)
-    expect(laneOf('UNKNOWN_TYPE')).toBe(4)
+  })
+
+  it('clusters marks closer than the minimum gap within a lane', () => {
+    const m = buildTimeline([ev('E1', '1980-01-01'), ev('E2', '1980-01-02'), ev('E3', '1990-01-01')])
+    const items = m.placed.map((p, i) => ({ p, x: [10, 15, 300][i] }))
+    const clusters = clusterLane(items, 22)
+    expect(clusters.map((c) => c.items.length)).toEqual([2, 1])
+  })
+
+  it('annotates long silences between dated events, largest first', () => {
+    const m = buildTimeline([ev('E1', '1968-06-03', 'ACQUITTAL'), ev('E2', '1982-10-16', 'RELEASE'), ev('E3', '1982-11-22'), ev('E4', '1983-08-01')])
+    const gaps = longGaps(m.placed)
+    expect(gaps[0].label).toBe('14 yr 4 mo')
+    expect(gaps).toHaveLength(1)
+  })
+
+  it('ticks switch from years to months as you zoom in', () => {
+    const t0 = Date.UTC(1960, 0, 1)
+    const t1 = Date.UTC(1990, 0, 1)
+    const coarse = timeTicks(t0, t1, 900 / (t1 - t0))
+    expect(coarse.every((t) => /^\d{4}$/.test(t.label))).toBe(true)
+    const fine = timeTicks(Date.UTC(1982, 0, 1), Date.UTC(1983, 0, 1), 900 / (365 * DAY))
+    expect(fine.some((t) => /^[A-Z][a-z]{2}$/.test(t.label))).toBe(true)
+  })
+
+  it('reads a relation from either end', () => {
+    const r: TemporalRelation = { source: 'E1', target: 'E2', relation: 'BEFORE', basis: 'date_comparison', cue: null, evidence: '', evidence_chunk_id: null, confidence: 1 }
+    expect(relationFrom('E1', r)).toEqual({ relation: 'BEFORE', other: 'E2' })
+    expect(relationFrom('E2', r)).toEqual({ relation: 'AFTER', other: 'E1' })
   })
 })
 
@@ -78,7 +107,8 @@ describe('TemporalAnswerView', () => {
   it('shows matched anchors and an exact gap', () => {
     render(<MemoryRouter><TemporalAnswerView answer={ANSWER} /></MemoryRouter>)
     expect(screen.getByText(/5248 days/)).toBeTruthy()
-    expect(screen.getByText(/E4 Acquittal/)).toBeTruthy()
+    expect(screen.getByText('Acquittal (3 Jun 1968)')).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/bE4b/)
   })
 
   it('says when an event is not in the judgment', () => {

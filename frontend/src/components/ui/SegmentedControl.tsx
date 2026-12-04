@@ -7,6 +7,8 @@ export interface Segment<T extends string> {
   icon?: ReactNode
   /** Accessible name when the label is icon-only. */
   ariaLabel?: string
+  /** Tooltip explaining the option. */
+  title?: string
 }
 
 /**
@@ -50,6 +52,7 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={active}
             aria-label={s.ariaLabel}
+            title={s.title}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(s.value)}
             className={cn(

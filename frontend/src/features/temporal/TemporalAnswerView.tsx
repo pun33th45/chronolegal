@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, CalendarClock, HelpCircle } from 'lucide-react'
 import type { TemporalAnswer } from '@/types'
 import { Badge } from '@/components/ui/Badge'
+import { formatDateLabel, shortLabel } from './eventModel'
 
 const STATUS: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'secondary' }> = {
   answered: { label: 'Answered from the event graph', variant: 'success' },
@@ -38,6 +39,11 @@ function passageHref(caseId: string | null, chunkIndex: number | null, caseName?
 export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer; compact?: boolean }) {
   const status = STATUS[answer.status] ?? { label: answer.status, variant: 'secondary' as const }
   const kind = answer.intent.kind
+  // Readable names for event ids (anchors and listed events carry labels + dates).
+  const names = new Map<string, string>()
+  for (const a of answer.anchors) if (a.event_id && a.event_label) names.set(a.event_id, `${shortLabel(a.event_label)}${a.event_date ? ` (${formatDateLabel(a.event_date)})` : ''}`)
+  for (const e of answer.events) if (!names.has(e.event_id)) names.set(e.event_id, `${shortLabel(e.event_label)}${e.event_date ? ` (${formatDateLabel(e.event_date)})` : ''}`)
+  const nameOf = (id: string) => names.get(id) ?? 'another event'
   return (
     <div className="space-y-3 text-sm" data-testid="temporal-answer">
       <div className="flex flex-wrap items-center gap-2">
@@ -55,7 +61,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
               “{a.phrase}” →{' '}
               {a.event_id ? (
                 <strong>
-                  {a.event_id} {a.event_label} ({a.event_date ?? 'undated'})
+                  {shortLabel(a.event_label ?? '')} ({a.event_date ? formatDateLabel(a.event_date) : 'undated'})
                 </strong>
               ) : (
                 <span className="text-destructive">no matching event</span>
@@ -69,8 +75,8 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
         <p>
           {answer.relation.relation ? (
             <>
-              <strong>{answer.relation.source}</strong> is <strong>{answer.relation.relation}</strong>{' '}
-              <strong>{answer.relation.target}</strong>
+              <strong>{nameOf(answer.relation.source)}</strong> is <strong>{answer.relation.relation.toLowerCase()}</strong>{' '}
+              <strong>{nameOf(answer.relation.target)}</strong>
               {answer.relation.answer && <> — answer: <strong>{answer.relation.answer}</strong></>}
               <span className="text-muted-foreground"> ({answer.relation.reason})</span>
             </>
@@ -113,10 +119,10 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
             return (
               <li key={e.event_id} className="text-xs leading-relaxed">
                 <span className="font-semibold text-primary">
-                  {e.event_date ?? (e.inferred_date ? `${e.inferred_date} (inferred)` : 'date not stated')}
+                  {e.event_date ? formatDateLabel(e.event_date) : e.inferred_date ? `${formatDateLabel(e.inferred_date)} (inferred)` : 'date not stated'}
                   {e.event_date && e.date_precision !== 'day' && ` (${e.date_precision})`}
                 </span>{' '}
-                <span className="font-medium">{e.event_label}</span> <span className="text-muted-foreground">[{e.event_id}]</span>
+                <span className="font-medium">{e.event_label}</span>
                 {n && <span className="ml-1 text-primary">[{n}]</span>}
                 <span className="block text-muted-foreground">“{e.event_description}”</span>
                 {e.inference_note && <span className="block italic text-amber-600">{e.inference_note}</span>}
@@ -139,7 +145,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
           <ul className="mt-1 space-y-1">
             {answer.undetermined.map((e) => (
               <li key={e.event_id}>
-                [{e.event_id}] {e.event_label} ({e.event_date ?? 'undated'}) — <span className="text-muted-foreground">{e.reason}</span>
+                {shortLabel(e.event_label)} ({e.event_date ? formatDateLabel(e.event_date) : 'undated'}) — <span className="text-muted-foreground">{e.reason}</span>
               </li>
             ))}
           </ul>
