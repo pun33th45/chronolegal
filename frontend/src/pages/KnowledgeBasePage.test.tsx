@@ -84,7 +84,7 @@ describe('Delete on library cards', () => {
     // The other actions are unchanged on every card.
     for (const c of cards) {
       const card = within(screen.getByTestId(c.case_id))
-      for (const name of ['View Case', 'Research', 'Compare', 'Chunks']) expect(card.getByRole('button', { name: new RegExp(name) })).toBeTruthy()
+      for (const name of [/^Open$/, /Research/, /^Compare/, /passages/i]) expect(card.getByRole('button', { name })).toBeTruthy()
     }
   })
 
