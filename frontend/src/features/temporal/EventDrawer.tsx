@@ -228,7 +228,7 @@ function EventDetails({ event, graph, caseId, caseName, onSelect }: {
           )}
         </dl>
         <p className="text-[11px] text-muted-foreground">
-          Found by rules ({event.extraction_method}), not a language model. <span className="font-mono">{event.event_id}</span>
+          Found by rules{event.extraction_method && event.extraction_method !== 'rule' ? ` (${event.extraction_method})` : ''}, not a language model. <span className="font-mono">{event.event_id}</span>
         </p>
       </section>
       <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
