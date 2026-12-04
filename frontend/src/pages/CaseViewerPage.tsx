@@ -21,7 +21,7 @@ import {
   Tag,
   X,
 } from 'lucide-react'
-import { casesApi, summaryApi, nerApi, timelineApi } from '@/services/api'
+import { casesApi, summaryApi, nerApi, temporalApi, timelineApi } from '@/services/api'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -138,6 +138,15 @@ export default function CaseViewerPage() {
   // AI model's rate limit): the events shown are real but the list is partial.
   const timelinePartial = timelineResult?.incomplete ?? null
 
+  // Event count for the tab label, only once the Events tab has loaded the
+  // graph (fetching it here would trigger an extraction for uncached cases).
+  const { data: cachedGraph } = useQuery({
+    queryKey: ['temporal-graph', caseId],
+    queryFn: () => temporalApi.graph(caseId!),
+    enabled: false,
+  })
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+
   const { data: similar } = useQuery({
     queryKey: ['similar', caseId],
     queryFn: () => casesApi.getSimilar(caseId!, 5),
@@ -217,68 +226,73 @@ export default function CaseViewerPage() {
       {/* Main content */}
       <div className="flex-1 min-w-0 space-y-4">
         {/* Header */}
-        <motion.div
+        <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-border bg-card p-6"
+          className="rounded-xl border border-border bg-card p-5 sm:p-6"
         >
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h1 className="font-serif text-xl font-bold text-foreground">
-              {displayCaseName(caseData.case_name)}
-            </h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-serif text-xl font-bold leading-snug text-foreground sm:text-2xl">
+                {displayCaseName(caseData.case_name)}
+              </h1>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                {[
+                  caseData.court,
+                  formattedDate,
+                  caseData.judges && caseData.judges.length > 0 ? `${caseData.judges.length}-judge bench` : null,
+                  caseData.decision_type,
+                  citationCounts ? `Cites ${citationCounts.cites} · Cited by ${citationCounts.citedBy}` : null,
+                ]
+                  .filter(Boolean)
+                  .map((item, i) => (
+                    <span key={i} className="inline-flex items-center gap-2">
+                      {i > 0 && <span aria-hidden="true" className="text-border">•</span>}
+                      {item}
+                    </span>
+                  ))}
+              </p>
+              {caseData.core_issue && (
+                <p className="mt-2 max-w-[72ch] text-sm text-foreground/85">
+                  <span className="font-medium text-foreground">Issue: </span>{caseData.core_issue}
+                </p>
+              )}
+            </div>
             <Link
               to={chatHref(null, { id: caseData.case_id, name: displayCaseName(caseData.case_name) })}
-              className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0"
+              className="flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <BotMessageSquare className="w-3.5 h-3.5" />
+              <BotMessageSquare className="h-4 w-4" aria-hidden="true" />
               Research in Chat
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
           {caseData.source_file && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground mt-2.5">
-              <ScanSearch className="w-3 h-3" />
-              Metadata extracted via NER
+            <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <ScanSearch className="h-3 w-3" aria-hidden="true" />
+              Uploaded document · metadata read automatically from the text
             </span>
           )}
-        </motion.div>
+        </motion.header>
 
-        {/* Tabs */}
-        {/* Scrolls sideways on narrow screens so every tab stays reachable. */}
-        <div className="flex gap-1 border-b border-border overflow-x-auto no-scrollbar">
-          {[
-            { id: 'judgment', label: 'Judgment', icon: FileText },
-            { id: 'entities', label: 'Entities', icon: Tag },
-            { id: 'timeline', label: 'Timeline', icon: Clock },
-            { id: 'events', label: 'Events & Graph', icon: GitBranch },
-            { id: 'summary', label: 'Summary', icon: List },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id as ViewerTab)
-                if (tab.id === 'entities' && !nerMutation.data) nerMutation.mutate()
-              }}
-              className={cn(
-                'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm transition-colors outline-none',
-                activeTab === tab.id
-                  ? 'text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              <tab.icon className="w-3.5 h-3.5" />
-              {tab.label}
-              {activeTab === tab.id && (
-                <motion.div
-                  layoutId="case-viewer-tab"
-                  className="absolute left-0 right-0 bottom-0 h-0.5 bg-primary rounded-full"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
+        {/* Tabs — scroll sideways on narrow screens so every tab stays reachable. */}
+        <CaseTabs
+          active={activeTab}
+          tabRefs={tabRefs}
+          onSelect={(id) => {
+            setActiveTab(id)
+            if (id === 'entities' && !nerMutation.data) nerMutation.mutate()
+          }}
+          counts={{
+            events: cachedGraph?.stats.events ?? null,
+            timeline: timeline?.length ?? null,
+            entities: nerMutation.data
+              ? Object.values(nerMutation.data).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0)
+              : null,
+          }}
+        />
 
+        <div role="tabpanel" id="case-tabpanel" aria-labelledby={`case-tab-${activeTab}`} className="space-y-4">
         {/* Tab Content */}
         {activeTab === 'judgment' && passageIndex !== null && (
           <ReferencedPassage
@@ -539,6 +553,7 @@ export default function CaseViewerPage() {
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Sidebar — case dossier */}
@@ -769,4 +784,72 @@ function cachedSummary(qc: QueryClient, caseId: string | undefined): LegalCase |
     }
   }
   return undefined
+}
+
+const CASE_TABS: { id: ViewerTab; label: string; icon: typeof FileText; title?: string }[] = [
+  { id: 'judgment', label: 'Judgment', icon: FileText },
+  { id: 'events', label: 'Timeline & graph', icon: GitBranch, title: 'Events and dates read from the judgment, each linked to its sentence' },
+  { id: 'summary', label: 'Summary', icon: List },
+  { id: 'timeline', label: 'AI chronology', icon: Clock, title: 'A chronology written by the language model, section by section' },
+  { id: 'entities', label: 'Entities', icon: Tag },
+]
+
+/** Case views as an ARIA tablist (arrow keys move between tabs), with counts once known. */
+function CaseTabs({
+  active,
+  onSelect,
+  counts,
+  tabRefs,
+}: {
+  active: ViewerTab
+  onSelect: (id: ViewerTab) => void
+  counts: Partial<Record<ViewerTab, number | null>>
+  tabRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>
+}) {
+  return (
+    <div role="tablist" aria-label="Case views" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-border">
+      {CASE_TABS.map((tab, i) => {
+        const on = active === tab.id
+        const count = counts[tab.id]
+        return (
+          <button
+            key={tab.id}
+            ref={(el) => { tabRefs.current[i] = el }}
+            role="tab"
+            id={`case-tab-${tab.id}`}
+            aria-selected={on}
+            aria-controls="case-tabpanel"
+            tabIndex={on ? 0 : -1}
+            title={tab.title}
+            onClick={() => onSelect(tab.id)}
+            onKeyDown={(e) => {
+              const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+              if (!d) return
+              e.preventDefault()
+              const n = (i + d + CASE_TABS.length) % CASE_TABS.length
+              onSelect(CASE_TABS[n].id)
+              tabRefs.current[n]?.focus()
+            }}
+            className={cn(
+              'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md px-4 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+              on ? 'font-medium text-primary' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <tab.icon className="h-3.5 w-3.5" aria-hidden="true" />
+            {tab.label}
+            {typeof count === 'number' && (
+              <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', on ? 'bg-primary/10' : 'bg-muted')}>{count}</span>
+            )}
+            {on && (
+              <motion.div
+                layoutId="case-viewer-tab"
+                className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-primary"
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              />
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
 }
