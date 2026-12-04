@@ -1,0 +1,16 @@
+saved landing.png
+saved chat-factual.png
+saved chat-temporal.png
+saved chat-unanswerable.png
+saved events-timeline.png
+events-graph: no graph view in this build
+events-table: no table view in this build
+saved events-drawer.png
+saved case-sidebar.png
+saved library.png
+saved search.png
+saved compare.png
+saved analytics.png
+saved dark-chat-temporal.png
+saved dark-events-timeline.png
+note: this build has no event drawer; events-drawer.png shows its events table after the row click (nothing opened).
