@@ -178,6 +178,17 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     else groups.push([item.group, [{ item, index }]])
   })
   const searching = debounced.length >= 2 && found.isFetching
+  // Only the Search / Ask hand-offs are left: say so, and why.
+  const onlyHandOffs = !!q && items.every((i) => i.group === 'Search')
+  const status = searching
+    ? ''
+    : found.isError && debounced.length >= 2
+      ? 'Case search failed.'
+      : onlyHandOffs && debounced.length >= 2 && found.isSuccess
+        ? `No cases, events or pages match “${query.trim()}”. Search the full text or ask instead.`
+        : items.length === 0
+          ? 'No matches.'
+          : ''
 
   return (
     <div className="flex max-h-[70vh] flex-col">
@@ -204,8 +215,15 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         />
         {searching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Searching cases" />}
       </div>
+      <div role="status" aria-live="polite" className={cn('px-4 text-xs text-muted-foreground', status && 'pt-3')}>
+        {status}
+        {found.isError && debounced.length >= 2 && !searching && (
+          <button type="button" onClick={() => found.refetch()} className="ml-2 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+            Retry
+          </button>
+        )}
+      </div>
       <div ref={listRef} id={listId} role="listbox" aria-label="Results" className="flex-1 overflow-y-auto p-1.5">
-        {items.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted-foreground">No matches.</p>}
         {groups.map(([name, entries]) => (
           <div key={name} role="group" aria-label={name} className="mb-1">
             <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground" aria-hidden="true">{name}</p>
