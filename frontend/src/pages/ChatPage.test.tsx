@@ -15,12 +15,15 @@ const api = vi.hoisted(() => ({
   getSummary: vi.fn(),
   getConversations: vi.fn(),
   getConversation: vi.fn(),
+  feedback: vi.fn(),
+  refreshSession: vi.fn(),
 }))
 vi.mock('@/services/api', () => ({
   BASE_URL: '/api/v1',
   casesApi: { getSummary: api.getSummary },
   chatApi: { getConversations: api.getConversations, getConversation: api.getConversation, deleteConversation: vi.fn() },
-  feedbackApi: { submit: vi.fn() },
+  feedbackApi: { submit: api.feedback },
+  refreshSession: api.refreshSession,
 }))
 
 const summary = (case_id: string, case_name: string, chunk_count = 40) => ({
@@ -99,6 +102,8 @@ beforeEach(() => {
       { id: 'm2', conversation_id: id, role: 'assistant', content: 'The court awarded compensation [1].', citations: [citation], token_count: null, latency_ms: null, created_at: '2026-10-26' },
     ],
   }))
+  api.feedback.mockReset().mockResolvedValue({})
+  api.refreshSession.mockReset().mockResolvedValue(null)
   fetchMock = vi.fn(async () => sse(answer()))
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -228,5 +233,60 @@ describe('ChatPage research scope', () => {
     await waitFor(() => expect(api.getConversation).toHaveBeenCalledWith('conv-1'))
     expect(await screen.findByText('Answer')).toBeTruthy() // the persisted assistant message
     expect(screen.getByText('Sources (1)')).toBeTruthy()
+  }, 20_000)
+})
+
+describe('ChatPage requests and feedback (frontend QA fixes)', () => {
+  it('loads a new conversation by its id, never as /chat/conversations/null', async () => {
+    await renderChat('/chat')
+    await ask('What compensation was awarded?')
+    await waitFor(() => expect(api.getConversation).toHaveBeenCalledWith('conv-1'))
+    expect(await screen.findByText('Answer')).toBeTruthy()
+    const ids = api.getConversation.mock.calls.map((c) => c[0])
+    expect(ids.every((id) => typeof id === 'string' && id !== 'null')).toBe(true)
+  }, 20_000)
+
+  it('feedback sends the question the answer responds to, not the answer text', async () => {
+    await renderChat('/chat/conv-1')
+    await screen.findByText('Answer')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Helpful answer' })) })
+    expect(api.feedback).toHaveBeenCalledWith({ query: 'What compensation was awarded?', message_id: 'm2', is_helpful: true })
+    expect(screen.getByRole('button', { name: 'Helpful answer' }).getAttribute('aria-pressed')).toBe('true')
+  }, 20_000)
+
+  it('a failed feedback submission is undone, not silently kept', async () => {
+    api.feedback.mockRejectedValueOnce(new Error('network'))
+    await renderChat('/chat/conv-1')
+    await screen.findByText('Answer')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Unhelpful answer' })) })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Unhelpful answer' }).getAttribute('aria-pressed')).toBe('false'))
+  }, 20_000)
+
+  it('shows a validation error list as readable text, not [object Object]', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ detail: [{ loc: ['body', 'message'], msg: 'String should have at most 2000 characters' }] }) })
+    await renderChat('/chat')
+    await ask('A question')
+    expect(await screen.findByText('String should have at most 2000 characters')).toBeTruthy()
+    expect(screen.queryByText(/object Object/)).toBeNull()
+  }, 20_000)
+
+  it('renews an expired session once and retries the question', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({ detail: 'Could not validate credentials' }) })
+    api.refreshSession.mockResolvedValueOnce('renewed-token')
+    await renderChat('/chat')
+    await ask('What compensation was awarded?')
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(api.refreshSession).toHaveBeenCalledTimes(1)
+    const auth = (fetchMock.mock.calls[1][1] as RequestInit).headers as Record<string, string>
+    expect(auth.Authorization).toBe('Bearer renewed-token')
+    expect(await screen.findByText('Answer')).toBeTruthy()
+  }, 20_000)
+
+  it('asks the user to sign in again when the session cannot be renewed', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({ detail: 'Could not validate credentials' }) })
+    await renderChat('/chat')
+    await ask('What compensation was awarded?')
+    expect(await screen.findByText('Your session has expired. Please sign in again.')).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   }, 20_000)
 })

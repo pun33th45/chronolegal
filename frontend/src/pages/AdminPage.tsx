@@ -3,14 +3,18 @@ import { motion } from 'framer-motion'
 import { Database, Loader2, RefreshCw, Search, Server, Users, Zap } from 'lucide-react'
 import { adminApi } from '@/services/api'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { ErrorState } from '@/components/ui/ErrorState'
 import toast from 'react-hot-toast'
 
 export default function AdminPage() {
-  const { data: stats, isLoading, refetch } = useQuery({
+  const { data: stats, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin', 'stats'],
     queryFn: adminApi.stats,
-    refetchInterval: 30_000,
+    refetchInterval: (query) => (query.state.status === 'error' ? false : 30_000),
+    // A 403 (not an administrator) will not change by retrying.
+    retry: (failures, err) => (err as { response?: { status?: number } })?.response?.status !== 403 && failures < 2,
   })
+  const forbidden = (error as { response?: { status?: number } } | null)?.response?.status === 403
 
   const reindexMutation = useMutation({
     mutationFn: adminApi.reindex,
@@ -26,6 +30,23 @@ export default function AdminPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {Array(8).fill(0).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
         </div>
+      </div>
+    )
+  }
+
+  if (isError && !stats) {
+    // Without this the page rendered only its header and live controls.
+    return (
+      <div className="p-6 max-w-6xl mx-auto">
+        <ErrorState
+          title={forbidden ? 'Administrator access required' : 'Could not load admin statistics'}
+          description={
+            forbidden
+              ? 'This page is only available to ChronoLegal administrators.'
+              : 'The admin statistics could not be loaded. Please try again.'
+          }
+          onRetry={forbidden ? undefined : () => refetch()}
+        />
       </div>
     )
   }

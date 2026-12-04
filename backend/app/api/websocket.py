@@ -13,6 +13,7 @@ from app.core.database import AsyncSessionLocal
 from app.core.security import verify_access_token
 from app.schemas.conversation import ConversationCreate
 from app.services.ai.rag_pipeline import RAGPipeline
+from app.services.legal.access import retrieval_scope
 from app.services.legal.conversation_service import ConversationService
 
 router = APIRouter()
@@ -63,7 +64,6 @@ async def ws_chat(websocket: WebSocket, token: str | None = None):
         return
 
     await manager.connect(user_id, websocket)
-    rag = RAGPipeline()
 
     try:
         while True:
@@ -120,6 +120,9 @@ async def ws_chat(websocket: WebSocket, token: str | None = None):
                         history = await conv_svc.get_messages(conv.id, limit=10)
                         await conv_svc.add_message(conv.id, role="user", content=query)
                         await db.commit()
+                        # Per message: the user's readable judgments can
+                        # change between messages (uploads, deletions).
+                        rag = RAGPipeline(scope=await retrieval_scope(db, user_id))
 
                     async for chunk in rag.stream(
                         query=query,

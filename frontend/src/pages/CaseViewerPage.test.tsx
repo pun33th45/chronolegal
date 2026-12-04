@@ -74,6 +74,32 @@ describe('CaseViewerPage AI tabs when the model is unavailable', () => {
     expect(api.timeline).toHaveBeenCalledTimes(1) // not retried automatically
   })
 
+  it('Timeline: says so when the timeline is partial, and offers a retry', async () => {
+    const EVENTS = [{ date: '1982-10-16', event: 'Rudul Sah acquitted by the Sessions Court', description: null }]
+    api.timeline.mockReset()
+    api.timeline
+      .mockResolvedValueOnce({ events: EVENTS, incomplete: { failed: 2, total: 10 } })
+      .mockResolvedValueOnce({ events: EVENTS, incomplete: null })
+    await renderViewer()
+    fireEvent.click(screen.getByRole('button', { name: /Timeline/ }))
+    expect(await screen.findByText('Rudul Sah acquitted by the Sessions Court')).toBeTruthy()
+    const notice = screen.getByRole('status')
+    expect(notice.textContent).toMatch(/Partial timeline\./)
+    expect(notice.textContent).toMatch(/2 of 10 sections/)
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
+    await vi.waitFor(() => expect(screen.queryByText(/Partial timeline\./)).toBeNull())
+    expect(api.timeline).toHaveBeenCalledTimes(2)
+  })
+
+  it('Timeline: a complete timeline shows no partial notice', async () => {
+    api.timeline.mockReset()
+    api.timeline.mockResolvedValue({ events: [{ date: '1983-08-01', event: 'Judgment delivered', description: null }], incomplete: null })
+    await renderViewer()
+    fireEvent.click(screen.getByRole('button', { name: /Timeline/ }))
+    expect(await screen.findByText('Judgment delivered')).toBeTruthy()
+    expect(screen.queryByText(/Partial timeline\./)).toBeNull()
+  })
+
   it('Summary: shows the error with a retry', async () => {
     api.summary.mockRejectedValueOnce(rateLimit())
     await renderViewer()

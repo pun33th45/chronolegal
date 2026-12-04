@@ -14,7 +14,7 @@ from loguru import logger
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
-from app.api.v1.endpoints.auth import get_current_user
+from app.api.v1.endpoints.auth import get_current_admin
 from app.core.config import settings
 from app.services import benchmark_runs as svc
 
@@ -48,7 +48,7 @@ class RunRequest(BaseModel):
 
 
 @router.get("/config")
-async def benchmark_config(current_user=Depends(get_current_user)):
+async def benchmark_config(current_user=Depends(get_current_admin)):
     """What the runner supports, and whether this user may start runs."""
     from benchmarks.retrieval.systems import EXPERIMENTS
 
@@ -67,24 +67,24 @@ async def benchmark_config(current_user=Depends(get_current_user)):
 
 
 @router.get("/corpus")
-async def benchmark_corpus(current_user=Depends(get_current_user)):
+async def benchmark_corpus(current_user=Depends(get_current_admin)):
     corpus, _ = await _corpus()
     return svc.corpus_summary(corpus)
 
 
 @router.get("/datasets")
-async def list_datasets(current_user=Depends(get_current_user)):
+async def list_datasets(current_user=Depends(get_current_admin)):
     corpus, _ = await _corpus()
     return svc.list_datasets(corpus)
 
 
 @router.get("/runs")
-async def list_runs(current_user=Depends(get_current_user)):
+async def list_runs(current_user=Depends(get_current_admin)):
     return svc.list_runs()
 
 
 @router.post("/runs", status_code=status.HTTP_202_ACCEPTED)
-async def start_run(payload: RunRequest, current_user=Depends(get_current_user)):
+async def start_run(payload: RunRequest, current_user=Depends(get_current_admin)):
     if not can_run(current_user):
         raise HTTPException(status_code=403, detail="Only administrators can start benchmark runs.")
     if svc.active_run_id():  # cheap check before reloading the corpus
@@ -107,25 +107,25 @@ async def start_run(payload: RunRequest, current_user=Depends(get_current_user))
 
 
 @router.post("/runs/{run_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
-async def cancel_run(run_id: str, current_user=Depends(get_current_user)):
+async def cancel_run(run_id: str, current_user=Depends(get_current_admin)):
     if not can_run(current_user):
         raise HTTPException(status_code=403, detail="Only administrators can cancel benchmark runs.")
     return _call(svc.cancel_run, run_id)
 
 
 @router.get("/runs/{run_id}")
-async def get_run(run_id: str, current_user=Depends(get_current_user)):
+async def get_run(run_id: str, current_user=Depends(get_current_admin)):
     return _call(svc.get_run, run_id)
 
 
 @router.get("/runs/{run_id}/questions")
-async def run_questions(run_id: str, current_user=Depends(get_current_user)):
+async def run_questions(run_id: str, current_user=Depends(get_current_admin)):
     corpus, _ = await _corpus()
     return _call(svc.run_questions, run_id, corpus)
 
 
 @router.get("/runs/{run_id}/files/{filename}")
-async def download(run_id: str, filename: str, current_user=Depends(get_current_user)):
+async def download(run_id: str, filename: str, current_user=Depends(get_current_admin)):
     if filename == "report.md":
         text = _call(svc.build_report, run_id)
         return PlainTextResponse(text, media_type="text/markdown",

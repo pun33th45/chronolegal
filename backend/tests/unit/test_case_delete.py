@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import chromadb
+
+from app.services.legal.access import can_read
 import pytest
 from fastapi.testclient import TestClient
 
@@ -128,10 +130,11 @@ def test_nonexistent_case_returns_404(env):
 
 
 def test_another_user_cannot_delete_someone_elses_upload(env):
-    """403, and the record, its chunks and its vectors are all untouched."""
+    """404 (the upload is private, so it is reported exactly like a missing
+    judgment), and the record, its chunks and its vectors are all untouched."""
     env.state["user"] = OTHER
     r = env.client.delete(f"/api/v1/cases/{env.owned}")
-    assert r.status_code == 403
+    assert r.status_code == 404
     assert env.owned in env.store and env.store[env.owned]["chunks"]
     assert _vectors(env.collection, env.owned) == 2
     assert env.state["db"].committed == 0
@@ -238,4 +241,6 @@ def test_library_of_two_uploaders_list_flags_match_what_delete_allows(env):
         for cid, allowed in flags.items():
             if not allowed:
                 r = env.client.delete(f"/api/v1/cases/{cid}")
-                assert r.status_code == 403 and cid in env.store
+                # Readable but not deletable: 403. Another user's private
+                # upload: 404, as if it did not exist.
+                assert r.status_code == (403 if can_read(cid, user) else 404) and cid in env.store

@@ -11,10 +11,21 @@ import type { SearchFilters, SearchResult } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
 import { getDefaultResults } from '@/lib/preferences'
 import { BAND_CLASS, relevanceBand } from '@/lib/relevance'
+import { apiErrorText } from '@/lib/apiErrors'
 
 // The backend has one retrieval mode (semantic + rerank); the Hybrid /
 // Semantic / Keyword selector is hidden until keyword search exists.
 const SEARCH_TYPE = 'hybrid'
+// The backend's SearchRequest.query min_length (schemas/search.py).
+const MIN_QUERY_LENGTH = 3
+
+/** A request problem (4xx) is explained with the API's own message; anything
+ *  else gets the generic "try again" message. */
+function searchErrorMessage(error: unknown): string {
+  const status = (error as { response?: { status?: number } } | null)?.response?.status
+  const detail = status && status >= 400 && status < 500 ? apiErrorText(error) : null
+  return detail ?? 'Unable to search the knowledge base right now.'
+}
 
 type SearchOptions = { topK: number; searchType: string; filters: SearchFilters }
 
@@ -71,7 +82,8 @@ export default function SearchPage() {
           Object.entries(submitted.filters).filter(([, v]) => v != null && v !== ''),
         ),
       }),
-    enabled: !!urlQuery,
+    // Shorter queries are rejected by the API (422); the page says why instead.
+    enabled: urlQuery.length >= MIN_QUERY_LENGTH,
     retry: false,
     // Always re-run on arrival (like the old mutation), so results reflect
     // judgments uploaded or deleted moments ago; cached results show meanwhile.
@@ -202,10 +214,15 @@ export default function SearchPage() {
       </form>
 
       {/* Results */}
+      {urlQuery && urlQuery.length < MIN_QUERY_LENGTH && (
+        <p role="alert" className="text-sm text-muted-foreground">
+          Enter at least {MIN_QUERY_LENGTH} characters to search.
+        </p>
+      )}
       {search.isError && (
         <ErrorState
           variant="banner"
-          description="Unable to search the knowledge base right now."
+          description={searchErrorMessage(search.error)}
           onRetry={() => search.refetch()}
         />
       )}

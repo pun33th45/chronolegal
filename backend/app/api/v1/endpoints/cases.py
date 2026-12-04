@@ -6,7 +6,7 @@ from loguru import logger
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.endpoints.auth import get_current_user
+from app.api.v1.endpoints.auth import get_current_admin, get_current_user
 from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.case import (
@@ -16,17 +16,22 @@ from app.schemas.case import (
     LegalCaseSummary,
     SimilarCaseResult,
 )
+from app.services.legal.access import can_read, readable_case, readable_db_id
 from app.services.legal.case_service import CaseService
 from app.services.legal.provenance import uploader_id
 
 router = APIRouter()
 
 def _can_delete(case_id: str, current_user) -> bool:
-    """Deletion policy. The knowledge base is shared for reading, but
-    deleting is destructive and irreversible, so it is limited to:
+    """Deletion policy. Reading is decided by services/legal/access.py
+    (an upload is private to its uploader unless published; corpus
+    judgments are shared). Deleting is destructive and irreversible, so it is
+    limited to:
       * the user who uploaded the judgment, and
-      * administrators (who may also delete seeded/imported judgments).
-    Any other signed-in user gets 403 and nothing is deleted."""
+      * administrators (who may also delete seeded/imported judgments, and
+        other users' uploads for moderation; they cannot read those).
+    A user who can read but not delete the judgment gets 403; one who cannot
+    read it gets 404, exactly as for a judgment that does not exist."""
     if current_user is None:
         return False
     if getattr(current_user, "is_admin", False):
@@ -51,6 +56,7 @@ async def list_cases(
 ):
     svc = CaseService(db)
     cases = await svc.list_cases(
+        visible_for=current_user,
         uploaded_by=current_user.id if mine else None,
         page=page,
         page_size=page_size,
@@ -82,6 +88,7 @@ async def count_cases(
 ):
     svc = CaseService(db)
     total = await svc.count_cases(
+        visible_for=current_user,
         court=court, date_from=date_from, date_to=date_to, act=act, q=q,
         uploaded_by=current_user.id if mine else None,
     )
@@ -93,12 +100,12 @@ async def get_case_stats(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Lightweight corpus overview for the dashboard (one query)."""
-    return await CaseService(db).get_stats()
+    """Lightweight overview of the judgments this user can read (one query)."""
+    return await CaseService(db).get_stats(visible_for=current_user)
 
 
 @router.get("/index-info")
-async def get_index_info(current_user=Depends(get_current_user)):
+async def get_index_info(current_user=Depends(get_current_admin)):
     """Read-only facts about the search index (Index Inspector page)."""
     import asyncio
 
@@ -113,10 +120,7 @@ async def get_case(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    svc = CaseService(db)
-    case = await svc.get_by_case_id(case_id)
-    if not case:
-        raise HTTPException(status_code=404, detail="Case not found")
+    case = await readable_case(db, case_id, current_user, svc=CaseService(db))
     return LegalCaseRead.model_validate(case).model_copy(
         update={"can_delete": _can_delete(case.case_id, current_user)}
     )
@@ -131,11 +135,8 @@ async def get_case_chunks(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    svc = CaseService(db)
-    db_id = await svc.get_db_id(case_id)
-    if not db_id:
-        raise HTTPException(status_code=404, detail="Case not found")
-    return await svc.get_chunks(db_id, page=page, page_size=page_size, q=q or None)
+    db_id = await readable_db_id(db, case_id, current_user, svc=CaseService(db))
+    return await CaseService(db).get_chunks(db_id, page=page, page_size=page_size, q=q or None)
 
 
 @router.get("/{case_id}/chunks/count")
@@ -145,11 +146,8 @@ async def count_case_chunks(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    svc = CaseService(db)
-    db_id = await svc.get_db_id(case_id)
-    if not db_id:
-        raise HTTPException(status_code=404, detail="Case not found")
-    return {"total": await svc.count_chunks(db_id, q=q or None)}
+    db_id = await readable_db_id(db, case_id, current_user, svc=CaseService(db))
+    return {"total": await CaseService(db).count_chunks(db_id, q=q or None)}
 
 
 @router.get("/{case_id}/summary", response_model=LegalCaseSummary)
@@ -159,9 +157,7 @@ async def get_case_summary(
     db: AsyncSession = Depends(get_db),
 ):
     """Case metadata without the full judgment text."""
-    case = await CaseService(db).get_summary_by_case_id(case_id)
-    if not case:
-        raise HTTPException(status_code=404, detail="Case not found")
+    case = await readable_case(db, case_id, current_user, full_text=False, svc=CaseService(db))
     return LegalCaseSummary.model_validate(case).model_copy(
         update={"can_delete": _can_delete(case.case_id, current_user)}
     )
@@ -181,7 +177,8 @@ async def get_chunk_vector(
 
     from app.services.ai.embedding_service import get_collection
 
-    if chunk_index < 0 or not await CaseService(db).get_db_id(case_id):
+    await readable_db_id(db, case_id, current_user, svc=CaseService(db))
+    if chunk_index < 0:
         raise HTTPException(status_code=404, detail="Case not found")
     found = await asyncio.get_event_loop().run_in_executor(
         None,
@@ -221,11 +218,12 @@ async def retrieve_case_passages(
 
     from app.services.ai.rag_pipeline import RAGPipeline
 
-    case = await CaseService(db).get_summary_by_case_id(case_id)
-    if not case:
-        raise HTTPException(status_code=404, detail="Case not found")
+    case = await readable_case(db, case_id, current_user, full_text=False, svc=CaseService(db))
     start = time.perf_counter()
-    passages = await RAGPipeline()._case_evidence(
+    from app.services.legal.access import retrieval_scope
+
+    rag = RAGPipeline(scope=await retrieval_scope(db, current_user))
+    passages = await rag._case_evidence(
         payload.question, case.case_id, case.case_name, payload.top_k
     )
     return {
@@ -258,9 +256,7 @@ async def get_case_passage(
     import asyncio
 
     svc = CaseService(db)
-    db_id = await svc.get_db_id(case_id)
-    if not db_id:
-        raise HTTPException(status_code=404, detail="Case not found")
+    db_id = await readable_db_id(db, case_id, current_user, svc=CaseService(db))
 
     chunk = await svc.get_chunk_by_index(db_id, chunk_index)
     if chunk is not None:
@@ -317,8 +313,7 @@ async def get_case_file(
     kept."""
     from app.services.ai.document_processor import DocumentProcessor
 
-    if not await CaseService(db).get_db_id(case_id):
-        raise HTTPException(status_code=404, detail="Case not found")
+    await readable_db_id(db, case_id, current_user, svc=CaseService(db))
     path = DocumentProcessor.original_path(case_id)
     if path is None:
         raise HTTPException(status_code=404, detail="Original file not available")
@@ -338,14 +333,13 @@ async def get_similar_cases(
 ):
     from app.services.ai.search_service import SearchService
 
-    svc = CaseService(db)
-    case = await svc.get_summary_by_case_id(case_id)
-    if not case:
-        raise HTTPException(status_code=404, detail="Case not found")
+    from app.services.legal.access import retrieval_scope
 
+    case = await readable_case(db, case_id, current_user, full_text=False, svc=CaseService(db))
+    scope = await retrieval_scope(db, current_user)
     search_svc = SearchService()
     return await search_svc.find_similar_cases(
-        case_id=case_id, case_name=case.case_name, top_k=top_k
+        case_id=case_id, case_name=case.case_name, top_k=top_k, scope=scope
     )
 
 
@@ -377,6 +371,11 @@ async def delete_case(
     def mark(stage: str) -> None:
         marks[stage] = round((time.perf_counter() - t0) * 1000 - sum(marks.values()), 1)
 
+    # Unreadable is reported as missing, before any lookup, except to
+    # administrators, who may delete any judgment (moderation) without being
+    # able to read it.
+    if not (can_read(case_id, current_user) or getattr(current_user, "is_admin", False)):
+        raise HTTPException(status_code=404, detail="Case not found")
     svc = CaseService(db)
     case = await svc.get_summary_by_case_id(case_id)  # full text isn't needed to delete
     mark("lookup")

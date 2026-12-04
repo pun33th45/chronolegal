@@ -55,3 +55,17 @@ Accuracy by perturbation type:
 | true+fabricated | 6 | 0.833 | 0.667 |
 
 ![verification](charts/verification.svg)
+
+## End-to-end ablation (18 questions, LLM groq:openai/gpt-oss-20b)
+
+| Configuration | Accuracy | acc. factual | acc. multi_event | acc. temporal | acc. unanswerable | Claims | Claim support rate | Unsupported claim rate | Citation correctness | Median latency (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C1_baseline | 0.667 | 0.800 | 0.000 | 0.833 | 0.750 | 40 | 0.350 | 0.350 | 0.533 | 2267.600 |
+| C2_temporal_graph | 0.722 | 0.800 | 0.333 | 0.833 | 0.750 | 39 | 0.308 | 0.308 | 0.316 | 2754.700 |
+| C3_temporal_reasoning | 0.944 | 0.800 | 1.000 | 1.000 | 1.000 | 39 | 0.538 | 0.205 | 0.769 | 2008.000 |
+| C4_verification | 0.556 | 0.600 | 0.000 | 0.667 | 0.750 | 26 | 0.538 | 0.000 | 0.615 | 3117.300 |
+| C5_full | 0.944 | 0.800 | 1.000 | 1.000 | 1.000 | 31 | 0.677 | 0.000 | 0.833 | 2473.300 |
+
+Claim support, unsupported-claim rate and citation correctness are measured by the NLI verifier; for C4/C5 that is the same component that removed unsupported claims, so those three columns are not independent evidence for C4/C5. Accuracy is scored from the answer text against the expected facts.
+
+![ablation](charts/ablation.svg)

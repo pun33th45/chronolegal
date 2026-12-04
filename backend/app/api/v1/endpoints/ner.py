@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.schemas.case import LegalEntityExtraction
 from app.services.ai.ner_service import NERService
 from app.services.legal.case_service import CaseService
+from app.services.legal.access import readable_case
 
 router = APIRouter()
 
@@ -27,10 +28,7 @@ async def extract_entities(
 
     text = payload.text
     if payload.case_id:
-        svc = CaseService(db)
-        case = await svc.get_by_case_id(payload.case_id)
-        if not case:
-            raise HTTPException(status_code=404, detail="Case not found")
+        case = await readable_case(db, payload.case_id, current_user, svc=CaseService(db))
         text = case.full_text or case.summary or ""
 
     if not text:

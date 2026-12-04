@@ -3,6 +3,8 @@ round trip costs ~0.45 s to Supabase from this backend. Fakes only — no
 database."""
 
 import json
+import uuid
+from types import SimpleNamespace
 
 import pytest
 
@@ -33,7 +35,7 @@ class FakeDB:
 @pytest.mark.asyncio
 async def test_filter_options_one_statement_and_null_arrays():
     db = FakeDB({"courts": ["Supreme Court of India"], "judges": None, "acts": ["IPC"], "decision_types": []})
-    got = await CaseService(db).get_filter_options()
+    got = await CaseService(db).get_filter_options(visible_for=uuid.uuid4())
     assert got == {"courts": ["Supreme Court of India"], "judges": [], "acts": ["IPC"], "decision_types": []}
     assert len(db.statements) == 1
 
@@ -56,7 +58,7 @@ async def test_dashboard_one_statement(monkeypatch):
 
     monkeypatch.setattr("app.services.legal.analytics_service.EmbeddingService", FakeEmbedder)
     db = FakeDB(row)
-    d = await AnalyticsService(db).get_dashboard()
+    d = await AnalyticsService(db).get_dashboard(SimpleNamespace(id=uuid.uuid4(), is_admin=False))
     assert len(db.statements) == 1
     assert d.total_cases == 4 and d.total_embeddings == 251 and d.avg_search_latency_ms == 0.0
     assert [(t.name, t.count) for t in d.top_acts] == [("IPC", 3)]

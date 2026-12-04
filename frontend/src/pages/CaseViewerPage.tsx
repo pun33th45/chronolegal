@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
 import {
+  AlertTriangle,
   ArrowRight,
   BotMessageSquare,
   Calendar,
@@ -124,7 +125,7 @@ export default function CaseViewerPage() {
     mutationFn: () => nerApi.extract(caseId),
   })
 
-  const { data: timeline, isError: timelineFailed, error: timelineError, refetch: refetchTimeline, isFetching: timelineFetching } = useQuery({
+  const { data: timelineResult, isError: timelineFailed, error: timelineError, refetch: refetchTimeline, isFetching: timelineFetching } = useQuery({
     queryKey: ['timeline', caseId],
     queryFn: () => timelineApi.get(caseId!),
     enabled: activeTab === 'timeline' && !!caseId,
@@ -132,6 +133,10 @@ export default function CaseViewerPage() {
     // repeats it. The tab shows the error with a Try Again button instead.
     retry: false,
   })
+  const timeline = timelineResult?.events
+  // Set when some sections of the judgment could not be analysed (e.g. the
+  // AI model's rate limit): the events shown are real but the list is partial.
+  const timelinePartial = timelineResult?.incomplete ?? null
 
   const { data: similar } = useQuery({
     queryKey: ['similar', caseId],
@@ -239,7 +244,8 @@ export default function CaseViewerPage() {
         </motion.div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-border">
+        {/* Scrolls sideways on narrow screens so every tab stays reachable. */}
+        <div className="flex gap-1 border-b border-border overflow-x-auto no-scrollbar">
           {[
             { id: 'judgment', label: 'Judgment', icon: FileText },
             { id: 'entities', label: 'Entities', icon: Tag },
@@ -254,7 +260,7 @@ export default function CaseViewerPage() {
                 if (tab.id === 'entities' && !nerMutation.data) nerMutation.mutate()
               }}
               className={cn(
-                'relative flex items-center gap-1.5 px-4 py-2.5 text-sm transition-colors outline-none',
+                'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm transition-colors outline-none',
                 activeTab === tab.id
                   ? 'text-primary font-medium'
                   : 'text-muted-foreground hover:text-foreground',
@@ -265,7 +271,7 @@ export default function CaseViewerPage() {
               {activeTab === tab.id && (
                 <motion.div
                   layoutId="case-viewer-tab"
-                  className="absolute left-0 right-0 -bottom-px h-0.5 bg-primary rounded-full"
+                  className="absolute left-0 right-0 bottom-0 h-0.5 bg-primary rounded-full"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
@@ -413,6 +419,26 @@ export default function CaseViewerPage() {
               <div className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Generating timeline...
+              </div>
+            )}
+            {timeline && timelinePartial && !timelineFetching && (
+              <div role="status" className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
+                  <p className="text-sm text-foreground">
+                    <span className="font-medium">Partial timeline.</span>{' '}
+                    {timelinePartial.failed} of {timelinePartial.total} sections of this judgment could not be
+                    analysed (the AI model was busy), so some events may be missing. Try again in a minute for
+                    a complete timeline.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => refetchTimeline()}
+                  className="shrink-0 text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
+                >
+                  Try Again
+                </button>
               </div>
             )}
             {timeline && timeline.length > 0 && (

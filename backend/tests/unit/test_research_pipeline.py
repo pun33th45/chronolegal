@@ -217,6 +217,9 @@ async def test_chat_stream_saves_the_verified_answer_and_analysis(monkeypatch):
             return None
 
     class RAG:
+        def __init__(self, scope=None):
+            self.scope = scope
+
         _strip_invalid_citations = staticmethod(RAGPipeline._strip_invalid_citations)
 
         async def stream(self, **kwargs):
@@ -228,7 +231,7 @@ async def test_chat_stream_saves_the_verified_answer_and_analysis(monkeypatch):
             yield StreamChunk(type="verification", verification={"verified_answer": "Verified answer [1].",
                                                                   "summary": {"supported": 1}})
 
-    async def no_case(filters, db):
+    async def no_case(filters, db, user):
         return None
 
     monkeypatch.setattr(chat_ep, "ConversationService", Conversations)

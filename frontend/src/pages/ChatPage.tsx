@@ -23,7 +23,8 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { BASE_URL, casesApi, chatApi, feedbackApi } from '@/services/api'
+import { BASE_URL, casesApi, chatApi, feedbackApi, refreshSession } from '@/services/api'
+import { errorDetailText } from '@/lib/apiErrors'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils/cn'
 import { CitationCard } from '@/components/chat/CitationCard'
@@ -178,32 +179,50 @@ export default function ChatPage() {
     setPendingUserMessage(userMessage)
 
     const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), RAG_REQUEST_TIMEOUT_MS)
+    // An inactivity limit, not a total one: it restarts whenever data
+    // arrives, so a long answer that is still streaming is never cut off,
+    // while a backend that stops responding is still abandoned.
+    let timeoutId = setTimeout(() => controller.abort(), RAG_REQUEST_TIMEOUT_MS)
+    const restartTimeout = () => {
+      clearTimeout(timeoutId)
+      timeoutId = setTimeout(() => controller.abort(), RAG_REQUEST_TIMEOUT_MS)
+    }
     let sawAnyChunk = false
 
     try {
-      const response = await fetch(`${BASE_URL}/chat/stream`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({
-          conversation_id: activeConvId,
-          message: userMessage,
-          stream: true,
-          top_k: 5,
-          include_related_cases: true,
-          filters: scope ? { case_id: scope.id } : undefined,
-        }),
-        signal: controller.signal,
-      })
+      const post = (token: string | null) =>
+        fetch(`${BASE_URL}/chat/stream`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            conversation_id: activeConvId,
+            message: userMessage,
+            stream: true,
+            top_k: 5,
+            include_related_cases: true,
+            filters: scope ? { case_id: scope.id } : undefined,
+          }),
+          signal: controller.signal,
+        })
+
+      let response = await post(accessToken)
+      // An expired access token: renew the session once (shared with any
+      // other request doing the same), then retry. This request uses fetch
+      // for streaming, so the axios 401 interceptor does not cover it.
+      if (response.status === 401) {
+        const renewed = await refreshSession()
+        if (!renewed) throw new Error('Your session has expired. Please sign in again.')
+        response = await post(renewed)
+      }
 
       if (!response.ok) {
         let detail = `Request failed (HTTP ${response.status})`
         try {
           const body = await response.json()
-          detail = body.detail ?? detail
+          detail = errorDetailText(body.detail) ?? detail
         } catch {
           // response body wasn't JSON; keep the generic status-based message
         }
@@ -217,6 +236,7 @@ export default function ChatPage() {
 
       while (true) {
         const { done, value } = await reader.read()
+        if (!done) restartTimeout()
         const payloads = done ? parser.end() : parser.push(value)
 
         for (const payload of payloads) {
@@ -262,18 +282,33 @@ export default function ChatPage() {
         if (done) break
       }
 
-      if (convId && convId !== activeConvId) {
-        setActiveConvId(convId)
-        navigate(chatHref(convId, scope), { replace: true })
+      const newConvId = convId && convId !== activeConvId ? convId : null
+      if (newConvId) {
+        setActiveConvId(newConvId)
+        navigate(chatHref(newConvId, scope), { replace: true })
       }
 
       // The streamed answer stays on screen until the saved conversation
       // replaces it; refresh the sidebar list and the thread in parallel.
-      await Promise.all([qc.invalidateQueries({ queryKey: ['conversations'] }), refetchConv()])
+      // A new conversation is loaded under its own id: refetchConv() still
+      // belongs to the previous (null) id and would request
+      // /chat/conversations/null.
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['conversations'] }),
+        newConvId
+          ? qc
+              .fetchQuery({ queryKey: ['conversation', newConvId], queryFn: () => chatApi.getConversation(newConvId) })
+              .catch(() => undefined)
+          : activeConvId
+            ? refetchConv()
+            : undefined,
+      ])
     } catch (err) {
-      const timedOut = controller.signal.aborted && !sawAnyChunk
-      const message = timedOut
+      const aborted = controller.signal.aborted
+      const message = aborted && !sawAnyChunk
         ? "This is taking longer than expected and was cancelled. The backend may be under load — please try again."
+        : aborted
+          ? 'The answer stopped arriving and was cancelled. The backend may be under load — please try again.'
         : err instanceof Error
           ? err.message
           : 'Something went wrong while generating a response.'
@@ -502,8 +537,13 @@ export default function ChatPage() {
             </div>
           )}
 
-          {messages.map((msg) => (
-            <ChatMessage key={msg.id} message={msg} />
+          {messages.map((msg, i) => (
+            <ChatMessage
+              key={msg.id}
+              message={msg}
+              // The question an answer responds to: the closest user message before it.
+              question={msg.role === 'assistant' ? messages.slice(0, i).reverse().find((m) => m.role === 'user')?.content : undefined}
+            />
           ))}
 
           {/* Echo the user's own question immediately — the real answer can
@@ -693,7 +733,7 @@ function PipelineIndicator({ stage, collapsed }: { stage: PipelineStage; collaps
   )
 }
 
-function ChatMessage({ message }: { message: Message }) {
+function ChatMessage({ message, question }: { message: Message; question?: string }) {
   const isUser = message.role === 'user'
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null)
   const [copied, setCopied] = useState(false)
@@ -705,12 +745,20 @@ function ChatMessage({ message }: { message: Message }) {
   }
 
   async function submitFeedback(type: 'up' | 'down') {
+    const previous = feedback
     setFeedback(type)
-    await feedbackApi.submit({
-      query: message.content,
-      message_id: message.id,
-      is_helpful: type === 'up',
-    })
+    try {
+      await feedbackApi.submit({
+        // The research question this answer responds to (the feedback's
+        // `query`), not the answer text itself.
+        query: question ?? message.content,
+        message_id: message.id,
+        is_helpful: type === 'up',
+      })
+    } catch {
+      setFeedback(previous)
+      toast.error('Your feedback could not be saved. Please try again.')
+    }
   }
 
   return (
@@ -763,6 +811,9 @@ function ChatMessage({ message }: { message: Message }) {
               </button>
               <button
                 onClick={() => submitFeedback('up')}
+                aria-label="Helpful answer"
+                aria-pressed={feedback === 'up'}
+                title="Helpful"
                 className={cn(
                   'text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors',
                   feedback === 'up' && 'text-primary',
@@ -772,6 +823,9 @@ function ChatMessage({ message }: { message: Message }) {
               </button>
               <button
                 onClick={() => submitFeedback('down')}
+                aria-label="Unhelpful answer"
+                aria-pressed={feedback === 'down'}
+                title="Not helpful"
                 className={cn(
                   'text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors',
                   feedback === 'down' && 'text-destructive',
@@ -797,7 +851,7 @@ function TemporalCard({ answer }: { answer: TemporalAnswer }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="mt-2 rounded-lg border border-border bg-card/60 text-xs">
-      <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-2 px-3 py-2 text-left" aria-expanded={open}>
+      <button onClick={() => setOpen((o) => !o)} className="w-full flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-left" aria-expanded={open}>
         <span className="font-medium">Temporal reasoning used</span>
         <span className="text-muted-foreground">
           {answer.intent.kind} · {answer.events.length} event(s) · {answer.status.replace(/_/g, ' ')}

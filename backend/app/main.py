@@ -59,6 +59,17 @@ async def _warmup_models() -> None:
             logger.info(f"Lexical candidate index warmed up ({ms:.0f} ms)")
         except Exception as exc:
             logger.warning(f"Lexical index warmup failed (non-fatal): {exc}")
+    try:
+        # Build the LLM client now (imports the provider SDK and constructs
+        # the client: ~0.6 s measured). Otherwise the first search after a
+        # restart pays it inside its 1.5 s query-rewrite budget. No request
+        # is sent, so no tokens are used.
+        from app.services.ai.llm_provider import get_llm
+
+        await loop.run_in_executor(None, get_llm)
+        logger.info("LLM client built")
+    except Exception as exc:
+        logger.warning(f"LLM client warmup failed (non-fatal): {exc}")
     if settings.CLAIM_VERIFICATION_ENABLED and settings.VERIFIER_USE_NLI:
         try:
             from app.services.verification.nli import get_nli
@@ -213,6 +224,8 @@ app.add_middleware(
     allow_credentials=settings.CORS_ALLOW_CREDENTIALS,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Lets the browser read the partial-timeline flag (see endpoints/timeline.py).
+    expose_headers=["X-Timeline-Incomplete"],
 )
 
 app.state.limiter = limiter

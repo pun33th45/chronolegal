@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAuthStore } from '@/store/authStore'
+import { authApi } from '@/services/api'
 import { Avatar } from '@/components/ui/Avatar'
 import { titleCase } from '@/lib/caseMeta'
 
@@ -38,10 +39,9 @@ const NAV_GROUPS = [
   },
   {
     label: 'Insights',
-    items: [
-      { to: '/analytics', icon: BarChart3, label: 'Analytics' },
-      { to: '/benchmarks', icon: FlaskConical, label: 'Benchmarks' },
-    ],
+    // Benchmarks are admin-only (they read the whole index, every user's
+    // uploads included): listed under Admin below.
+    items: [{ to: '/analytics', icon: BarChart3, label: 'Analytics' }],
   },
 ]
 
@@ -56,9 +56,12 @@ interface SidebarProps {
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, logout } = useAuthStore()
+  const { user, logout, refreshToken } = useAuthStore()
 
   function handleLogout() {
+    // Revoke the refresh token server-side (best effort: sign-out on this
+    // device must not wait for, or depend on, the network).
+    if (refreshToken) authApi.logout(refreshToken).catch(() => {})
     logout()
     navigate('/login')
   }
@@ -140,6 +143,13 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 icon={Shield}
                 label="Admin Panel"
                 active={location.pathname.startsWith('/admin')}
+                onClick={onClose}
+              />
+              <NavItem
+                to="/benchmarks"
+                icon={FlaskConical}
+                label="Benchmarks"
+                active={location.pathname.startsWith('/benchmarks')}
                 onClick={onClose}
               />
             </div>

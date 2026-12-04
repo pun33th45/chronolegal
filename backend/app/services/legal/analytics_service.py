@@ -19,17 +19,46 @@ from app.schemas.analytics import (
 )
 from app.services.ai.embedding_service import EmbeddingService
 from app.services.legal import filter_cache
+from app.services.legal.access import VISIBLE_SQL, visible_params, visible_to
 from app.services.legal.analytics_insights import outcome_shares, provision_graph, top_provisions
 
 # Corpus-derived part of /analytics/insights (everything computed from
 # legal_cases). Cleared with the filter cache on any committed upload/delete;
 # other processes' writes show up within the TTL.
 CORPUS_CACHE_TTL_SECONDS = 300.0
-_corpus_cache: dict = {"value": None, "expires_at": 0.0}
+# One entry per set of readable judgments (access.Scope.fingerprint).
+_corpus_cache: dict[str, tuple[float, dict]] = {}
 
 
 def _invalidate_corpus_cache() -> None:
-    _corpus_cache["value"] = None
+    _corpus_cache.clear()
+
+
+def scoped_sql(sql: str) -> str:
+    """`sql` restricted to what one user may see. Every `FROM legal_cases`
+    reads only the judgments the user may read (services/legal/access.py)
+    and every `FROM search_logs` only the user's own searches, unless
+    :all_searches is true (administrators). Bind scoped_params(...).
+    NOT MATERIALIZED keeps each reference an ordinary filtered scan (no copy
+    of full_text)."""
+    ctes = []
+    if "FROM legal_cases" in sql:
+        ctes.append("visible_cases AS NOT MATERIALIZED (SELECT * FROM legal_cases WHERE " + VISIBLE_SQL + ")")
+    if "FROM search_logs" in sql:
+        ctes.append(
+            "visible_searches AS NOT MATERIALIZED (SELECT * FROM search_logs "
+            "WHERE CAST(:all_searches AS boolean) OR user_id = CAST(:scope_user_id AS uuid))"
+        )
+    body = sql.replace("FROM legal_cases", "FROM visible_cases").replace("FROM search_logs", "FROM visible_searches")
+    return ("WITH " + ", ".join(ctes) + " " + body) if ctes else body
+
+
+def scoped_params(user, is_admin: bool) -> dict:
+    return {
+        **visible_params(user),
+        "all_searches": bool(is_admin),
+        "scope_user_id": str(getattr(user, "id", user)),
+    }
 
 
 filter_cache.on_invalidate(_invalidate_corpus_cache)
@@ -39,7 +68,7 @@ class AnalyticsService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
-    async def get_dashboard(self) -> AnalyticsDashboard:
+    async def get_dashboard(self, user) -> AnalyticsDashboard:
         """Every dashboard figure in ONE SQL statement on the request's own
         connection. Supabase is ~0.45 s away per round trip from this backend
         and the queries themselves take ~2 ms, so round trips are the whole
@@ -50,7 +79,7 @@ class AnalyticsService:
 
         embedder = EmbeddingService()
         d, total_embeddings = await asyncio.gather(
-            self._dashboard_queries(), embedder.get_collection_count()
+            self._dashboard_queries(user), embedder.get_collection_count()
         )
         total = d["total_cases"]
 
@@ -113,12 +142,17 @@ class AnalyticsService:
     """
     _DASHBOARD_LISTS = ("top_acts", "top_courts", "top_judges", "top_keywords", "case_trends", "decision_types")
 
-    async def _dashboard_queries(self) -> dict:
-        """All dashboard figures in one round trip, as a plain dict."""
+    async def _dashboard_queries(self, user) -> dict:
+        """All dashboard figures in one round trip, as a plain dict, over the
+        judgments this user may read and (non-admins) their own searches."""
         import json
 
+        is_admin = bool(getattr(user, "is_admin", False))
         row = (
-            await self.db.execute(text(self._DASHBOARD_SQL), {"unknown_court": UNKNOWN_COURT})
+            await self.db.execute(
+                text(scoped_sql(self._DASHBOARD_SQL)),
+                {"unknown_court": UNKNOWN_COURT, **scoped_params(user, is_admin)},
+            )
         ).mappings().one()
         d = dict(row)
         for key in self._DASHBOARD_LISTS:
@@ -176,7 +210,7 @@ class AnalyticsService:
     _ACTIVITY_LISTS = ("searches_by_day", "my_top_queries")
     _CORPUS_SECTIONS = ("summary", "timeline", "courts", "statutes", "outcomes", "concepts", "provision_graph")
 
-    async def get_insights(self, user_id, is_admin: bool) -> AnalyticsInsights:
+    async def get_insights(self, user, is_admin: bool, scope_key: str) -> AnalyticsInsights:
         """The whole Analytics page, normally in ONE SQL statement (~0.45 s per
         round trip to Supabase); the corpus block is left out while cached.
 
@@ -188,8 +222,13 @@ class AnalyticsService:
         import time
 
         errors: list[str] = []
-        params = {"user_id": str(user_id), "unknown_court": UNKNOWN_COURT}
-        corpus = _corpus_cache["value"] if time.monotonic() < _corpus_cache["expires_at"] else None
+        # Only judgments this user may read; search figures are the user's
+        # own unless they are an administrator. The corpus block is cached
+        # per readable set (scope_key, access.Scope.fingerprint).
+        params = {"user_id": str(getattr(user, "id", user)), "unknown_court": UNKNOWN_COURT,
+                  **scoped_params(user, is_admin)}
+        hit = _corpus_cache.get(scope_key)
+        corpus = hit[1] if hit and time.monotonic() < hit[0] else None
 
         async def chunk_count() -> int | None:
             # Indexed chunks are a System (admin) figure only.
@@ -203,14 +242,16 @@ class AnalyticsService:
 
         async def queries() -> tuple[dict | None, dict | None]:
             lists = self._ACTIVITY_LISTS + (() if corpus else self._CORPUS_LISTS)
-            sql = "SELECT" + self._ACTIVITY_SQL + ("" if corpus else "," + self._CORPUS_SQL)
+            sql = scoped_sql("SELECT" + self._ACTIVITY_SQL + ("" if corpus else "," + self._CORPUS_SQL))
             row = await self._select(sql, params, lists, "combined")
             if row is not None:
                 return row, (None if corpus else row)
             # The combined statement failed: run each block alone so only the
             # broken one is lost.
-            activity = await self._select("SELECT" + self._ACTIVITY_SQL, params, self._ACTIVITY_LISTS, "activity")
-            raw = None if corpus else await self._select("SELECT" + self._CORPUS_SQL, params, self._CORPUS_LISTS, "corpus")
+            activity = await self._select(scoped_sql("SELECT" + self._ACTIVITY_SQL), params, self._ACTIVITY_LISTS, "activity")
+            raw = None if corpus else await self._select(
+                scoped_sql("SELECT" + self._CORPUS_SQL), params, self._CORPUS_LISTS, "corpus"
+            )
             return activity, raw
 
         (activity, raw_corpus), indexed_chunks = await asyncio.gather(queries(), chunk_count())
@@ -223,7 +264,7 @@ class AnalyticsService:
                 corpus, failed = self._build_corpus(raw_corpus)
                 errors.extend(failed)
                 if not failed:  # never cache a partial corpus
-                    _corpus_cache.update(value=corpus, expires_at=time.monotonic() + CORPUS_CACHE_TTL_SECONDS)
+                    _corpus_cache[scope_key] = (time.monotonic() + CORPUS_CACHE_TTL_SECONDS, corpus)
 
         research = None
         if activity is None:
@@ -358,27 +399,27 @@ class AnalyticsService:
             part("provision_graph", lambda: {"provision_graph": provision_graph(cases)})
         return out, failed
 
-    async def get_top_acts(self, limit: int = 20) -> list[TopItem]:
+    async def get_top_acts(self, user, limit: int = 20) -> list[TopItem]:
         result = await self.db.execute(
             text(
-                """
+                f"""
                 SELECT unnest(acts) AS act, COUNT(*) AS cnt
                 FROM legal_cases
-                WHERE acts IS NOT NULL
+                WHERE acts IS NOT NULL AND {VISIBLE_SQL}
                 GROUP BY act
                 ORDER BY cnt DESC
                 LIMIT :limit
             """
             ),
-            {"limit": limit},
+            {"limit": limit, **visible_params(user)},
         )
         return [TopItem(name=row.act, count=row.cnt) for row in result.all()]
 
-    async def get_top_courts(self, limit: int = 20) -> list[CourtDistribution]:
-        total = await self._count(LegalCase)
+    async def get_top_courts(self, user, limit: int = 20) -> list[CourtDistribution]:
+        total = await self._count_where(visible_to(user))
         result = await self.db.execute(
             select(LegalCase.court, func.count(LegalCase.id).label("cnt"))
-            .where(LegalCase.court.isnot(None), LegalCase.court != UNKNOWN_COURT)
+            .where(LegalCase.court.isnot(None), LegalCase.court != UNKNOWN_COURT, visible_to(user))
             .group_by(LegalCase.court)
             .order_by(func.count(LegalCase.id).desc())
             .limit(limit)
@@ -425,29 +466,29 @@ class AnalyticsService:
         )
         return [TopItem(name=row.kw, count=row.cnt) for row in result.all()]
 
-    async def get_case_trends(self, years: int | None = 20) -> list[CaseTrend]:
+    async def get_case_trends(self, user, years: int | None = 20) -> list[CaseTrend]:
         """Judgments per year; `years=None` covers all recorded years."""
         result = await self.db.execute(
             text(
-                """
+                f"""
                 SELECT EXTRACT(YEAR FROM judgment_date)::int AS year, COUNT(*) AS cnt
                 FROM legal_cases
-                WHERE judgment_date IS NOT NULL
+                WHERE judgment_date IS NOT NULL AND {VISIBLE_SQL}
                   AND (CAST(:years AS int) IS NULL
                        OR EXTRACT(YEAR FROM judgment_date) >= EXTRACT(YEAR FROM NOW()) - :years)
                 GROUP BY year
                 ORDER BY year
             """
             ),
-            {"years": years},
+            {"years": years, **visible_params(user)},
         )
         return [CaseTrend(year=row.year, count=row.cnt) for row in result.all()]
 
-    async def get_decision_type_stats(self) -> list[DecisionTypeStats]:
-        total = await self._count(LegalCase)
+    async def get_decision_type_stats(self, user) -> list[DecisionTypeStats]:
+        total = await self._count_where(visible_to(user))
         result = await self.db.execute(
             select(LegalCase.decision_type, func.count(LegalCase.id).label("cnt"))
-            .where(LegalCase.decision_type.isnot(None))
+            .where(LegalCase.decision_type.isnot(None), visible_to(user))
             .group_by(LegalCase.decision_type)
             .order_by(func.count(LegalCase.id).desc())
         )

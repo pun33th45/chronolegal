@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     POSTGRES_USER: str = "chronolegal_user"
     POSTGRES_PASSWORD: str = "chronolegal_password"
     DATABASE_URL: str = ""
+    # TLS for the PostgreSQL connection (see app/core/database.ssl_connect_args):
+    # "" = asyncpg default, "require", or "verify-full" (hosted Postgres such as Neon).
+    DATABASE_SSL: str = ""
     # Supabase's session pooler allows 15 clients for this project, shared by
     # every process using it (this backend, scripts, migrations). 5 + 3 leaves
     # 7 slots free; going over fails with EMAXCONNSESSION. No request needs
@@ -226,6 +229,24 @@ class Settings(BaseSettings):
     # Search page: the LLM query rewrite (median ~0.6 s, up to ~2.4 s cold)
     # is abandoned after this and the original query is used alone.
     QUERY_REWRITE_TIMEOUT_SECONDS: float = 1.5
+    # A rewrite that misses that deadline is not cancelled: it may finish in
+    # the background for up to this long, so its result is cached for the next
+    # identical query (the request was already sent and its tokens spent).
+    # The search that timed out still uses the original query. 0 = cancel.
+    QUERY_REWRITE_BACKGROUND_SECONDS: float = 15.0
+    # Timeline extraction (map step): at most this many chunk LLM calls at
+    # once. Groq's free tier allows 8,000 tokens per minute and one ~8k-char
+    # chunk is ~2,400 tokens, so firing every chunk at once (the previous
+    # behaviour) made most of a long judgment's chunks fail with 429.
+    TIMELINE_MAX_CONCURRENCY: int = 2
+    # A chunk refused with 429 is retried this many times, waiting the
+    # provider's suggested delay (capped below) before each retry.
+    TIMELINE_RATE_LIMIT_RETRIES: int = 3
+    TIMELINE_RETRY_MAX_WAIT_SECONDS: float = 30.0
+    # Whole-request budget: no retry wait or new chunk call starts after it,
+    # so a rate-limited timeline returns (flagged partial) before the
+    # frontend's 120 s request timeout (frontend/src/services/api.ts).
+    TIMELINE_TOTAL_BUDGET_SECONDS: float = 75.0  # + ~10 s for calls already in flight
     # In-app retrieval benchmarks (app/services/benchmark_runs.py): where
     # datasets and run outputs live ("" = <repo>/benchmark_results), and
     # whether only admins may start runs (viewing needs any signed-in user).
@@ -288,6 +309,17 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+    # Document privacy (app/services/legal/access.py). A judgment a user
+    # uploads is readable only by that user. Uploads by the accounts listed
+    # here (comma-separated user ids) are published: readable by every
+    # signed-in user. Use it for a curated set of public judgments; empty by
+    # default, so nothing is shared unless configured.
+    PUBLIC_UPLOADER_IDS: str = ""
+
+    @property
+    def public_uploader_ids(self) -> frozenset[str]:
+        return frozenset(u.strip().lower() for u in self.PUBLIC_UPLOADER_IDS.split(",") if u.strip())
 
     # Storage
     # Original uploaded judgment files (kept so "View Source" can show the PDF).
