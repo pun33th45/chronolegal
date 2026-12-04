@@ -20,22 +20,26 @@ export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   // md breakpoint: below it the sidebar is a drawer.
   const mobile = !useMediaQuery('(min-width: 768px)')
-  const [collapsed, setCollapsed] = useState(() => {
+  // Collapsed rail: the user's saved choice; without one, the rail is the
+  // default on medium screens (768–1023 px) so pages keep their width.
+  const wide = useMediaQuery('(min-width: 1024px)')
+  const [pref, setPref] = useState<boolean | null>(() => {
     try {
-      return localStorage.getItem(COLLAPSE_KEY) === '1'
+      const v = localStorage.getItem(COLLAPSE_KEY)
+      return v === '1' ? true : v === '0' ? false : null
     } catch {
-      return false
+      return null
     }
   })
+  const collapsed = pref ?? !wide
   function toggleCollapsed() {
-    setCollapsed((c) => {
-      try {
-        localStorage.setItem(COLLAPSE_KEY, c ? '0' : '1')
-      } catch {
-        /* not remembered */
-      }
-      return !c
-    })
+    const next = !collapsed
+    setPref(next)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0')
+    } catch {
+      /* not remembered */
+    }
   }
 
   // "[" collapses / expands the sidebar (opens the drawer on narrow screens).
@@ -49,7 +53,8 @@ export default function AppLayout() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mobile])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mobile, collapsed])
   const location = useLocation()
   const onChat = location.pathname === '/chat' || location.pathname.startsWith('/chat/')
   useSearchShortcut()

@@ -12,12 +12,12 @@ vi.mock('@/store/authStore', () => ({
   useAuthStore: () => ({ user: { full_name: 'UI Screenshots', email: 'ui@example.test', is_admin: false }, logout: vi.fn(), refreshToken: null }),
 }))
 
-let wide = true
+let width = 1440
 beforeEach(() => {
-  wide = true
+  width = 1440
   localStorage.clear()
   window.matchMedia = ((q: string) => ({
-    matches: q.includes('min-width: 768px') ? wide : false, media: q, onchange: null,
+    matches: width >= Number(q.match(/min-width: (\d+)px/)?.[1] ?? Infinity), media: q, onchange: null,
     addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia
 })
@@ -126,12 +126,22 @@ describe('App shell', () => {
   })
 
   it('on a narrow screen the menu button opens the drawer and says so', async () => {
-    wide = false
+    width = 390
     await renderShell()
     const menu = screen.getByRole('button', { name: 'Open navigation menu' })
     expect(menu.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(menu)
     expect(menu.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeTruthy()
+  })
+
+  it('medium screens start with the icon rail until the user expands it', async () => {
+    width = 800
+    await renderShell()
+    const aside = document.getElementById('app-sidebar')!
+    expect(aside.hasAttribute('data-collapsed')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+    expect(aside.hasAttribute('data-collapsed')).toBe(false)
+    expect(localStorage.getItem('chronolegal-sidebar-collapsed')).toBe('0')
   })
 })
