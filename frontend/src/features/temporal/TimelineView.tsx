@@ -4,7 +4,7 @@ import type { TemporalRelation } from '@/types'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useElementWidth } from '@/hooks/useElementSize'
 import { cn } from '@/utils/cn'
-import { categoryColor, categoryLabel, eventTitle, formatDateLabel, PRECISION_LABEL, type EventCategory } from './eventModel'
+import { categoryColor, categoryLabel, eventTitle, formatDateLabel, formatInstant, pointPrecision, PRECISION_LABEL, type EventCategory, type PointPrecision } from './eventModel'
 import { clusterLane, longGaps, makeScale, timeTicks, type Cluster, type PlacedEvent, type ScaleMode, type TimelineModel } from './timelineModel'
 
 const PAD_R = 20
@@ -187,11 +187,22 @@ export function TimelineView({
   )
 
   // ── Axis ──
+  // Compact-axis labels say no more than the judgment: the finest precision stated by an event at that time.
+  const anchorPrecision = useMemo(() => {
+    const rank: Record<PointPrecision, number> = { year: 0, month: 1, day: 2 }
+    const m = new Map<number, PointPrecision>()
+    for (const p of model.placed) {
+      const pr = p.date ? pointPrecision(p.event.event_date) : null
+      const cur = m.get(p.t)
+      if (pr && (!cur || rank[pr] > rank[cur])) m.set(p.t, pr)
+    }
+    return m
+  }, [model])
   const ticks = useMemo(() => {
     if (mode === 'compact') {
       let lastX = -Infinity
       return model.anchors
-        .map((t) => ({ t, x: sx(t), label: formatDateLabel(new Date(t).toISOString().slice(0, 10)), major: false }))
+        .map((t) => ({ t, x: sx(t), label: formatInstant(t, anchorPrecision.get(t) ?? 'year'), major: false }))
         .filter((tk) => {
           if (tk.x < plotLeft + INNER - 2 || tk.x > plotRight - INNER + 2 || tk.x - lastX < 84) return false
           lastX = tk.x
@@ -204,7 +215,7 @@ export function TimelineView({
     return timeTicks(t0, t1, pxPerMs, narrow ? 56 : 76)
       .map((tk) => ({ ...tk, x: sx(tk.t) }))
       .filter((tk) => tk.x > plotLeft + 16 && tk.x < plotRight - 16)
-  }, [mode, model.anchors, sx, plotLeft, plotRight, scale, gutter, view, innerW, span, narrow])
+  }, [mode, model.anchors, anchorPrecision, sx, plotLeft, plotRight, scale, gutter, view, innerW, span, narrow])
 
   const gaps = useMemo(() => longGaps(model.placed), [model.placed])
 

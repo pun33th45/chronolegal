@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 // Module A/B/C UI: timeline model, temporal answer view and the
 // claim-level verification panel (pure components, no API).
+import { createRef } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { LegalEvent, TemporalAnswer, TemporalRelation, VerificationRecord } from '@/types'
 import { buildTimeline, clusterLane, longGaps, makeScale, relationFrom, sortKey, timeTicks } from './timelineModel'
 import { TemporalAnswerView } from './TemporalAnswerView'
+import { TimelineView } from './TimelineView'
+import { spanSummary } from './eventModel'
 import { VerificationSummary } from '@/features/chat/VerificationSummary'
 
 afterEach(cleanup)
@@ -171,5 +174,26 @@ describe('VerificationSummary', () => {
     fireEvent.click(screen.getByRole('button', { name: /Claim-by-claim details/ }))
     fireEvent.click(screen.getByText('Show original draft'))
     expect(screen.getByText('Draft before verification').parentElement!.textContent).toMatch(/released on October 16, 1985/)
+  })
+})
+
+describe('T4: dates are never written finer than the judgment states them', () => {
+  it('header summary: a year-only first or last event shows the year alone', () => {
+    expect(spanSummary([ev('E1', '2010'), ev('E2', '2015')])).toMatchObject({ from: '2010', to: '2015' })
+    expect(spanSummary([ev('E1', '1967-03-25'), ev('E2', '1983-08')])).toMatchObject({ from: 'Mar 1967', to: 'Aug 1983' })
+    expect(spanSummary([ev('E1', '1968-06-03/1982')])).toMatchObject({ from: 'Jun 1968', to: '1982' })
+  })
+
+  it('compact axis labels a year-only date "2010", not "1 Jan 2010", and a month-only date "May 2012"', () => {
+    const model = buildTimeline([ev('E1', '2010'), ev('E2', '2012-05'), ev('E3', '2015-03-04')])
+    const { container } = render(
+      <TimelineView model={model} relations={[]} selectedId={null} onSelect={() => {}} isDimmed={() => false}
+        highlighted={null} conflictIds={new Set()} showAllRelations={false} svgRef={createRef()} />,
+    )
+    fireEvent.click(screen.getByRole('radio', { name: /Compact/ }))
+    const text = container.textContent ?? ''
+    expect(text).toContain('May 2012')
+    expect(text).toContain('4 Mar 2015')
+    expect(text).not.toMatch(/1 Jan 2010|1 May 2012/)
   })
 })
