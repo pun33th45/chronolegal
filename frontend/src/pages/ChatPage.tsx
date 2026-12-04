@@ -99,6 +99,9 @@ export default function ChatPage() {
   const [evidence, setEvidence] = useState<EvidenceSelection | null>(null)
   const [evidencePaneOpen, setEvidencePaneOpen] = useState(true)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  // An empty evidence pane would take 40% of the width before anything is
+  // selected; it appears on selection, or always where there is room.
+  const roomForPane = useMediaQuery('(min-width: 1600px)')
   const openEvidence = useCallback((sel: EvidenceSelection) => {
     setEvidence(sel)
     setEvidencePaneOpen(true)
@@ -511,7 +514,7 @@ export default function ChatPage() {
           </span>
         </div>
 
-        {isDesktop && !evidencePaneOpen && (
+        {isDesktop && !evidencePaneOpen && (evidence || roomForPane) && (
           <button
             type="button"
             onClick={() => setEvidencePaneOpen(true)}
@@ -723,7 +726,7 @@ export default function ChatPage() {
 
       {/* Evidence: right pane (lg+), bottom sheet below */}
       {isDesktop ? (
-        evidencePaneOpen && (
+        evidencePaneOpen && (evidence || roomForPane) && (
           <aside aria-label="Evidence panel" className="hidden w-[40%] min-w-[22rem] max-w-[34rem] flex-shrink-0 border-l border-border bg-card/60 lg:flex lg:flex-col">
             <EvidencePanel target={evidenceTarget} onClose={() => setEvidencePaneOpen(false)} />
           </aside>
