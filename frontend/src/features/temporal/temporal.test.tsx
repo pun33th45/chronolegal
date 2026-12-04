@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom'
 import type { LegalEvent, TemporalAnswer, TemporalRelation, VerificationRecord } from '@/types'
 import { formatEventDate, laneOf, layoutGraph, sortKey } from './layout'
 import { TemporalAnswerView } from './TemporalAnswerView'
-import { VerificationPanel } from '@/components/chat/VerificationPanel'
+import { VerificationSummary } from '@/features/chat/VerificationSummary'
 
 afterEach(cleanup)
 
@@ -119,22 +119,27 @@ const RECORD: VerificationRecord = {
   changes: { removed: 1, marked: 0 },
 }
 
-describe('VerificationPanel', () => {
+const summary = () => (
+  <MemoryRouter>
+    <VerificationSummary record={RECORD} filter={null} onFilter={() => {}} show onShow={() => {}} hasMarkers />
+  </MemoryRouter>
+)
+
+describe('VerificationSummary', () => {
   it('summarises statuses and reveals per-claim evidence', () => {
-    render(<MemoryRouter><VerificationPanel record={RECORD} /></MemoryRouter>)
-    expect(screen.getByText(/^\s*1 supported$/)).toBeTruthy()
-    expect(screen.getByText(/^\s*1 unsupported$/)).toBeTruthy()
-    expect(screen.getByText(/1 unsupported statement\(s\) removed/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Claim-level evidence check/ }))
-    const rows = document.querySelectorAll('[data-status]')
+    render(summary())
+    expect(screen.getByTestId('verification-summary').textContent).toMatch(/1 of 2\s*claims supported/)
+    fireEvent.click(screen.getByRole('button', { name: /Claim-by-claim details/ }))
+    const rows = document.querySelectorAll('li[data-status]')
     expect(Array.from(rows).map((r) => r.getAttribute('data-status'))).toEqual(['SUPPORTED', 'UNSUPPORTED'])
-    expect(screen.getByText(/citation does not support it/)).toBeTruthy()
-    expect(screen.getByText(/Not found in the evidence: date 'October 16, 1985'/)).toBeTruthy()
+    expect(screen.getByText(/the cited source does not support it/)).toBeTruthy()
+    expect(screen.getByText(/not found in evidence: date 'October 16, 1985'/)).toBeTruthy()
   })
 
   it('lets the user see the original draft', () => {
-    render(<MemoryRouter><VerificationPanel record={RECORD} /></MemoryRouter>)
+    render(summary())
+    fireEvent.click(screen.getByRole('button', { name: /Claim-by-claim details/ }))
     fireEvent.click(screen.getByText('Show original draft'))
-    expect(screen.getByText(/released on October 16, 1985/)).toBeTruthy()
+    expect(screen.getByText('Draft before verification').parentElement!.textContent).toMatch(/released on October 16, 1985/)
   })
 })

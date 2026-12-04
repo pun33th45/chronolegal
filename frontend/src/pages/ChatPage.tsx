@@ -1,40 +1,39 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import ReactMarkdown from 'react-markdown'
-import { SAFE_MARKDOWN } from '@/lib/markdown'
 import toast from 'react-hot-toast'
 import {
   AlertTriangle,
   Bot,
+  CalendarClock,
   CheckCircle2,
   ChevronRight,
-  Copy,
   FileText,
+  PanelRightOpen,
   Globe,
   History,
   Loader2,
   Plus,
   Send,
-  ThumbsDown,
-  ThumbsUp,
   Trash2,
   User,
   X,
 } from 'lucide-react'
-import { BASE_URL, casesApi, chatApi, feedbackApi, refreshSession } from '@/services/api'
+import { BASE_URL, casesApi, chatApi, refreshSession } from '@/services/api'
 import { errorDetailText } from '@/lib/apiErrors'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils/cn'
-import { CitationCard } from '@/components/chat/CitationCard'
-import { normalizeCitationMarkers } from '@/lib/citations'
-import { VerificationPanel } from '@/components/chat/VerificationPanel'
-import { TemporalAnswerView } from '@/features/temporal/TemporalAnswerView'
+import { TEMPORAL_EXAMPLES } from '@/features/temporal/TemporalAnswerView'
+import { AssistantMessage } from '@/features/chat/AssistantMessage'
+import { EvidencePanel } from '@/features/chat/EvidencePanel'
+import type { EvidenceSelection } from '@/features/chat/AnswerContext'
+import { Drawer } from '@/components/ui/Drawer'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
-import type { Citation, LegalCaseSummary, Message, TemporalAnswer, VerificationRecord } from '@/types'
+import type { Citation, LegalCaseSummary, TemporalAnswer, VerificationRecord } from '@/types'
 import { displayCaseName } from '@/lib/caseMeta'
 import { createSseParser } from '@/lib/sse'
 import { CASE_STARTERS, chatHref, parseCaseScope, type CaseScope } from '@/lib/chatScope'
@@ -95,6 +94,15 @@ export default function ChatPage() {
   // (it previously had no responsive behavior at all, squeezing the whole
   // chat into a cramped column) — below md it becomes a drawer instead.
   const [historyOpen, setHistoryOpen] = useState(false)
+  // Evidence panel: which source of which answer is open. Desktop shows it as
+  // a collapsible right pane; below lg it is a bottom sheet.
+  const [evidence, setEvidence] = useState<EvidenceSelection | null>(null)
+  const [evidencePaneOpen, setEvidencePaneOpen] = useState(true)
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const openEvidence = useCallback((sel: EvidenceSelection) => {
+    setEvidence(sel)
+    setEvidencePaneOpen(true)
+  }, [])
 
   // Research scope comes from the URL (?case=<id>), which every navigation
   // below carries forward, so it survives refreshes, follow-up questions and
@@ -132,6 +140,8 @@ export default function ChatPage() {
   const RAG_REQUEST_TIMEOUT_MS = 90_000
 
   const bottomRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const atBottomRef = useRef(true)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   // Conversations list
@@ -149,10 +159,13 @@ export default function ChatPage() {
 
   const messages = useMemo(() => activeConv?.messages || [], [activeConv])
 
-  // Scroll to bottom on new messages
+  // Follow new content only while the reader is already at the bottom, so
+  // reading the top of a long answer is never yanked away mid-stream.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, streamingText])
+    if (atBottomRef.current) bottomRef.current?.scrollIntoView?.({ block: 'end' })
+  }, [messages, streamingText, pendingUserMessage])
+  // A different conversation starts with nothing selected in the evidence panel.
+  useEffect(() => setEvidence(null), [activeConvId])
 
   // Auto-fill from URL param
   useEffect(() => {
@@ -328,6 +341,15 @@ export default function ChatPage() {
     }
   }
 
+  // What the evidence panel shows: the selected answer's citations + record.
+  const evidenceTarget = useMemo(() => {
+    if (!evidence) return null
+    const msg = messages.find((m) => m.id === evidence.messageId)
+    const citations = msg?.citations ?? (evidence.messageId === 'streaming-answer' ? streamingCitations : [])
+    const record = msg?.analysis?.verification ?? null
+    return { rank: evidence.rank, claimIndex: evidence.claimIndex, citations, record }
+  }, [evidence, messages, streamingCitations])
+
   async function handleKeyDown(e: React.KeyboardEvent) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
@@ -474,7 +496,7 @@ export default function ChatPage() {
       </Modal>
 
       {/* Chat main */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="relative flex-1 flex flex-col min-w-0">
         {/* Mobile-only: open the conversation-history drawer */}
         <div className="md:hidden flex items-center gap-2 px-3 py-2 border-b border-border">
           <button
@@ -489,6 +511,15 @@ export default function ChatPage() {
           </span>
         </div>
 
+        {isDesktop && !evidencePaneOpen && (
+          <button
+            type="button"
+            onClick={() => setEvidencePaneOpen(true)}
+            className="absolute right-3 top-2 z-sticky hidden items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground shadow-sm transition-colors hover:text-foreground lg:inline-flex"
+          >
+            <PanelRightOpen className="h-3.5 w-3.5" aria-hidden="true" /> Evidence
+          </button>
+        )}
         <ScopeBar
           status={scopeStatus}
           caseId={scope?.id ?? null}
@@ -499,7 +530,15 @@ export default function ChatPage() {
         />
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div
+          ref={scrollRef}
+          onScroll={(e) => {
+            const el = e.currentTarget
+            atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+          }}
+          className="flex-1 overflow-y-auto px-4 pb-8 pt-6 [scroll-padding-top:1.5rem] sm:px-6"
+        >
+          <div className="mx-auto max-w-3xl space-y-8">
           {!activeConvId && messages.length === 0 && !isStreaming && scopeStatus !== 'error' && (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <div className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center mb-5">
@@ -521,80 +560,84 @@ export default function ChatPage() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                 Research Starters
               </p>
-              <div className="space-y-2 w-full max-w-md">
-                {(scope ? CASE_STARTERS : SUGGESTED).map((p) => (
+              <div className="flex max-w-xl flex-wrap justify-center gap-2" role="list">
+                {[...(scope ? CASE_STARTERS : SUGGESTED), ...(scope ? TEMPORAL_EXAMPLES.slice(0, 3) : [])].map((p) => (
                   <button
                     key={p}
+                    role="listitem"
                     disabled={!canAsk}
-                    onClick={() => setInput(p)}
-                    className="w-full flex items-center gap-2 text-left px-4 py-3 rounded-lg border border-border hover:border-primary/40 hover:bg-accent/40 text-sm text-foreground/90 transition-all group"
+                    onClick={() => { setInput(p); inputRef.current?.focus() }}
+                    className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[13px] text-foreground/90 transition-colors duration-150 hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                   >
-                    <span className="flex-1">{p}</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                    {TEMPORAL_EXAMPLES.includes(p) && <CalendarClock className="h-3.5 w-3.5 text-event-court" aria-hidden="true" />}
+                    {p}
+                    <ChevronRight className="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {messages.map((msg, i) => (
-            <ChatMessage
-              key={msg.id}
-              message={msg}
-              // The question an answer responds to: the closest user message before it.
-              question={msg.role === 'assistant' ? messages.slice(0, i).reverse().find((m) => m.role === 'user')?.content : undefined}
-            />
-          ))}
+          {messages.map((msg, i) => {
+            // The question an answer responds to: the closest user message before it.
+            const question = msg.role === 'assistant' ? messages.slice(0, i).reverse().find((m) => m.role === 'user')?.content : undefined
+            const isLast = i === messages.length - 1
+            return msg.role === 'user' ? (
+              <UserBubble key={msg.id} content={msg.content} />
+            ) : (
+              <AssistantRow key={msg.id}>
+                <AssistantMessage
+                  message={msg}
+                  question={question}
+                  scopeName={scope ? scopeName : null}
+                  selected={evidence}
+                  onOpenEvidence={openEvidence}
+                  onRegenerate={isLast && question && !isStreaming && canAsk ? () => sendMessage(question) : undefined}
+                  onSuggest={(q) => { setInput(q); inputRef.current?.focus() }}
+                />
+              </AssistantRow>
+            )
+          })}
 
           {/* Echo the user's own question immediately — the real answer can
               take 15-45s (query rewrite + retrieval + rerank + Groq), and it
               previously vanished from view for that entire duration since
               the persisted copy only arrives after the full round trip. */}
-          {pendingUserMessage && (
-            <ChatMessage
-              message={{
-                id: 'pending-user-message',
-                conversation_id: activeConvId ?? '',
-                role: 'user',
-                content: pendingUserMessage,
-                citations: null,
-                token_count: null,
-                latency_ms: null,
-                created_at: new Date().toISOString(),
-              }}
-            />
-          )}
+          {pendingUserMessage && <UserBubble content={pendingUserMessage} />}
 
-          {/* Streaming message */}
+          {/* Streaming message: the same answer view, fed by the live stream */}
           {isStreaming && (
-            <div className="flex gap-4">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                <Bot className="w-4 h-4 text-primary" />
-              </div>
-              <div className="flex-1">
-                {streamingText ? (
-                  <div className="space-y-2">
-                    <PipelineIndicator stage={pipelineStage} collapsed />
-                    <div className="legal-prose">
-                      <ReactMarkdown {...SAFE_MARKDOWN}>
-                        {normalizeCitationMarkers(streamingVerification?.verified_answer ?? streamingText)}
-                      </ReactMarkdown>
-                      {!streamingVerification && <span className="typing-cursor" />}
-                    </div>
-                  </div>
-                ) : (
-                  <PipelineIndicator stage={pipelineStage} />
-                )}
-                {streamingVerification && <div className="mt-2"><VerificationPanel record={streamingVerification} /></div>}
-                {streamingTemporal && <TemporalCard answer={streamingTemporal} />}
-                {streamingCitations.length > 0 && (
-                  <CitationList citations={streamingCitations} />
-                )}
-              </div>
-            </div>
+            <AssistantRow>
+              {streamingText ? (
+                <div className="space-y-2">
+                  <PipelineIndicator stage={pipelineStage} collapsed />
+                  <AssistantMessage
+                    streaming={!streamingVerification}
+                    showActions={false}
+                    message={{
+                      id: 'streaming-answer',
+                      conversation_id: activeConvId ?? '',
+                      role: 'assistant',
+                      content: streamingVerification?.verified_answer ?? streamingText,
+                      citations: streamingCitations,
+                      token_count: null,
+                      latency_ms: null,
+                      created_at: '',
+                      analysis: { temporal: streamingTemporal, verification: streamingVerification },
+                    }}
+                    scopeName={scope ? scopeName : null}
+                    selected={evidence}
+                    onOpenEvidence={openEvidence}
+                  />
+                </div>
+              ) : (
+                <PipelineIndicator stage={pipelineStage} />
+              )}
+            </AssistantRow>
           )}
 
           <div ref={bottomRef} />
+          </div>
         </div>
 
         {/* Error state: the previous implementation only console.error'd
@@ -677,6 +720,19 @@ export default function ChatPage() {
           </div>
         </div>
       </div>
+
+      {/* Evidence: right pane (lg+), bottom sheet below */}
+      {isDesktop ? (
+        evidencePaneOpen && (
+          <aside aria-label="Evidence panel" className="hidden w-[40%] min-w-[22rem] max-w-[34rem] flex-shrink-0 border-l border-border bg-card/60 lg:flex lg:flex-col">
+            <EvidencePanel target={evidenceTarget} onClose={() => setEvidencePaneOpen(false)} />
+          </aside>
+        )
+      ) : (
+        <Drawer open={!!evidence} onClose={() => setEvidence(null)} side="bottom" title="Evidence" description="The source passage behind the selected citation or claim">
+          <EvidencePanel target={evidenceTarget} onClose={() => setEvidence(null)} className="-mx-5 -my-4 [&>div:first-child]:hidden" />
+        </Drawer>
+      )}
     </div>
   )
 }
@@ -733,179 +789,27 @@ function PipelineIndicator({ stage, collapsed }: { stage: PipelineStage; collaps
   )
 }
 
-function ChatMessage({ message, question }: { message: Message; question?: string }) {
-  const isUser = message.role === 'user'
-  const [feedback, setFeedback] = useState<'up' | 'down' | null>(null)
-  const [copied, setCopied] = useState(false)
-
-  async function copyContent() {
-    await navigator.clipboard.writeText(message.content)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  async function submitFeedback(type: 'up' | 'down') {
-    const previous = feedback
-    setFeedback(type)
-    try {
-      await feedbackApi.submit({
-        // The research question this answer responds to (the feedback's
-        // `query`), not the answer text itself.
-        query: question ?? message.content,
-        message_id: message.id,
-        is_helpful: type === 'up',
-      })
-    } catch {
-      setFeedback(previous)
-      toast.error('Your feedback could not be saved. Please try again.')
-    }
-  }
-
+function UserBubble({ content }: { content: string }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={cn('flex gap-4', isUser && 'flex-row-reverse')}
-    >
-      <div className={cn(
-        'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0',
-        isUser ? 'bg-primary/20' : 'bg-primary/20',
-      )}>
-        {isUser ? (
-          <User className="w-4 h-4 text-primary" />
-        ) : (
-          <Bot className="w-4 h-4 text-primary" />
-        )}
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="flex justify-end gap-3">
+      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-primary/20 bg-primary/10 px-4 py-2.5 text-[15px] leading-relaxed text-foreground">
+        {content}
       </div>
-
-      <div className={cn('flex-1 max-w-3xl', isUser && 'flex flex-col items-end')}>
-        {isUser ? (
-          <div className="bg-primary/10 border border-primary/20 rounded-2xl rounded-tr-sm px-4 py-3 text-sm">
-            {message.content}
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-              Answer
-            </p>
-            <div className="legal-prose">
-              <ReactMarkdown {...SAFE_MARKDOWN}>
-                {normalizeCitationMarkers(message.content)}
-              </ReactMarkdown>
-            </div>
-
-            {message.analysis?.verification && <VerificationPanel record={message.analysis.verification} />}
-            {message.analysis?.temporal && <TemporalCard answer={message.analysis.temporal} />}
-
-            {message.citations && message.citations.length > 0 && (
-              <CitationList citations={message.citations} />
-            )}
-
-            <div className="flex items-center gap-2 mt-2">
-              <button
-                onClick={copyContent}
-                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-              >
-                <Copy className="w-3 h-3" />
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
-              <button
-                onClick={() => submitFeedback('up')}
-                aria-label="Helpful answer"
-                aria-pressed={feedback === 'up'}
-                title="Helpful"
-                className={cn(
-                  'text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors',
-                  feedback === 'up' && 'text-primary',
-                )}
-              >
-                <ThumbsUp className="w-3 h-3" />
-              </button>
-              <button
-                onClick={() => submitFeedback('down')}
-                aria-label="Unhelpful answer"
-                aria-pressed={feedback === 'down'}
-                title="Not helpful"
-                className={cn(
-                  'text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors',
-                  feedback === 'down' && 'text-destructive',
-                )}
-              >
-                <ThumbsDown className="w-3 h-3" />
-              </button>
-              {message.latency_ms && (
-                <span className="text-xs text-muted-foreground ml-auto">
-                  {message.latency_ms}ms
-                </span>
-              )}
-            </div>
-          </div>
-        )}
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/15" aria-hidden="true">
+        <User className="h-4 w-4 text-primary" />
       </div>
     </motion.div>
   )
 }
 
-/** Graph-based temporal reasoning behind a temporal question's answer. */
-function TemporalCard({ answer }: { answer: TemporalAnswer }) {
-  const [open, setOpen] = useState(false)
+function AssistantRow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-2 rounded-lg border border-border bg-card/60 text-xs">
-      <button onClick={() => setOpen((o) => !o)} className="w-full flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-left" aria-expanded={open}>
-        <span className="font-medium">Temporal reasoning used</span>
-        <span className="text-muted-foreground">
-          {answer.intent.kind} · {answer.events.length} event(s) · {answer.status.replace(/_/g, ' ')}
-        </span>
-        {answer.case_id && (
-          <Link
-            to={`/cases/${answer.case_id}?tab=events`}
-            onClick={(e) => e.stopPropagation()}
-            className="ml-auto text-primary hover:underline"
-          >
-            Open event graph
-          </Link>
-        )}
-      </button>
-      {open && (
-        <div className="border-t border-border px-3 py-2">
-          <TemporalAnswerView answer={answer} compact />
-        </div>
-      )}
-    </div>
-  )
-}
-
-function CitationList({ citations }: { citations: Citation[] }) {
-  const [expanded, setExpanded] = useState(false)
-  const shown = expanded ? citations : citations.slice(0, 3)
-
-  return (
-    <div className="mt-3">
-      <p className="text-xs font-medium text-muted-foreground mb-2">
-        Sources ({citations.length})
-      </p>
-      <div className="space-y-2">
-        {shown.map((c, i) => (
-          <motion.div
-            key={c.chunk_id}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.05 }}
-          >
-            <CitationCard citation={c} index={i} />
-          </motion.div>
-        ))}
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="flex gap-3">
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/15" aria-hidden="true">
+        <Bot className="h-4 w-4 text-primary" />
       </div>
-      {citations.length > 3 && (
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="text-xs text-primary hover:underline mt-2 flex items-center gap-1"
-        >
-          {expanded ? 'Show less' : `Show ${citations.length - 3} more`}
-          <ChevronRight className={cn('w-3 h-3 transition-transform', expanded && 'rotate-90')} />
-        </button>
-      )}
-    </div>
+      <div className="min-w-0 flex-1">{children}</div>
+    </motion.div>
   )
 }
 

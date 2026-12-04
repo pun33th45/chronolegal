@@ -79,34 +79,38 @@ describe('Research Chat with temporal reasoning and claim verification', () => {
     fireEvent.change(box, { target: { value: temporal.question } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send question' })) })
 
-    const panel = await screen.findByTestId('verification-panel')
-    // The verified answer replaced the streamed draft: the fabricated claim is gone.
-    expect(screen.queryByText(/compensation of Rs\. 5 lakhs/)).toBeNull()
-    // "【1】" from the model is shown as "[1]".
+    const summary = await screen.findByTestId('verification-summary')
+    // The verified answer replaced the streamed draft: the fabricated claim is gone from the body.
+    const article = screen.getByRole('article', { name: 'Answer' })
+    expect(within(article).queryByText(/compensation of Rs\. 5 lakhs/)).toBeNull()
+    // "【1】" from the model becomes an interactive citation chip for source 1.
     expect(document.body.textContent).not.toContain('【1】')
-    expect(document.body.textContent).toContain('October 16, 1982 [1]')
-    expect(within(panel).getByText(/1 unsupported statement\(s\) removed/)).toBeTruthy()
-    fireEvent.click(within(panel).getByRole('button', { name: /Claim-level evidence check/ }))
-    expect(within(panel).getByTestId('derivation').textContent).toContain('5248 days')
-    expect(screen.getByText('Temporal reasoning used')).toBeTruthy()
+    expect(within(article).getAllByRole('button', { name: /^Source 1:/ }).length).toBeGreaterThan(0)
+    // No verification text inside the answer body.
+    expect(article.textContent).not.toMatch(/only partly supported|Evidence check:/)
+    expect(summary.textContent).toMatch(/3 of 4\s*claims supported/)
+    expect(within(article).getByTestId('removed-claims').textContent).toMatch(/1 unsupported claim was removed/)
+    fireEvent.click(within(summary).getByRole('button', { name: /Claim-by-claim details/ }))
+    expect(summary.textContent).toContain('computed duration matches the evidence dates')
+    expect(within(article).getByText('Temporal')).toBeTruthy()
     release()
   })
 
   it('shows both panels again after a reload, from the saved message', async () => {
     await renderChat('/chat/conv-1')
-    const panel = await screen.findByTestId('verification-panel', undefined, { timeout: 10_000 })
-    expect(within(panel).getByText(/^\s*3 supported$/)).toBeTruthy()
-    expect(screen.getByText('Temporal reasoning used')).toBeTruthy()
-    const link = screen.getByRole('link', { name: 'Open event graph' }) as HTMLAnchorElement
-    expect(link.getAttribute('href')).toBe(`/cases/${temporal.case_id}?tab=events`)
+    const summary = await screen.findByTestId('verification-summary', undefined, { timeout: 10_000 })
+    expect(summary.textContent).toMatch(/3 of 4\s*claims supported/)
+    expect(screen.getByText('Temporal')).toBeTruthy()
+    const link = screen.getByRole('link', { name: /View in graph/ }) as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe(`/cases/${temporal.case_id}?tab=events&highlight=${temporal.events.map((e: { event_id: string }) => e.event_id).join(',')}`)
   })
 
   it('old messages saved without analysis still render normally', async () => {
     api.getConversation.mockImplementation(async (id: string) => savedMessages(id, false))
     await renderChat('/chat/conv-2')
     await screen.findByText(/That is a period of 5,248 days/, undefined, { timeout: 10_000 })
-    expect(screen.queryByTestId('verification-panel')).toBeNull()
-    expect(screen.queryByText('Temporal reasoning used')).toBeNull()
+    expect(screen.queryByTestId('verification-summary')).toBeNull()
+    expect(screen.queryByRole('link', { name: /View in graph/ })).toBeNull()
   })
 })
 
