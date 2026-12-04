@@ -54,8 +54,16 @@ export function stripVerificationText(text: string): string {
 }
 
 export function isInsufficientEvidence(text: string, record?: VerificationRecord | null): boolean {
-  if (record && record.claims.length > 0 && record.claims.every((c) => c.verification_status === 'UNSUPPORTED')) return true
-  return INSUFFICIENT_RE.test(text || '')
+  if (record && record.claims.length > 0) {
+    // Any established claim means there is an answer to show, even if the model also
+    // appended the refusal sentence its prompt suggests.
+    if (record.claims.some((c) => c.verification_status === 'SUPPORTED' || c.verification_status === 'PARTIALLY_SUPPORTED')) return false
+    if (record.claims.every((c) => c.verification_status === 'UNSUPPORTED')) return true
+  }
+  if (!INSUFFICIENT_RE.test(text || '')) return false
+  // Without claim results: the backend's refusals cite nothing, so text that cites
+  // sources [n] is a partial answer, not a refusal.
+  return !/\[\d+\]/.test(normalizeCitationMarkers(text))
 }
 
 export function answerKind(message: Pick<Message, 'content' | 'analysis'>): AnswerKind {
