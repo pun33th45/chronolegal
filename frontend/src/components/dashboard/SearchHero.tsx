@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, ChevronDown, FileUp, Search, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { courtLabel } from '@/lib/caseMeta'
-import { SEARCH_SHORTCUT_LABEL } from '@/hooks/useSearchShortcut'
 import { LINK_FOCUS } from './SectionHeader'
 
 const SUGGESTIONS = [
@@ -71,11 +70,8 @@ export function SearchHero({ scopeHint, courts }: Props) {
               placeholder="e.g. basic structure doctrine"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-20 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
-            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground sm:block">
-              {SEARCH_SHORTCUT_LABEL}
-            </kbd>
           </div>
           <Button type="submit" size="lg" className="h-12 shrink-0 gap-2 px-6">
             Search

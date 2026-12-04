@@ -5,6 +5,7 @@ import { useSearchShortcut } from '@/hooks/useSearchShortcut'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import { ChatFab } from './ChatFab'
+import { CommandPalette } from '@/components/CommandPalette'
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -41,6 +42,7 @@ export default function AppLayout() {
             <Outlet />
           </main>
           <ChatFab />
+          <CommandPalette />
         </div>
       </div>
     </MotionConfig>
