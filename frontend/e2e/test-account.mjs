@@ -10,7 +10,7 @@
 //
 // The account is an ordinary non-admin user. It sees only public judgments:
 // start the backend with PUBLIC_UPLOADER_IDS set to the accounts that
-// uploaded them (see docs/demo-sprint/DEMO_SCRIPT.md), or the Library is empty.
+// uploaded them (README → Environment Variables), or the Library is empty.
 //
 //   BASE_URL=http://127.0.0.1:4173 \
 //   ACCOUNT_FILE=/outside/repo/account.json AUTH_STATE=/outside/repo/state.json \
