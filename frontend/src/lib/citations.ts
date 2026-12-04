@@ -31,3 +31,14 @@ export function normalizeCitationMarkers(text: string): string {
     `[${nums.split(/\s*[,，]\s*/).join(', ')}]`,
   )
 }
+
+/**
+ * Saved conversations (GET /chat/conversations/{id}) return citations without `rank`:
+ * the backend's conversation schema drops it, although the answer's [n] markers refer to
+ * it (TODO_BACKEND B12). The backend numbers an answer's documents 1..k in the order it
+ * stores them, so a missing rank is the 1-based position. A rank that is present is kept.
+ */
+export function withCitationRanks<T extends { citations?: Citation[] | null }>(message: T): T {
+  if (!message.citations?.some((c) => typeof c.rank !== 'number')) return message
+  return { ...message, citations: message.citations.map((c, i) => (typeof c.rank === 'number' ? c : { ...c, rank: i + 1 })) }
+}
