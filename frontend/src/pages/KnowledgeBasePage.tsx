@@ -443,7 +443,7 @@ export function JudgmentCard({
       aria-label={name}
       className={cn('legal-card p-4 h-full', grid && 'flex flex-col')}
     >
-      <div className={cn('flex gap-4', grid ? 'flex-col flex-1' : 'flex-col lg:flex-row lg:items-center')}>
+      <div className={cn('flex gap-4', grid ? 'flex-col flex-1' : 'flex-col xl:flex-row xl:items-center')}>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <Link
