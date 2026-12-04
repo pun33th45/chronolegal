@@ -128,10 +128,16 @@ export default function LandingPage() {
             className="relative mx-auto mt-14 max-w-5xl"
           >
             <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
-              <img src={DIFFERENTIATORS[0].image} alt={DIFFERENTIATORS[0].alt} className="block w-full" width={1180} height={760} />
+              <img
+                src="/landing/chat.jpg"
+                alt="Research chat scoped to Rudul Sah v. State of Bihar: the question how long he was kept in prison after his acquittal, answered as 14 years, 4 months and 13 days, with 4 of 5 claims supported by cited passages and the unsupported claim removed"
+                className="block w-full"
+                width={1180}
+                height={885}
+              />
             </div>
             <figcaption className="mt-3 text-center text-xs text-muted-foreground">
-              Events read from <i>Rudul Sah v. State of Bihar</i> (1983), placed on a proportional timeline.
+              A real answer about <i>Rudul Sah v. State of Bihar</i> (1983): each claim checked against the judgment, the unsupported one removed.
             </figcaption>
           </motion.figure>
         </section>
