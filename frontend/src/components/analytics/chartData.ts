@@ -5,11 +5,13 @@ import type { AnalyticsInsights, OutcomeCategory, ProvisionGraphNode } from '@/t
 // ─── Colour ──────────────────────────────────────────────────────────────────
 // One bar colour everywhere; categorical slots are fixed per entity, in the
 // brand order navy → gold → teal → brick, with a neutral gray for "Other".
-// Validated with the dataviz palette checker (lightness, chroma, CVD ΔE ≥ 11).
-// Gold is below 3:1 on white, so every chart also has text labels/legends.
-export const BAR = '#2E4C8F'
-export const SERIES = ['#2E4C8F', '#C29A3E', '#14948F', '#B85A3C'] as const
-export const NEUTRAL = '#9AA3B2'
+// Values are theme tokens (styles/globals.css --chart-*), with separate light
+// and dark steps, each validated with the dataviz palette checker.
+// Gold is below 3:1 on white, so every chart also has text labels/legends and
+// a table view.
+export const BAR = 'var(--chart-1)'
+export const SERIES = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'] as const
+export const NEUTRAL = 'var(--chart-neutral)'
 export const OUTCOME_COLORS: Record<OutcomeCategory, string> = {
   Allowed: SERIES[0],
   'Partly allowed': SERIES[1],

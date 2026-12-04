@@ -59,9 +59,26 @@
     --dur-base: 200ms;
     --dur-slow: 250ms;
     color-scheme: light;
+    /* Chart series (categorical, fixed order) — validated on #ffffff with the
+       dataviz checker: lightness, chroma, CVD ΔE ≥ 11 all pairs, normal ≥ 16.
+       Slot 2 (gold) is < 3:1, so every chart has labels and a table view. */
+    --chart-1: #2E4C8F;
+    --chart-2: #C29A3E;
+    --chart-3: #14948F;
+    --chart-4: #B85A3C;
+    --chart-neutral: #9AA3B2;
   }
 
   .dark {
+    /* Dark steps chosen and validated on the dark card (#141824): all pass,
+       all ≥ 3:1; worst CVD pair ΔE 6.2 (rose/teal), legal with the legends,
+       gaps and table view every chart has. Slot 4 is rose here: no rust step
+       stayed apart from gold under deuteranopia on this surface. */
+    --chart-1: #6A8BE0;
+    --chart-2: #BE9438;
+    --chart-3: #1FA9A3;
+    --chart-4: #D2607A;
+    --chart-neutral: #6B7385;
     --background: 225 35% 8%;
     --foreground: 40 25% 92%;
     --card: 225 30% 11%;

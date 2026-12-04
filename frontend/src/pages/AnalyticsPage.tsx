@@ -7,6 +7,8 @@ import type { AnalyticsInsights, InsightSection } from '@/types'
 import { ChartCard } from '@/components/analytics/ChartCard'
 import { KpiCard } from '@/components/analytics/KpiCard'
 import { ErrorState } from '@/components/ui/ErrorState'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { displayCaseName } from '@/lib/caseMeta'
 import { ProvisionGraph } from '@/components/analytics/ProvisionGraph'
 import { DonutChart, HBarChart, SearchActivityChart, TimelineChart, type DonutSlice } from '@/components/analytics/Charts'
 import {
@@ -40,13 +42,11 @@ export default function AnalyticsPage() {
   return (
     // pb-24 keeps the last row clear of the floating chat button.
     <div className="p-4 sm:p-6 md:p-8 pb-24 md:pb-24 max-w-7xl mx-auto space-y-6">
-      <header className="space-y-1.5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Insights</p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">Legal Analytics</h1>
-        <p className="text-sm text-muted-foreground max-w-2xl">
-          What your indexed judgments cover, how they connect, and how research on ChronoLegal is performing.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Insights"
+        title="Analytics"
+        description="What your indexed judgments cover, how they connect, and how research on ChronoLegal is performing. Every chart can be switched to a table."
+      />
 
       <Kpis data={query.data} status={statusOf('summary')} retry={retry} />
       <Corpus data={query.data} statusOf={statusOf} retry={retry} />
@@ -132,6 +132,26 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
   const withoutDate = data?.cases_without_date ?? 0
   const graph = data?.provision_graph
   const caseNodes = graph?.nodes.filter((n) => n.type === 'case').length ?? 0
+  const graphTable = useMemo(() => {
+    if (!graph) return undefined
+    const byId = new Map(graph.nodes.map((n) => [n.id, n]))
+    const rows = graph.nodes
+      .filter((n) => n.type !== 'case')
+      .map((n) => {
+        const citing = graph.links
+          .filter((l) => l.target === n.id)
+          .map((l) => byId.get(l.source))
+          .filter((c): c is NonNullable<typeof c> => !!c && c.type === 'case')
+          .map((c) => displayCaseName(c.label))
+        return { name: n.label, citing, shared: n.shared }
+      })
+      .sort((a, b) => b.citing.length - a.citing.length || a.name.localeCompare(b.name))
+    return {
+      columns: ['Provision', 'Judgments', 'Cited by'],
+      numeric: [1],
+      rows: rows.map((r) => [r.shared ? `${r.name} (shared)` : r.name, r.citing.length, r.citing.join('; ')]),
+    }
+  }, [graph])
 
   const courtSlices: DonutSlice[] = useMemo(() => {
     if (!data?.top_courts) return []
@@ -166,13 +186,14 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
   return (
     <>
       <ChartCard
-        title="Provision Overlap"
+        title="Provision overlap"
         subtitle="Judgments linked by the constitutional articles and statutory provisions they cite. Shared provisions are gold."
         status={statusOf('provision_graph')}
         onRetry={retry}
         empty={!graph || caseNodes === 0}
         emptyMessage="No articles or provisions have been extracted yet. Upload more judgments to see how they connect."
         skeletonHeight="h-72"
+        table={graphTable}
         action={
           graph && graph.shared.length > 0 ? (
             <span className="hidden sm:inline-flex shrink-0 items-center rounded-full border border-legal-gold/50 bg-accent px-2.5 py-1 text-xs font-medium text-foreground">
@@ -197,6 +218,11 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
             .map((b) => `${b.title}: ${plural(b.count, 'judgment')}`)
             .join('; ')}
           className={wideTimeline ? 'lg:col-span-2' : undefined}
+          table={{
+            columns: [timeline.mode === 'decade' ? 'Decade' : 'Year', 'Judgments'],
+            numeric: [1],
+            rows: timeline.buckets.map((b) => [b.title, b.count]),
+          }}
           action={
             withoutDate > 0 ? (
               <span className="text-xs text-muted-foreground shrink-0">{fmt(withoutDate)} undated</span>
@@ -220,6 +246,11 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
           empty={outcomeSlices.length === 0}
           emptyMessage="No judgments yet. Upload judgments to see their outcomes."
           summary={outcomeSlices.map((s) => `${s.name}: ${plural(s.count, 'judgment')}, ${s.percentage.toFixed(0)}%`).join('; ')}
+          table={{
+            columns: ['Outcome', 'Judgments', 'Share'],
+            numeric: [1, 2],
+            rows: outcomeSlices.map((s) => [s.name, s.count, `${s.percentage.toFixed(0)}%`]),
+          }}
         >
           <DonutChart slices={outcomeSlices} centerLabel={total === 1 ? 'judgment' : 'judgments'} />
         </ChartCard>
@@ -232,30 +263,45 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
           empty={courtSlices.length === 0}
           emptyMessage="No court information yet. Upload more judgments to see the court mix."
           summary={courtSlices.map((s) => `${s.name}: ${plural(s.count, 'judgment')}, ${s.percentage.toFixed(0)}%`).join('; ')}
+          table={{
+            columns: ['Court', 'Judgments', 'Share'],
+            numeric: [1, 2],
+            rows: courtSlices.map((s) => [s.name, s.count, `${s.percentage.toFixed(0)}%`]),
+          }}
         >
           <DonutChart slices={courtSlices} centerLabel={total === 1 ? 'judgment' : 'judgments'} />
         </ChartCard>
 
         <ChartCard
-          title="Most-referenced Statutes"
+          title="Most-referenced statutes"
           subtitle="Share of judgments applying each Act or Code."
           status={statusOf('statutes')}
           onRetry={retry}
           empty={topActs.length === 0}
           emptyMessage="No statutes have been extracted yet. Upload more judgments to see which laws they apply."
           summary={topActs.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
+          table={{
+            columns: ['Act or Code', 'Judgments', 'Of all'],
+            numeric: [1, 2],
+            rows: topActs.map((a) => [a.name, a.count, total ? `${Math.round((a.count / total) * 100)}%` : '—']),
+          }}
         >
           <HBarChart items={topActs.slice(0, 8)} total={total} />
         </ChartCard>
 
         <ChartCard
-          title="Constitutional Articles"
+          title="Constitutional articles"
           subtitle="Share of judgments citing each Article. Click a bar to search."
           status={statusOf('concepts')}
           onRetry={retry}
           empty={topArticles.length === 0}
           emptyMessage="No constitutional articles have been extracted yet."
           summary={topArticles.map((a) => `${a.name}: ${a.count} of ${total}`).join('; ')}
+          table={{
+            columns: ['Article', 'Judgments', 'Of all'],
+            numeric: [1, 2],
+            rows: topArticles.map((a) => [a.name, a.count, total ? `${Math.round((a.count / total) * 100)}%` : '—']),
+          }}
           className={!wideTimeline && !showConcepts ? 'lg:col-span-2' : undefined}
         >
           <HBarChart items={topArticles.slice(0, 8)} total={total} onSelect={search} />
@@ -263,7 +309,7 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
 
         {showConcepts && (
           <ChartCard
-            title="Top Legal Concepts"
+            title="Top legal concepts"
             subtitle="Articles and provisions cited most often. Click one to search for it."
             status={statusOf('concepts')}
             onRetry={retry}
@@ -328,21 +374,26 @@ function Research({ data, status, retry }: { data?: AnalyticsInsights; status: S
   return (
     <section aria-labelledby="research-heading" className="space-y-3 pt-2">
       <div>
-        <h2 id="research-heading" className="font-serif text-xl font-semibold text-foreground">
-          Research Activity
+        <h2 id="research-heading" className="text-lg font-semibold text-foreground">
+          Research activity
         </h2>
         <p className="text-xs text-muted-foreground mt-0.5">How Case Search is being used and how fast it answers.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <ChartCard
-          title="Searches Over Time"
+          title="Searches over time"
           subtitle="All users, last 12 months."
           status={status}
           onRetry={retry}
           empty={points.length === 0}
           emptyMessage="No searches yet. Run a few searches from Case Search to see activity here."
           className="lg:col-span-2"
+          table={{
+            columns: ['Period', 'Searches', 'Average response'],
+            numeric: [1, 2],
+            rows: points.filter((p) => p.count > 0).map((p) => [p.title, p.count, formatLatency(p.avgLatencyMs)]),
+          }}
           summary={
             r ? `${plural(r.total_searches, 'search', 'searches')} in total. ${points.filter((p) => p.count).map((p) => `${p.title}: ${p.count}`).join('; ')}` : undefined
           }
@@ -350,7 +401,7 @@ function Research({ data, status, retry }: { data?: AnalyticsInsights; status: S
           <SearchActivityChart points={points} />
         </ChartCard>
 
-        <ChartCard title="Response Time" subtitle="Case Search, end to end." status={status} onRetry={retry} skeletonHeight="h-40"
+        <ChartCard title="Response time" subtitle="Case Search, end to end." status={status} onRetry={retry} skeletonHeight="h-40"
           empty={!r || r.avg_latency_ms == null}
           emptyMessage="Response times appear after the first search."
         >
@@ -364,7 +415,7 @@ function Research({ data, status, retry }: { data?: AnalyticsInsights; status: S
         </ChartCard>
 
         <ChartCard
-          title="Your Frequent Searches"
+          title="Your frequent searches"
           subtitle="Your own most repeated queries. Click one to run it again."
           status={status}
           onRetry={retry}
@@ -410,7 +461,7 @@ function Metric({ icon: Icon, label, value, hint }: { icon: React.ElementType; l
       </div>
       <div className="min-w-0">
         <dt className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</dt>
-        <dd className="font-serif text-xl font-semibold text-foreground tabular-nums leading-tight">{value}</dd>
+        <dd className="text-xl font-semibold text-foreground tabular-nums leading-tight">{value}</dd>
         {hint && <dd className="text-[11px] text-muted-foreground">{hint}</dd>}
       </div>
     </div>
