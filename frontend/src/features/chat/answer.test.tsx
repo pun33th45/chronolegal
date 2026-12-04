@@ -92,6 +92,38 @@ describe('markdown tables in answers', () => {
     expect(within(table).getByRole('button', { name: /Claim 1: Partially supported/ })).toBeTruthy()
   })
 
+  it('C2: rebuilds a table saved before the table fix (whole-line spans with pipes, header row a claim) as a valid table', () => {
+    // Pre-63ec3a6 records: spans cover whole table lines including the outer pipes, the header
+    // row is a claim, and there is no `block` field.
+    const draft = '| Date | Event | Source |\n|------|-------|--------|\n| 3 June 1968 | Rudul Sah was acquitted by the Court of Sessions | [1] |\n| 16 October 1982 | He was released from jail | [1] |\n'
+    const line = (n: number): [number, number] => {
+      const lines = draft.split('\n')
+      const s = lines.slice(0, n).join('\n').length + (n ? 1 : 0)
+      return [s, s + lines[n].length]
+    }
+    const claim = (id: string, status: ClaimVerification['verification_status'], span: [number, number]) => {
+      const c = { ...record.claims[0], claim_id: id, verification_status: status, span } as unknown as ClaimVerification & { block?: string }
+      delete c.block
+      return c as ClaimVerification
+    }
+    const rec = { ...record, original_answer: draft, verified_answer: draft,
+      claims: [claim('C1', 'PARTIALLY_SUPPORTED', line(0)), claim('C2', 'SUPPORTED', line(2)), claim('C3', 'PARTIALLY_SUPPORTED', line(3))],
+      summary: { ...record.summary, total_claims: 3, supported: 1, partially_supported: 2, unsupported: 0 } }
+    render(<Harness message={msg('ignored', rec)} />)
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Date', 'Event', 'Source'])
+    const rows = within(table).getAllByRole('row')
+    expect(rows).toHaveLength(3)
+    // Each data row keeps its three cells, with the source chip in the last one and the claim marker inside the row.
+    for (const r of rows.slice(1)) {
+      const cells = within(r).getAllByRole('cell')
+      expect(cells).toHaveLength(3)
+      expect(within(cells[2]).getByRole('button', { name: /^Source 1/ })).toBeTruthy()
+    }
+    expect(within(rows[1]).getByRole('button', { name: /Claim 2: Supported/ })).toBeTruthy()
+    expect(within(rows[2]).getByRole('button', { name: /Claim 3: Partially supported/ })).toBeTruthy()
+  })
+
   it('strips only the backend’s exact verification phrases', () => {
     expect(stripVerificationText('A [1]. *(only partly supported by the cited passages)* B.')).toBe('A [1]. B.')
     expect(stripVerificationText('Keep *(only partly)* text.')).toBe('Keep *(only partly)* text.')

@@ -99,6 +99,19 @@ function claimSpan(c: ClaimVerification): [number, number] | null {
   return Array.isArray(span) && span.length === 2 && span[1] > span[0] ? span : null
 }
 
+/** A markdown table delimiter row: | --- | :--: | */
+const TABLE_DELIM = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/
+
+/** Kind of table line at [ls, le): header and delimiter rows can hold no claim marker. */
+function tableLine(text: string, ls: number, le: number): 'row' | 'header' | 'delimiter' | null {
+  const line = text.slice(ls, le).replace(/\r?\n$/, '')
+  if (!/^\s*\|/.test(line)) return null
+  if (TABLE_DELIM.test(line)) return 'delimiter'
+  const nextEnd = text.indexOf('\n', le)
+  const next = le < text.length ? text.slice(le, nextEnd === -1 ? text.length : nextEnd) : ''
+  return next.includes('|') && TABLE_DELIM.test(next) ? 'header' : 'row'
+}
+
 function lineBounds(text: string, at: number): [number, number] {
   const s = text.lastIndexOf('\n', at - 1) + 1
   const n = text.indexOf('\n', at)
@@ -129,12 +142,19 @@ export function buildDisplayAnswer(content: string, record?: VerificationRecord 
   const placed = new Map<number, ClaimVerification>()
   const removed: ClaimVerification[] = []
   let lastStart = Infinity
-  for (const { claim, index, s, e } of order) {
+  for (const { claim, index, s, e: spanEnd } of order) {
+    let e = spanEnd
     if (e > lastStart || e > text.length) continue // overlapping/invalid span: leave unmarked
     lastStart = s
+    // Answers saved before the table fix have spans over whole table lines, pipes
+    // included, and their header row was a claim too. A marker on a header or
+    // delimiter row, or outside a row's outer pipes, would break the table.
+    const [tls, tle] = lineBounds(text, s)
+    const table = tableLine(text, tls, tle)
+    if (table === 'header' || table === 'delimiter') continue
     if (claim.verification_status === 'UNSUPPORTED') {
       removed.push(claim)
-      const isRow = (claim as ClaimVerification & { block?: string }).block === 'table_row'
+      const isRow = table === 'row' || (claim as ClaimVerification & { block?: string }).block === 'table_row'
       const [ls, le] = lineBounds(text, s)
       const wholeLine = isRow || text.slice(ls, s).replace(BLOCK_PREFIX, '') === '' && text.slice(e, le).trim() === ''
       text = wholeLine ? text.slice(0, ls) + text.slice(le) : text.slice(0, s) + text.slice(e)
@@ -143,7 +163,15 @@ export function buildDisplayAnswer(content: string, record?: VerificationRecord 
     // Start after any list/heading/quote marker at the start of the line.
     const [ls] = lineBounds(text, s)
     let start = s
-    if (ls === s || text.slice(ls, s).trim() === '') {
+    if (table === 'row') {
+      // Keep the marker inside the outer pipes: | ⟨claim⟩ |
+      const line = text.slice(ls, tle).replace(/\s+$/, '')
+      const open = ls + line.indexOf('|') + 1
+      const close = line.endsWith('|') && line.lastIndexOf('|') + ls >= open ? ls + line.lastIndexOf('|') : ls + line.length
+      start = Math.max(s, open + (text.slice(open).match(/^[ \t]*/)?.[0].length ?? 0))
+      e = Math.min(e, close)
+      while (e > start && /[ \t]/.test(text[e - 1])) e--
+    } else if (ls === s || text.slice(ls, s).trim() === '') {
       const prefix = text.slice(ls).match(BLOCK_PREFIX)?.[0] ?? ''
       start = Math.max(s, ls + prefix.length)
     }
