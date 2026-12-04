@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
@@ -42,7 +42,10 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
   const qc = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const [view, setView] = useState<View>(() => (['timeline', 'graph', 'table'].includes(searchParams.get('view') ?? '') ? (searchParams.get('view') as View) : 'timeline'))
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // ?event=E004 (from the command palette) opens that event's details.
+  const eventParam = searchParams.get('event')
+  const [selectedId, setSelectedId] = useState<string | null>(eventParam)
+  useEffect(() => { if (eventParam) setSelectedId(eventParam) }, [eventParam])
   const [includeCited, setIncludeCited] = useState(false)
   const [cats, setCats] = useState<Set<EventCategory>>(new Set())
   const [query, setQuery] = useState('')
