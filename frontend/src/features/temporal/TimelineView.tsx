@@ -257,6 +257,9 @@ export function TimelineView({
         </div>
       </div>
 
+      {/* The plot clips its marks; the hover card and same-date list sit outside the clip so a
+          one- or two-lane plot (≈ 126 / 190 px tall) does not cut them off. */}
+      <div className="relative">
       <div
         ref={plotRef}
         className="relative overflow-hidden rounded-lg border border-border bg-card"
@@ -482,12 +485,14 @@ export function TimelineView({
             )
           })}
         </svg>
+      </div>
 
         {hover && !popover && <HoverCard p={hover.p} x={hover.x} y={hover.y} width={width} />}
         {popover && (
           <div
             role="dialog"
             aria-label="Events on the same date"
+            onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setPopover(null) } }}
             className="absolute z-dropdown w-72 rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg"
             style={{ left: clamp(popover.x - 144, 8, width - 296), top: popover.y + 18 }}
           >
