@@ -16,6 +16,7 @@ text.
 - [Project Objective](#project-objective)
 - [Key Features](#key-features)
 - [Research Extensions: Temporal Reasoning & Claim Verification](#research-extensions-temporal-reasoning--claim-verification)
+- [User Interface](#user-interface)
 - [Architecture](#architecture)
 - [Technology Stack](#technology-stack)
 - [How the RAG Pipeline Works](#how-the-rag-pipeline-works)
@@ -100,6 +101,29 @@ from Hugging Face on first use, ~350 MB), `TEMPORAL_DATA_DIR` (default `./tempor
 Run the evaluation: `cd backend && python scripts/run_research_eval.py {temporal|verification|ablation|report} --out ../benchmark_results/<run>`.
 The gold annotations it uses are AI-prepared drafts awaiting human review — see
 [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md).
+
+## User Interface
+
+React 19 + Vite + Tailwind with a token-based design system (light and dark themes, WCAG AA text contrast,
+`prefers-reduced-motion` respected). Details of every change: [`UI_CHANGES.md`](UI_CHANGES.md); audit: [`UI_AUDIT.md`](UI_AUDIT.md).
+
+- **Research Chat** — answers stream with citation chips; click one to open the **Evidence panel** with the full passage and
+  the supporting sentence highlighted. Each claim is marked supported / partially supported (icon + label);
+  unsupported claims are removed and listed with the reason. Temporal answers can be read as a timeline.
+- **Timeline & graph** (case page) — events and dates read from the judgment on a proportional timeline (zoom, pan,
+  minimap), a relation graph and a table; one drawer separates what the judgment states from what was inferred.
+  Undated events are listed, never placed by guesswork. "View in graph" from a chat answer highlights its events.
+- **Ctrl/⌘ + K** — command palette for cases, events, pages and search.
+
+```bash
+cd frontend
+npm test                 # vitest + Testing Library
+npx playwright install chromium   # once, for screenshots (dev dependency)
+```
+
+ChronoLegal is a research aid; it does not give legal advice. Always verify with official sources.
+
+---
 
 ## Architecture
 
