@@ -128,6 +128,14 @@ def check_target(url: str) -> None:
             raise RestoreRefused("the target is the application's own DATABASE_URL")
 
 
+def _tls() -> dict:
+    """TLS for hosted targets: DATABASE_SSL ("" / "require" / "verify-full"), the
+    same setting the app and alembic use (alembic inherits it from this process)."""
+    from app.core.database import ssl_connect_args
+
+    return ssl_connect_args(os.environ.get("DATABASE_SSL", ""))
+
+
 async def restore(snapshot: Path, url: str) -> None:
     import asyncpg
 
@@ -135,7 +143,7 @@ async def restore(snapshot: Path, url: str) -> None:
     manifest = json.loads((db / "MANIFEST.json").read_text(encoding="utf-8"))
     plain = url.replace("postgresql+asyncpg://", "postgresql://")
 
-    conn = await asyncpg.connect(plain)
+    conn = await asyncpg.connect(plain, **_tls())
     try:
         for table in TABLE_ORDER:
             exists = await conn.fetchval("SELECT to_regclass($1)", f"public.{table}")
@@ -148,7 +156,7 @@ async def restore(snapshot: Path, url: str) -> None:
     env = {**os.environ, "DATABASE_URL": plain.replace("postgresql://", "postgresql+asyncpg://", 1)}
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, env=env, check=True)
 
-    conn = await asyncpg.connect(plain)
+    conn = await asyncpg.connect(plain, **_tls())
     try:
         async with conn.transaction():
             for table in TABLE_ORDER:

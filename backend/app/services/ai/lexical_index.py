@@ -70,16 +70,57 @@ class LexicalIndex:
 
     def top(self, query: str, n: int, where: dict[str, Any] | None = None) -> list[int]:
         """Indices of the n best-scoring passages that match `where` (the
-        same {"field": {"$eq": value}} filters the dense search uses)."""
+        same filters the dense search uses: {"field": {"$eq"|"$in": ...}},
+        several fields, or {"$and": [...]})."""
         if not self._bm25 or n <= 0:
             return []
         scores = self._bm25.get_scores(tokenize(query))
         allowed = range(len(self.ids))
         if where:
-            eq = {k: v["$eq"] if isinstance(v, dict) else v for k, v in where.items()}
-            allowed = [i for i in allowed if all(self.metadatas[i].get(k) == v for k, v in eq.items())]
+            where = _with_sets(where)
+            allowed = [i for i in allowed if matches(self.metadatas[i], where)]
         ranked = sorted(allowed, key=lambda i: scores[i], reverse=True)
         return ranked[:n]
+
+
+def matches(meta: dict, where: dict[str, Any]) -> bool:
+    """Whether passage metadata satisfies a vector-store style filter.
+    Supports $and, $eq, $in and a bare value (equality). An unknown
+    operator matches nothing: a filter that cannot be evaluated must not
+    widen what a user can see."""
+    for key, cond in where.items():
+        if key == "$and":
+            if not all(matches(meta, c) for c in cond):
+                return False
+            continue
+        value = meta.get(key)
+        if isinstance(cond, dict):
+            for op, arg in cond.items():
+                if op == "$eq":
+                    ok = value == arg
+                elif op == "$in":
+                    ok = value in arg
+                else:
+                    ok = False
+                if not ok:
+                    return False
+        elif value != cond:
+            return False
+    return True
+
+
+def _with_sets(where: dict[str, Any]) -> dict[str, Any]:
+    """The same filter with each $in list as a set (constant-time lookups
+    when a user can read many judgments)."""
+    out: dict[str, Any] = {}
+    for key, cond in where.items():
+        if key == "$and":
+            out[key] = [_with_sets(c) for c in cond]
+        elif isinstance(cond, dict):
+            out[key] = {op: frozenset(arg) if op == "$in" else arg for op, arg in cond.items()}
+        else:
+            out[key] = cond
+    return out
 
 
 _lock = threading.Lock()

@@ -122,7 +122,16 @@ def test_retrieve_uses_the_existing_case_scoped_pipeline(env):
     assert env.client.post(f"/api/v1/cases/{CASE_ID}/retrieve", json={"question": "x"}).status_code == 422
 
 
+def test_index_info_is_admin_only(env):
+    """Index-wide counts include every user's uploads (audit P-11)."""
+    assert env.client.get("/api/v1/cases/index-info").status_code == 403
+
+
 def test_index_info_reads_the_live_index(env):
+    from app.api.v1.endpoints.auth import get_current_user
+    from app.main import app
+
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=uuid.uuid4(), is_admin=True, is_active=True)
     with patch("app.services.ai.index_info.embedding_model_identity", lambda: {"name": "m", "verified": "v"}):
         body = env.client.get("/api/v1/cases/index-info").json()
     assert body["embedding_dimensions"] == 768  # length of a stored vector

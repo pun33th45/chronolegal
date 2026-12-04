@@ -14,17 +14,16 @@ from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.chat import TemporalQueryRequest
 from app.services.legal.case_service import CaseService
+from app.services.legal.access import readable_case
 from app.services.temporal import store as temporal_store
 from app.services.temporal.reasoning import answer_temporal_question, classify_intent
 
 router = APIRouter()
 
 
-async def _graph(case_id: str, db: AsyncSession, force: bool = False) -> dict:
-    # Judgments are readable by every signed-in user (same check as /timeline).
-    case = await CaseService(db).get_summary_by_case_id(case_id)
-    if not case:
-        raise HTTPException(status_code=404, detail="Case not found")
+async def _graph(case_id: str, db: AsyncSession, user, force: bool = False) -> dict:
+    # 404 unless this user may read the judgment (services/legal/access.py).
+    await readable_case(db, case_id, user, full_text=False, svc=CaseService(db))
     from app.services.ai.embedding_service import get_collection
 
     try:
@@ -41,12 +40,12 @@ async def _graph(case_id: str, db: AsyncSession, force: bool = False) -> dict:
 
 @router.get("/{case_id}/graph")
 async def get_graph(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    return await _graph(case_id, db)
+    return await _graph(case_id, db, current_user)
 
 
 @router.get("/{case_id}/events")
 async def get_events(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    doc = await _graph(case_id, db)
+    doc = await _graph(case_id, db, current_user)
     return {
         "case_id": doc["case_id"], "case_name": doc["case_name"], "events": doc["events"],
         "contradictions": doc["contradictions"], "stats": doc["stats"],
@@ -56,7 +55,7 @@ async def get_events(case_id: str, current_user=Depends(get_current_user), db: A
 
 @router.post("/{case_id}/extract")
 async def extract(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    return await _graph(case_id, db, force=True)
+    return await _graph(case_id, db, current_user, force=True)
 
 
 @router.post("/{case_id}/query")
@@ -66,6 +65,6 @@ async def query(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    doc = await _graph(case_id, db)
+    doc = await _graph(case_id, db, current_user)
     intent = classify_intent(payload.question)
     return answer_temporal_question(payload.question, doc, intent)

@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-01 23:10, second release-check pass. Nothing has been pushed or merged; no shared data was modified. Owner decision: no merge/push until the browser walkthrough passes and the final ablation completes.
+Last updated: 2026-12-02 23:10, after the final ablation run (checklist row 7). Earlier rows are as of the 2026-12-01 23:10 release-check pass. Nothing has been pushed or merged, and no shared data was modified. Owner decision: no merge or push until the browser walkthrough passes and the final ablation completes. The ablation is now complete.
 
 ## Release checklist (2026-12-01 23:10, branch `feature/temporal-evidence` @ `be0b826`)
 
@@ -12,7 +12,7 @@ Last updated: 2026-12-01 23:10, second release-check pass. Nothing has been push
 | 4 | Frontend startup | BLOCKED by 3 | Not started (needs the backend for login) |
 | 5 | Live browser walkthrough | BLOCKED by 2-4 | No browser result recorded. Upload step replaced by an existing judgment (owner decision); chat steps after the Groq quota resets |
 | 6 | Snapshot `f367917` review | PASS - retained | Re-scanned: 87 files, no secrets/credentials/absolute paths (one keyword hit is prose); covered by the passing suites; Tailscale Funnel URL already public on `origin/main`; benchmark-setup differences vs the latency reports now documented with a controlled check (EVALUATION_REPORT section 2) |
-| 7 | Final end-to-end ablation | **PENDING (Groq quota)** | 198,445 / 200,000 daily tokens used at 22:34; retry after ~22:40 on 2026-12-02. Resume refuses mixed code versions and reports completeness (18 expected) |
+| 7 | Final end-to-end ablation | **PASS - complete 18/18 (2026-12-02, preliminary)** | Commit `3df5b01`, one uninterrupted segment (17:19-17:31 UTC), no retries or errors, checkpoint matches the output. Accuracy: C1 0.667, C2 0.722, C3 0.944, C4 0.556, C5 0.944. EVALUATION_REPORT section 5. The uncommitted DATABASE_SSL changes were present but are not recorded, because the dirty flag is broken (see Remaining issues) |
 | 8 | Human review of labels | PACKAGE READY, review not started | `benchmark_results/human_review_2026-12-01/` (166 items, README, `review-import`) |
 | 9 | Git integration (prepared, not executed) | PASS | `origin/main` = `main-sync` = `4358775` (re-checked with `ls-remote` 23:05, unchanged); feature 0 behind / 10 ahead -> fast-forward; `f367917` and `c9eea58` included; 142 added / 53 modified / 0 deleted; no env/secret/temp files; local `main` excluded |
 | 9b | Merge / GitHub push | PENDING (owner decision: wait for rows 5 and 7) | Commands in 'Branches' below |
@@ -26,15 +26,22 @@ Last updated: 2026-12-01 23:10, second release-check pass. Nothing has been push
 * **Local `main` (`ecc934d`) shares no history with this work.** Do not merge into it.
 * Prepared commands (run only after owner approval):
   `git switch main-sync && git merge --ff-only feature/temporal-evidence && git push origin main-sync:main`
-* Do not commit while a final-ablation checkpoint exists: resuming is refused across commits by design.
+* The final-ablation checkpoint (`research_2026-12-01_final/ablation_checkpoint.json`) is complete (18/18), so committing no longer blocks a resume. Start any new ablation in a new output directory.
 
 ## Remaining issues (ordered)
 
 1. Restore or re-point the Supabase database (owner), then run the live walkthrough (checklist row 5).
-2. Run the final ablation after the Groq quota resets:
-   `python scripts/run_research_eval.py ablation --out ../benchmark_results/research_2026-12-01_final`
-   then `... report`, and update EVALUATION_REPORT section 5 only if all 18 questions complete.
-3. Human review of the labels (package above).
+2. ~~Final ablation~~ - done 2026-12-02, 18/18 (EVALUATION_REPORT section 5). Still preliminary.
+3. Human review of the labels (package above). New item for the reviewer: ablation question **f5** may be
+   ambiguous. D.K. Basu has two letters treated as writ petitions, and every configuration names Shri Ashok
+   Kumar Johri's letter while the gold expects the Executive Chairman, Legal Aid Services. The label is unchanged.
+3a. **Provenance bug (not fixed, needs owner approval to change evaluation code).** `_code_commit()` in
+   `benchmarks/research/ablation.py` and `_provenance()` in `scripts/run_research_eval.py` check the paths
+   `backend/app` and `backend/benchmarks`. The scripts run from `backend/`, where those paths resolve to
+   `backend/backend/...`, so `git_dirty` is always false and `+dirty` is never added. Fix: run git with `cwd`
+   set to the repo root, or use paths relative to `backend/`.
+3b. Verification on the baseline (C4) removed correct content in the final run (f4: the dowry demand; t6: the
+   judgment date, and with it the computed gap), so C4 accuracy is 0.556, below C1's 0.667.
 4. Extractor generalisation: held-out (Hussainara Khatoon) event extraction F1 **0.31** vs 0.935 on the
    development judgments; one misattributed date. Preliminary, not human-validated.
 5. Verifier: entity swaps not detected; a wrong year entailed by NLI only becomes PARTIAL.
@@ -81,4 +88,4 @@ Hugging Face on first use (~350 MB). Without it, verification falls back to the 
 * `gpt-oss` cites as `【n】`; it is now normalised.
 * Verification removed correct computed durations; derived-claim recomputation was added.
 * The ablation scorer missed non-breaking spaces; the scorer was fixed and run 1 rescored.
-* The final ablation hit the Groq daily quota; it is now checkpointed and resumable, and the result is pending.
+* The final ablation hit the Groq daily quota; it is now checkpointed and resumable. It completed on 2026-12-02 (18/18).

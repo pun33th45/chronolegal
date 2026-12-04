@@ -82,3 +82,28 @@ def _research_extensions_off(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "CLAIM_VERIFICATION_ENABLED", False)
     monkeypatch.setattr(settings, "VERIFIER_USE_NLI", False)
     monkeypatch.setattr(settings, "TEMPORAL_DATA_DIR", str(tmp_path / "temporal_data"))
+
+
+@pytest.fixture(autouse=True)
+def _scope_without_a_database(request, monkeypatch):
+    """Endpoints compute the caller's retrieval scope (the case ids they may
+    read) from Postgres; unit tests have no database. By default every
+    readable-id lookup returns the case ids in `request.node`'s
+    `readable_case_ids` marker (none if absent), and the per-user scope
+    cache starts empty. Tests marked `real_scope` use the real lookup."""
+    from app.services.legal import access
+
+    access.invalidate_scopes()
+    if request.node.get_closest_marker("real_scope"):
+        yield
+        access.invalidate_scopes()
+        return
+    marker = request.node.get_closest_marker("readable_case_ids")
+    ids = frozenset(marker.args[0]) if marker else frozenset()
+
+    async def fake_ids(db, user):
+        return ids
+
+    monkeypatch.setattr(access, "_readable_case_ids", fake_ids)
+    yield
+    access.invalidate_scopes()

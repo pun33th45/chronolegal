@@ -35,9 +35,10 @@ from app.services.ai.prompt_templates import (
     LEGAL_QA_SYSTEM,
     LEGAL_QA_USER,
 )
-from app.services.ai.query_rewriter import rewrite_query
+from app.services.ai.query_rewriter import anchored_query, history_context, rewrite_query
 from app.services.ai.reranker import Reranker
 from app.services.ai.search_service import SearchService
+from app.services.legal.access import Scope, filter_candidates
 from app.services.legal.provenance import document_block, source_type
 
 _RAG_CACHE_TTL = 3_600  # 1 hour — identical (query, filters) reuses the answer
@@ -85,7 +86,12 @@ _TEMPORAL_ANSWERED = {"answered", "answered_with_conflicts", "answered_empty", "
 
 
 class RAGPipeline:
-    def __init__(self, features: PipelineFeatures | None = None) -> None:
+    def __init__(self, features: PipelineFeatures | None = None, scope: Scope | None = None) -> None:
+        """`scope`: the judgments this request may draw on (one user's
+        readable case ids, services/legal/access.py). Every API request
+        passes one; None (no restriction) is for offline tools only, such
+        as benchmarks and evaluation scripts run by operators."""
+        self.scope = scope
         self._embedder: EmbeddingService | None = None
         self._reranker: Reranker | None = None
         # Set to a dict by the retrieval benchmark to receive per-stage
@@ -174,6 +180,10 @@ class RAGPipeline:
         is embedded and searched; the merge order (dense first, then new
         lexical passages) is unchanged."""
         where = self._build_chroma_filters(filters)
+        if self.scope is not None:
+            if self.scope.empty:  # nothing this user may read
+                return [], []
+            where = self.scope.combine(where)
         n_results = self._retrieval_n_results(filters)
         queries = [query] if rewritten == query else [query, rewritten]
         lexical = None
@@ -211,6 +221,8 @@ class RAGPipeline:
                     seen.add(key(meta))
                     documents.append(doc)
                     metadatas.append(meta)
+        # Defence in depth: the stores were already filtered by scope.
+        documents, metadatas = filter_candidates(documents, metadatas, self.scope)
         return documents, metadatas
 
     async def _rerank(
@@ -233,10 +245,37 @@ class RAGPipeline:
         return sorted(best.items(), key=lambda s: s[1], reverse=True)[:top_k]
 
     @staticmethod
-    def _cache_key(query: str, top_k: int, filters: dict | None, features: str = "") -> str:
+    async def _search_queries(
+        query: str, case_name: str | None, history: list[Any] | None
+    ) -> tuple[str, str]:
+        """(searched question, rewrite) for retrieval, fusion and reranking.
+
+        With earlier turns, the rewrite also resolves a follow-up's
+        references ("these requirements", "that case") from them, and a
+        follow-up is searched as the previous question + the follow-up rather
+        than its bare words (see query_rewriter.anchored_query). The answer
+        prompt, temporal analysis and claim verification keep the user's own
+        question. A single-turn call is made exactly as before: (query,
+        rewrite_query(query, case_name))."""
+        if history_context(history):
+            rewritten = await rewrite_query(query, case_name=case_name, history=history)
+            return anchored_query(query, rewritten, history), rewritten
+        return query, await rewrite_query(query, case_name=case_name)
+
+    @staticmethod
+    def _cache_key(
+        query: str, top_k: int, filters: dict | None, features: str = "", history: str = "", scope: str = ""
+    ) -> str:
         body: dict[str, Any] = {"q": query, "k": top_k, "f": filters or {}}
         if features:
             body["x"] = features
+        if history:  # only when present, so single-turn keys are unchanged
+            body["h"] = history
+        if scope:
+            # Which judgments the answer could draw on (access.Scope): an
+            # answer built from one user's private uploads is never served
+            # to a user who cannot read them.
+            body["s"] = scope
         payload = json.dumps(body, sort_keys=True)
         return f"rag:{hashlib.md5(payload.encode()).hexdigest()}"
 
@@ -379,8 +418,13 @@ class RAGPipeline:
         start = time.perf_counter()
         top_k = top_k or settings.TOP_K_RERANKED
 
-        # Check answer cache (conversation_history excluded — answers are query-specific)
-        cache_key = self._cache_key(query, top_k, filters, self.features.key())
+        # Check answer cache. The conversation is part of the key: a follow-up
+        # ("which judgment laid down these requirements?") means different
+        # things in different conversations. Single-turn keys are unchanged.
+        cache_key = self._cache_key(
+            query, top_k, filters, self.features.key(), history=history_context(conversation_history),
+            scope=self.scope.fingerprint if self.scope is not None else "",
+        )
         cached = await cache.get(cache_key)
         if cached:
             logger.debug(f"RAG cache hit: {cache_key}")
@@ -395,12 +439,12 @@ class RAGPipeline:
                 verification=cached.get("verification"),
             )
 
-        # Step 1: Rewrite query
-        rewritten = await rewrite_query(query, case_name=case_name)
+        # Step 1: Rewrite query (a follow-up is made self-contained from the history)
+        searched, rewritten = await self._search_queries(query, case_name, conversation_history)
         logger.debug(f"Query rewritten: '{query}' → '{rewritten}'")
 
         # Step 2: Retrieve from vector DB (original question + rewrite)
-        documents, metadatas = await self._retrieve_candidates(query, rewritten, filters)
+        documents, metadatas = await self._retrieve_candidates(searched, rewritten, filters)
 
         if not documents:
             return RAGResult(
@@ -423,7 +467,7 @@ class RAGPipeline:
         fused_docs, fused_meta = self._rerank_pool(fused_docs, fused_meta, filters)
 
         # Rerank against both the user's question and the rewrite.
-        reranked = await self._rerank(query, rewritten, fused_docs, top_k)
+        reranked = await self._rerank(searched, rewritten, fused_docs, top_k)
 
         # Step 4: Build context and citations (index into fused arrays)
         context_parts = []
@@ -514,7 +558,7 @@ class RAGPipeline:
             verification=verification,
         )
 
-        # Cache the result for identical (query, top_k, filters, features)
+        # Cache the result for identical (query, top_k, filters, features, history)
         await cache.set(
             cache_key,
             {
@@ -555,9 +599,9 @@ class RAGPipeline:
         # Each status is emitted at the moment that stage actually starts, so
         # the UI's research-progress steps mirror the real pipeline.
         yield StreamChunk(type="status", content="understanding")
-        rewritten = await rewrite_query(query, case_name=case_name)
+        searched, rewritten = await self._search_queries(query, case_name, conversation_history)
         yield StreamChunk(type="status", content="retrieving")
-        documents, metadatas = await self._retrieve_candidates(query, rewritten, filters)
+        documents, metadatas = await self._retrieve_candidates(searched, rewritten, filters)
 
         if not documents:
             yield StreamChunk(type="text", content=_INSUFFICIENT)
@@ -571,7 +615,7 @@ class RAGPipeline:
         fused_meta = [metadatas[i] if i < len(metadatas) else {} for i in fused_order]
         fused_docs, fused_meta = self._rerank_pool(fused_docs, fused_meta, filters)
 
-        reranked = await self._rerank(query, rewritten, fused_docs, top_k)
+        reranked = await self._rerank(searched, rewritten, fused_docs, top_k)
 
         # Temporal questions: reason over the judgment's event graph before
         # the gate, since event passages can be the evidence the gate needs.

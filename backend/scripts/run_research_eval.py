@@ -129,11 +129,17 @@ def cmd_review_export(a) -> None:
 
 
 def cmd_review_import(a) -> None:
-    from benchmarks.research.review import import_review
+    from benchmarks.research.review import format_plan, import_review
 
     if not a.reviewer:
         sys.exit("--reviewer is required (the name recorded with every verdict)")
-    print(json.dumps(import_review(Path(a.out), a.reviewer), indent=1))
+    try:
+        res = import_review(Path(a.out), a.reviewer, review_date=a.review_date, dry_run=a.dry_run)
+    except ValueError as e:
+        sys.exit(str(e))
+    print(format_plan(res))
+    if res.get("backup"):
+        print(f"Gold files before this import: {res['backup']}")
 
 
 def cmd_report(a) -> None:
@@ -152,6 +158,9 @@ if __name__ == "__main__":
     p.add_argument("--synthetic-docs", type=int, default=40)
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--reviewer", help="review-import: reviewer name recorded with each verdict")
+    p.add_argument("--review-date", help="review-import: date the review was done (YYYY-MM-DD), for rows without one "
+                                         "in the tracking sheet")
+    p.add_argument("--dry-run", action="store_true", help="review-import: show every proposed change, write nothing")
     p.add_argument("--limit", type=int, default=0, help="ablation: first N questions only (0 = all)")
     p.add_argument("--pause", type=float, default=8.0, help="ablation: seconds between LLM questions (rate limits)")
     a = p.parse_args()

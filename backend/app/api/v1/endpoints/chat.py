@@ -16,6 +16,7 @@ from app.schemas.conversation import (
     ConversationWithMessages,
 )
 from app.services.ai.rag_pipeline import RAGPipeline
+from app.services.legal.access import can_read, retrieval_scope
 from app.services.legal.case_service import CaseService
 from app.services.legal.conversation_service import ConversationService
 
@@ -37,7 +38,7 @@ def _metadata_kwarg(temporal: dict | None, verification: dict | None) -> dict:
     return {"metadata": analysis} if analysis else {}
 
 
-async def _resolve_case_name(filters: dict | None, db: AsyncSession) -> str | None:
+async def _resolve_case_name(filters: dict | None, db: AsyncSession, user) -> str | None:
     """When a question is scoped to one case, check the case exists and look
     up its real name so the query rewriter has something concrete to
     substitute for "this case" / "this judgment" instead of inventing a
@@ -46,8 +47,8 @@ async def _resolve_case_name(filters: dict | None, db: AsyncSession) -> str | No
     A scoped request for a malformed or unknown case id is rejected (422/404)
     before any retrieval runs: it must never be answered from the whole
     corpus, nor reach the vector-store filter as anything but a plain id.
-    Judgments are readable by every signed-in user (see cases.get_case), so
-    existence is the access check here, the same as on the judgment page."""
+    A judgment this user may not read (services/legal/access.py) is
+    reported exactly like one that does not exist."""
     if not filters or "case_id" not in filters:
         return None
     case_id = filters["case_id"]
@@ -56,7 +57,7 @@ async def _resolve_case_name(filters: dict | None, db: AsyncSession) -> str | No
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Invalid case id for case-scoped research.",
         )
-    case = await CaseService(db).get_by_case_id(case_id)
+    case = await CaseService(db).get_by_case_id(case_id) if can_read(case_id, user) else None
     if not case:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -72,7 +73,6 @@ async def chat(
     db: AsyncSession = Depends(get_db),
 ):
     conv_svc = ConversationService(db)
-    rag = RAGPipeline()
 
     if payload.stream:
         raise HTTPException(
@@ -82,7 +82,9 @@ async def chat(
 
     # Validate the case scope first: a bad case id is rejected before anything
     # is saved or retrieved.
-    case_name = await _resolve_case_name(payload.filters, db)
+    case_name = await _resolve_case_name(payload.filters, db, current_user)
+    # Retrieval may draw only on judgments this user can read.
+    rag = RAGPipeline(scope=await retrieval_scope(db, current_user))
 
     # Create or fetch conversation
     if payload.conversation_id:
@@ -162,7 +164,6 @@ async def chat_stream(
     import asyncio
 
     conv_svc = ConversationService(db)
-    rag = RAGPipeline()
     user_id = current_user.id
 
     existing_id = None
@@ -173,7 +174,8 @@ async def chat_stream(
             raise HTTPException(status_code=404, detail="Conversation not found")
         existing_id = conversation.id
         history = await conv_svc.get_messages(conversation.id, limit=10)
-    case_name = await _resolve_case_name(payload.filters, db)
+    case_name = await _resolve_case_name(payload.filters, db, current_user)
+    rag = RAGPipeline(scope=await retrieval_scope(db, current_user))
 
     async def save_user_message() -> tuple[uuid.UUID, bool]:
         async with AsyncSessionLocal() as session:

@@ -83,7 +83,14 @@ class FakeSession:
 
 class RecordingRAG:
     calls: list[dict] = []
+    scopes: list = []
     _strip_invalid_citations = staticmethod(RAGPipeline._strip_invalid_citations)
+
+    def __init__(self, scope=None):
+        # Every chat request must construct its pipeline with the caller's
+        # retrieval scope (services/legal/access.py).
+        assert scope is not None
+        RecordingRAG.scopes.append(scope)
 
     async def stream(self, **kwargs):
         RecordingRAG.calls.append(kwargs)

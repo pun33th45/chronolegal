@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
 from app.models.case import CaseChunk, LegalCase
+from app.services.legal.access import VISIBLE_SQL, visible_params, visible_to
 
 
 class CaseService:
@@ -93,11 +94,14 @@ class CaseService:
         q: str | None = None,
         sort_by: str | None = None,
         uploaded_by: uuid.UUID | None = None,
+        visible_for: Any = None,
     ) -> list[LegalCase]:
         # The list response (LegalCaseSummary) never includes full_text, and a
         # single judgment can be ~400KB: loading it here pulled megabytes per
         # Knowledge Base page from the database for nothing.
         query = select(LegalCase).options(defer(LegalCase.full_text))
+        if visible_for is not None:
+            query = query.where(visible_to(visible_for))
         if uploaded_by:
             query = query.where(self._uploaded_by(uploaded_by))
         if court:
@@ -145,25 +149,25 @@ class CaseService:
         ownership record, there is no separate owner column."""
         return LegalCase.case_id.startswith(f"upload_{user_id}_", autoescape=True)
 
-    async def get_stats(self) -> dict:
+    async def get_stats(self, visible_for: Any = None) -> dict:
         """Corpus overview for the dashboard in one query: totals, distinct
         courts (excluding the upload placeholder), judgment-date range and
-        when the latest judgment was indexed. No full text, no vector store."""
+        when the latest judgment was indexed. No full text, no vector store.
+        With visible_for, only the judgments that user may read."""
         court = func.lower(func.trim(LegalCase.court))
-        row = (
-            await self.db.execute(
-                select(
-                    func.count(LegalCase.id),
-                    func.count(func.distinct(LegalCase.court)).filter(
-                        LegalCase.court.isnot(None), court != "uploaded document", court != ""
-                    ),
-                    func.min(LegalCase.judgment_date),
-                    func.max(LegalCase.judgment_date),
-                    func.max(LegalCase.created_at),
-                    func.coalesce(func.sum(LegalCase.chunk_count), 0),
-                )
-            )
-        ).one()
+        stmt = select(
+            func.count(LegalCase.id),
+            func.count(func.distinct(LegalCase.court)).filter(
+                LegalCase.court.isnot(None), court != "uploaded document", court != ""
+            ),
+            func.min(LegalCase.judgment_date),
+            func.max(LegalCase.judgment_date),
+            func.max(LegalCase.created_at),
+            func.coalesce(func.sum(LegalCase.chunk_count), 0),
+        )
+        if visible_for is not None:
+            stmt = stmt.where(visible_to(visible_for))
+        row = (await self.db.execute(stmt)).one()
         return {
             "total_judgments": row[0],
             "courts": row[1],
@@ -181,8 +185,11 @@ class CaseService:
         act: str | None = None,
         q: str | None = None,
         uploaded_by: uuid.UUID | None = None,
+        visible_for: Any = None,
     ) -> int:
         query = select(func.count(LegalCase.id))
+        if visible_for is not None:
+            query = query.where(visible_to(visible_for))
         if uploaded_by:
             query = query.where(self._uploaded_by(uploaded_by))
         if court:
@@ -249,27 +256,30 @@ class CaseService:
         )
         return list(result.scalars().all())
 
-    async def get_filter_options(self) -> dict[str, list[str]]:
+    async def get_filter_options(self, visible_for: Any) -> dict[str, list[str]]:
         """The four get_distinct_* lists below in ONE round trip (~0.45 s
-        each to Supabase from this backend; the queries take ~1 ms)."""
+        each to Supabase from this backend; the queries take ~1 ms), from
+        the judgments `visible_for` may read only."""
+        vis = VISIBLE_SQL
         row = (
             await self.db.execute(
                 text(
-                    """
+                    f"""
                     SELECT
                       ARRAY(SELECT DISTINCT court FROM legal_cases
-                            WHERE court IS NOT NULL AND court <> '' ORDER BY court) AS courts,
+                            WHERE court IS NOT NULL AND court <> '' AND {vis} ORDER BY court) AS courts,
                       ARRAY(SELECT v FROM (SELECT DISTINCT unnest(judges) AS v FROM legal_cases
-                                           WHERE judges IS NOT NULL) t
+                                           WHERE judges IS NOT NULL AND {vis}) t
                             WHERE v IS NOT NULL AND v <> '' ORDER BY v LIMIT 500) AS judges,
                       ARRAY(SELECT v FROM (SELECT DISTINCT unnest(acts) AS v FROM legal_cases
-                                           WHERE acts IS NOT NULL) t
+                                           WHERE acts IS NOT NULL AND {vis}) t
                             WHERE v IS NOT NULL AND v <> '' ORDER BY v LIMIT 500) AS acts,
                       ARRAY(SELECT DISTINCT decision_type FROM legal_cases
-                            WHERE decision_type IS NOT NULL AND decision_type <> ''
+                            WHERE decision_type IS NOT NULL AND decision_type <> '' AND {vis}
                             ORDER BY decision_type) AS decision_types
                     """
-                )
+                ),
+                visible_params(visible_for),
             )
         ).mappings().one()
         return {k: list(row[k] or []) for k in ("courts", "judges", "acts", "decision_types")}

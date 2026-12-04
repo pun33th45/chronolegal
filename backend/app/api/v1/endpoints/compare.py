@@ -8,6 +8,7 @@ from app.schemas.chat import Citation
 from app.services.ai.prompt_templates import COMPARE_GENERAL_QUESTION
 from app.services.ai.rag_pipeline import RAGPipeline
 from app.services.legal.case_service import CaseService
+from app.services.legal.access import readable_case, retrieval_scope
 
 router = APIRouter()
 
@@ -45,12 +46,11 @@ async def compare_cases(
             detail="Select two different judgments to compare.",
         )
 
-    svc = CaseService(db)
     cases = []
     for case_id in (payload.case_a, payload.case_b):
-        case = await svc.get_by_case_id(case_id)
-        if not case:
-            raise HTTPException(status_code=404, detail="Judgment not found.")
+        # 404 unless this user may read both judgments (the same response
+        # as for a judgment that does not exist).
+        case = await readable_case(db, case_id, current_user, full_text=False, svc=CaseService(db))
         if not case.is_embedded:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -59,7 +59,8 @@ async def compare_cases(
         cases.append({"case_id": case.case_id, "case_name": case.case_name})
 
     question = (payload.question or "").strip() or None
-    result = await RAGPipeline().compare(cases[0], cases[1], question)
+    rag = RAGPipeline(scope=await retrieval_scope(db, current_user))
+    result = await rag.compare(cases[0], cases[1], question)
     return CompareResponse(
         case_a=payload.case_a,
         case_b=payload.case_b,

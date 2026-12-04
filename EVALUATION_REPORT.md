@@ -1,8 +1,18 @@
 # Evaluation Report — Temporal & Evidence-Grounded ChronoLegal
 
 Final results: `benchmark_results/research_2026-12-01_final/` (`RESULTS.md`, JSON per evaluation, charts),
-produced from commit `5cc1d22` with a clean tree (recorded in each file's `provenance`).
+The retrieval, temporal and verification results come from commit `5cc1d22`. The end-to-end ablation (§5) is from
+commit `3df5b01`, run on 2026-12-02. Each file records its commit in `provenance`.
 Earlier runs are kept unchanged in `benchmark_results/research_2026-12-01/` for comparison.
+
+> **Provenance caveat (found 2026-12-02).** The `git_dirty` flag, and the `+dirty` suffix on the ablation commit,
+> are unreliable when the scripts run from `backend/`, which is the documented way. The scripts check the
+> repo-root-relative paths `backend/app` and `backend/benchmarks`. From `backend/` these resolve to
+> `backend/backend/...`, so git reports nothing and the flag is always `false`. A "clean tree" recorded in
+> `provenance` is therefore not evidence of a clean tree. For the 2026-12-02 ablation the tree was **not** clean.
+> It had uncommitted DATABASE_SSL changes in `backend/app/core/{config,database}.py`. Those only add an optional
+> database-TLS setting, the run never connects to PostgreSQL, and the default leaves the engine unchanged, so
+> they do not affect the measured pipeline. The bug in `_code_commit` / `_provenance` is not yet fixed.
 
 ## 0. Status of every result
 
@@ -13,7 +23,7 @@ Earlier runs are kept unchanged in `benchmark_results/research_2026-12-01/` for 
 | Event extraction / temporal QA, **held-out** (Hussainara Khatoon) | AI-drafted *before* the extractor's output on it was seen | **Preliminary** — the most honest generalisation estimate available, but tiny (6 events, 6 questions) |
 | Synthetic judgments | By construction | Logic/consistency test only, not an accuracy estimate |
 | Claim verification (39 claims) | AI-written perturbations | **Preliminary** |
-| End-to-end ablation (18 questions) | AI-drafted expected facts | **Preliminary**; the final re-run is **pending** (LLM quota, §5) |
+| End-to-end ablation (18 questions) | AI-drafted expected facts | **Preliminary**: final run complete, 18/18 (2026-12-02, §5) |
 
 **No result in this report is human-validated.** `reviewed_by` is null in every gold file.
 
@@ -50,7 +60,8 @@ and that expected facts occur in the judgment.
 Only the Hussainara result is free of leakage 1 and 2.
 
 **Reproducibility:**
-* Every output records the git commit, dirty flag, Python and package versions, model ids, LLM temperature and the synthetic seed.
+* Every output records the git commit, dirty flag, Python and package versions, model ids, LLM temperature and the synthetic seed. The dirty flag is unreliable; see the caveat at the top.
+* The ablation records **no LLM seed**. Generation uses temperature 0.1 with no seed sent to Groq, so it is not deterministic.
 * Re-running gave **identical** retrieval, temporal and verification metrics; only latency varied.
 * The ablation depends on the LLM (temperature 0.1). Two runs of the same configuration differed by one question (0.667 vs 0.722).
 
@@ -139,42 +150,110 @@ recomputing it from endpoint dates that the passages themselves state:
 
 The earlier approach fed the system's own analysis back to the verifier as evidence, which was circular; it has been removed.
 
-This is unit-tested on the exact sentence that was wrongly removed in the ablation ("3,767 days"), on wrong values and on wrong breakdowns. On a real Rudul Sah answer (real NLI model) it accepted "5,248 days" and still removed a fabricated claim. It has **not yet been measured end to end** (§5).
+This is unit-tested on the exact sentence that was wrongly removed in the ablation ("3,767 days"), on wrong values and on wrong breakdowns. On a real Rudul Sah answer (real NLI model) it accepted "5,248 days" and still removed a fabricated claim. End to end (§5, final run) it kept the correct "3,767 days" answer to t4 in C5. It does not help when the endpoint dates themselves are removed (t6 in C4).
 
 ## 5. End-to-end ablation (18 questions)
 
-**The final re-run did not complete.** Groq's free tier allows 200,000 tokens per day. After three
-complete runs earlier the same day, the run stopped on question t3, with 198,445 tokens used. The
-script now saves every finished question and resumes (`ablation_checkpoint.json`). Re-run once the
-quota allows:
+**Status: final run complete (18/18), preliminary.** The expected facts are AI-drafted and not human-reviewed.
+The questions overlap the development judgments (leakage item 6), and there is one run of a non-deterministic LLM.
 
-```
-python scripts/run_research_eval.py ablation --out ../benchmark_results/research_2026-12-01_final
-```
+### Run record
 
-The latest **completed** ablation is run 2. It used commit `c743110`, i.e. *before* the citation
-normalisation and the derived-claim verification, with the circular analysis-as-evidence approach.
+| | |
+|---|---|
+| Output | `benchmark_results/research_2026-12-01_final/ablation_eval.json` (+ `ablation_checkpoint.json`, `ablation_run.log`, `RESULTS.md`, `charts/ablation.svg`) |
+| Started / finished | 2026-12-02 17:19:32 → 17:31:21 UTC (11 min 49 s, including model loading). One uninterrupted segment, no resume |
+| Code | commit `3df5b01`. Uncommitted DATABASE_SSL changes in `backend/app/core` were present, but are not recorded because of the dirty-flag bug (see top) |
+| Questions | `qa_benchmark.json` (`chronolegal-qa-ablation-v1`), 18 questions: 5 factual, 6 temporal, 3 multi-event, 4 unanswerable. Rudul Sah 7, Arnesh Kumar 6, D.K. Basu 5. **The held-out Hussainara judgment is not included** |
+| LLM | Groq `openai/gpt-oss-20b`, temperature 0.1, no seed |
+| Retrieval / verification | LegalBERT (local `./.model_cache/legalbert`) + BM25 + RRF + `cross-encoder/ms-marco-MiniLM-L-6-v2`; verifier `cross-encoder/nli-deberta-v3-small`; extractor `rule-1.2` |
+| Environment | Python 3.13.5, torch 2.13.0, transformers 5.15.0, sentence-transformers 5.7.0, chromadb 1.5.9, networkx 3.6.1, rank-bm25 0.2.2 |
+| Integrity checks | 18/18 complete, none missing or duplicated; all 5 configurations present for every question; no empty answers; checkpoint rows identical to the final file; no rate-limit retries, errors or tracebacks in the log; run exit code 0 |
+| Tokens | **Not recorded.** The script does not log Groq usage. Earlier full runs used about 190k tokens (54 generations) |
+
+### Results (final run)
 
 Configurations:
-* **C1:** existing ChronoLegal.
+* **C1:** existing ChronoLegal (hybrid retrieval + LLM).
 * **C2:** C1 + graph event passages.
-* **C3:** C2 + computed temporal analysis.
-* **C4:** C1 + verification.
-* **C5:** everything.
+* **C3:** C2 + computed temporal analysis in the prompt.
+* **C4:** C1's answer, verified and corrected.
+* **C5:** C3's answer, verified and corrected.
 
-| Config | Accuracy | Factual (5) | Temporal (6) | Multi-event (3) | Unanswerable (4) | Citation correctness* |
-|---|---|---|---|---|---|---|
-| C1 baseline | 0.722 | 0.80 | 0.83 | 0.00 | 1.00 | 0.44 |
-| C2 + graph | 0.778 | 0.80 | 0.83 | 0.67 | 0.75 | 0.55 |
-| C3 + reasoning | **0.944** | 0.80 | 1.00 | 1.00 | 1.00 | 0.71 |
-| C4 + verification | 0.667 | 0.80 | 0.67 | 0.00 | 1.00 | 0.54 |
-| C5 full | 0.889 | 0.80 | 0.83 | 1.00 | 1.00 | 0.83 |
+| Config | Accuracy | Factual (5) | Temporal (6) | Multi-event (3) | Unanswerable (4) | Multi-event date recall | Citation correctness* | Unsupported claim rate* | Median latency |
+|---|---|---|---|---|---|---|---|---|---|
+| C1 baseline | 0.667 (12/18) | 0.80 | 0.83 | 0.00 | 0.75 | 0.048 | 0.53 | 0.35 | 2.27 s |
+| C2 + graph | 0.722 (13/18) | 0.80 | 0.83 | 0.33 | 0.75 | 0.690 | 0.32 | 0.31 | 2.75 s |
+| C3 + reasoning | **0.944 (17/18)** | 0.80 | 1.00 | 1.00 | 1.00 | 1.000 | 0.77 | 0.21 | 2.01 s |
+| C4 + verification | 0.556 (10/18) | 0.60 | 0.67 | 0.00 | 0.75 | 0.048 | 0.62 | 0.00 | 3.12 s |
+| C5 full | **0.944 (17/18)** | 0.80 | 1.00 | 1.00 | 1.00 | 1.000 | 0.83 | 0.00 | 2.47 s |
 
-\* Measured by the verifier. This is not independent evidence for C4 and C5.
+\* Measured by the NLI verifier. This is not independent evidence for C4 and C5, because the same component removed
+the claims it judged unsupported. Latency for C4/C5 includes verification.
 
-What the completed runs support (both runs agree):
-* Graph-based temporal reasoning is the clearest gain: multi-event questions 0/3 → 3/3, overall 0.72 → 0.94.
-* Verification raised citation correctness, but removed one correct computed answer in each run. That failure motivated the derived-claim fix, whose end-to-end effect is pending.
+Per question (1 = correct; C1 C2 C3 C4 C5):
+
+| Q | Category | Final run | Run 2 (`c743110`) | Note |
+|---|---|---|---|---|
+| f1 | factual | 1 1 1 1 1 | 1 1 1 1 1 | |
+| f2 | factual | 1 1 1 1 1 | 1 1 1 1 1 | |
+| f3 | factual | 1 1 1 1 1 | 1 1 1 1 1 | |
+| f4 | factual | 1 1 1 **0** 1 | 1 1 1 1 1 | C4 removed the correct "₹8 lacs, Maruti car" claim (verifier false negative) |
+| f5 | factual | 0 0 0 0 0 | 0 0 0 0 0 | Every config names Shri Ashok Kumar Johri's letter; the gold expects the Executive Chairman, Legal Aid Services. The judgment has two letters, so the question may be ambiguous (**flagged for human review; label unchanged**) |
+| t1 | temporal | 1 1 1 1 1 | 1 1 1 1 1 | |
+| t2 | temporal | 1 1 1 1 1 | 1 1 1 1 1 | |
+| t3 | temporal | 1 1 1 1 1 | 1 1 1 1 1 | |
+| t4 | temporal | 0 0 1 0 **1** | 0 0 1 0 0 | The derived-claim check kept "3,767 days" in C5. This was the run-2 failure |
+| t5 | temporal | 1 1 1 1 1 | 1 1 1 1 1 | |
+| t6 | temporal | 1 1 1 **0** 1 | 1 1 1 0 1 | C4 removed the judgment date and with it the computed gap (same as run 2) |
+| m1 | multi_event | 0 0 1 0 1 | 0 1 1 0 1 | |
+| m2 | multi_event | 0 0 1 0 1 | 0 1 1 0 1 | |
+| m3 | multi_event | 0 1 1 0 1 | 0 0 1 0 1 | |
+| u1 | unanswerable | **0** 0 1 0 1 | 1 0 1 1 1 | This run C1 answered "Petition allowed" instead of declining; C3 declined correctly |
+| u2 | unanswerable | 1 1 1 1 1 | 1 1 1 1 1 | |
+| u3 | unanswerable | 1 1 1 1 1 | 1 1 1 1 1 | |
+| u4 | unanswerable | 1 1 1 1 1 | 1 1 1 1 1 | |
+
+No question failed to run. The wrong answers above are scored outcomes, not execution failures.
+
+### Comparison with the earlier completed run (run 2, commit `c743110`)
+
+| Config | Run 2 | Final |
+|---|---|---|
+| C1 baseline | 0.722 | 0.667 |
+| C2 + graph | 0.778 | 0.722 |
+| C3 + reasoning | 0.944 | 0.944 |
+| C4 + verification | 0.667 | 0.556 |
+| C5 full | 0.889 | **0.944** |
+
+Between the runs the code changed: citation normalisation, derived-claim verification, and removal of
+analysis-as-evidence. The C1 and C2 drafts differ on u1 and m1–m3, which is consistent with the LLM
+run-to-run variation already seen (two identical runs differed by one question). The C4 losses on f4 and u1
+can't be split between LLM variation and the verifier changes, because there is a single run per version.
+
+### What the final run supports (preliminary)
+
+* **Temporal reasoning is the clearest gain**, the same as in both earlier runs:
+  * multi-event questions go from 0/3 to 3/3;
+  * temporal questions go from 5/6 to 6/6;
+  * overall accuracy goes from 0.667 to 0.944.
+
+  Graph passages alone (C2) help only partly.
+* **The derived-claim fix worked on t4**, the case it was designed for. C5 now matches C3 (0.944), where in run 2
+  verification cost C5 one question. That fix was designed after seeing t4 (leakage item 3), so this is a
+  confirmation on a single question, not an independent test.
+* **Verification on the baseline (C4) still hurts accuracy**: 0.667 → 0.556. It removed correct content in f4 and t6.
+  It does raise verifier-measured citation correctness, and brings the unsupported-claim rate to 0 by construction.
+  On top of temporal reasoning (C5) it costs no accuracy in this run.
+* With n = 18 and one run, a difference of one question is 0.056. No difference here is statistically established.
+
+### Remaining caveats
+
+1. All expected facts are AI-drafted and unreviewed. f5 in particular needs a reviewer's decision.
+2. The questions come from the development judgments. There is no held-out end-to-end evaluation.
+3. One LLM run, with no seed and temperature 0.1. Token usage was not recorded.
+4. The scoring is automatic string and date matching, so it can miss correct paraphrases or accept lucky matches.
+5. The dirty-flag bug (top of this report) means provenance under-reports uncommitted changes.
 
 ## 6. Reproduce
 
@@ -189,3 +268,7 @@ python scripts/run_research_eval.py verification --out ../benchmark_results/<run
 python scripts/run_research_eval.py ablation     --out ../benchmark_results/<run>   # ~190k Groq tokens; resumable
 python scripts/run_research_eval.py report       --out ../benchmark_results/<run>
 ```
+
+Use a new `<run>` directory for a fresh ablation. If `ablation_checkpoint.json` already exists, the script resumes
+from it and does not regenerate the questions saved there. In `research_2026-12-01_final/` the checkpoint holds the
+complete final run.

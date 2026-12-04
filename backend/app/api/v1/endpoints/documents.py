@@ -61,7 +61,7 @@ async def upload_document(
             detail="The file's contents do not match its type, or the file is damaged.",
         )
 
-    in_flight = DocumentProcessor.in_flight_task_for(content)
+    in_flight = DocumentProcessor.in_flight_task_for(content, str(current_user.id))
     if in_flight is not None:
         raise HTTPException(
             status_code=409,

@@ -482,6 +482,14 @@ export interface TimelineEvent {
   description: string | null
 }
 
+/** GET /timeline/{case_id}: the events, plus how many sections of the
+ *  judgment could not be analysed (from the X-Timeline-Incomplete header,
+ *  "<failed>/<total>"); null when the timeline is complete. */
+export interface TimelineResult {
+  events: TimelineEvent[]
+  incomplete: { failed: number; total: number } | null
+}
+
 export interface SummaryResponse {
   case_id: string
   case_name: string

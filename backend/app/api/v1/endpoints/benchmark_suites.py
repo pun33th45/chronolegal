@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from loguru import logger
 from pydantic import BaseModel, Field
 
-from app.api.v1.endpoints.auth import get_current_user
+from app.api.v1.endpoints.auth import get_current_admin
 from app.api.v1.endpoints.benchmarks import can_run
 from app.services import benchmark_runs as runs
 from app.services import benchmark_suites as svc
@@ -41,7 +41,7 @@ class SuiteRunRequest(BaseModel):
 
 
 @router.get("/config")
-async def suites_config(current_user=Depends(get_current_user)):
+async def suites_config(current_user=Depends(get_current_admin)):
     from benchmarks.suites.ablation import CONFIGS
 
     return {
@@ -56,12 +56,12 @@ async def suites_config(current_user=Depends(get_current_user)):
 
 
 @router.get("/{suite}/runs")
-async def list_suite_runs(suite: str, current_user=Depends(get_current_user)):
+async def list_suite_runs(suite: str, current_user=Depends(get_current_admin)):
     return _call(svc.list_runs, suite)
 
 
 @router.post("/{suite}/runs", status_code=status.HTTP_202_ACCEPTED)
-async def start_suite_run(suite: str, payload: SuiteRunRequest, current_user=Depends(get_current_user)):
+async def start_suite_run(suite: str, payload: SuiteRunRequest, current_user=Depends(get_current_admin)):
     if not can_run(current_user):
         raise HTTPException(status_code=403, detail="Only administrators can start benchmark runs.")
     _call(svc._check_suite, suite)
@@ -82,14 +82,14 @@ async def start_suite_run(suite: str, payload: SuiteRunRequest, current_user=Dep
 
 
 @router.post("/{suite}/runs/{run_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
-async def cancel_suite_run(suite: str, run_id: str, current_user=Depends(get_current_user)):
+async def cancel_suite_run(suite: str, run_id: str, current_user=Depends(get_current_admin)):
     if not can_run(current_user):
         raise HTTPException(status_code=403, detail="Only administrators can cancel benchmark runs.")
     return _call(svc.cancel, suite, run_id)
 
 
 @router.get("/{suite}/runs/{run_id}")
-async def get_suite_run(suite: str, run_id: str, current_user=Depends(get_current_user)):
+async def get_suite_run(suite: str, run_id: str, current_user=Depends(get_current_admin)):
     run = _call(svc.get_run, suite, run_id)
     if run.get("state") == "completed":
         run["wins"] = svc.wins(suite, run)
@@ -97,7 +97,7 @@ async def get_suite_run(suite: str, run_id: str, current_user=Depends(get_curren
 
 
 @router.post("/answer_quality/runs/{run_id}/human-grades")
-async def upload_human_grades(run_id: str, file: UploadFile = File(...), current_user=Depends(get_current_user)):
+async def upload_human_grades(run_id: str, file: UploadFile = File(...), current_user=Depends(get_current_admin)):
     if not can_run(current_user):
         raise HTTPException(status_code=403, detail="Only administrators can add human grades.")
     content = await file.read(2_000_001)
@@ -105,7 +105,7 @@ async def upload_human_grades(run_id: str, file: UploadFile = File(...), current
 
 
 @router.get("/{suite}/runs/{run_id}/files/{filename}")
-async def download_suite_file(suite: str, run_id: str, filename: str, current_user=Depends(get_current_user)):
+async def download_suite_file(suite: str, run_id: str, filename: str, current_user=Depends(get_current_admin)):
     if filename == "report.md":
         text = _call(svc.build_report, suite, run_id)
         return PlainTextResponse(text, media_type="text/markdown",

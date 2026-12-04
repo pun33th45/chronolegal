@@ -76,3 +76,21 @@ describe('SearchPage results', () => {
     expect(screen.queryByRole('option', { name: 'Hybrid' })).toBeNull()
   })
 })
+
+describe('SearchPage query validation (frontend QA fix)', () => {
+  it('explains the 3-character minimum instead of sending a query the API rejects', async () => {
+    const { searchApi } = await import('@/services/api')
+    vi.mocked(searchApi.search).mockClear()
+    const { default: SearchPage } = await import('./SearchPage')
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={['/search?q=ab']}>
+          <SearchPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText('Enter at least 3 characters to search.')).toBeTruthy()
+    expect(searchApi.search).not.toHaveBeenCalled()
+    expect(screen.queryByText('Unable to search the knowledge base right now.')).toBeNull()
+  })
+})

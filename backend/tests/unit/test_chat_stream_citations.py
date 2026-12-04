@@ -50,6 +50,9 @@ def _citation(rank):
 
 
 class FakeRAG:
+    def __init__(self, scope=None):
+        self.scope = scope
+
     _strip_invalid_citations = staticmethod(chat_ep.RAGPipeline._strip_invalid_citations)
 
     async def stream(self, **kwargs):
@@ -65,7 +68,7 @@ def _fakes(monkeypatch):
     monkeypatch.setattr(chat_ep, "AsyncSessionLocal", FakeSession)
     monkeypatch.setattr(chat_ep, "RAGPipeline", FakeRAG)
 
-    async def no_case_name(filters, db):
+    async def no_case_name(filters, db, user):
         return None
 
     monkeypatch.setattr(chat_ep, "_resolve_case_name", no_case_name)

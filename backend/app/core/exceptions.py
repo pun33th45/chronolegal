@@ -44,9 +44,15 @@ class LLMRateLimitedError(AppException):
     """The LLM provider refused the request for rate (e.g. Groq's free tier,
     8,000 tokens per minute). Returned as a 429 with a message the UI shows,
     instead of an unhandled 500 (which also loses the CORS headers, so the
-    browser only reports a network error)."""
+    browser only reports a network error).
 
-    def __init__(self) -> None:
+    ``retry_after`` is the provider's suggested wait in seconds when it gave
+    one (Groq: the Retry-After header, or "try again in 17.05s" in the
+    message), else None. Callers that retry internally use it; the API
+    message is unchanged."""
+
+    def __init__(self, retry_after: float | None = None) -> None:
+        self.retry_after = retry_after
         super().__init__(
             "The AI model is busy right now (its rate limit was reached). "
             "Please wait about a minute and try again.",

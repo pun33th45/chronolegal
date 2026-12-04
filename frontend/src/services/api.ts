@@ -19,6 +19,7 @@ import type {
   SummaryResponse,
   SummaryType,
   TimelineEvent,
+  TimelineResult,
   TokenResponse,
   User,
   ChunkVector,
@@ -61,28 +62,51 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// One refresh at a time. The backend rotates refresh tokens (the old one is
+// revoked on first use), so when several requests get a 401 together — e.g.
+// a page loading four sections after the access token expired — they must
+// share a single /auth/refresh call. Separate calls each sent the same token;
+// all but the first were rejected and the user was logged out.
+let refreshInFlight: Promise<string | null> | null = null
+
+/** Exchange the stored refresh token for a new access token (shared by
+ *  concurrent callers). Resolves to the new access token, or null after
+ *  logging the user out when the session cannot be renewed. */
+export function refreshSession(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const { refreshToken, logout, setTokens } = useAuthStore.getState()
+      if (!refreshToken) {
+        logout()
+        return null
+      }
+      try {
+        const res = await axios.post(`${BASE_URL}/auth/refresh`, { refresh_token: refreshToken })
+        const { access_token, refresh_token: new_refresh, user } = res.data as TokenResponse
+        setTokens(access_token, new_refresh, user)
+        return access_token
+      } catch {
+        logout()
+        return null
+      }
+    })().finally(() => {
+      refreshInFlight = null
+    })
+  }
+  return refreshInFlight
+}
+
 // Response interceptor: handle 401 → refresh or logout
 api.interceptors.response.use(
   (r) => r,
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true
-      const { refreshToken, logout, setTokens } = useAuthStore.getState()
-      if (refreshToken) {
-        try {
-          const res = await axios.post(`${BASE_URL}/auth/refresh`, {
-            refresh_token: refreshToken,
-          })
-          const { access_token, refresh_token: new_refresh, user } = res.data as TokenResponse
-          setTokens(access_token, new_refresh, user)
-          originalRequest.headers.Authorization = `Bearer ${access_token}`
-          return api(originalRequest)
-        } catch {
-          logout()
-        }
-      } else {
-        logout()
+      const accessToken = await refreshSession()
+      if (accessToken) {
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`
+        return api(originalRequest)
       }
     }
     return Promise.reject(error)
@@ -99,6 +123,9 @@ export const authApi = {
 
   refresh: (refresh_token: string) =>
     api.post<TokenResponse>('/auth/refresh', { refresh_token }).then((r) => r.data),
+
+  /** Revoke the refresh token on the server, so it cannot be used after sign-out. */
+  logout: (refresh_token: string) => api.post('/auth/logout', { refresh_token }),
 
   me: () => api.get<User>('/auth/me').then((r) => r.data),
 
@@ -232,9 +259,22 @@ export const nerApi = {
 }
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
+/** Parse the backend's X-Timeline-Incomplete header ("<failed>/<total>").
+ *  Anything missing or malformed means the timeline is complete. */
+export function parseTimelineIncomplete(header: unknown): TimelineResult['incomplete'] {
+  const m = typeof header === 'string' ? /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(header) : null
+  if (!m) return null
+  const failed = Number(m[1])
+  const total = Number(m[2])
+  return failed > 0 && total >= failed ? { failed, total } : null
+}
+
 export const timelineApi = {
-  get: (caseId: string) =>
-    api.get<TimelineEvent[]>(`/timeline/${caseId}`).then((r) => r.data),
+  get: (caseId: string): Promise<TimelineResult> =>
+    api.get<TimelineEvent[]>(`/timeline/${caseId}`).then((r) => ({
+      events: r.data,
+      incomplete: parseTimelineIncomplete(r.headers?.['x-timeline-incomplete']),
+    })),
 }
 
 // ─── Temporal knowledge graph & temporal QA ─────────────────────────────────
