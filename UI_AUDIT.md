@@ -198,3 +198,14 @@ Severity: **P0** breaks content or misleads · **P1** major UX · **P2** polish.
 - The working tree of `feature/temporal-evidence` has 62 modified + ~17 untracked files of uncommitted
   work, including `ChatPage.tsx`, `CaseViewerPage.tsx`, `Sidebar.tsx`, `api.ts`, `types/index.ts`
   — the files this redesign rewrites.
+
+## 6. Corrections after implementation started
+
+- **X4 was wrong:** `AppLayout` already wraps the app in `<MotionConfig reducedMotion="user">`, so framer-motion respects
+  `prefers-reduced-motion`. Kept as is.
+- **Found during work (not in the original list):**
+  - `index.html` hard-coded `class="dark"` on `<html>`, so every `dark:` variant was active in the light theme (fixed in `5980ad0`).
+  - `text-primary` (gold on white) measured **2.8 : 1**, failing WCAG AA for text; text uses a darker `--primary-ink` token now (≥ 4.5 : 1 in both themes).
+  - The temporal graph endpoint is a GET with a side effect (extraction) — see TODO_BACKEND B1.
+- **S1 confirmed** against stored rows (read-only query): two cases had Kanoon bench fragments; fixed on read by `985c632`.
+- Resolution of every item is in `UI_CHANGES.md`.

@@ -37,3 +37,15 @@ post-processing, or run a one-off, reviewed backfill of `legal_cases.judges` (no
 The bench designation (CJ) is stripped by design (`clean_judge_name`), so the UI cannot show
 "Y.V. Chandrachud (CJ)". To show it, the API would need a structured field, e.g.
 `bench: [{name, designation}]`.
+
+## B. Data the UI would use but the backend does not provide (UI works around or hides it)
+
+| # | Need | Current workaround in the UI | Suggested backend change |
+|---|---|---|---|
+| B1 | **Side-effect-free read of the temporal graph.** `GET /temporal/{case}/graph` extracts and stores a graph when none is cached. | The case-page tab count and the Ctrl+K palette only read graphs already in the client cache (never fetch). Opening the Events tab is still the only trigger. | `GET …/graph?create=false` → 404 when not built, or a cheap `GET …/graph/stats`. |
+| B2 | **Stable event IDs across re-extraction.** IDs are positional (`E001…`). | "View in graph" links carry `?highlight=E004,E005`; after a re-extract they may point at other events. The re-extract dialog warns about this. | Derive IDs from content (e.g. hash of chunk id + sentence offset + type), or store an `extraction_id` in the chat analysis and compare. |
+| B3 | **Explicit answer kind.** Factual / temporal / unanswerable. | Inferred: temporal = `analysis.temporal` answered; unanswerable = the answer text matches the fixed refusal phrases in `verifier._INSUFFICIENT` / the evidence gate (`answerModel.ts`, `INSUFFICIENT_RE`). Wording changes in the backend would break detection. | Add `analysis.answer_kind: "factual" \| "temporal" \| "unanswerable"` to the stream's `done` event and the saved message. |
+| B4 | **Clean answer text.** The verifier writes `*(only partly supported…)*` and `*Evidence check: …*` into `verified_answer`, which is saved as `message.content`. | The UI rebuilds the display answer from `original_answer` + claim spans and strips the exact phrases for older messages (`stripVerificationText`). | Keep `content` clean (or store the marker-free text separately); the record already carries per-claim status. |
+| B5 | **Structured bench with designation** (A2). | Names only; "(CJ)" cannot be shown. | `bench: [{ name, designation }]`. |
+| B6 | **Event-level contradictions on real cases.** UI support exists (red ring, banner, drawer note), but no stored case currently has contradictions, so it is covered by tests only. | — | None needed; listed so reviewers know it is untested on live data. |
+| B7 | **Full passage in the citation event.** `citation.content` is cut at 500 characters. | The evidence panel fetches `GET /cases/{id}/passages/{n}` for the full text. | Optional: include `chunk_index` explicitly in `Citation` (now parsed from `chunk_id`). |
