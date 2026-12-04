@@ -353,7 +353,7 @@ export default function SearchPage() {
                   <Link to={`/chat?${new URLSearchParams({ q: urlQuery })}`}>
                     <Button variant="secondary">
                       <BotMessageSquare className="w-4 h-4" aria-hidden />
-                      Ask in Research Chat
+                      Ask Legal AI Chat
                     </Button>
                   </Link>
                 </div>
