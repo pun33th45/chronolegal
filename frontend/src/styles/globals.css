@@ -30,6 +30,71 @@
     --input: 32 12% 87%;
     --ring: 40 68% 45%;
     --radius: 0.6rem;
+    /* Gold used as TEXT (links, labels): the button gold is 2.8:1 on ivory,
+       this is 5.8:1 (WCAG AA). text-primary maps here (tailwind.config). */
+    --primary-ink: 36 85% 29%;
+
+    /* ── Design tokens (UI revamp) ─────────────────────────────────────
+       Verification semantics: always paired with an icon + text label. */
+    --verify-supported: 152 61% 28%;
+    --verify-partial: 32 90% 34%;
+    --verify-unsupported: 0 66% 42%;
+    --verify-unknown: 215 12% 42%;
+    /* Event categories — one palette for graph, timeline, legend and chat.
+       Red is reserved for contradictions/unsupported, so custody is orange. */
+    --event-filing: 217 71% 45%;
+    --event-court: 262 48% 50%;
+    --event-record: 174 62% 27%;
+    --event-custody: 24 80% 37%;
+    --event-judgment: 36 75% 30%;
+    --event-other: 215 14% 41%;
+    /* Elevation: subtle, warm-tinted shadows. */
+    --shadow-color: 32 20% 30%;
+    --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+    --shadow-md: 0 2px 8px -2px hsl(var(--shadow-color) / 0.10), 0 1px 2px hsl(var(--shadow-color) / 0.05);
+    --shadow-lg: 0 12px 32px -8px hsl(var(--shadow-color) / 0.18), 0 2px 6px hsl(var(--shadow-color) / 0.06);
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-base: 200ms;
+    --dur-slow: 250ms;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 225 35% 8%;
+    --foreground: 40 25% 92%;
+    --card: 225 30% 11%;
+    --card-foreground: 40 25% 92%;
+    --popover: 225 30% 12%;
+    --popover-foreground: 40 25% 92%;
+    --primary: 42 66% 56%;
+    --primary-foreground: 225 45% 10%;
+    --secondary: 225 22% 17%;
+    --secondary-foreground: 40 20% 90%;
+    --muted: 225 22% 15%;
+    --muted-foreground: 220 12% 68%;
+    --accent: 40 28% 17%;
+    --accent-foreground: 40 25% 92%;
+    --destructive: 0 72% 62%;
+    --destructive-foreground: 225 45% 10%;
+    --border: 225 18% 21%;
+    --input: 225 18% 23%;
+    --ring: 42 66% 56%;
+    --primary-ink: 42 66% 60%;
+
+    --verify-supported: 150 50% 58%;
+    --verify-partial: 38 92% 62%;
+    --verify-unsupported: 0 80% 70%;
+    --verify-unknown: 220 12% 66%;
+    --event-filing: 213 85% 70%;
+    --event-court: 262 75% 76%;
+    --event-record: 172 55% 55%;
+    --event-custody: 28 90% 64%;
+    --event-judgment: 42 70% 62%;
+    --event-other: 220 12% 64%;
+    --shadow-color: 225 60% 2%;
+    color-scheme: dark;
   }
 }
 
@@ -90,8 +155,34 @@
 
   /* Prose overrides for legal documents */
   .legal-prose {
-    @apply prose prose-sm max-w-none;
+    @apply prose prose-sm max-w-none dark:prose-invert;
   }
+  /* Answer body: 15px / 1.65 for long-form reading. */
+  .answer-prose {
+    @apply prose max-w-none dark:prose-invert;
+    font-size: 15px;
+    line-height: 1.65;
+    --tw-prose-body: hsl(var(--foreground) / 0.92);
+    --tw-prose-headings: hsl(var(--foreground));
+    --tw-prose-bold: hsl(var(--foreground));
+    --tw-prose-links: hsl(var(--primary));
+    --tw-prose-bullets: hsl(var(--muted-foreground));
+    --tw-prose-counters: hsl(var(--muted-foreground));
+    --tw-prose-quotes: hsl(var(--foreground) / 0.85);
+    --tw-prose-hr: hsl(var(--border));
+    --tw-prose-th-borders: hsl(var(--border));
+    --tw-prose-td-borders: hsl(var(--border));
+  }
+  .answer-prose :where(h1, h2, h3, h4) {
+    @apply font-sans font-semibold tracking-tight;
+  }
+  .answer-prose :where(h1) { font-size: 1.2em; }
+  .answer-prose :where(h2) { font-size: 1.1em; margin-top: 1.4em; }
+  .answer-prose :where(h3, h4) { font-size: 1em; margin-top: 1.2em; }
+  .answer-prose :where(p, li) { margin-top: 0.5em; margin-bottom: 0.5em; }
+  .answer-prose :where(table) { margin: 0; font-size: 0.92em; }
+  .dark .text-legal-navy { color: hsl(var(--foreground)); }
+  .dark .border-legal-navy { border-color: hsl(var(--border)); }
   .legal-prose h1, .legal-prose h2, .legal-prose h3 {
     @apply font-serif text-foreground;
   }
