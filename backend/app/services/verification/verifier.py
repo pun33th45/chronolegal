@@ -284,6 +284,7 @@ def verify_claims(
             "citation_correct": (bool(set(valid_cites) & set(supporting_docs)) if claim.cited_documents else None),
             "method": method,
             "span": [claim.start, claim.end],
+            "block": claim.block,
         })
     return results
 
@@ -300,6 +301,14 @@ def correct_answer(answer: str, results: list[dict[str, Any]]) -> tuple[str, dic
     text = answer
     for r in sorted(results, key=lambda r: -r["span"][0]):
         s, e = r["span"]
+        if r["verification_status"] == UNSUPPORTED and r.get("block") == "table_row":
+            # An unsupported table row goes as a whole line, pipes included,
+            # so the table keeps a consistent column count.
+            s = text.rfind("\n", 0, s) + 1
+            nl = text.find("\n", e)
+            text = text[:s] + text[len(text) if nl == -1 else nl + 1:]
+            removed += 1
+            continue
         if r["verification_status"] == UNSUPPORTED:
             # A claim that was a whole line takes its line break with it.
             line_start = s == 0 or text[s - 1] == "\n"
@@ -308,6 +317,7 @@ def correct_answer(answer: str, results: list[dict[str, Any]]) -> tuple[str, dic
             text = text[:s] + text[e:]
             removed += 1
         elif r["verification_status"] == PARTIAL:
+            # A table row's span ends inside its last cell, so the marker stays in that cell.
             text = text[:e] + " *(only partly supported by the cited passages)*" + text[e:]
             marked += 1
     # Tidy: empty bullets, doubled spaces, blank-line runs.
