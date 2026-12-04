@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -19,12 +19,12 @@ const CASE = {
 } as unknown as LegalCase
 
 const api = vi.hoisted(() => ({
-  ner: vi.fn(), timeline: vi.fn(), summary: vi.fn(),
+  ner: vi.fn(), timeline: vi.fn(), summary: vi.fn(), get: vi.fn(),
 }))
 
 vi.mock('@/services/api', () => ({
   casesApi: {
-    get: vi.fn(async () => CASE),
+    get: api.get,
     getSimilar: vi.fn(async () => []),
     getPassage: vi.fn(async () => null),
   },
@@ -51,12 +51,13 @@ async function renderViewer() {
 beforeAll(async () => {
   await import('./CaseViewerPage')
 }, 30_000)
+beforeEach(() => { api.get.mockReset().mockResolvedValue(CASE) })
 
 describe('CaseViewerPage AI tabs when the model is unavailable', () => {
   it('Entities: shows the API message and a retry, never "No entities detected"', async () => {
     api.ner.mockRejectedValueOnce(rateLimit()).mockResolvedValueOnce({ judges: ['Y.V. Chandrachud'] })
     await renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: /Entities/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /Entities/ }))
     expect(await screen.findByText(RATE_LIMITED)).toBeTruthy()
     expect(screen.queryByText('No entities detected')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
@@ -67,7 +68,7 @@ describe('CaseViewerPage AI tabs when the model is unavailable', () => {
   it('Timeline: shows the error instead of spinning forever', async () => {
     api.timeline.mockRejectedValue(rateLimit())
     await renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: /Timeline/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /AI chronology/ }))
     expect(await screen.findByText(RATE_LIMITED)).toBeTruthy()
     expect(screen.queryByText('Generating timeline...')).toBeNull()
     expect(screen.queryByText('No timeline events extracted.')).toBeNull()
@@ -81,7 +82,7 @@ describe('CaseViewerPage AI tabs when the model is unavailable', () => {
       .mockResolvedValueOnce({ events: EVENTS, incomplete: { failed: 2, total: 10 } })
       .mockResolvedValueOnce({ events: EVENTS, incomplete: null })
     await renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: /Timeline/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /AI chronology/ }))
     expect(await screen.findByText('Rudul Sah acquitted by the Sessions Court')).toBeTruthy()
     const notice = screen.getByRole('status')
     expect(notice.textContent).toMatch(/Partial timeline\./)
@@ -95,7 +96,7 @@ describe('CaseViewerPage AI tabs when the model is unavailable', () => {
     api.timeline.mockReset()
     api.timeline.mockResolvedValue({ events: [{ date: '1983-08-01', event: 'Judgment delivered', description: null }], incomplete: null })
     await renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: /Timeline/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /AI chronology/ }))
     expect(await screen.findByText('Judgment delivered')).toBeTruthy()
     expect(screen.queryByText(/Partial timeline\./)).toBeNull()
   })
@@ -103,9 +104,35 @@ describe('CaseViewerPage AI tabs when the model is unavailable', () => {
   it('Summary: shows the error with a retry', async () => {
     api.summary.mockRejectedValueOnce(rateLimit())
     await renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: /Summary/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /Summary/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
     expect(await screen.findByText(RATE_LIMITED)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Try Again' })).toBeTruthy()
+  })
+})
+
+describe('CaseViewerPage header and tabs', () => {
+  it('shows court, date and bench size, and the judges exactly as the API normalised them', async () => {
+    // Stored Indian Kanoon benches are normalised by the backend
+    // ("Y.V. ((cj) Bench: Chandrachud" -> "Y.V. Chandrachud"); the page shows them as given.
+    api.get.mockResolvedValue({ ...CASE, judges: ['Y.V. Chandrachud', 'Amarendra Nath Sen', 'Rangnath Misra'] })
+    await renderViewer()
+    const header = screen.getByRole('banner')
+    expect(header.textContent).toContain('Supreme Court of India')
+    expect(header.textContent).toContain('1 August 1983')
+    expect(header.textContent).toContain('3-judge bench')
+    for (const j of ['Y.V. Chandrachud', 'Amarendra Nath Sen', 'Rangnath Misra']) expect(screen.getByText(j)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/\(cj\)|Bench:/i)
+  })
+
+  it('is an ARIA tablist: arrow keys move between tabs', async () => {
+    await renderViewer()
+    const judgment = screen.getByRole('tab', { name: /Judgment/ })
+    expect(judgment.getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(judgment, { key: 'ArrowRight' })
+    const events = screen.getByRole('tab', { name: /Timeline & graph/ })
+    expect(events.getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(events)
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('case-tab-events')
   })
 })
