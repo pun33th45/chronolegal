@@ -3,7 +3,7 @@
 // claim-level verification panel (pure components, no API).
 import { createRef } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { LegalEvent, TemporalAnswer, TemporalRelation, VerificationRecord } from '@/types'
 import { buildTimeline, clusterLane, longGaps, makeScale, relationFrom, sortKey, timeTicks } from './timelineModel'
@@ -195,5 +195,29 @@ describe('T4: dates are never written finer than the judgment states them', () =
     expect(text).toContain('May 2012')
     expect(text).toContain('4 Mar 2015')
     expect(text).not.toMatch(/1 Jan 2010|1 May 2012/)
+  })
+})
+
+describe('T3: timeline popups are not clipped by a short plot', () => {
+  const view = (events: LegalEvent[]) => render(
+    <TimelineView model={buildTimeline(events)} relations={[]} selectedId={null} onSelect={() => {}} isDimmed={() => false}
+      highlighted={null} conflictIds={new Set()} showAllRelations={false} svgRef={createRef()} />,
+  )
+
+  it('one lane: the hover card and the same-date list render outside the clipping plot box', () => {
+    // Three hearings on one day and one later: a single lane, so the plot is only ~126 px tall.
+    const { container } = view([ev('E1', '1980-01-05'), ev('E2', '1980-01-05'), ev('E3', '1980-01-05'), ev('E4', '1983-02-01')])
+    const marks = Array.from(container.querySelectorAll('[data-mark]'))
+    const single = marks.find((m) => m.getAttribute('data-event-ids') === 'E4')!
+    fireEvent.mouseEnter(single)
+    const tip = screen.getByRole('tooltip')
+    expect(tip.closest('.overflow-hidden')).toBeNull()
+    fireEvent.mouseLeave(single)
+    const cluster = marks.find((m) => m.getAttribute('data-event-ids')?.split(',').length === 3)!
+    fireEvent.click(cluster)
+    const list = screen.getByRole('dialog', { name: 'Events on the same date' })
+    expect(list.closest('.overflow-hidden')).toBeNull()
+    fireEvent.keyDown(within(list).getAllByRole('button')[1], { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Events on the same date' })).toBeNull()
   })
 })
