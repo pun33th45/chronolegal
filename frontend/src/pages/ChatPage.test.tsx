@@ -228,11 +228,11 @@ describe('ChatPage research scope', () => {
     await renderChat(`/chat?case=${CASE}`)
     await ask('What compensation was awarded?')
     expect(await screen.findByText(/The court awarded compensation/)).toBeTruthy() // mid-stream
-    expect(screen.getByText('Sources (1)')).toBeTruthy()
+    expect(screen.getByText('Retrieved passages')).toBeTruthy()
     await act(async () => { release() })
     await waitFor(() => expect(api.getConversation).toHaveBeenCalledWith('conv-1'))
-    expect(await screen.findByText('Answer')).toBeTruthy() // the persisted assistant message
-    expect(screen.getByText('Sources (1)')).toBeTruthy()
+    expect(await screen.findByRole('article', { name: 'Answer' })).toBeTruthy() // the persisted assistant message
+    expect(screen.getByText('Retrieved passages')).toBeTruthy()
   }, 20_000)
 })
 
@@ -241,14 +241,14 @@ describe('ChatPage requests and feedback (frontend QA fixes)', () => {
     await renderChat('/chat')
     await ask('What compensation was awarded?')
     await waitFor(() => expect(api.getConversation).toHaveBeenCalledWith('conv-1'))
-    expect(await screen.findByText('Answer')).toBeTruthy()
+    expect(await screen.findByRole('article', { name: 'Answer' })).toBeTruthy()
     const ids = api.getConversation.mock.calls.map((c) => c[0])
     expect(ids.every((id) => typeof id === 'string' && id !== 'null')).toBe(true)
   }, 20_000)
 
   it('feedback sends the question the answer responds to, not the answer text', async () => {
     await renderChat('/chat/conv-1')
-    await screen.findByText('Answer')
+    await screen.findByRole('article', { name: 'Answer' })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Helpful answer' })) })
     expect(api.feedback).toHaveBeenCalledWith({ query: 'What compensation was awarded?', message_id: 'm2', is_helpful: true })
     expect(screen.getByRole('button', { name: 'Helpful answer' }).getAttribute('aria-pressed')).toBe('true')
@@ -257,7 +257,7 @@ describe('ChatPage requests and feedback (frontend QA fixes)', () => {
   it('a failed feedback submission is undone, not silently kept', async () => {
     api.feedback.mockRejectedValueOnce(new Error('network'))
     await renderChat('/chat/conv-1')
-    await screen.findByText('Answer')
+    await screen.findByRole('article', { name: 'Answer' })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Unhelpful answer' })) })
     await waitFor(() => expect(screen.getByRole('button', { name: 'Unhelpful answer' }).getAttribute('aria-pressed')).toBe('false'))
   }, 20_000)
@@ -279,7 +279,7 @@ describe('ChatPage requests and feedback (frontend QA fixes)', () => {
     expect(api.refreshSession).toHaveBeenCalledTimes(1)
     const auth = (fetchMock.mock.calls[1][1] as RequestInit).headers as Record<string, string>
     expect(auth.Authorization).toBe('Bearer renewed-token')
-    expect(await screen.findByText('Answer')).toBeTruthy()
+    expect(await screen.findByRole('article', { name: 'Answer' })).toBeTruthy()
   }, 20_000)
 
   it('asks the user to sign in again when the session cannot be renewed', async () => {
