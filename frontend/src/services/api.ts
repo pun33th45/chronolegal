@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/store/authStore'
+import { withCitationRanks } from '@/lib/citations'
 import type {
   CaseStats,
   AdminStats,
@@ -157,7 +158,9 @@ export const chatApi = {
     api.get<Conversation[]>('/chat/conversations', { params: { page, page_size } }).then((r) => r.data),
 
   getConversation: (id: string) =>
-    api.get<Conversation>(`/chat/conversations/${id}`).then((r) => r.data),
+    api
+      .get<Conversation>(`/chat/conversations/${id}`)
+      .then((r) => (r.data.messages ? { ...r.data, messages: r.data.messages.map(withCitationRanks) } : r.data)),
 
   updateConversation: (id: string, data: { title?: string; is_archived?: boolean }) =>
     api.patch<Conversation>(`/chat/conversations/${id}`, data).then((r) => r.data),
