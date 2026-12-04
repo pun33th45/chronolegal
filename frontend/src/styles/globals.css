@@ -129,6 +129,12 @@
 }
 
 @layer components {
+  /* Query words marked in a search result (weight + tint: not colour alone). */
+  .search-hit {
+    @apply rounded-sm px-0.5 font-semibold text-foreground;
+    background-color: hsl(var(--primary) / 0.22);
+  }
+
   .glass {
     @apply bg-card/80 backdrop-blur-md border border-border/50;
   }
