@@ -145,15 +145,33 @@ export function formatGap(from: ParsedDate, to: ParsedDate): string | null {
   return `${days} day${days === 1 ? '' : 's'}`
 }
 
+export type PointPrecision = 'day' | 'month' | 'year'
+
+/** Precision of the start (or, for a range, the end) of a stored date, as written. */
+export function pointPrecision(date: string | null | undefined, which: 'start' | 'end' = 'start'): PointPrecision | null {
+  if (!date) return null
+  const [a, b] = date.split('/')
+  const p = parseOne(which === 'end' && b ? b : a)
+  return p ? (p.precision as PointPrecision) : null
+}
+
+/** A point in time written no finer than the judgment states it: "1968", "Jun 1968", "3 Jun 1968". */
+export function formatInstant(t: number, precision: PointPrecision): string {
+  const d = new Date(t)
+  if (precision === 'year') return String(d.getUTCFullYear())
+  if (precision === 'month') return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
+
 export function spanSummary(events: Pick<LegalEvent, 'event_date'>[]): { from: string; to: string; years: number } | null {
-  const ds = events.map((e) => parseEventDate(e.event_date)).filter((d): d is ParsedDate => !!d)
+  const ds = events
+    .map((e) => ({ d: parseEventDate(e.event_date), raw: e.event_date }))
+    .filter((x): x is { d: ParsedDate; raw: string } => !!x.d && !!x.raw)
   if (!ds.length) return null
-  const min = ds.reduce((m, d) => (d.start < m.start ? d : m))
-  const max = ds.reduce((m, d) => (d.end > m.end ? d : m))
-  const fmt = (t: number) => {
-    const d = new Date(t)
-    return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
-  }
-  const years = Math.round(((max.end - min.start) / (365.25 * 86_400_000)) * 10) / 10
-  return { from: fmt(min.start), to: fmt(max.end), years }
+  const min = ds.reduce((m, x) => (x.d.start < m.d.start ? x : m))
+  const max = ds.reduce((m, x) => (x.d.end > m.d.end ? x : m))
+  // Month and year, or the year alone when that is all the judgment gives.
+  const fmt = (t: number, p: PointPrecision | null) => formatInstant(t, p === 'year' ? 'year' : 'month')
+  const years = Math.round(((max.d.end - min.d.start) / (365.25 * 86_400_000)) * 10) / 10
+  return { from: fmt(min.d.start, pointPrecision(min.raw)), to: fmt(max.d.end, pointPrecision(max.raw, 'end')), years }
 }
