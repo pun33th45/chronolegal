@@ -43,7 +43,7 @@ export function KnowledgeBaseCard({ stats, loading, failed, onRetry }: Props) {
           </dl>
           <Link
             to="/knowledge-base"
-            className={`group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-[#8A6A1F] ${LINK_FOCUS}`}
+            className={`group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}
           >
             Browse library
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -59,7 +59,7 @@ function Stat({ label, value, small }: { label: string; value: string; small?: b
     <div className="flex min-w-0 flex-col">
       <dt className="order-2 mt-1 text-xs text-muted-foreground">{label}</dt>
       <dd
-        className={`order-1 font-serif font-bold leading-none text-foreground tabular-nums ${small ? 'text-lg' : 'text-3xl'}`}
+        className={`order-1 font-bold leading-none text-foreground tabular-nums ${small ? 'text-lg' : 'text-3xl'}`}
       >
         {value}
       </dd>
