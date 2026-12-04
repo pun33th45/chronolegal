@@ -5,6 +5,7 @@ import { usePaletteStore } from '@/store/paletteStore'
 
 interface HeaderProps {
   onMenuClick: () => void
+  menuOpen?: boolean
 }
 
 /**
@@ -12,15 +13,18 @@ interface HeaderProps {
  * cases, events, pages, and hand-off to full-text search or chat). Identity lives in the sidebar's account menu, and the page's
  * own heading names the page, so neither is repeated here.
  */
-export default function Header({ onMenuClick }: HeaderProps) {
+export default function Header({ onMenuClick, menuOpen = false }: HeaderProps) {
   const setPaletteOpen = usePaletteStore((st) => st.setOpen)
 
   return (
     <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-border bg-card/50 px-4 backdrop-blur-sm md:px-6">
       <button
         type="button"
+        id="nav-menu-button"
         onClick={onMenuClick}
         aria-label="Open navigation menu"
+        aria-expanded={menuOpen}
+        aria-controls="app-sidebar"
         className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
       >
         <Menu className="h-4 w-4" aria-hidden="true" />

@@ -94,7 +94,7 @@ describe('Search states', () => {
     api.search.mockResolvedValue(response([]))
     await renderAt('/search?q=kesavananda+basic+structure&court=Supreme+Court+of+India')
     expect(await screen.findByText('No passages matched')).toBeTruthy()
-    const ask = screen.getByRole('link', { name: /Ask in Research Chat/ })
+    const ask = screen.getByRole('link', { name: /Ask Legal AI Chat/ })
     expect(ask.getAttribute('href')).toBe('/chat?q=kesavananda+basic+structure')
     api.search.mockResolvedValue(response([RESULT]))
     fireEvent.click(screen.getByRole('button', { name: /Clear filters/ }))
