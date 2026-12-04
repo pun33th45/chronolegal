@@ -31,7 +31,7 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-from app.services.ai.judge_names import clean_judge_name, normalize_judges
+from app.services.ai.judge_names import looks_kanoon_bench, clean_judge_name, normalize_judges, parse_kanoon_bench
 
 # ─── Text helpers ───────────────────────────────────────────────────────────
 
@@ -158,7 +158,9 @@ def extract_bench(text: str, ner_judges: list[str] | None = None) -> list[str]:
     flat = flatten(text)
     names: list[str] = []
     m = _BENCH_HEADER.search(flat[:3000])
-    if m:
+    if m and looks_kanoon_bench(m.group(1)):
+        names += parse_kanoon_bench(m.group(1))  # "SURNAME, GIVEN (J) …": commas are not separators
+    elif m:
         names += [p for p in re.split(r",|&|\band\b", m.group(1)) if p.strip()]
     names += _SIGNATURE.findall(flat[-5000:])
     cleaned = [n for n in (clean_judge_name(x) for x in names) if n]
