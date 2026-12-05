@@ -125,6 +125,19 @@ describe('App shell', () => {
     expect(aside.hasAttribute('data-collapsed')).toBe(false)
   })
 
+  it('[ pressed inside a dialog without aria-modal (Radix) is left to the dialog (REVIEW_FINDINGS T9)', async () => {
+    await renderShell()
+    const aside = document.getElementById('app-sidebar')!
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    const btn = document.createElement('button')
+    dialog.appendChild(btn)
+    document.body.appendChild(dialog)
+    act(() => { fireEvent.keyDown(btn, { key: '[' }) })
+    expect(aside.hasAttribute('data-collapsed')).toBe(false)
+    dialog.remove()
+  })
+
   it('on a narrow screen the menu button opens the drawer and says so', async () => {
     width = 390
     await renderShell()
