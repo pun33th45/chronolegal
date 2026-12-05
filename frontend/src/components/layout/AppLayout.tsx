@@ -47,6 +47,10 @@ export default function AppLayout() {
     function onKey(e: KeyboardEvent) {
       if (e.key !== SIDEBAR_SHORTCUT || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return
       if (document.querySelector('[role=dialog][aria-modal=true]:not(#app-sidebar)')) return
+      // Radix dialogs (palette, modals, event / evidence drawers) set no aria-modal; a
+      // key typed inside one belongs to it, not to the page behind.
+      const inDialog = e.target instanceof Element ? e.target.closest('[role=dialog]') : null
+      if (inDialog && inDialog.id !== 'app-sidebar') return
       e.preventDefault()
       if (mobile) setSidebarOpen((o) => !o)
       else toggleCollapsed()
