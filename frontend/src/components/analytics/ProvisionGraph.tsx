@@ -2,10 +2,11 @@ import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from '
 import { useNavigate } from 'react-router-dom'
 import { displayCaseName } from '@/lib/caseMeta'
 import type { AnalyticsInsights } from '@/types'
-import { BAR, SERIES, describeGraph, layoutGraph, plural, type PlacedNode } from './chartData'
+import { BAR, describeGraph, layoutGraph, plural, type PlacedNode } from './chartData'
 
-const GOLD = SERIES[1]
-const MUTED_LINK = 'hsl(var(--border))'
+// Light mode: darker than the chart-2 gold and --border so links reach 3:1 (globals.css).
+const GOLD = 'var(--provision-shared)'
+const MUTED_LINK = 'var(--provision-link)'
 const CHAR_PX = 6.4 // ≈ width of one 12px Inter character
 
 /** Split a label into at most `lines` lines of ~`chars` characters. */
