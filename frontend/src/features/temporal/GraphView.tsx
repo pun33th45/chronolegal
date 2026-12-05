@@ -228,18 +228,18 @@ export function GraphView({
               const hl = highlighted?.has(id)
               const conflict = conflictIds.has(id)
               const faded = isDimmed(id) || (neighbours ? !neighbours.has(id) : false)
+              // Shortened visible text sits beside the button, not inside it, so it cannot
+              // contradict the full accessible name (WCAG 2.5.3); the node box takes the clicks.
               return (
+                <g key={id} transform={`translate(${x - NODE_W / 2} ${y - NODE_H / 2})`} style={{ opacity: faded ? 0.25 : 1, transition: 'opacity 150ms' }}>
                 <g
-                  key={id}
                   ref={(el) => { if (el) nodeRefs.current.set(id, el); else nodeRefs.current.delete(id) }}
                   data-node
-                  transform={`translate(${x - NODE_W / 2} ${y - NODE_H / 2})`}
                   role="button"
                   tabIndex={id === active ? 0 : -1}
                   aria-pressed={sel}
                   aria-label={`${eventTitle(e)}, ${e.event_date ? formatDateLabel(e.event_date) : 'date not stated'}. Open details.`}
                   className="cursor-pointer outline-none [&:focus-visible_.focus-ring]:opacity-100"
-                  style={{ opacity: faded ? 0.25 : 1, transition: 'opacity 150ms' }}
                   onClick={() => onSelect(id)}
                   onMouseEnter={() => setHoverId(id)}
                   onMouseLeave={() => setHoverId(null)}
@@ -261,11 +261,14 @@ export function GraphView({
                       strokeDasharray: e.narrative_scope === 'cited_case' ? '4 3' : undefined,
                     }} />
                   <rect width={4} height={NODE_H - 12} x={6} y={6} rx={2} style={{ fill: categoryColor(cat) }} />
+                </g>
+                <g aria-hidden="true" pointerEvents="none">
                   <text x={16} y={21} style={{ fontSize: 12, fontWeight: 600, fill: 'hsl(var(--foreground))' }}>{truncate(eventTitle(e), 27)}</text>
                   <text x={16} y={38} style={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}>
                     {e.event_date ? formatDateLabel(e.event_date) : 'Date not stated'}
                     {e.narrative_scope === 'cited_case' ? ' · cited case' : ''}
                   </text>
+                </g>
                 </g>
               )
             })}

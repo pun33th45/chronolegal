@@ -100,6 +100,8 @@ export function DonutChart({ slices, centerLabel, unit = 'judgment' }: { slices:
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
+              // The chart is aria-hidden (summary + table view carry it); no focus stop inside.
+              rootTabIndex={-1}
               data={slices}
               dataKey="count"
               nameKey="name"

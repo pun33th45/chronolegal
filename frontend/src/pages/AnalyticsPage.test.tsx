@@ -129,14 +129,14 @@ describe('AnalyticsPage', () => {
   it('opens a judgment from the graph and searches a provision', async () => {
     insights.mockResolvedValue(TWO_JUDGMENTS)
     await renderPage()
-    fireEvent.click(await screen.findByRole('link', { name: /Search for Section 41 CrPC/ }))
+    fireEvent.click(await screen.findByRole('link', { name: /^Section 41 CrPC.*: search for it/ }))
     expect(screen.getByTestId('where').textContent).toBe('/search?q=Section%2041%20CrPC')
   })
 
   it('navigates to the case when a judgment node is activated by keyboard', async () => {
     insights.mockResolvedValue(TWO_JUDGMENTS)
     await renderPage()
-    fireEvent.keyDown(await screen.findByRole('link', { name: /Open judgment: D\.K\. Basu/ }), { key: 'Enter' })
+    fireEvent.keyDown(await screen.findByRole('link', { name: /^D\.K\. Basu.*: open judgment/ }), { key: 'Enter' })
     expect(screen.getByTestId('where').textContent).toBe('/cases/b')
   })
 

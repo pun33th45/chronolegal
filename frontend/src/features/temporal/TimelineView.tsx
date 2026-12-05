@@ -395,19 +395,20 @@ export function TimelineView({
               const label = single
                 ? `${title}, ${single.date ? formatDateLabel(single.event.event_date) : 'no stated date, placed by the judgment’s wording'}. Open details.`
                 : `${mk.items.length} events close together: ${mk.items.map((i) => eventTitle(i.event)).join('; ')}. ${mk.items.some((i) => i.t !== mk.items[0].t) ? 'Zoom in.' : 'List them.'}`
+              // The visible, shortened label is drawn beside the button, not inside it: inside,
+              // its truncated text would not match the button's full accessible name (WCAG 2.5.3).
+              // A transparent hit area keeps the label clickable.
               return (
+                <g key={mk.key} transform={`translate(${mk.x}, ${mk.y})`} style={{ opacity: dim ? 0.22 : 1, transition: 'opacity 150ms' }}>
                 <g
-                  key={mk.key}
                   ref={(el) => { if (el) markRefs.current.set(mk.key, el); else markRefs.current.delete(mk.key) }}
                   data-mark
                   data-event-ids={ids.join(',')}
-                  transform={`translate(${mk.x}, ${mk.y})`}
                   role="button"
                   tabIndex={mk.key === activeKey ? 0 : -1}
                   aria-label={label}
                   aria-pressed={single ? isSel : undefined}
                   className="cursor-pointer outline-none [&:focus-visible_.focus-ring]:opacity-100"
-                  style={{ opacity: dim ? 0.22 : 1, transition: 'opacity 150ms' }}
                   onClick={() => openMark(mk)}
                   onFocus={() => {
                     setFocusKey(mk.key)
@@ -425,6 +426,7 @@ export function TimelineView({
                     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMark(mk) }
                   }}
                 >
+                  {chars >= 7 && <rect x={-8} y={-14} width={room + 16} height={30} fill="transparent" />}
                   <circle className="focus-ring" r={16} fill="none" opacity={0} style={{ stroke: 'hsl(var(--ring))', strokeWidth: 2 }} />
                   {conflict && <circle r={single ? 11 : 16} fill="none" style={{ stroke: 'hsl(var(--destructive))', strokeWidth: 2.2 }} />}
                   {isHl && !conflict && <circle r={single ? 10.5 : 15.5} fill="none" style={{ stroke: 'hsl(var(--primary))', strokeWidth: 2 }} />}
@@ -443,13 +445,14 @@ export function TimelineView({
                   ) : (
                     <>
                       <circle r={12} style={{ fill: categoryColor(mk.lane, 0.16), stroke: color, strokeWidth: 1.5 }} />
-                      <text y={4} textAnchor="middle" style={{ fontSize: 11, fontWeight: 700, fill: 'hsl(var(--foreground))' }}>
+                      <text aria-hidden="true" y={4} textAnchor="middle" style={{ fontSize: 11, fontWeight: 700, fill: 'hsl(var(--foreground))' }}>
                         {mk.items.length}
                       </text>
                     </>
                   )}
+                </g>
                   {chars >= 7 && (
-                    <>
+                    <g aria-hidden="true" pointerEvents="none">
                       <text x={single ? 12 : 18} y={single ? -2 : 4} style={{ fontSize: 12, fontWeight: isSel ? 600 : 500, fill: 'hsl(var(--foreground))' }}>
                         {truncate(single ? title : `+${mk.items.length} events`, chars)}
                       </text>
@@ -458,7 +461,7 @@ export function TimelineView({
                           {truncate(dateText, Math.floor(chars * 1.1))}
                         </text>
                       )}
-                    </>
+                    </g>
                   )}
                 </g>
               )
