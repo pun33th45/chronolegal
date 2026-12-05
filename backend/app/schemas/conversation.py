@@ -33,6 +33,10 @@ class MessageRead(BaseModel):
     # {"temporal": ..., "verification": ...} for assistant answers, read from
     # the ORM attribute ``metadata_`` (``metadata`` is SQLAlchemy's own).
     analysis: dict[str, Any] | None = Field(default=None, validation_alias="metadata_")
+    # True when this stored answer drew on a judgment the reader can no
+    # longer read (or that was deleted): content is then a notice and
+    # citations/analysis are withheld (access.hidden_message_ids).
+    hidden: bool = False
 
     model_config = {"from_attributes": True}
 

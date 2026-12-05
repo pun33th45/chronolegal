@@ -107,3 +107,22 @@ def _scope_without_a_database(request, monkeypatch):
     monkeypatch.setattr(access, "_readable_case_ids", fake_ids)
     yield
     access.invalidate_scopes()
+
+
+@pytest.fixture(autouse=True)
+def _cited_judgments_exist(request, monkeypatch):
+    """Reading chat history checks which cited judgments still exist
+    (access.hidden_message_ids); unit tests have no database. By default every
+    cited judgment exists, except the ids in a `deleted_case_ids` marker.
+    Tests marked `real_scope` use the real lookup."""
+    from app.services.legal import access
+
+    if request.node.get_closest_marker("real_scope"):
+        return
+    marker = request.node.get_closest_marker("deleted_case_ids")
+    deleted = frozenset(marker.args[0]) if marker else frozenset()
+
+    async def fake_existing(db, case_ids):
+        return frozenset(case_ids) - deleted
+
+    monkeypatch.setattr(access, "_existing_case_ids", fake_existing)
