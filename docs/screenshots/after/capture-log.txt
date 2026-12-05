@@ -1,5 +1,6 @@
+2026-12-05 (later): compare.png recaptured (one real comparison call, Rudul Sah vs D.K. Basu) and analytics.png recaptured after the provision-graph contrast fix (A11). All after-screenshots now reflect the final contrast tokens.
+
 Recaptured 2026-12-05 after the review and accessibility fixes (citation chips on saved answers, contrast tokens), reopening the saved conversations: no chat LLM calls.
-compare.png was NOT recaptured (it runs a real LLM comparison); it predates the --input/--ring contrast change, so its field borders and focus ring are the old, lighter ones.
 
 saved landing.png
 saved chat-factual.png
