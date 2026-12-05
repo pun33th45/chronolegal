@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
@@ -20,10 +20,13 @@ import { CATEGORIES, CATEGORY_BG, categoryOf, eventTitle, spanSummary, type Even
 import { EventDrawer } from './EventDrawer'
 import { EventTableView } from './EventTableView'
 import { exportJson, exportPng, exportSvg, fileSlug } from './exportImage'
-import { GraphView } from './GraphView'
 import { TemporalAnswerView, TEMPORAL_EXAMPLES } from './TemporalAnswerView'
 import { TimelineView } from './TimelineView'
 import { buildTimeline, compareEvents } from './timelineModel'
+
+// The graph view (and dagre, its layout engine) loads only when it is opened: it is the
+// largest part of the events explorer and most visits stay on the timeline.
+const GraphView = lazy(() => import('./GraphView').then((m) => ({ default: m.GraphView })))
 
 type View = 'timeline' | 'graph' | 'table'
 
@@ -296,8 +299,10 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
           </>
         )}
         {view === 'graph' && (
-          <GraphView events={visible} relations={relations} selectedId={selectedId} onSelect={setSelectedId}
-            isDimmed={isDimmed} highlighted={highlighted} conflictIds={conflictIds} svgRef={svgRef} />
+          <Suspense fallback={<div role="status" className="flex h-64 items-center justify-center rounded-xl border border-border text-sm text-muted-foreground">Loading graph…</div>}>
+            <GraphView events={visible} relations={relations} selectedId={selectedId} onSelect={setSelectedId}
+              isDimmed={isDimmed} highlighted={highlighted} conflictIds={conflictIds} svgRef={svgRef} />
+          </Suspense>
         )}
         {view === 'table' && (
           <EventTableView events={tableEvents} selectedId={selectedId} onSelect={setSelectedId}
