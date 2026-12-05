@@ -13,7 +13,7 @@ from app.core.database import AsyncSessionLocal
 from app.core.security import verify_access_token
 from app.schemas.conversation import ConversationCreate
 from app.services.ai.rag_pipeline import RAGPipeline
-from app.services.legal.access import retrieval_scope
+from app.services.legal.access import retrieval_scope, visible_history
 from app.services.legal.conversation_service import ConversationService
 
 router = APIRouter()
@@ -117,7 +117,9 @@ async def ws_chat(websocket: WebSocket, token: str | None = None):
                             )
                             conversation_id = str(conv.id)
 
-                        history = await conv_svc.get_messages(conv.id, limit=10)
+                        history = await visible_history(
+                            db, await conv_svc.get_messages(conv.id, limit=10), user_id
+                        )
                         await conv_svc.add_message(conv.id, role="user", content=query)
                         await db.commit()
                         # Per message: the user's readable judgments can

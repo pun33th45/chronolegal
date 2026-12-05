@@ -16,7 +16,13 @@ from app.schemas.conversation import (
     ConversationWithMessages,
 )
 from app.services.ai.rag_pipeline import RAGPipeline
-from app.services.legal.access import can_read, retrieval_scope
+from app.services.legal.access import (
+    HIDDEN_ANSWER_NOTICE,
+    can_read,
+    hidden_message_ids,
+    retrieval_scope,
+    visible_history,
+)
 from app.services.legal.case_service import CaseService
 from app.services.legal.conversation_service import ConversationService
 
@@ -100,7 +106,9 @@ async def chat(
     # its bulk UPDATE gets synchronized back into this in-memory `conversation`
     # object, so checking message_count afterwards always sees the
     # post-increment value.
-    history = await conv_svc.get_messages(conversation.id, limit=10)
+    history = await visible_history(
+        db, await conv_svc.get_messages(conversation.id, limit=10), current_user
+    )
     is_first_message = conversation.message_count == 0
     await conv_svc.add_message(conversation.id, role="user", content=payload.message)
 
@@ -173,7 +181,9 @@ async def chat_stream(
         if not conversation:
             raise HTTPException(status_code=404, detail="Conversation not found")
         existing_id = conversation.id
-        history = await conv_svc.get_messages(conversation.id, limit=10)
+        history = await visible_history(
+            db, await conv_svc.get_messages(conversation.id, limit=10), current_user
+        )
     case_name = await _resolve_case_name(payload.filters, db, current_user)
     rag = RAGPipeline(scope=await retrieval_scope(db, current_user))
 
@@ -317,7 +327,20 @@ async def get_conversation(
     conversation = await svc.get_with_messages(conversation_id, current_user.id)
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found")
-    return conversation
+    # Stored answers that drew on a judgment this user can no longer read (or
+    # that was deleted) are shown as a notice. The response is a copy; the
+    # stored messages are not changed.
+    hidden = await hidden_message_ids(db, conversation.messages, current_user)
+    result = ConversationWithMessages.model_validate(conversation)
+    if hidden:
+        result.messages = [
+            m.model_copy(update={
+                "content": HIDDEN_ANSWER_NOTICE, "citations": None,
+                "analysis": None, "hidden": True,
+            }) if m.id in hidden else m
+            for m in result.messages
+        ]
+    return result
 
 
 @router.patch("/conversations/{conversation_id}", response_model=ConversationRead)

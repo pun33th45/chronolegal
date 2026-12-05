@@ -25,6 +25,8 @@ Three forms of the same rule:
 from __future__ import annotations
 
 import hashlib
+import json
+import re
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -192,3 +194,65 @@ def filter_candidates(documents: list, metadatas: list, scope: Scope | None, *ex
     keep = [i for i, m in enumerate(metadatas) if scope.allows(m)]
     pick = lambda xs: [xs[i] for i in keep if i < len(xs)]  # noqa: E731
     return (pick(documents), pick(metadatas), *(pick(x) for x in extra))
+
+
+# ---------------------------------------------------------------------------
+# Stored chat history (Phase 1B, docs/security/LEGACY_CHAT_HISTORY_AUDIT.md)
+#
+# Answers saved before the Phase 1 fix may quote judgments the reader cannot
+# read now, and an answer can quote a judgment that has since been deleted.
+# Such an answer is hidden when history is read: it is shown as a notice, and
+# it is left out of the history sent to the language model. Each answer is
+# judged on its own. Nothing stored is changed: callers get copies or a
+# shorter list, never edited rows.
+# ---------------------------------------------------------------------------
+
+HIDDEN_ANSWER_NOTICE = (
+    "This answer is hidden because it was based on a judgment that is no "
+    "longer available to you."
+)
+# An upload's case id inside the stored temporal/verification details.
+_UPLOAD_ID_IN_TEXT = re.compile(r"upload_[0-9a-fA-F-]{36}_[0-9A-Za-z]+")
+
+
+def cited_case_ids(message: Any) -> set[str]:
+    """Judgments an assistant message drew on: its citations, plus any upload
+    named in its stored analysis (temporal events, verification evidence)."""
+    if getattr(message, "role", None) != "assistant":
+        return set()
+    ids: set[str] = set()
+    for c in getattr(message, "citations", None) or []:
+        cid = c.get("case_id") if isinstance(c, dict) else getattr(c, "case_id", None)
+        if cid:
+            ids.add(str(cid))
+    meta = getattr(message, "metadata_", None)
+    if meta:
+        ids.update(_UPLOAD_ID_IN_TEXT.findall(json.dumps(meta, default=str)))
+    return ids
+
+
+async def _existing_case_ids(db: AsyncSession, case_ids: set[str]) -> frozenset[str]:
+    rows = await db.execute(
+        select(LegalCase.case_id).where(LegalCase.case_id.in_(sorted(case_ids)))
+    )
+    return frozenset(r[0] for r in rows)
+
+
+async def hidden_message_ids(db: AsyncSession, messages: list, user: Any) -> set:
+    """Ids of the assistant messages `user` must not see: a judgment they cite
+    is unreadable by `user` or no longer exists. One read-only query, made
+    only when something is cited."""
+    cited = {m.id: ids for m in messages if (ids := cited_case_ids(m))}
+    if not cited:
+        return set()
+    existing = await _existing_case_ids(db, set().union(*cited.values()))
+    return {
+        mid for mid, ids in cited.items()
+        if any(cid not in existing or not can_read(cid, user) for cid in ids)
+    }
+
+
+async def visible_history(db: AsyncSession, messages: list, user: Any) -> list:
+    """Conversation history for the language model, without hidden answers."""
+    hidden = await hidden_message_ids(db, messages, user)
+    return [m for m in messages if m.id not in hidden] if hidden else messages
