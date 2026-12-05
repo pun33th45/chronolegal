@@ -29,7 +29,7 @@ Severity: **important** = user-visible bug or wrong data with realistic input; *
 
 | ID | Severity | Where (at `ce29231`) | Scenario | Why not now |
 |---|---|---|---|---|
-| C4 | minor | `pages/ChatPage.tsx:348-354, 334-343` | A chip clicked *while the answer is still streaming* stores `messageId: 'streaming-answer'`; when the stream ends the panel shows "No source selected" (mobile sheet stays open, empty). Between the `verification` event and the refetch, claim markers open without highlight. | Needs re-keying the selection to the saved message id; streaming state is shared with the other session's backend work in progress. Recoverable by clicking the chip again. |
+| C4 | minor | `pages/ChatPage.tsx:348-354, 334-343` | **Fixed in `d6759ab`.** A chip clicked *while the answer is still streaming* stored `messageId: 'streaming-answer'`; when the stream ended the panel showed "No source selected". | Chips and claim markers on the streamed copy are now `aria-disabled` and labelled "Opens when the answer is complete"; live once the saved message arrives. Test: `ChatPage.test.tsx` (pending chip). |
 | C5 | minor | `answerModel.ts:143` | A claim that starts at a bold run beginning with punctuation (`**“Life”** includes …`) breaks the emphasis: literal `**` shown (CommonMark flanking rules). | Rare; fix needs moving the marker inside the emphasis delimiters. |
 | C6 | minor | `features/chat/EvidencePanel.tsx:215-224` | Full passage fetch fails (404/403): the panel silently falls back to the 500-character preview, so the highlight often disappears without saying why. | Not wrong data; wording change only. |
 | T5b | minor | `features/temporal/GraphView.tsx:102-113` | Graph's Ctrl+wheel listener is attached once; if the graph remounts after an empty state (only cited events + "Cited precedents" on), wheel zoom stops (buttons still work). | Needs a case with only cited events; the width part (T5) is fixed. |
@@ -84,8 +84,8 @@ Run against the live app and backend with real data (`frontend/e2e/specs/*.e2e.t
 
 | ID | Severity | Issue | Why not |
 |---|---|---|---|
-| A10 | minor (a11y) | Desktop evidence pane: after opening it from a chip, focus stays on the chip and the pane's Close button is 18–19 Tab presses away (pane is after the whole chat in DOM order; Escape does not close it). Focus does return to the chip on close | Adding Escape-to-close or moving focus into the pane is a behaviour change; recommend Escape when focus is in the pane or on its chip |
-| A11 | minor (a11y) | Analytics provision graph: non-shared links drawn in `--border` (1.34:1) and the shared-provision gold `--chart-2` (#C29A3E, 2.63:1 on white) are under 3:1 in light (dark: links 1.62:1). Same data is in the chart's table view; shared provisions are also marked by "· n" and bold text | Raising either changes the chart palette or makes the grey links outrank the gold ones: design decision |
+| A10 | minor (a11y) | **Fixed in `d6759ab`.** Desktop evidence pane: focus stayed on the chip and Close was 18–19 Tab presses away; Escape did nothing | Focus now moves into the pane (Close is one Tab away); Escape in the pane closes it, returns focus to the chip and is not propagated (the palette's Escape leaves the pane open). Tests: `ChatPage.test.tsx`, `keyboard.e2e.ts` (Chromium, Firefox, WebKit) |
+| A11 | minor (a11y) | **Fixed in light in `e285116`.** Provision graph links: plain `--border` 1.34:1, shared gold 2.63:1 | Light: plain 3.18:1, shared 3.77:1 (at 0.9 opacity). Dark kept as designed (plain links ~1.4–1.6:1, reported by `contrast.e2e.ts` / `forced-colors.e2e.ts`, not asserted); the data is also in the table view |
 | A12 | info | Reduced-motion check covers CSS and Web Animations; framer-motion JS animations are covered by `<MotionConfig reducedMotion="user">` but not measured | — |
 
 Not verified here: real screen readers (NVDA, JAWS, VoiceOver, TalkBack), real Windows High
