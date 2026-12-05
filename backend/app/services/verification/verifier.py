@@ -28,6 +28,21 @@ For each factual claim of a generated answer:
 Without the NLI model the same pipeline runs with lexical coverage in place
 of entailment; results then carry ``method = "lexical"``.
 
+6. **Case attribution** (attribution.py). A claim that names a judgment
+   among the evidence ("laid down in D.K. Basu v. State of West Bengal,
+   delivered on 18 December 1996") has that judgment's party names and
+   decision date checked against the passage metadata, not the passage text,
+   and the entailment model sees each of that judgment's passages with a
+   metadata header. A stated decision date that differs from the metadata is
+   a contradiction. Such claims have ``claim_type = "attribution"``.
+7. **Negative statements** ("the Court did not order any compensation")
+   need a passage that entails them. Word overlap cannot establish a
+   negative, and the absence of something from the retrieved passages does
+   not show it is absent from the judgment.
+8. **Why unsupported.** ``unsupported_reason`` is ``"contradicted"`` (a
+   passage or the metadata states otherwise) or ``"unverifiable"`` (no
+   retrieved passage establishes it; it may still be true).
+
 ``correct_answer`` removes UNSUPPORTED claims from the answer, marks
 PARTIALLY_SUPPORTED ones, and states that something was removed.
 """
@@ -43,6 +58,7 @@ from typing import Any
 from rapidfuzz import fuzz
 
 from app.services.temporal.sentences import split_sentences
+from app.services.verification.attribution import check_attribution
 from app.services.temporal.temporal_expressions import find_temporal_expressions
 from app.services.verification.claims import Claim, extract_claims
 from app.services.verification.nli import NLIScorer, get_nli
@@ -75,7 +91,21 @@ _GENERIC_CAPS = {
     "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
     "police", "commission", "law", "department", "criminal", "civil", "procedure", "penal", "we", "our",
     "his", "her", "their", "its", "first", "second", "after", "before", "on", "by", "for", "with", "while",
+    # Month abbreviations are part of dates, not names ("Dec 18 1996").
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
 }
+# A statement that something was not done or does not exist.
+_NEGATIVE = re.compile(
+    r"\b(?:did|does|do|was|were|has|have|had)(?:\s+not|n't)\s+(?:been\s+)?"
+    r"(?:order|award|direct|grant|contain|include|mention|specify|provide|state|find|hold|impose|issue|pay)\w*\b"
+    r"|\bnever\b"
+    r"|\b(?:no|any)\s+(?:[a-z-]+\s+){0,2}(?:compensation|order|direction|directive|provision|amount|payment|"
+    r"award|relief|damages|sum)\s+(?:was|were|has|had|is)\s+(?:been\s+)?(?:ordered|awarded|directed|granted|paid|made)\b"
+    r"|\b(?:contains?|included?|made|ordered|awarded|directed|granted)\s+no\s+(?:[a-z-]+\s+){0,2}"
+    r"(?:compensation|order|direction|directive|provision|amount|payment|award|relief|damages|sum)\b"
+    r"|^(?:\W*\w+){0,8}?\s+no\s+(?:compensation|award|damages|payment)\b",
+    re.I,
+)
 
 
 @dataclass
@@ -85,6 +115,7 @@ class EvidencePassage:
     case_id: str = ""
     case_name: str = ""
     chunk_id: str = ""
+    judgment_date: str = ""  # ISO decision date from the judgment's metadata
 
 
 def _stem(w: str) -> str:
@@ -181,13 +212,14 @@ def _windows(passage: EvidencePassage) -> list[str]:
     return out
 
 
-def _status(entail: float, contra: float, fact_cov: float, content_cov: float, nli: bool) -> str:
+def _status(entail: float, contra: float, fact_cov: float, content_cov: float, nli: bool, negative: bool = False) -> str:
     if nli:
         if entail >= ENTAIL_T and fact_cov >= 1.0:
             return SUPPORTED
         if entail >= ENTAIL_T:
             return PARTIAL
-        if content_cov >= 0.5 and fact_cov >= 0.5 and contra < 0.5:
+        # Word overlap cannot establish a negative statement.
+        if not negative and content_cov >= 0.5 and fact_cov >= 0.5 and contra < 0.5:
             return PARTIAL
         return UNSUPPORTED
     if content_cov >= 0.75 and fact_cov >= 1.0:
@@ -212,13 +244,25 @@ def verify_claims(
     for claim in claims[:MAX_CLAIMS]:
         facts = key_facts(claim.text)
         ctoks = content_tokens(claim.text)
-        cands: list[tuple[float, int, str, float, float, list[str]]] = []
+        att = check_attribution(claim.text, facts, passages)
+        # For a named judgment's own passages, the metadata establishes its
+        # party names and decision date (attribution.py).
+        named_facts = facts if att is None else {
+            **facts,
+            "names": [n for n in facts["names"] if n not in att.explained_names],
+            "dates": [d for d in facts["dates"] if d[0] not in att.explained_dates],
+        }
+        cands: list[tuple[float, int, str, float, float, list[str], str]] = []
         for info in pinfo:
-            fcov, missing = fact_coverage(facts, info["p"].text, info["facts"])
+            own = att is not None and info["p"].case_name in att.case_names
+            header = att.header(info["p"].case_name) if own else ""
+            fcov, missing = fact_coverage(named_facts if own else facts, info["p"].text, info["facts"])
+            htoks = content_tokens(header)
             for w in info["windows"]:
                 wt = content_tokens(w)
-                ccov = len(ctoks & wt) / len(ctoks) if ctoks else 0.0
-                cands.append((ccov + 0.5 * fcov, info["p"].doc_number, w, ccov, fcov, missing))
+                own_cov = len(ctoks & wt) / len(ctoks) if ctoks else 0.0
+                ccov = len(ctoks & (wt | htoks)) / len(ctoks) if ctoks else 0.0
+                cands.append((own_cov + 0.5 * fcov, info["p"].doc_number, w, ccov, fcov, missing, header))
         cands.sort(key=lambda c: -c[0])
         chosen = cands[:TOP_WINDOWS]
         for d in claim.cited_documents:
@@ -228,17 +272,23 @@ def verify_claims(
         start = len(pairs)
         if nli is not None:
             pairs += [(c[2], claim.text) for c in chosen]
-        plans.append((claim, facts, chosen, start))
+            # The header can only add trusted information (attribution.py).
+            pairs += [(c[6] + c[2], claim.text) for c in chosen if c[6]]
+        plans.append((claim, facts, chosen, start, att))
 
     scores = nli.score(pairs) if nli is not None and pairs else []
 
     results = []
-    for claim, facts, chosen, start in plans:
+    for claim, facts, chosen, start, att in plans:
         best = None
         doc_entail: dict[int, float] = {}
-        for k, (_, doc, window, ccov, fcov, missing) in enumerate(chosen):
+        negative = bool(_NEGATIVE.search(claim.text))
+        for k, (_, doc, window, ccov, fcov, missing, _header) in enumerate(chosen):
             if nli is not None:
                 s = scores[start + k]
+                if _header:  # the header pairs follow the plain ones, in the same order
+                    h = scores[start + len(chosen) + sum(1 for c in chosen[:k] if c[6])]
+                    s = h if h["entailment"] > s["entailment"] else s
                 ent, con = s["entailment"], s["contradiction"]
             else:
                 ent, con = ccov, 0.0
@@ -253,9 +303,35 @@ def verify_claims(
             best = {"doc": None, "window": None, "entail": 0.0, "contra": 0.0, "fcov": 0.0, "ccov": 0.0,
                     "missing": [], "support": 0.0}
         else:
-            status = _status(best["entail"], best["contra"], best["fcov"], best["ccov"], nli is not None)
+            status = _status(best["entail"], best["contra"], best["fcov"], best["ccov"], nli is not None, negative)
             support = best["support"]
-        max_contra = max((scores[start + k]["contradiction"] for k in range(len(chosen))), default=0.0) if nli else 0.0
+        pair_docs = [c[1] for c in chosen] + [c[1] for c in chosen if c[6]]
+        max_contra = max((scores[start + k]["contradiction"] for k in range(len(pair_docs))), default=0.0) if nli else 0.0
+        # "Contradicted" needs a contradicting passage the claim relies on: one
+        # it cites, if it cites any (another judgment's passage saying
+        # something else does not contradict it).
+        cited_here = set(claim.cited_documents) & set(by_doc)
+        relied_contra = max(
+            (scores[start + k]["contradiction"] for k, d in enumerate(pair_docs) if not cited_here or d in cited_here),
+            default=0.0,
+        ) if nli else 0.0
+        missing_facts = list(best["missing"])
+        if att is not None and att.conflicting_dates:
+            status = UNSUPPORTED
+            missing_facts += [
+                f"date '{d}' conflicts with the decision date in the judgment's metadata "
+                f"({', '.join(v for v in att.judgment_dates.values() if v)})"
+                for d in att.conflicting_dates
+            ]
+        elif negative and status == UNSUPPORTED and nli is not None and best["entail"] < ENTAIL_T:
+            missing_facts.append(
+                "a negative statement needs a passage that states it; its absence from the retrieved "
+                "passages does not establish it"
+            )
+        contradicted = bool(
+            (nli is not None and status == UNSUPPORTED and relied_contra >= 0.7)
+            or (att is not None and att.conflicting_dates)
+        )
         supporting_docs = sorted(d for d, e in doc_entail.items() if e >= (ENTAIL_T if nli else 0.6))
         info = by_doc.get(best["doc"]) if best["doc"] is not None else None
         valid_cites = [d for d in claim.cited_documents if d in by_doc]
@@ -276,8 +352,12 @@ def verify_claims(
                 "max_contradiction": round(max_contra, 3), "fact_coverage": round(best["fcov"], 3),
                 "content_coverage": round(best["ccov"], 3),
             },
-            "missing_facts": best["missing"] if status != SUPPORTED else [],
-            "contradicted": bool(nli is not None and status == UNSUPPORTED and max_contra >= 0.7),
+            "missing_facts": missing_facts if status != SUPPORTED else [],
+            "contradicted": contradicted,
+            "unsupported_reason": (
+                ("contradicted" if contradicted else "unverifiable") if status == UNSUPPORTED else None
+            ),
+            **({"claim_type": "attribution", "attribution": att.to_dict()} if att is not None else {}),
             "cited_documents": claim.cited_documents,
             "invalid_citations": [d for d in claim.cited_documents if d not in by_doc],
             "supporting_documents": supporting_docs,
@@ -349,6 +429,8 @@ def summarise(results: list[dict[str, Any]]) -> dict[str, Any]:
         "cited_claims": len(cited),
         "citation_correctness": round(sum(1 for r in cited if r["citation_correct"]) / len(cited), 3) if cited else None,
         "uncited_claims": n - len(cited),
+        "contradicted": sum(1 for r in results if r.get("unsupported_reason") == "contradicted"),
+        "unverifiable": sum(1 for r in results if r.get("unsupported_reason") == "unverifiable"),
     }
 
 
@@ -375,6 +457,8 @@ def apply_derived_checks(
         r["claim_type"] = "derived"
         r["derivation"] = d
         r["verification_status"] = d["status"]
+        r["unsupported_reason"] = "contradicted" if d["status"] == UNSUPPORTED else None
+        r["contradicted"] = d["status"] == UNSUPPORTED
         endpoint_docs = sorted({e["doc_number"] for e in d["endpoints"]})
         if d["status"] == SUPPORTED:
             r["supporting_passage"] = " … ".join(dict.fromkeys(d["evidence"]))

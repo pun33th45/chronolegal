@@ -36,8 +36,10 @@ from app.services.ai.prompt_templates import (
     LEGAL_QA_USER,
 )
 from app.services.ai.query_rewriter import anchored_query, history_context, rewrite_query
+from app.services.ai.question_frames import attribution_topic
 from app.services.ai.reranker import Reranker
 from app.services.ai.search_service import SearchService
+from app.services.ai import monetary
 from app.services.legal.access import Scope, filter_candidates
 from app.services.legal.provenance import document_block, source_type
 
@@ -186,6 +188,11 @@ class RAGPipeline:
             where = self.scope.combine(where)
         n_results = self._retrieval_n_results(filters)
         queries = [query] if rewritten == query else [query, rewritten]
+        # Monetary questions: also search with payment wording (monetary.py).
+        # Its passages are appended AFTER the usual pool, which is unchanged
+        # (a case-scoped query reranks only the head of the pool).
+        # The same for an attribution question's topic (question_frames.py).
+        extra = [x for x in (monetary.expansion_query(query), attribution_topic(query)) if x]
         lexical = None
         if settings.HYBRID_SEARCH and settings.HYBRID_BM25_CANDIDATES > 0:
             from app.services.ai.lexical_index import lexical_candidates
@@ -193,8 +200,9 @@ class RAGPipeline:
             async def timed_lexical():
                 t0 = time.perf_counter()
                 try:
+                    # In query order, so the extra queries' passages come last.
                     return await lexical_candidates(
-                        lambda: self.embedder.collection, queries, settings.HYBRID_BM25_CANDIDATES, where
+                        lambda: self.embedder.collection, queries + extra, settings.HYBRID_BM25_CANDIDATES, where
                     )
                 finally:
                     if self.stage_timings is not None:
@@ -205,22 +213,27 @@ class RAGPipeline:
             raws = await asyncio.gather(
                 *(
                     self.embedder.similarity_search(query=q, n_results=n_results, where=where)
-                    for q in queries
+                    for q in queries + extra
                 )
             )
         except BaseException:
             if lexical is not None:
                 lexical.cancel()
             raise
-        documents, metadatas, _ = SearchService._merge_candidates(raws)
+        documents, metadatas, _ = SearchService._merge_candidates(raws[: len(queries)])
+        key = lambda m: (m.get("case_id"), m.get("chunk_index"))  # noqa: E731
+        seen = {key(m) for m in metadatas}
+        tail: list[tuple[str, dict]] = []
         if lexical is not None:
-            key = lambda m: (m.get("case_id"), m.get("chunk_index"))  # noqa: E731
-            seen = {key(m) for m in metadatas}
-            for doc, meta in await lexical:
-                if key(meta) not in seen:
-                    seen.add(key(meta))
-                    documents.append(doc)
-                    metadatas.append(meta)
+            tail += await lexical
+        if extra:
+            ex_docs, ex_meta, _ = SearchService._merge_candidates(raws[len(queries):])
+            tail += list(zip(ex_docs, ex_meta))
+        for doc, meta in tail:
+            if key(meta) not in seen:
+                seen.add(key(meta))
+                documents.append(doc)
+                metadatas.append(meta)
         # Defence in depth: the stores were already filtered by scope.
         documents, metadatas = filter_candidates(documents, metadatas, self.scope)
         return documents, metadatas
@@ -232,15 +245,18 @@ class RAGPipeline:
         keep the better score. The original wording protects against a
         drifted rewrite; the rewrite still helps vague questions ("what
         principle was established?") that only make sense once the case or
-        topic is filled in — reranking on the original alone refused those."""
-        if rewritten == query:
+        topic is filled in — reranking on the original alone refused those.
+
+        An attribution question ("Which judgment laid down X, and in which
+        year?") is also scored by its topic alone (question_frames.py): its
+        frame appears in no passage and pulled the right passages under the
+        relevance gate."""
+        queries = list(dict.fromkeys(q for q in (query, rewritten, attribution_topic(query)) if q))
+        if len(queries) == 1:
             return await self.reranker.rerank(query, documents, top_k=top_k)
-        by_query, by_rewrite = await asyncio.gather(
-            self.reranker.rerank(query, documents),
-            self.reranker.rerank(rewritten, documents),
-        )
+        scored = await asyncio.gather(*(self.reranker.rerank(q, documents) for q in queries))
         best: dict[int, float] = {}
-        for idx, score in [*by_query, *by_rewrite]:
+        for idx, score in [pair for ranking in scored for pair in ranking]:
             best[idx] = max(score, best.get(idx, score))
         return sorted(best.items(), key=lambda s: s[1], reverse=True)[:top_k]
 
@@ -383,6 +399,58 @@ class RAGPipeline:
             "analysis says an order or duration cannot be determined, say so):\n" + body
         )
 
+    async def _add_amount_evidence(
+        self,
+        query: str,
+        fused_docs: list[str],
+        fused_meta: list[dict],
+        reranked: list[tuple[int, float]],
+        context_parts: list[str],
+        citations: list[dict],
+        passages: list[tuple[int, str, dict]],
+    ) -> bool:
+        """For a monetary question, append up to MAX_AMOUNT_PASSAGES candidate
+        passages that state an amount, from judgments already among the top
+        passages, as extra cited documents (monetary.py). The top passages
+        and the gate are unchanged. Returns True if anything was added."""
+        expansion = monetary.expansion_query(query)
+        if not expansion:
+            return False
+        chosen = {i for i, _ in reranked}
+        cases = {fused_meta[i].get("case_id") for i in chosen if i < len(fused_meta)}
+        have = {c["chunk_id"] for c in citations}
+        cand = [
+            i for i, doc in enumerate(fused_docs)
+            if i not in chosen and i < len(fused_meta) and fused_meta[i].get("case_id") in cases
+            and monetary.states_amount(doc)
+            and f"{fused_meta[i].get('case_id', '')}__chunk_{fused_meta[i].get('chunk_index', 0)}" not in have
+        ]
+        if not cand:
+            return False
+        scored = await self.reranker.rerank(expansion, [fused_docs[i] for i in cand])
+        added = 0
+        for j, _score in scored[: monetary.MAX_AMOUNT_PASSAGES]:
+            i = cand[j]
+            doc, meta = fused_docs[i], fused_meta[i]
+            n = len(citations) + 1
+            context_parts.append(document_block(
+                n, meta.get("case_id"),
+                [f"Case: {meta.get('case_name', 'Unknown')}",
+                 f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
+                 "Selected as: a passage of this judgment that states an amount"],
+                doc,
+            ))
+            citations.append({
+                "rank": n, "case_id": meta.get("case_id", ""), "case_name": meta.get("case_name", "Unknown"),
+                "chunk_id": f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
+                "source_type": source_type(meta.get("case_id")), "page_number": meta.get("page_number"),
+                "content": doc[:500], "similarity_score": 0.0, "court": meta.get("court"),
+                "date": meta.get("date"), "selected_for": monetary.SELECTED_FOR,
+            })
+            passages.append((n, doc, meta))
+            added += 1
+        return added > 0
+
     async def _verify(self, answer: str, passages: list[tuple[int, str, dict]], temporal: dict | None = None) -> dict | None:
         """Claim-level verification against the passages the answer was
         generated from. Durations the answer computes are re-derived from the
@@ -396,6 +464,7 @@ class RAGPipeline:
             EvidencePassage(
                 doc_number=n, text=doc, case_id=meta.get("case_id", ""), case_name=meta.get("case_name", ""),
                 chunk_id=f"{meta.get('case_id', '')}__chunk_{meta.get('chunk_index', 0)}",
+                judgment_date=meta.get("date") or "",
             )
             for n, doc, meta in passages
         ]
@@ -530,6 +599,12 @@ class RAGPipeline:
                 temporal=temporal,
             )
 
+        # Step 5b: amount-bearing passages for a monetary question (monetary.py).
+        if await self._add_amount_evidence(
+            searched, fused_docs, fused_meta, reranked, context_parts, pre_citations, passages
+        ):
+            context = "\n\n---\n\n".join(([analysis] if analysis else []) + context_parts)
+
         # Step 6: Generate answer
         user_prompt = LEGAL_QA_USER.format(
             context=context,
@@ -661,6 +736,7 @@ class RAGPipeline:
                     "date": meta.get("date"),
                 }
             )
+        await self._add_amount_evidence(searched, fused_docs, fused_meta, reranked, context_parts, pre_citations, passages)
         analysis = await self._add_temporal_evidence(temporal, context_parts, pre_citations, passages)
         citations_data = [Citation(**c) for c in pre_citations]
 

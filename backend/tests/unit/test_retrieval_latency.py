@@ -169,7 +169,10 @@ async def test_lexical_lookup_runs_while_the_dense_search_is_in_flight(monkeypat
     rag._embedder.similarity_search.side_effect = watching
     rag.stage_timings = {}
     await rag._retrieve_candidates("custodial death compensation", "custodial death compensation", None)
-    assert seen_during_dense == [pytest.approx(seen_during_dense[0])] and seen_during_dense[0] is not None
+    # A monetary question ("compensation") also searches its expansion query
+    # (monetary.py): every dense search saw the lexical lookup already done.
+    assert seen_during_dense and seen_during_dense[0] is not None
+    assert seen_during_dense == [pytest.approx(seen_during_dense[0])] * len(seen_during_dense)
 
 
 async def test_case_scope_holds_for_dense_and_lexical_candidates(monkeypatch):
