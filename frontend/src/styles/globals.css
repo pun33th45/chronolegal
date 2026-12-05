@@ -67,6 +67,11 @@
     --chart-3: #14948F;
     --chart-4: #B85A3C;
     --chart-neutral: #9AA3B2;
+    /* Analytics provision graph links (WCAG 1.4.11, on the white card): plain links
+       3.17:1, shared provisions 4.49:1 (3.76:1 at their 0.9 opacity). The chart-2 gold
+       (2.63:1) and --border (1.34:1) were too faint for a mark that carries meaning. */
+    --provision-link: hsl(32 8% 56%);
+    --provision-shared: #9E6D1A;
   }
 
   .dark {
@@ -79,6 +84,9 @@
     --chart-3: #1FA9A3;
     --chart-4: #D2607A;
     --chart-neutral: #6B7385;
+    /* Unchanged in dark: the previous colours. */
+    --provision-link: hsl(var(--border));
+    --provision-shared: var(--chart-2);
     --background: 225 35% 8%;
     --foreground: 40 25% 92%;
     --card: 225 30% 11%;
