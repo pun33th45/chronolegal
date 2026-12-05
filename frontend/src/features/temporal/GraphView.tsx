@@ -153,7 +153,7 @@ export function GraphView({
   return (
     <div ref={wrapRef} className="space-y-2" data-testid="graph-view">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-        <LegendLine stroke="hsl(var(--primary))" label="Order stated in the judgment" />
+        <LegendLine stroke="hsl(var(--ring))" label="Order stated in the judgment" />
         <LegendLine stroke="hsl(var(--muted-foreground))" dash="4 3" label="Order computed from dates" />
         <LegendLine stroke="hsl(var(--muted-foreground))" dash="1.5 3" label="Same time" arrow={false} />
         <LegendLine stroke="hsl(var(--muted-foreground))" dash="7 3" label="During / includes" />
@@ -185,7 +185,7 @@ export function GraphView({
         >
           <defs>
             <marker id="g-arrow-cue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--primary))' }} />
+              <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--ring))' }} />
             </marker>
             <marker id="g-arrow-date" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--muted-foreground))' }} />
@@ -211,7 +211,8 @@ export function GraphView({
                 <path key={i} d={pathOf(pts)} fill="none"
                   markerEnd={directed ? `url(#g-arrow-${stated ? 'cue' : 'date'})` : undefined}
                   style={{
-                    stroke: stated ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                    // --ring is the 3:1-safe gold in light (--primary is 2.96:1 on card)
+                    stroke: stated ? 'hsl(var(--ring))' : 'hsl(var(--muted-foreground))',
                     strokeWidth: on && neighbours ? 2.2 : stated ? 1.7 : 1.2,
                     strokeDasharray: dash,
                     opacity: on ? 0.9 : 0.12,
