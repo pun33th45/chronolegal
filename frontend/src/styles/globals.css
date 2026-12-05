@@ -84,8 +84,9 @@
     --chart-3: #1FA9A3;
     --chart-4: #D2607A;
     --chart-neutral: #6B7385;
-    /* Unchanged in dark: the previous colours. */
-    --provision-link: hsl(var(--border));
+    /* Dark: plain links 3.03:1 on the card (were --border, 1.36:1, barely visible);
+       shared links keep the chart-2 gold (6.3:1). */
+    --provision-link: hsl(225 12% 42%);
     --provision-shared: var(--chart-2);
     --background: 225 35% 8%;
     --foreground: 40 25% 92%;

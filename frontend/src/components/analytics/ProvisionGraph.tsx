@@ -4,7 +4,7 @@ import { displayCaseName } from '@/lib/caseMeta'
 import type { AnalyticsInsights } from '@/types'
 import { BAR, describeGraph, layoutGraph, plural, type PlacedNode } from './chartData'
 
-// Light mode: darker than the chart-2 gold and --border so links reach 3:1 (globals.css).
+// Link colours reach 3:1 on the card in both themes (globals.css --provision-*).
 const GOLD = 'var(--provision-shared)'
 const MUTED_LINK = 'var(--provision-link)'
 const CHAR_PX = 6.4 // ≈ width of one 12px Inter character
