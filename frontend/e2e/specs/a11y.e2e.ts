@@ -44,7 +44,9 @@ const VIEWS: View[] = [
       await p.getByRole('table').first().waitFor()
     },
   },
-  { name: 'analytics', open: async (p) => { await p.goto('/analytics'); await p.getByRole('heading', { level: 1 }).waitFor(); await p.waitForTimeout(2000) } },
+  // Scan once every chart has loaded: while skeletons show, <main> scrolls with nothing
+  // focusable inside and axe flags scrollable-region-focusable (seen 1 in 6 runs).
+  { name: 'analytics', open: async (p) => { await p.goto('/analytics'); await p.getByRole('heading', { level: 1 }).waitFor(); await p.locator('svg[aria-label="Judgment and provision network"]').waitFor(); await expect(p.locator('main [aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 }); await p.waitForTimeout(500) } },
   {
     name: 'command palette',
     open: async (p) => {

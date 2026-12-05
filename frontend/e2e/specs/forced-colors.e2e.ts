@@ -104,13 +104,11 @@ for (const theme of ['light', 'dark'] as Theme[]) {
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.waitForTimeout(1500)
     await shot('analytics')
-    // REVIEW_FINDINGS A11: light-mode links now pass; the dark-mode plain links are kept
-    // faint by design (~1.6:1) and reported here, not asserted. The data is in the table view.
-    const known = (await invisibleSvg(page, 'svg[aria-label="Judgment and provision network"]')).map((b) => `provision graph: ${b}`)
-    await info.attach(`${theme}-known.txt`, { body: known.join('\n') || 'none', contentType: 'text/plain' })
+    // REVIEW_FINDINGS A11: provision-graph links reach 3:1 in both themes.
+    for (const b of await invisibleSvg(page, 'svg[aria-label="Judgment and provision network"]')) issues.push(`provision graph: ${b}`)
 
     await ctx.close()
-    console.log(`[forced colors, ${theme}] ${issues.length ? `\n  ${issues.join('\n  ')}` : 'no issues'}${known.length ? ` (known: ${known.join('; ')})` : ''}`)
+    console.log(`[forced colors, ${theme}] ${issues.length ? `\n  ${issues.join('\n  ')}` : 'no issues'}`)
     expect(issues).toEqual([])
   })
 }

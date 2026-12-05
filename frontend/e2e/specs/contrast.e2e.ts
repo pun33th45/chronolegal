@@ -184,8 +184,7 @@ for (const theme of THEMES) {
     await page.getByTestId('timeline-view').waitFor()
     rows.push(...(await measure(page, 'timeline mark outlines', '[data-testid="timeline-view"] [data-mark] > circle:last-of-type', 'mark', 3, 8)))
 
-    // Analytics provision graph links and shared-provision dots (opacity included).
-    // Light must pass; dark is kept as designed (plain links ~1.6:1) and only reported.
+    // Analytics provision graph links and shared-provision dots (opacity included), both themes.
     await page.goto('/analytics')
     const net = 'svg[aria-label="Judgment and provision network"]'
     await page.locator(net).waitFor()
@@ -193,14 +192,10 @@ for (const theme of THEMES) {
       ...(await measure(page, 'provision links', `${net} path`, 'mark', 3, 40)),
       ...(await measure(page, 'shared provision dots', `${net} circle:not([fill="transparent"])`, 'mark', 3, 40)),
     ]
-    const known: Row[] = []
-    for (const r of provision) (theme === 'dark' && r.ratio < r.min ? known : rows).push(r)
+    rows.push(...provision)
 
     await ctx.close()
-    const report = [
-      ...rows.map((r) => `${r.ratio >= r.min ? 'ok  ' : 'FAIL'} ${r.ratio.toFixed(2)} (min ${r.min})  ${r.what}: ${r.detail}`),
-      ...known.map((r) => `known ${r.ratio.toFixed(2)} (min ${r.min})  ${r.what}: ${r.detail}`),
-    ]
+    const report = rows.map((r) => `${r.ratio >= r.min ? 'ok  ' : 'FAIL'} ${r.ratio.toFixed(2)} (min ${r.min})  ${r.what}: ${r.detail}`)
     await info.attach('contrast.txt', { body: report.join('\n'), contentType: 'text/plain' })
     console.log(`\n[${theme}]\n${report.join('\n')}`)
     expect(rows.length, 'measured something').toBeGreaterThan(10)
