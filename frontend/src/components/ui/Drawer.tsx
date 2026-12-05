@@ -1,7 +1,8 @@
-import { type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import { useReturnFocus } from '@/hooks/useReturnFocus'
 
 interface DrawerProps {
   open: boolean
@@ -19,14 +20,19 @@ interface DrawerProps {
 
 /**
  * Side panel / bottom sheet on Radix Dialog: focus is trapped while modal,
- * Escape closes, the title labels the panel for screen readers.
+ * Escape closes, the title labels the panel for screen readers, and on close focus
+ * returns to the control that opened it (or the last one used outside a non-modal panel).
  */
 export function Drawer({ open, onClose, title, description, side = 'right', modal = true, children, footer, className }: DrawerProps) {
+  const contentRef = useRef<HTMLDivElement>(null)
+  const returnFocus = useReturnFocus(open, contentRef)
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()} modal={modal}>
       <Dialog.Portal>
         {modal && <Dialog.Overlay className="fixed inset-0 z-overlay bg-black/40 backdrop-blur-[1px] animate-fade-in" />}
         <Dialog.Content
+          ref={contentRef}
+          onCloseAutoFocus={returnFocus}
           onInteractOutside={(e) => { if (!modal) e.preventDefault() }}
           className={cn(
             'fixed z-drawer flex flex-col bg-card text-card-foreground shadow-lg outline-none',

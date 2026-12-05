@@ -118,3 +118,20 @@ describe('command palette', () => {
     await waitFor(() => expect(status.textContent).toBe(''))
   })
 })
+
+describe('command palette focus (REVIEW_FINDINGS X1)', () => {
+  it('Escape returns focus to the control that had it when Ctrl+K was pressed', async () => {
+    list.mockResolvedValue([])
+    setup()
+    const trigger = document.createElement('button')
+    trigger.textContent = 'Somewhere on the page'
+    document.body.appendChild(trigger)
+    trigger.focus()
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    const box = await screen.findByRole('combobox')
+    await waitFor(() => expect(document.activeElement).toBe(box))
+    fireEvent.keyDown(box, { key: 'Escape' })
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+    trigger.remove()
+  })
+})

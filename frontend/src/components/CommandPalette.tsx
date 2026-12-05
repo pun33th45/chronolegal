@@ -10,6 +10,7 @@ import { casesApi } from '@/services/api'
 import type { LegalCaseSummary, TemporalGraph } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { usePaletteStore } from '@/store/paletteStore'
+import { useReturnFocus } from '@/hooks/useReturnFocus'
 import { useTheme } from '@/lib/theme'
 import { displayCaseName } from '@/lib/caseMeta'
 import { eventTitle, formatDateLabel } from '@/features/temporal/eventModel'
@@ -56,11 +57,16 @@ const matches = (q: string, ...fields: (string | undefined | null)[]) => {
  */
 export function CommandPalette() {
   const { open, setOpen } = usePaletteStore()
+  const contentRef = useRef<HTMLDivElement>(null)
+  // No Dialog.Trigger (opened by Ctrl+K or the header field): return focus ourselves.
+  const returnFocus = useReturnFocus(open, contentRef)
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-modal bg-black/40 backdrop-blur-[1px] animate-fade-in" />
         <Dialog.Content
+          ref={contentRef}
+          onCloseAutoFocus={returnFocus}
           aria-describedby={undefined}
           className="fixed left-1/2 top-[12vh] z-modal w-[min(40rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg outline-none animate-fade-in"
         >
