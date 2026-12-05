@@ -18,6 +18,9 @@ export interface AnswerCtx {
   setHovered: (i: number | null) => void
   openEvidence: (rank: number, claimIndex?: number) => void
   selected: EvidenceSelection | null
+  /** The answer is still streaming: its sources open once the saved message replaces it
+   * (a selection made on the temporary streamed copy would point at nothing). */
+  pending: boolean
 }
 
 export const AnswerContext = createContext<AnswerCtx | null>(null)

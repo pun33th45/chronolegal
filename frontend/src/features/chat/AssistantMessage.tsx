@@ -31,6 +31,8 @@ export interface AssistantMessageProps {
   message: Message
   question?: string
   streaming?: boolean
+  /** Still the temporary streamed copy: citation chips and claim markers wait for the saved message. */
+  evidencePending?: boolean
   scopeName: string | null
   selected: EvidenceSelection | null
   onOpenEvidence: (sel: EvidenceSelection) => void
@@ -45,7 +47,7 @@ export interface AssistantMessageProps {
  * timeline for temporal answers), removed-claims note, retrieved passages and
  * actions. Everything rendered comes from the stored/streamed message.
  */
-export function AssistantMessage({ message, question, streaming, scopeName, selected, onOpenEvidence, onRegenerate, onSuggest, showActions = true }: AssistantMessageProps) {
+export function AssistantMessage({ message, question, streaming, evidencePending = false, scopeName, selected, onOpenEvidence, onRegenerate, onSuggest, showActions = true }: AssistantMessageProps) {
   const record = message.analysis?.verification ?? null
   const temporal = message.analysis?.temporal ?? null
   const citations: Citation[] = useMemo(() => message.citations ?? [], [message.citations])
@@ -73,8 +75,9 @@ export function AssistantMessage({ message, question, streaming, scopeName, sele
       setHovered,
       openEvidence: (rank, claimIndex) => onOpenEvidence({ messageId: message.id, rank, claimIndex }),
       selected,
+      pending: evidencePending,
     }),
-    [message.id, record, streaming, citations, show, filter, hovered, onOpenEvidence, selected],
+    [message.id, record, streaming, citations, show, filter, hovered, onOpenEvidence, selected, evidencePending],
   )
 
   const K = KIND[kind]
