@@ -96,6 +96,14 @@ class Settings(BaseSettings):
     REDIS_DB: int = 0
     REDIS_URL: str = ""
     CACHE_TTL_SECONDS: int = 3600
+    # Bounds on every Redis call, so an unreachable Redis costs seconds, not
+    # minutes. Refresh-token rotation fails closed (503) when it times out.
+    REDIS_CONNECT_TIMEOUT_SECONDS: float = Field(default=3.0, gt=0, le=30)
+    REDIS_SOCKET_TIMEOUT_SECONDS: float = Field(default=3.0, gt=0, le=30)
+    # Production refuses to start unless REDIS_URL is rediss:// (TLS with
+    # certificate verification). Set for a managed Redis reached over the
+    # internet (render.yaml); not needed for the private compose network.
+    REDIS_REQUIRE_TLS: bool = False
 
     @field_validator("REDIS_URL", mode="before")
     @classmethod
@@ -303,6 +311,11 @@ class Settings(BaseSettings):
     RATE_LIMIT_LLM: str = "20/minute"  # chat, stream, summary, compare, timeline, temporal, NER
     RATE_LIMIT_UPLOAD: str = "10/hour"
     RATE_LIMIT_VERIFY: str = "30/minute"  # NLI verification on CPU
+    # Where rate-limit counters live. "memory": this process only (correct
+    # for one worker; reset on restart). "redis": shared through REDIS_URL by
+    # every worker and instance; if Redis becomes unreachable the same limits
+    # are enforced per process until it recovers (app/middleware/rate_limit.py).
+    RATE_LIMIT_STORAGE: Literal["memory", "redis"] = "memory"
     # Number of reverse proxies in front of the backend that each append the
     # client address to X-Forwarded-For (nginx in docker-compose.deploy.yml:
     # 1). The client IP for rate limits is that many entries from the right;
@@ -411,6 +424,22 @@ class Settings(BaseSettings):
                 "Production startup blocked — Google Sign-In is configured but "
                 "GOOGLE_REDIRECT_URI and FRONTEND_URL must both use https://."
             )
+
+        if self.REDIS_REQUIRE_TLS:
+            # redis-py lets options in the URL override the code's TLS
+            # settings (app/core/redis.py, client_options), so no ssl_*
+            # option may appear in it at all. The URL is never echoed.
+            from urllib.parse import parse_qs, urlsplit
+
+            parts = urlsplit(self.REDIS_URL)
+            ssl_options = [k for k in parse_qs(parts.query) if k.lower().startswith("ssl")]
+            if parts.scheme.lower() != "rediss" or ssl_options:
+                raise ValueError(
+                    "Production startup blocked — REDIS_REQUIRE_TLS=true but "
+                    "REDIS_URL is not a rediss:// URL, or it overrides TLS "
+                    "verification with an ssl_* option. Use the provider's TLS "
+                    "(rediss://) URL without ssl_* options."
+                )
 
         # DEBUG isn't a secret so it isn't in _DEFAULT_SECRETS, but it isn't
         # cosmetic either: it enables SQL echo (database.py) and loguru

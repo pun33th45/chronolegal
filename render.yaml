@@ -12,10 +12,13 @@
 #   - Groq for LLM calls. The key lives only here, never in the frontend.
 #   - Neon PostgreSQL over TLS (DATABASE_URL + DATABASE_SSL=verify-full;
 #     the database moved from Supabase on 2026-12-02).
-#   - Redis (REDIS_URL) for the refresh-token denylist. REQUIRED: without it
-#     every token refresh is refused (the denylist fails closed) and users are
-#     signed out when their 60-minute access token expires. A managed free
-#     tier (e.g. Upstash, or Render Key Value) is enough.
+#   - Redis (REDIS_URL) for single-use refresh tokens and shared rate-limit
+#     counters. REQUIRED: without it every token refresh is refused (503;
+#     it fails closed) and users must sign in again when their 60-minute
+#     access token expires. Recommended: Upstash Redis, created in the same
+#     region as this service, with eviction OFF. REDIS_URL must be the TLS
+#     URL (rediss://...); startup refuses anything else (REDIS_REQUIRE_TLS).
+#     See docs/deployment.md, "Managed Redis (Upstash) on Render".
 #
 # Why a paid plan: LegalBERT + reranker + torch need roughly 1–1.3GB RAM
 # (free/starter instances have 512MB), and persistent disks are not
@@ -24,7 +27,8 @@
 #
 # MANUAL STEPS after creating the service from this Blueprint:
 #   1. Enter every `sync: false` value in the Render dashboard:
-#      DATABASE_URL (Neon, postgresql+asyncpg://..., direct endpoint), REDIS_URL,
+#      DATABASE_URL (Neon, postgresql+asyncpg://..., direct endpoint),
+#      REDIS_URL (rediss://default:<password>@<endpoint>:6379),
 #      GROQ_API_KEY, CORS_ORIGINS, PUBLIC_UPLOADER_IDS, and the Google values.
 #   2. Set CORS_ORIGINS to the exact Vercel URL (no trailing slash), plus
 #      localhost for local development, e.g.
@@ -66,6 +70,12 @@ services:
         generateValue: true
       - key: REDIS_URL
         sync: false
+      - key: REDIS_REQUIRE_TLS
+        value: "true"
+      # Counters shared through Redis; the same limits are enforced from
+      # process memory while Redis is unreachable.
+      - key: RATE_LIMIT_STORAGE
+        value: redis
 
       # Neon PostgreSQL (TLS, certificate and host verified)
       - key: DATABASE_URL

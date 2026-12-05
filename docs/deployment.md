@@ -16,10 +16,11 @@ ChronoLegal ships as a fully Dockerised stack. Production deployment is a three-
 
 Known gaps to close before real users rely on this deployment:
 
-- [ ] **Real Redis in production** — or make token refresh not depend on it.
-  Without a reachable Redis the refresh-token denylist fails closed, so every
-  refresh is rejected and users are signed out hourly (when the 60-minute
-  access token expires). See "Redis" below.
+- [ ] **Real Redis in production.** No Redis is configured in any verified
+  deployment yet. Without one, every token refresh is refused (503, fails
+  closed) and users must sign in again when the 60-minute access token
+  expires. The code is ready; follow "Managed Redis (Upstash) on Render"
+  below, then run its verification steps.
 - [ ] **Re-calibrate the relevance cut-offs** (High ≥ 0.8, Medium ≥ 0.2 in
   `frontend/src/lib/relevance.ts`) once 20–30 judgments are indexed — they
   were calibrated on a single-judgment corpus. Re-run
@@ -57,21 +58,25 @@ Known gaps to close before real users rely on this deployment:
   fingerprint of the user's credentials. After a password change, all
   earlier access and refresh tokens are refused on every device, and an
   open chat websocket is closed at its next question. The session that made
-  the change receives new tokens. Known limitation: other open tabs of the
-  same browser are signed out at their next request, and that sign-out
-  clears the saved session, so the tab that made the change is also signed
-  out if it is reloaded. Close other tabs before changing the password.
+  the change receives new tokens. Other open tabs of the same browser pick
+  up those tokens from the shared saved session at their next refresh.
+- **Each refresh token works once.** Tabs of one browser share the saved
+  session: a tab refreshes with the newest saved token, and if another tab
+  used it a moment earlier, it adopts that tab's new tokens instead of
+  signing out (`frontend/src/services/api.ts`).
 - **Per-user rate limits** apply to the routes that call the LLM or do heavy
   work. Override them with environment variables:
 
   | Setting | Default | Routes |
   |---|---|---|
-  | `RATE_LIMIT_LLM` | `20/minute` | chat, chat stream, summary, compare, timeline, temporal extraction, NER |
+  | `RATE_LIMIT_LLM` | `20/minute` | **one budget per user, shared** by chat, chat stream, summary, compare, timeline, temporal extraction and NER |
   | `RATE_LIMIT_UPLOAD` | `10/hour` | upload |
   | `RATE_LIMIT_VERIFY` | `30/minute` | claim verification |
 
-  Counters are kept in process memory, not Redis: correct for the required
-  single worker, and reset on restart.
+  Counters are kept in process memory by default (`RATE_LIMIT_STORAGE=memory`):
+  correct for one worker, reset on restart. `render.yaml` and
+  `docker-compose.deploy.yml` set `RATE_LIMIT_STORAGE=redis`, which shares
+  them through Redis (see "Redis" below).
 - **Redis is still required** for refresh tokens (see above). It is not yet
   configured in any verified deployment.
 
@@ -555,28 +560,175 @@ replication is actually happening.
 
 ## Redis
 
-The backend reads `REDIS_URL`; when it is not set, the URL is built from
-`REDIS_HOST` (default `redis`, the docker-compose service name),
-`REDIS_PORT`, `REDIS_PASSWORD` and `REDIS_DB`. There is no setting that turns
-Redis off — so on a machine without that host (e.g. local development
-outside Docker) the backend logs one warning at startup:
+### What Redis is used for
 
-```
-Redis host 'redis:6379' does not resolve. Caching falls back to this process's memory …
-```
+| Use | Keys | If Redis is unreachable |
+|---|---|---|
+| Single-use refresh tokens: each refresh token works once; logout revokes it | `chronolegal:rt_deny:<jti>`, kept until the token would expire | **Fails closed.** `/auth/refresh` answers 503 (`Retry-After: 30`) and the token is not used up; `/auth/logout` answers 503 (the token stays valid until it expires). The frontend keeps the user signed in on a 503 and tries again on the next request. |
+| Rate-limit counters, when `RATE_LIMIT_STORAGE=redis` | `LIMITS:*` | The **same limits** are enforced from each process's memory (never no limit), with a warning in the log; Redis is re-checked with back-off and used again once it answers. |
+| Caches (query rewrites, embeddings, suggestions, answers) | `chronolegal:*` | Each process uses its own memory, with a 5-minute circuit breaker so requests do not wait on Redis. |
 
-and then never tries Redis on a request (a failed lookup costs ~2.7 s on
-Windows); it re-checks in the background every 30 minutes and switches back
-once the host resolves. That is fine for a single local process.
+A refresh-token check never waits for that circuit breaker: each one asks
+Redis again, bounded by `REDIS_CONNECT_TIMEOUT_SECONDS` and
+`REDIS_SOCKET_TIMEOUT_SECONDS` (3 s each), so refresh works again as soon as
+Redis does.
 
-**Production needs a reachable Redis.** Point `REDIS_URL` (or `REDIS_HOST`
-and friends) at a real instance. Without one:
+Rotation is a single atomic `SET NX` per refresh, so two requests racing
+with the same refresh token cannot both succeed. Rate-limit counting is one
+atomic Lua script per request (INCR and EXPIRE together). That client is
+synchronous, so with Redis storage the check runs in a worker thread: a
+slow Redis delays only the limited request, not other requests or
+streams. Keys name the endpoint, never the URL (so a different case id does
+not get a fresh allowance).
 
-- caches (query rewrites, query embeddings, suggestions) are per process, so
-  each worker warms its own and nothing survives a restart;
-- the refresh-token denylist fails closed, so every token refresh is
-  rejected and users must sign in again when their access token expires
-  (60 minutes) — and revocations cannot be shared between workers.
+Why rate limits fall back to memory instead of refusing requests: the
+deployment runs one process (embedded Chroma), so during an outage the
+in-memory limits are exactly as strict as the shared ones, per user and
+per IP as before. With N processes they would be at most N times looser,
+never absent. Refusing instead would turn a Redis outage into a total
+outage, sign-in included.
+
+### Settings
+
+| Variable | Production value | Notes |
+|---|---|---|
+| `REDIS_URL` | `rediss://default:<password>@<endpoint>:6379` | Secret: enter it in the dashboard, never in a file. `rediss://` is TLS; the app requires the certificate to be valid **and** issued for that host name (redis-py 5 does not check the host name by default). |
+| `REDIS_REQUIRE_TLS` | `true` (`render.yaml`) | Production startup refuses a `redis://` URL, or any `ssl_*` option in the URL (such options would override the checks above). The URL is never printed. |
+| `RATE_LIMIT_STORAGE` | `redis` | `memory` (the default) keeps counters per process. |
+| `REDIS_CONNECT_TIMEOUT_SECONDS`, `REDIS_SOCKET_TIMEOUT_SECONDS` | `3` (default) | Upper bound on any single Redis call. |
+| `REDIS_PASSWORD` | generated (`render.yaml`) | Only satisfies the production default-secret check; the connection uses `REDIS_URL`. |
+
+Without `REDIS_URL`, the URL is built from `REDIS_HOST` (default `redis`, the
+compose service name), `REDIS_PORT`, `REDIS_PASSWORD` and `REDIS_DB`. On a
+machine where that host does not resolve (local development outside
+Docker), the backend logs one warning at startup, keeps caches in memory,
+and refuses token refresh at once (no timeout) until the host resolves; it
+re-checks every 30 minutes.
+
+### Choosing a provider
+
+Compared on 5 Dec 2026 from the providers' own pages; check them again
+before signing up, because free tiers change.
+
+| | Upstash Redis (free) | Redis Cloud (free, 30 MB) |
+|---|---|---|
+| Memory | 256 MB | 30 MB |
+| Usage cap | 500,000 commands a month; 10 GB bandwidth | 100 ops/s; 5 GB bandwidth |
+| Connections | up to 10,000 | 30 |
+| TLS | yes | **not available on the free plan** |
+| Persistence | yes (block storage) | no backups on free |
+| Eviction | off by default | — |
+| Inactivity | archived after 30 days unused (with warning emails; data kept as a backup) | free databases may be deleted when inactive |
+| Availability | no SLA on free or pay-as-you-go | best effort |
+
+**Recommendation: Upstash.** It is the only one of the two whose free tier
+has TLS, which a connection from Render over the internet needs. Its
+standard Redis protocol works with redis-py and the rate-limit library
+(including Lua scripts). The free tier's 500,000 commands a month is
+enough for a demo. Each refresh, logout or rate-limited request is one
+command, and a chat question makes a few cache calls. If usage grows,
+pay-as-you-go ($0.20 per 100,000 commands) removes the cap without
+changing anything here. Render Key Value is the alternative if you want
+Redis inside Render's private network; its free instance has no
+persistence.
+
+Sources: https://upstash.com/pricing/redis, https://upstash.com/docs/redis/overall/pricing,
+https://upstash.com/docs/redis/help/faq, https://redis.io/pricing/,
+https://redis.io/docs/latest/operate/rc/subscriptions/view-essentials-subscription/essentials-plan-details/,
+https://redis.io/docs/latest/operate/rc/security/database-security/tls-ssl/,
+https://render.com/docs/key-value.
+
+### Managed Redis (Upstash) on Render
+
+Needs your approval: creating the account and the database, and entering
+the secret. None of this has been done or verified.
+
+1. In Upstash, create a Redis database in the region closest to the
+   Render service's region (each rate-limited request waits for one Redis
+   round trip). Leave **eviction off**: an evicted refresh-token record
+   would let that token be used again. Every key the app writes has a TTL,
+   so memory stays bounded.
+2. Copy the database's TLS connection string (`rediss://default:...@...:6379`).
+3. In the Render dashboard, set `REDIS_URL` to it (Environment, as a secret).
+   `REDIS_REQUIRE_TLS=true` and `RATE_LIMIT_STORAGE=redis` come from
+   `render.yaml`. Redeploy.
+4. Do not paste the URL into chat, tickets, logs or files in the repository.
+
+### Verifying after deployment
+
+1. **Connectivity.** The startup log shows `Redis connection verified`.
+   Then call the backend's `GET /health/redis` (on Render, the service URL;
+   with `docker-compose.deploy.yml`, `docker compose exec backend curl -s
+   localhost:8000/health/redis`, because nginx proxies only `/health`).
+   Expected: `200 {"session_store": "ok", "rate_limit_storage": "redis"}`.
+   The platform health check stays `/health`: a Redis outage must not
+   restart the service, and pinging Redis on every probe would use up the
+   free command quota.
+2. **Refresh works.** Sign in, then in the browser's developer tools call
+   `POST /api/v1/auth/refresh` with the stored refresh token: expect 200 and
+   new tokens. Send the *same* old token again: expect 401. Or wait more
+   than 60 minutes on an open page: you should stay signed in.
+3. **Logout revokes.** Sign in, note the refresh token, sign out, then
+   refresh with that token: expect 401.
+4. **Shared rate limits.** In Upstash's data browser, keys starting with
+   `LIMITS` appear after a chat question. Across a restart, the count
+   continues: with `RATE_LIMIT_LLM` temporarily set to `2/minute`, ask two
+   questions, restart the service, and the third question within the minute
+   gets 429. Restore the setting afterwards. (The backend runs one worker,
+   so "shared across workers" means across restarts and instances; the
+   unit tests cover several workers.)
+
+### When Redis is unavailable
+
+- **Symptoms:** `/health/redis` answers 503; the log shows `Refresh
+  refused: the session store (Redis) is unavailable` and `Rate limit storage
+  unreachable - falling back to in-memory storage`. Users stay signed in
+  until their access token expires (up to 60 minutes), then see errors
+  until Redis is back; they are not signed out by a 503.
+- **Recovery:** check the provider's status page and the database (quota
+  reached? archived for inactivity?). Once Redis answers, refresh and
+  shared counters resume by themselves, without a restart. If the
+  database was recreated, update `REDIS_URL` and redeploy.
+- **Data loss:** see the next section.
+- **Quota:** if the Upstash free quota runs out, writes fail, and refresh
+  fails closed as above. Switch the database to pay-as-you-go.
+
+### Redis data loss
+
+Single use is only as durable as Redis. If Redis loses its records (data
+lost, database recreated or flushed, restored from an older backup):
+
+| Token | After the loss |
+|---|---|
+| A refresh token already rotated (used) | **Accepted once more**, until it expires (up to 30 days). Whoever holds a copy gets a new, working session. |
+| A refresh token revoked by logout | **Accepted again** until it expires. |
+| Any token issued before a password change | Still refused: the password fingerprint is checked against the database, not Redis. |
+| Any token of a deactivated account | Still refused (checked against the database). |
+| Access tokens | Unaffected (they never used Redis; they expire after 60 minutes). |
+
+So the guarantee is "each refresh token works once while Redis keeps its
+data", not exactly-once under arbitrary data loss. The exposure matters only
+to someone who already holds a copy of an old refresh token (for example
+from a shared or stolen device).
+
+How likely: Upstash keeps data on persistent storage, but the free tier has
+no SLA, and a free database unused for 30 days is archived (restorable from
+a backup, which may be older). `docker-compose.deploy.yml` keeps an
+append-only file on the `redis_data` volume (up to about one second of
+writes can be lost in a crash); deleting that volume loses everything.
+
+What to do after a known loss: rotate `JWT_SECRET_KEY` (needs your
+approval). Every token becomes invalid and all users sign in again, which
+closes the gap completely.
+
+Stronger protection, proposed but **not implemented**: a "session epoch"
+kept in Redis, a random id written once (`SET NX`) and carried as a claim
+in every refresh token. After a data loss the epoch is new, so every
+refresh token issued before it is refused: users sign in again instead of
+old tokens working. No database migration. The cost: issuing tokens needs
+Redis (sign-in would have to tolerate an outage by issuing tokens that
+cannot be refreshed). Alternatively, a refresh-session table in Postgres
+removes the dependency on Redis durability, but needs a migration.
 
 ---
 
@@ -815,16 +967,14 @@ production).
 - **HuggingFace embeddings and free-tier RAM**: see the EMBEDDING_MODEL
   section above — the free-tier deployment uses a smaller real model
   specifically because the production default does not fit in 512MB.
-- **Redis is intentionally not provisioned**: rate limiting is already
-  in-memory (no Redis dependency), and every caching call site already
-  degrades gracefully without it. The one real, disclosed trade-off: the
-  refresh-token revocation denylist (`backend/app/core/security.py`) fails
-  closed by design — without Redis, `/auth/refresh` always fails, so demo
-  users stay logged in for the access token's natural lifetime
-  (`JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, 60 minutes by default) and then need
-  to log in again. This is not a weakened security behavior; it's the
-  existing fail-closed design doing exactly what it's supposed to when
-  Redis isn't there.
+- **Redis is intentionally not provisioned** in this variant: rate limiting
+  stays in memory (`RATE_LIMIT_STORAGE=memory`, the default), and every
+  caching call site degrades gracefully without it. The disclosed
+  trade-off: refresh tokens are single-use records in Redis
+  (`backend/app/core/security.py`) and fail closed, so without Redis
+  `/auth/refresh` answers 503 and demo users must sign in again when the
+  access token expires (`JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, 60 minutes by
+  default). That is the fail-closed design working as intended.
 - **Demo dataset**: the seeded dataset is the existing small set of landmark
   cases in `database/seeds/01_sample_cases.sql` (six cases) — enough to
   demonstrate search/RAG/chat, not a production-scale corpus.

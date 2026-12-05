@@ -31,7 +31,15 @@ services:
     # Reads the password from backend/.env so it is configured in one place.
     command: >
       sh -c 'exec redis-server --requirepass "$${REDIS_PASSWORD:?add REDIS_PASSWORD to backend/.env}"
-      --maxmemory 256mb --maxmemory-policy allkeys-lru --save "" --appendonly no'
+      --maxmemory 256mb --maxmemory-policy noeviction --save "" --appendonly yes --appendfsync everysec'
+    # noeviction: Redis holds used/revoked refresh-token ids, which must not be
+    # evicted (an evicted id could be reused). Every key has a TTL, so memory
+    # stays bounded. Append-only file on a volume, so a restart or recreated
+    # container keeps those ids; at most about one second of writes can be
+    # lost in a crash. Deleting the volume forgets them: see
+    # docs/deployment.md, "Redis data loss".
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
       interval: 10s
@@ -60,6 +68,8 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       REDIS_URL: ""
+      # Shared counters (the private compose network needs no TLS).
+      RATE_LIMIT_STORAGE: redis
       ANONYMIZED_TELEMETRY: "False"
       # The backend publishes no port: it is reachable only through the web
       # container's nginx, which appends the client address to
@@ -98,3 +108,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
+volumes:
+  redis_data:

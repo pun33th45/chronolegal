@@ -70,12 +70,35 @@ api.interceptors.request.use((config) => {
 // all but the first were rejected and the user was logged out.
 let refreshInFlight: Promise<string | null> | null = null
 
+// Every tab shares one saved session (localStorage), but each tab keeps its
+// own copy in memory. Each refresh token works once, so a tab must use the
+// newest saved token, and a 401 may only mean that another tab rotated the
+// token a moment earlier: adopt that tab's tokens instead of signing out.
+export const OTHER_TAB_GRACE_MS = 500
+
+async function reloadSavedSession(): Promise<void> {
+  await useAuthStore.persist?.rehydrate()
+}
+
+/** The saved access token if another tab has replaced `usedRefreshToken`. */
+async function tokenFromAnotherTab(usedRefreshToken: string): Promise<string | null> {
+  for (const wait of [0, OTHER_TAB_GRACE_MS]) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait))
+    await reloadSavedSession()
+    const { refreshToken, accessToken } = useAuthStore.getState()
+    if (!refreshToken) return null // signed out elsewhere
+    if (refreshToken !== usedRefreshToken && accessToken) return accessToken
+  }
+  return null
+}
+
 /** Exchange the stored refresh token for a new access token (shared by
  *  concurrent callers). Resolves to the new access token, or null after
  *  logging the user out when the session cannot be renewed. */
 export function refreshSession(): Promise<string | null> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
+      await reloadSavedSession()
       const { refreshToken, logout, setTokens } = useAuthStore.getState()
       if (!refreshToken) {
         logout()
@@ -86,8 +109,14 @@ export function refreshSession(): Promise<string | null> {
         const { access_token, refresh_token: new_refresh, user } = res.data as TokenResponse
         setTokens(access_token, new_refresh, user)
         return access_token
-      } catch {
-        logout()
+      } catch (err) {
+        // 503: the server's session store is briefly unavailable, and the
+        // refresh token was not used. Keep the session; the next request
+        // tries again.
+        if (axios.isAxiosError(err) && err.response?.status === 503) return null
+        const adopted = await tokenFromAnotherTab(refreshToken)
+        if (adopted) return adopted
+        useAuthStore.getState().logout()
         return null
       }
     })().finally(() => {
