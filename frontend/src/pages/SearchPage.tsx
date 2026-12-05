@@ -168,7 +168,7 @@ export default function SearchPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g. compensation for illegal detention"
-              className="w-full h-11 pl-11 pr-4 bg-card border border-border rounded-xl text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full h-11 pl-11 pr-4 bg-card border border-input rounded-xl text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div className="flex gap-2">

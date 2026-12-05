@@ -27,8 +27,8 @@
     /* Warm-gray rather than cool-gray borders, consistent with the ivory
        background and navy/gold identity. */
     --border: 32 12% 87%;
-    --input: 32 12% 87%;
-    --ring: 40 68% 45%;
+    --input: 32 10% 54%; /* form-control borders and graph node outlines: 3:1 on background and card (WCAG 1.4.11) */
+    --ring: 40 68% 40%; /* focus indicator: 3:1 on background and card */
     --radius: 0.6rem;
     /* Gold used as TEXT (links, labels): the button gold is 2.8:1 on ivory,
        this is 5.8:1 (WCAG AA). text-primary maps here (tailwind.config). */
@@ -96,7 +96,7 @@
     --destructive: 0 72% 62%;
     --destructive-foreground: 225 45% 10%;
     --border: 225 18% 21%;
-    --input: 225 18% 23%;
+    --input: 225 14% 45%;
     --ring: 42 66% 56%;
     --primary-ink: 42 66% 60%;
 
@@ -122,6 +122,12 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  /* Preflight's gray-400 placeholder is ~2.5:1 on the light surface; muted-foreground passes 4.5:1. */
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
   }
 
   /* Custom scrollbar */

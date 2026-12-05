@@ -387,7 +387,7 @@ export default function IndexInspectorPage() {
           <label htmlFor="retrieve-q" className="sr-only">Question</label>
           <input id="retrieve-q" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={500}
             placeholder="e.g. What safeguards were laid down against custodial violence?"
-            className="h-11 min-w-0 flex-1 rounded-md border border-border bg-card px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" />
+            className="h-11 min-w-0 flex-1 rounded-md border border-border bg-card px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
           <button type="submit" disabled={question.trim().length < 3 || retrieval.isFetching}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
             {retrieval.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Retrieve
@@ -437,7 +437,7 @@ export default function IndexInspectorPage() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <label htmlFor="passage-q" className="sr-only">Search indexed passages</label>
             <input id="passage-q" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Search indexed passages…"
-              className="h-10 w-full rounded-md border border-border bg-card pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" />
+              className="h-10 w-full rounded-md border border-border bg-card pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
         </div>
 
