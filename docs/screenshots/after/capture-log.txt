@@ -1,3 +1,22 @@
+Recaptured 2026-12-05 after the review and accessibility fixes (citation chips on saved answers, contrast tokens), reopening the saved conversations: no chat LLM calls.
+compare.png was NOT recaptured (it runs a real LLM comparison); it predates the --input/--ring contrast change, so its field borders and focus ring are the old, lighter ones.
+
+saved landing.png
+saved chat-factual.png
+saved chat-temporal.png
+saved chat-unanswerable.png
+saved events-timeline.png
+saved events-graph.png
+saved events-table.png
+saved events-drawer.png
+saved case-sidebar.png
+saved library.png
+saved search.png
+saved analytics.png
+saved dark-chat-temporal.png
+saved dark-events-timeline.png
+
+--- previous run (answers generated through the chat UI) ---
 saved landing.png
 chat-temporal: answered in 13 s
 chat-unanswerable: answered in 7 s
