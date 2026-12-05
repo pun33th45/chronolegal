@@ -102,9 +102,19 @@ export default function ChatPage() {
   // An empty evidence pane would take 40% of the width before anything is
   // selected; it appears on selection, or always where there is room.
   const roomForPane = useMediaQuery('(min-width: 1600px)')
+  // The chip or claim marker that opened the evidence, to return focus to when the
+  // desktop pane closes (the mobile sheet is a Drawer and does this itself).
+  const evidenceTrigger = useRef<HTMLElement | null>(null)
   const openEvidence = useCallback((sel: EvidenceSelection) => {
+    const a = document.activeElement
+    if (a instanceof HTMLElement && a !== document.body) evidenceTrigger.current = a
     setEvidence(sel)
     setEvidencePaneOpen(true)
+  }, [])
+  const closeEvidencePane = useCallback(() => {
+    setEvidencePaneOpen(false)
+    const el = evidenceTrigger.current
+    if (el?.isConnected) requestAnimationFrame(() => el.focus({ preventScroll: true }))
   }, [])
 
   // Research scope comes from the URL (?case=<id>), which every navigation
@@ -728,7 +738,7 @@ export default function ChatPage() {
       {isDesktop ? (
         evidencePaneOpen && (evidence || roomForPane) && (
           <aside aria-label="Evidence panel" className="hidden w-[40%] min-w-[22rem] max-w-[34rem] flex-shrink-0 border-l border-border bg-card/60 lg:flex lg:flex-col">
-            <EvidencePanel target={evidenceTarget} onClose={() => setEvidencePaneOpen(false)} />
+            <EvidencePanel target={evidenceTarget} onClose={closeEvidencePane} />
           </aside>
         )
       ) : (
