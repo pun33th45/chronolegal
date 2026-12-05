@@ -104,8 +104,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.waitForTimeout(1500)
     await shot('analytics')
-    // Known, not fixed (REVIEW_FINDINGS A11): the provision graph's faint non-shared links
-    // and the --chart-2 gold are under 3:1 on a light canvas; the same data is in its table view.
+    // REVIEW_FINDINGS A11: light-mode links now pass; the dark-mode plain links are kept
+    // faint by design (~1.6:1) and reported here, not asserted. The data is in the table view.
     const known = (await invisibleSvg(page, 'svg[aria-label="Judgment and provision network"]')).map((b) => `provision graph: ${b}`)
     await info.attach(`${theme}-known.txt`, { body: known.join('\n') || 'none', contentType: 'text/plain' })
 
