@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { renderToStaticMarkup } from 'react-dom/server'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
@@ -39,10 +38,20 @@ function download(name: string, text: string) {
 }
 
 /** PDF via the browser's print dialog ("Save as PDF") — no PDF library. */
-function printAnswer(question: string | undefined, plain: string, citations: Citation[]) {
+async function printAnswer(question: string | undefined, plain: string, citations: Citation[]) {
+  // Open the window inside the click (pop-up blockers), then load the renderer.
   const w = window.open('', '_blank', 'width=900,height=1000')
   if (!w) {
     toast.error('Allow pop-ups for this site to export as PDF.')
+    return
+  }
+  // react-dom/server (~180 KB) is needed only here: load it on demand, not with the app.
+  let renderToStaticMarkup: typeof import('react-dom/server').renderToStaticMarkup
+  try {
+    renderToStaticMarkup = (await import('react-dom/server')).renderToStaticMarkup
+  } catch {
+    w.close()
+    toast.error('Could not prepare the PDF. Check your connection and try again.')
     return
   }
   const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{plain}</ReactMarkdown>)
@@ -125,7 +134,7 @@ export function ActionBar({
               Markdown (.md)
             </DropdownMenu.Item>
             <DropdownMenu.Item
-              onSelect={() => printAnswer(question, plain, citations)}
+              onSelect={() => void printAnswer(question, plain, citations)}
               className="cursor-pointer rounded-md px-2.5 py-1.5 outline-none data-[highlighted]:bg-accent"
             >
               PDF (print dialog)
