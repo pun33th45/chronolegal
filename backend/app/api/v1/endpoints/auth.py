@@ -11,7 +11,10 @@ from app.core.database import get_db
 from app.core.security import (
     create_access_token,
     create_refresh_token,
+    credential_stamp,
+    decode_token,
     deny_refresh_token,
+    stamp_matches,
     verify_password,
     verify_refresh_token,
 )
@@ -39,23 +42,31 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     from app.core.exceptions import credentials_exception
-    from app.core.security import verify_access_token
+    from app.core.security import access_token_payload
 
     try:
-        user_id = verify_access_token(token)
+        claims = access_token_payload(token)
     except ValueError:
         raise credentials_exception
+    user_id = claims["sub"]
 
     from app.core import user_cache
 
     # Cached for up to 60 s (see app/core/user_cache.py), saving the users
     # lookup round trip on most requests.
-    user = await user_cache.get_attached(user_id, db)
-    if user is None:
+    hit = await user_cache.get_attached_with_stamp(user_id, db)
+    if hit is None:
         user = await UserService(db).get_by_id(user_id)
         if not user:
             raise credentials_exception
         user_cache.put(user)
+        stamp = credential_stamp(user.hashed_password)
+    else:
+        user, stamp = hit
+    # A token issued before the last password change (or before credential
+    # stamps existed) is no longer accepted.
+    if not stamp_matches(claims, stamp):
+        raise credentials_exception
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
     return user
@@ -107,14 +118,7 @@ async def login(
             detail="Incorrect email or password",
         )
     await svc.update_last_login(user.id)
-    access_token = create_access_token(str(user.id))
-    refresh_token = create_refresh_token(str(user.id))
-    return TokenResponse(
-        access_token=access_token,
-        refresh_token=refresh_token,
-        expires_in=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        user=UserRead.model_validate(user),
-    )
+    return _issue_tokens(user)
 
 
 @router.post("/login/form", response_model=TokenResponse)
@@ -132,14 +136,7 @@ async def login_form(
             detail="Incorrect credentials",
         )
     await svc.update_last_login(user.id)
-    access_token = create_access_token(str(user.id))
-    refresh_token = create_refresh_token(str(user.id))
-    return TokenResponse(
-        access_token=access_token,
-        refresh_token=refresh_token,
-        expires_in=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        user=UserRead.model_validate(user),
-    )
+    return _issue_tokens(user)
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -163,16 +160,15 @@ async def refresh_token(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive",
         )
+    # A refresh token issued before the last password change is rejected.
+    if not stamp_matches(decode_token(payload.refresh_token), credential_stamp(user.hashed_password)):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or revoked refresh token",
+        )
     # Token rotation: deny the old token so it cannot be reused
     await deny_refresh_token(payload.refresh_token)
-    access_token = create_access_token(str(user.id))
-    refresh_token_new = create_refresh_token(str(user.id))
-    return TokenResponse(
-        access_token=access_token,
-        refresh_token=refresh_token_new,
-        expires_in=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        user=UserRead.model_validate(user),
-    )
+    return _issue_tokens(user)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -189,10 +185,14 @@ async def logout(payload: RefreshTokenRequest):
 # Every path ends in _issue_tokens(), i.e. the same JWTs password login issues.
 
 
-def _issue_tokens(user: User) -> TokenResponse:
+def _issue_tokens(user: User, stamp: str | None = None) -> TokenResponse:
+    """Access and refresh tokens for `user`, both carrying the stamp of the
+    user's current credentials (see security.credential_stamp)."""
+    if stamp is None:
+        stamp = credential_stamp(user.hashed_password)
     return TokenResponse(
-        access_token=create_access_token(str(user.id)),
-        refresh_token=create_refresh_token(str(user.id)),
+        access_token=create_access_token(str(user.id), stamp=stamp),
+        refresh_token=create_refresh_token(str(user.id), stamp=stamp),
         expires_in=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         user=UserRead.model_validate(user),
     )
@@ -390,13 +390,24 @@ async def get_me(current_user=Depends(get_current_user)):
     return current_user
 
 
-@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/change-password", response_model=TokenResponse)
 async def change_password(
     payload: ChangePasswordRequest,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    """Change the password. All earlier sessions (every token issued before
+    this call, on any device) stop working; the session that made the change
+    receives fresh tokens in the response."""
     svc = UserService(db)
-    await svc.change_password(
+    new_hash = await svc.change_password(
         current_user.id, payload.current_password, payload.new_password
     )
+    # Commit before returning and drop the cached entry afterwards: the
+    # bulk-update hook clears the cache before commit, so a concurrent
+    # request could otherwise re-cache the old stamp for up to 60 s.
+    await db.commit()
+    from app.core import user_cache
+
+    user_cache.invalidate(current_user.id)
+    return _issue_tokens(current_user, stamp=credential_stamp(new_hash))

@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, status, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.middleware.rate_limit import upload_limit
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.config import settings
 from app.core.database import get_db
@@ -34,10 +35,12 @@ def content_matches_type(content: bytes, content_type: str) -> bool:
 
 
 @router.post("/upload", status_code=status.HTTP_202_ACCEPTED)
+@upload_limit()
 async def upload_document(
     file: UploadFile = File(...),
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ):
     if file.content_type not in ALLOWED_TYPES:
         raise HTTPException(

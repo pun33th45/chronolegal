@@ -25,13 +25,55 @@ Known gaps to close before real users rely on this deployment:
   were calibrated on a single-judgment corpus. Re-run
   `backend/scripts/calibrate_relevance.py` with on/off-topic queries suited
   to the new corpus.
-- [ ] **Consider moving the database region near users.** Each database round
-  trip to the current Supabase region (ap-southeast-2, Sydney) takes
-  ~0.45–0.5 s from India and is over 95% of most requests' time; server-side
-  query work is a few milliseconds.
+- [ ] **Database region.** The database moved from Supabase (Sydney; about
+  0.45–0.5 s per round trip from India) to Neon on 2 Dec 2026. Re-measure
+  latency on the deployed stack before setting targets.
+- [ ] **Client addresses behind the proxy.** Set `TRUSTED_PROXY_HOPS` to the
+  number of proxies in front of the backend that append to
+  `X-Forwarded-For` (`docker-compose.deploy.yml` and `render.yaml` set
+  1). The client address is taken that many entries from the right, so a
+  client cannot forge it. Do **not** set uvicorn's `FORWARDED_ALLOW_IPS`
+  to `*`: it trusts the leftmost, client-supplied entry. With 0 (the
+  default) every client behind the proxy shares one address, and the per-IP
+  auth rate limits (for example 5 registrations a minute) apply to all users
+  together. **On Render this has not been verified:** after the first
+  deploy, check in the logs that two networks get different addresses; if
+  Render adds more than one entry, raise the value.
+- [ ] **Publish the shared judgments.** Set `PUBLIC_UPLOADER_IDS` to the user
+  ids whose uploads every signed-in user may read. Without it, each library
+  shows only the user's own uploads.
+- [ ] **Keep uploads on persistent storage** (`UPLOAD_DIR` on the disk;
+  `render.yaml` uses `/var/data/uploads`).
 - [ ] **Add keyword / hybrid search.** Retrieval is semantic + rerank only;
   the Hybrid / Semantic / Keyword selector is hidden until keyword (BM25)
   search exists.
+
+### Security behaviour to know before launch
+
+- **Deploying this release signs everyone out once.** Tokens issued before
+  it carry no credential fingerprint and are refused, so every user must
+  sign in again after the deploy. Announce this before deploying.
+- **Sessions end when the password changes.** Every token carries a
+  fingerprint of the user's credentials. After a password change, all
+  earlier access and refresh tokens are refused on every device, and an
+  open chat websocket is closed at its next question. The session that made
+  the change receives new tokens. Known limitation: other open tabs of the
+  same browser are signed out at their next request, and that sign-out
+  clears the saved session, so the tab that made the change is also signed
+  out if it is reloaded. Close other tabs before changing the password.
+- **Per-user rate limits** apply to the routes that call the LLM or do heavy
+  work. Override them with environment variables:
+
+  | Setting | Default | Routes |
+  |---|---|---|
+  | `RATE_LIMIT_LLM` | `20/minute` | chat, chat stream, summary, compare, timeline, temporal extraction, NER |
+  | `RATE_LIMIT_UPLOAD` | `10/hour` | upload |
+  | `RATE_LIMIT_VERIFY` | `30/minute` | claim verification |
+
+  Counters are kept in process memory, not Redis: correct for the required
+  single worker, and reset on restart.
+- **Redis is still required** for refresh tokens (see above). It is not yet
+  configured in any verified deployment.
 
 ---
 

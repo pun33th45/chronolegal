@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.middleware.rate_limit import llm_limit
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.chat import Citation
@@ -31,10 +32,12 @@ class CompareResponse(BaseModel):
 
 
 @router.post("/", response_model=CompareResponse)
+@llm_limit()
 async def compare_cases(
     payload: CompareRequest,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ):
     """Grounded comparison of two judgments already in the knowledge base:
     representative passages from each (facts, issue, reasoning, decision,

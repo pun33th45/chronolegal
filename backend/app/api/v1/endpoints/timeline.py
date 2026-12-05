@@ -1,8 +1,9 @@
 import hashlib
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.middleware.rate_limit import llm_limit
 from app.core.redis import cache
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
@@ -15,11 +16,13 @@ router = APIRouter()
 
 
 @router.get("/{case_id}", response_model=list[TimelineEvent])
+@llm_limit()
 async def get_case_timeline(
     case_id: str,
     response: Response,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ):
     # 404 unless this user may read the judgment, before any cache lookup.
     case = await readable_case(db, case_id, current_user, svc=CaseService(db))

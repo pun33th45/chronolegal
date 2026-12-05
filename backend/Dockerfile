@@ -77,4 +77,8 @@ EXPOSE 8000
 # Chroma's PersistentClient in-process, which must not be shared by several
 # processes, and upload progress, the cache fallback and the rate limiter
 # are all per-process memory too.
+#
+# Client addresses behind a proxy come from TRUSTED_PROXY_HOPS (see
+# app/middleware/rate_limit.py), not from uvicorn's --forwarded-allow-ips,
+# whose "*" setting would trust the client-supplied end of X-Forwarded-For.
 CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --loop uvloop
