@@ -65,7 +65,7 @@ Run against the live app and backend with real data (`frontend/e2e/specs/*.e2e.t
 | Non-text contrast from computed colours (`contrast.e2e.ts`): focus indicators (first 10 Tab stops), field borders, placeholders, icons, every graph edge, node outlines, graph focus ring, timeline marks | Chromium | pass, light and dark |
 | Keyboard-only walkthrough (`keyboard.e2e.ts`): palette → Ask → Tab to a `[n]` chip → evidence → close → focus on the chip; graph nodes with arrows → drawer → Escape → focus on the node | Chromium, Firefox, WebKit | pass (twice in a row). Submitting the question by Enter ran once in Chromium (`KB_ASK=1`, one LLM call); routine runs reopen a saved answer |
 | 390 / 768 px (`layout.e2e.ts`): no sideways page scroll on 10 views, evidence bottom sheet fits and closes, timeline controls on screen | Chromium, Firefox, WebKit | pass |
-| Forced colors, light and dark system scheme (`forced-colors.e2e.ts`): focus outline visible, SVG text and marks in timeline / graph, claim markers keep an icon | Chromium (emulation is Chromium-only) | pass; provision graph listed below (A11) |
+| Forced colors, light and dark system scheme (`forced-colors.e2e.ts`): focus outline visible, SVG text and marks in timeline / graph, claim markers keep an icon | Chromium (emulation is Chromium-only) | pass, including the provision graph (A11) |
 | Reduced motion: no animation longer than 20 ms after opening the bottom sheet | Chromium | pass |
 
 ### Fixed
@@ -85,7 +85,8 @@ Run against the live app and backend with real data (`frontend/e2e/specs/*.e2e.t
 | ID | Severity | Issue | Why not |
 |---|---|---|---|
 | A10 | minor (a11y) | **Fixed in `d6759ab`.** Desktop evidence pane: focus stayed on the chip and Close was 18–19 Tab presses away; Escape did nothing | Focus now moves into the pane (Close is one Tab away); Escape in the pane closes it, returns focus to the chip and is not propagated (the palette's Escape leaves the pane open). Tests: `ChatPage.test.tsx`, `keyboard.e2e.ts` (Chromium, Firefox, WebKit) |
-| A11 | minor (a11y) | **Fixed in light in `e285116`.** Provision graph links: plain `--border` 1.34:1, shared gold 2.63:1 | Light: plain 3.18:1, shared 3.77:1 (at 0.9 opacity). Dark kept as designed (plain links ~1.4–1.6:1, reported by `contrast.e2e.ts` / `forced-colors.e2e.ts`, not asserted); the data is also in the table view |
+| A11 | minor (a11y) | **Fixed: light in `e285116`, dark in `e56f86b`.** Provision graph links: plain `--border` 1.34:1 light / 1.36:1 dark, shared gold 2.63:1 light | Measured against the card behind the graph (`section.bg-card`; dark rgb(20, 24, 36)). Light: plain 3.18:1, shared 3.77:1 (at 0.9 opacity). Dark: plain 3.03:1, shared 6.31:1. Asserted in both themes by `contrast.e2e.ts` and `forced-colors.e2e.ts`. The labels are the links (each opens or searches) and underline on hover and focus; the data is also in the table view |
+| A13 | info (test) | **Fixed in `7f47775`.** axe on Analytics failed 1 in 6 runs with `scrollable-region-focusable` on `#main-content` | The scan ran while charts still showed skeletons (`aria-busy`), so `<main>` scrolled with nothing focusable inside. The spec now waits for the provision graph and for no `aria-busy` section; 18/18 scans that loaded passed afterwards. Two other timeouts in that run came from Neon closing DB connections (backend log), not from the page |
 | A12 | info | Reduced-motion check covers CSS and Web Animations; framer-motion JS animations are covered by `<MotionConfig reducedMotion="user">` but not measured | — |
 
 Not verified here: real screen readers (NVDA, JAWS, VoiceOver, TalkBack), real Windows High
