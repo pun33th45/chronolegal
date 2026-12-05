@@ -259,7 +259,10 @@ async def test_06c_websocket_history_excludes_hidden_answers(llm_fakes, monkeypa
         async def close(self, **kw):
             raise AssertionError("closed")
 
-    monkeypatch.setattr(ws_mod, "verify_access_token", lambda token: str(A.id))
+    async def authenticated(token):
+        return str(A.id)
+
+    monkeypatch.setattr(ws_mod, "_ws_user_id", authenticated)
     sock = FakeSocket()
     await ws_mod.ws_chat(sock, token="t")
     assert not any('"type": "error"' in s for s in sock.sent), sock.sent

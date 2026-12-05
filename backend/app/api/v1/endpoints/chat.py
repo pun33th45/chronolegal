@@ -1,11 +1,12 @@
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from loguru import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.middleware.rate_limit import llm_limit
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import AsyncSessionLocal, get_db
 from app.schemas.chat import ChatRequest, ChatResponse, StreamChunk
@@ -73,10 +74,12 @@ async def _resolve_case_name(filters: dict | None, db: AsyncSession, user) -> st
 
 
 @router.post("/", response_model=ChatResponse)
+@llm_limit()
 async def chat(
     payload: ChatRequest,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ):
     conv_svc = ConversationService(db)
 
@@ -156,10 +159,12 @@ async def chat(
 
 
 @router.post("/stream")
+@llm_limit()
 async def chat_stream(
     payload: ChatRequest,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ):
     # Only what the research itself needs runs before the stream starts: an
     # existing conversation's ownership check (so a bad id is still a real

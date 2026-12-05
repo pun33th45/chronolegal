@@ -7,9 +7,10 @@ POST /temporal/{case_id}/query   — answer a temporal question from the graph
                                    (deterministic; no language model)
 """
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.middleware.rate_limit import llm_limit
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.chat import TemporalQueryRequest
@@ -54,7 +55,8 @@ async def get_events(case_id: str, current_user=Depends(get_current_user), db: A
 
 
 @router.post("/{case_id}/extract")
-async def extract(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+@llm_limit()
+async def extract(case_id: str, current_user=Depends(get_current_user), db: AsyncSession = Depends(get_db), request: Request = None):
     return await _graph(case_id, db, current_user, force=True)
 
 

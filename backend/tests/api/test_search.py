@@ -92,16 +92,21 @@ async def test_search_filters_endpoint(
     client: AsyncClient,
     auth_headers: dict,
 ):
-    with patch("app.services.legal.case_service.CaseService") as MockCaseSvc:
-        instance = MockCaseSvc.return_value
-        instance.get_distinct_courts = AsyncMock(
-            return_value=["Supreme Court of India"]
-        )
-        instance.get_distinct_judges = AsyncMock(return_value=["Justice Chandrachud"])
-        instance.get_distinct_acts = AsyncMock(return_value=["Constitution of India"])
-        instance.get_distinct_decision_types = AsyncMock(return_value=["Allowed"])
+    # The endpoint reads all options in one scoped query (get_filter_options,
+    # Phase 1 privacy) and caches them per readable set.
+    from app.services.legal import filter_cache
 
+    filter_cache.invalidate()
+    options = {
+        "courts": ["Supreme Court of India"],
+        "judges": ["Justice Chandrachud"],
+        "acts": ["Constitution of India"],
+        "decision_types": ["Allowed"],
+    }
+    with patch("app.services.legal.case_service.CaseService") as MockCaseSvc:
+        MockCaseSvc.return_value.get_filter_options = AsyncMock(return_value=options)
         resp = await client.get("/api/v1/search/filters", headers=auth_headers)
+    filter_cache.invalidate()
     assert resp.status_code == 200
     data = resp.json()
     assert "courts" in data

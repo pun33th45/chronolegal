@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -298,6 +298,17 @@ class Settings(BaseSettings):
     EMBEDDINGS_BATCH_SIZE: int = 64
 
     # Rate Limiting
+    # Per signed-in user (per client IP when there is no valid token), on the
+    # routes that call the LLM or do heavy work. slowapi limit strings.
+    RATE_LIMIT_LLM: str = "20/minute"  # chat, stream, summary, compare, timeline, temporal, NER
+    RATE_LIMIT_UPLOAD: str = "10/hour"
+    RATE_LIMIT_VERIFY: str = "30/minute"  # NLI verification on CPU
+    # Number of reverse proxies in front of the backend that each append the
+    # client address to X-Forwarded-For (nginx in docker-compose.deploy.yml:
+    # 1). The client IP for rate limits is that many entries from the right;
+    # 0 ignores the header. Never larger than the real number of proxies:
+    # the extra entries would be client-supplied (app/middleware/rate_limit.py).
+    TRUSTED_PROXY_HOPS: int = Field(default=0, ge=0, le=5)
     RATE_LIMIT_PER_MINUTE: int = 60
     RATE_LIMIT_PER_HOUR: int = 500
     RATE_LIMIT_PER_DAY: int = 2000

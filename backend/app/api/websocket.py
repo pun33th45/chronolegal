@@ -10,11 +10,12 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from loguru import logger
 
 from app.core.database import AsyncSessionLocal
-from app.core.security import verify_access_token
+from app.core.security import access_token_payload, credential_stamp, stamp_matches
 from app.schemas.conversation import ConversationCreate
 from app.services.ai.rag_pipeline import RAGPipeline
 from app.services.legal.access import retrieval_scope, visible_history
 from app.services.legal.conversation_service import ConversationService
+from app.services.legal.user_service import UserService
 
 router = APIRouter()
 
@@ -49,18 +50,35 @@ class ConnectionManager:
 manager = ConnectionManager()
 
 
+async def _ws_user_id(token: str) -> str | None:
+    """The user id for a websocket access token, or None. Same rules as
+    get_current_user: a valid access token, an existing active account, and
+    the account's current credential stamp (a password change ends the
+    session)."""
+    try:
+        claims = access_token_payload(token)
+    except ValueError:
+        return None
+    async with AsyncSessionLocal() as db:
+        user = await UserService(db).get_by_id(claims["sub"])
+        if (
+            user is None
+            or not user.is_active
+            or not stamp_matches(claims, credential_stamp(user.hashed_password))
+        ):
+            return None
+    return claims["sub"]
+
+
 @router.websocket("/ws/chat")
 async def ws_chat(websocket: WebSocket, token: str | None = None):
     # Authenticate via query-param token
-    user_id: str | None = None
-    if token:
-        try:
-            user_id = verify_access_token(token)
-        except ValueError:
-            await websocket.close(code=4001, reason="Invalid token")
-            return
-    else:
+    if not token:
         await websocket.close(code=4001, reason="Token required")
+        return
+    user_id = await _ws_user_id(token)
+    if user_id is None:
+        await websocket.close(code=4001, reason="Invalid token")
         return
 
     await manager.connect(user_id, websocket)
@@ -85,6 +103,17 @@ async def ws_chat(websocket: WebSocket, token: str | None = None):
 
                 if not query:
                     continue
+
+                # The connection outlives the checks made when it opened:
+                # re-check the token before each question, so a password
+                # change or deactivation ends this session too.
+                if await _ws_user_id(token) is None:
+                    await websocket.send_text(
+                        json.dumps({"type": "error", "error": "Session expired"})
+                    )
+                    manager.disconnect(user_id, websocket)
+                    await websocket.close(code=4001, reason="Session expired")
+                    return
 
                 # Stream back chunks
                 await manager.send(

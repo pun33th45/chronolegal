@@ -130,8 +130,9 @@ export const authApi = {
 
   me: () => api.get<User>('/auth/me').then((r) => r.data),
 
+  // Ends every other session; the response carries fresh tokens for this one.
   changePassword: (current_password: string, new_password: string) =>
-    api.post('/auth/change-password', { current_password, new_password }),
+    api.post<TokenResponse>('/auth/change-password', { current_password, new_password }).then((r) => r.data),
 
   providers: () =>
     api.get<{ password: boolean; google: boolean }>('/auth/providers').then((r) => r.data),

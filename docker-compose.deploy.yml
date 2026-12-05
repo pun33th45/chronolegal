@@ -61,6 +61,11 @@ services:
       REDIS_PORT: "6379"
       REDIS_URL: ""
       ANONYMIZED_TELEMETRY: "False"
+      # The backend publishes no port: it is reachable only through the web
+      # container's nginx, which appends the client address to
+      # X-Forwarded-For (one hop). Rate limits use that entry, never the
+      # client-supplied ones (app/middleware/rate_limit.py).
+      TRUSTED_PROXY_HOPS: "1"
       # Same origin as the web container; add your public URL here if it differs.
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
     volumes:

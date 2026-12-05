@@ -61,10 +61,14 @@ function ChangePasswordForm({ googleConnected }: { googleConnected: boolean }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const setTokens = useAuthStore((s) => s.setTokens)
 
   const mutation = useMutation({
     mutationFn: () => authApi.changePassword(form.current_password, form.new_password),
-    onSuccess: () => {
+    onSuccess: (tokens) => {
+      // Earlier sessions (including this tab's old tokens) are now invalid;
+      // keep this one signed in with the tokens the server just issued.
+      setTokens(tokens.access_token, tokens.refresh_token, tokens.user)
       setForm({ current_password: '', new_password: '', confirm_password: '' })
       setDone(true)
       toast.success('Password updated.')

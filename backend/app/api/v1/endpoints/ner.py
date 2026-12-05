@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.middleware.rate_limit import llm_limit
 from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.case import LegalEntityExtraction
@@ -18,10 +19,12 @@ class NERRequest(BaseModel):
 
 
 @router.post("/", response_model=LegalEntityExtraction)
+@llm_limit()
 async def extract_entities(
     payload: NERRequest,
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    request: Request = None,
 ):
     if not payload.text and not payload.case_id:
         raise HTTPException(status_code=400, detail="Provide either text or case_id")
