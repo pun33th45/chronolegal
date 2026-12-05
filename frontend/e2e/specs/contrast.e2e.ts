@@ -176,7 +176,7 @@ for (const theme of THEMES) {
     await openEvents(page, 'Rudul Sah', 'graph')
     const graph = '[role="group"][aria-label^="Relation graph"]'
     await page.locator(graph).waitFor()
-    rows.push(...(await measure(page, 'graph edges', `${graph} path[fill="none"]`, 'stroke', 3, 6)))
+    rows.push(...(await measure(page, 'graph edges', `${graph} path[fill="none"]`, 'stroke', 3, 80)))
     rows.push(...(await measure(page, 'graph node outlines', `${graph} [role="button"] > rect:nth-of-type(2)`, 'stroke', 3, 6)))
     rows.push(...(await measure(page, 'graph focus ring', `${graph} rect.focus-ring`, 'stroke', 3, 1)))
 
