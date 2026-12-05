@@ -374,7 +374,8 @@ class RAGPipeline:
                     n, meta.get("case_id"),
                     [f"Case: {meta.get('case_name', 'Unknown')}",
                      f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
-                     "Selected as: source passage of an extracted event"],
+                     "Selected as: source passage of an extracted event",
+                     *monetary.amount_header(doc)],
                     doc,
                 ))
                 citations.append({
@@ -428,6 +429,10 @@ class RAGPipeline:
         if not cand:
             return False
         scored = await self.reranker.rerank(expansion, [fused_docs[i] for i in cand])
+        # Phase 2b: a passage stating an order of its own judgment comes before
+        # one that only recounts, mentions or discusses an amount (the sort is
+        # stable, so the reranker's order holds within each group).
+        scored = sorted(scored, key=lambda t: not monetary.states_own_order(fused_docs[cand[t[0]]]))
         added = 0
         for j, _score in scored[: monetary.MAX_AMOUNT_PASSAGES]:
             i = cand[j]
@@ -437,7 +442,8 @@ class RAGPipeline:
                 n, meta.get("case_id"),
                 [f"Case: {meta.get('case_name', 'Unknown')}",
                  f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
-                 "Selected as: a passage of this judgment that states an amount"],
+                 "Selected as: a passage of this judgment that states an amount",
+                 *monetary.amount_header(doc)],
                 doc,
             ))
             citations.append({
@@ -554,6 +560,8 @@ class RAGPipeline:
                     [
                         f"Case: {meta.get('case_name', 'Unknown')}",
                         f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
+                        # Who ordered each amount in the passage (legal/orders.py, Phase 2b).
+                        *monetary.amount_header(doc),
                     ],
                     doc,
                 )
@@ -718,6 +726,8 @@ class RAGPipeline:
                     [
                         f"Case: {meta.get('case_name', 'Unknown')}",
                         f"Court: {meta.get('court', 'N/A')} | Date: {meta.get('date', 'N/A')}",
+                        # Who ordered each amount in the passage (legal/orders.py, Phase 2b).
+                        *monetary.amount_header(doc),
                     ],
                     doc,
                 )

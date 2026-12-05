@@ -42,6 +42,14 @@ of entailment; results then carry ``method = "lexical"``.
 8. **Why unsupported.** ``unsupported_reason`` is ``"contradicted"`` (a
    passage or the metadata states otherwise) or ``"unverifiable"`` (no
    retrieved passage establishes it; it may still be true).
+9. **Who made an order** (legal/orders.py, Phase 2b). A claim that a
+   judgment ordered or awarded a payment is checked against what that
+   judgment's own passages say about the order. A passage of the judgment
+   that recounts an earlier case's order, describes another court's order,
+   or only mentions the amount does not establish it, even though its case
+   name and date match: the claim is UNSUPPORTED ("unverifiable"). A claim
+   that itself says the order was recounted or made elsewhere ("D.K. Basu
+   referred to an earlier order …") is verified as usual.
 
 ``correct_answer`` removes UNSUPPORTED claims from the answer, marks
 PARTIALLY_SUPPORTED ones, and states that something was removed.
@@ -57,6 +65,7 @@ from typing import Any
 
 from rapidfuzz import fuzz
 
+from app.services.legal import orders
 from app.services.temporal.sentences import split_sentences
 from app.services.verification.attribution import check_attribution
 from app.services.temporal.temporal_expressions import find_temporal_expressions
@@ -229,6 +238,79 @@ def _status(entail: float, contra: float, fact_cov: float, content_cov: float, n
     return UNSUPPORTED
 
 
+def _order_check(claim: Claim, att: Any, passages: list[EvidencePassage], by_doc: dict[int, Any]) -> dict | None:
+    """Does the judgment a claim credits with an order actually make it?
+    (legal/orders.py.) None when the claim asserts no order, itself frames
+    the order as recounted or another court's, or credits no identifiable
+    judgment among the passages; otherwise ``result`` is ``"own_order"`` or
+    ``"not_established"`` (with ``reasons``)."""
+    oc = orders.order_claim(claim.text)
+    if oc is None or oc.recount_framed:
+        return None
+    if att is not None:
+        targets = set(att.case_names)
+    elif orders.names_other_case(claim.text):
+        return None  # credits a judgment that is not among the passages: nothing to check it against
+    else:
+        targets = {by_doc[d]["p"].case_name for d in claim.cited_documents if d in by_doc}
+    targets.discard("")
+    if not targets:
+        return None
+    who = " / ".join(sorted(targets))
+    own_passages = [p for p in passages if p.case_name in targets]
+    reasons: list[str] = []
+    details: list[dict[str, Any]] = []
+    if oc.amounts:
+        kinds: dict[int, set[str]] = {}
+        for p in own_passages:
+            for m in orders.classify_amounts(p.text):
+                if m.value in oc.amounts:
+                    kinds.setdefault(m.value, set()).add(m.kind)
+                    details.append({"amount": m.text, "kind": m.kind, "doc": p.doc_number, "case_name": p.case_name})
+        other_values = {
+            m.value for p in passages if p.case_name not in targets for m in orders.classify_amounts(p.text)
+        }
+        for value, text in zip(oc.amounts, oc.amount_texts):
+            found = kinds.get(value)
+            if found and orders.OWN_ORDER in found:
+                continue
+            if found:
+                described = "; ".join(sorted(orders.DESCRIPTIONS[k] for k in found))
+                reasons.append(f"{who} states {text} only as: {described}. It does not show that {who} itself "
+                               "ordered it")
+            elif value in other_values:
+                reasons.append(f"{text} appears only in passages of another judgment, not in {who}")
+        if not reasons and not kinds:
+            return None  # the amount is in no passage: left to the entailment check
+    else:
+        # No amount: judge by the sentence about paying or awarding that best
+        # matches the claim, in the passages it cites (else all of the
+        # judgment's). Only positive evidence that the order was another
+        # case's or another court's removes the claim; general discussion of
+        # compensation ("unclear") is left to the entailment check.
+        relied = [p for p in own_passages if p.doc_number in claim.cited_documents] or own_passages
+        ctoks = content_tokens(claim.text)
+        best: tuple[int, str, str] | None = None
+        for p in relied:
+            for sentence, kind in orders.order_statements(p.text):
+                overlap = len(ctoks & content_tokens(sentence))
+                if overlap >= 2 and (best is None or overlap > best[0]):
+                    best = (overlap, kind, sentence)
+        if best is None or best[1] not in (orders.OWN_ORDER, orders.RECOUNTED, orders.OTHER_COURT):
+            return None
+        details.append({"sentence": " ".join(best[2].split())[:300], "kind": best[1]})
+        if best[1] != orders.OWN_ORDER:
+            reasons.append(f"the passage of {who} that matches this claim describes {orders.DESCRIPTIONS[best[1]]}. "
+                           f"It does not show that {who} itself made such an order")
+    return {
+        "source": "judgment text (operative wording)",
+        "credited_to": sorted(targets),
+        "result": "not_established" if reasons else "own_order",
+        "reasons": reasons,
+        "evidence": details,
+    }
+
+
 def verify_claims(
     claims: list[Claim], passages: list[EvidencePassage], nli: NLIScorer | None = None, use_nli: bool = True
 ) -> list[dict[str, Any]]:
@@ -328,6 +410,11 @@ def verify_claims(
                 "a negative statement needs a passage that states it; its absence from the retrieved "
                 "passages does not establish it"
             )
+        order = _order_check(claim, att, passages, by_doc)
+        if order is not None and order["result"] == "not_established":
+            # The judgment's own passages do not show it made this order (orders.py).
+            status = UNSUPPORTED
+            missing_facts += order["reasons"]
         contradicted = bool(
             (nli is not None and status == UNSUPPORTED and relied_contra >= 0.7)
             or (att is not None and att.conflicting_dates)
@@ -358,6 +445,7 @@ def verify_claims(
                 ("contradicted" if contradicted else "unverifiable") if status == UNSUPPORTED else None
             ),
             **({"claim_type": "attribution", "attribution": att.to_dict()} if att is not None else {}),
+            **({"claim_type": "order_attribution", "order_attribution": order} if order is not None else {}),
             "cited_documents": claim.cited_documents,
             "invalid_citations": [d for d in claim.cited_documents if d not in by_doc],
             "supporting_documents": supporting_docs,
