@@ -34,16 +34,24 @@
 #      localhost for local development, e.g.
 #        https://chronolegal.vercel.app,http://localhost:5173,http://127.0.0.1:5173
 #   3. Seed the disk with the existing local index: copy the contents of
-#      backend/chroma_data/ into /var/data/chroma (Render shell / scp), then
-#      restart. If the disk is empty, startup re-embeds every case from
-#      the database instead (slower, and uses the generic chunker).
+#      backend/chroma_data/ into /var/data/chroma (for example over Render's
+#      SSH access), then restart. Until then search and chat find nothing:
+#      startup does NOT rebuild an empty index. (Rebuilding happens only
+#      with DEMO_DATA_SEEDING_ENABLED=true, which is off here: it would also
+#      load sample cases into an empty database.)
 #   4. Google sign-in: add <this service URL>/api/v1/auth/google/callback as
 #      an authorised redirect URI in Google Cloud Console, and set
 #      GOOGLE_REDIRECT_URI to exactly that value.
+#
+# Every start runs `alembic upgrade head` against DATABASE_URL (app/main.py,
+# lifespan). Before the first deploy, confirm the Neon database is already at
+# the latest revision, so the start does not change its schema.
 
 services:
   - type: web
     name: chronolegal-backend
+    # The deployable code (security and Redis work) is on ui-revamp, not main.
+    branch: ui-revamp
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -80,6 +88,11 @@ services:
       # Neon PostgreSQL (TLS, certificate and host verified)
       - key: DATABASE_URL
         sync: false
+      # Only satisfies the production check, which refuses the built-in
+      # default. Never used to connect: DATABASE_URL takes precedence in the
+      # app (config.py) and in migrations (db_migrations/env.py).
+      - key: POSTGRES_PASSWORD
+        generateValue: true
       - key: DATABASE_SSL
         value: verify-full
       # Small pool: one process, and no request needs more than one connection.

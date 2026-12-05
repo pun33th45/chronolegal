@@ -797,184 +797,118 @@ docker compose exec backend alembic downgrade -1
 
 ---
 
-## College Demo Deployment (Free-Tier: Render + Supabase + Groq)
+## Hosted Deployment (Render + Neon + Upstash + Vercel)
 
-This is a separate, additive deployment path for a low-traffic college
-demonstration — it does not replace anything above. The self-hosted Docker
-Compose stack documented in the rest of this file remains the primary,
-fully-featured deployment; nothing in this section changes it.
-
-```
-                    ┌─────────────────┐
-                    │ Render Static   │
-                    │ React + Vite    │
-                    └────────┬────────┘
-                             │
-                             ▼
-                    ┌─────────────────┐
-                    │ Render Backend  │
-                    │ FastAPI         │
-                    │                 │
-                    │ RAG             │
-                    │ ├─ Chroma       │
-                    │ ├─ Embeddings   │
-                    │ ├─ Retrieval    │
-                    │ └─ Reranker     │
-                    └──────┬─────┬────┘
-                           │     │
-                   ┌───────┘     └────────┐
-                   ▼                       ▼
-             ┌─────────────┐        ┌───────────┐
-             │  Supabase   │        │   Groq    │
-             │ PostgreSQL  │        │    LLM    │
-             └─────────────┘        └───────────┘
-```
-
-The judgment cases are the knowledge base: they're chunked, embedded with a
-HuggingFace model, and stored in an embedded Chroma vector index. A user
-question is embedded the same way, matched against that index (with
-optional BM25 hybrid fusion and cross-encoder reranking), and only the
-retrieved judgment chunks — never the model's general knowledge — are
-handed to Groq to generate an answer. Citations returned alongside the
-answer point back to the exact retrieved case/chunk. None of this pipeline
-changes for this deployment path; only *where* it runs does.
-
-No Redis, no Ollama, no nginx, no Kubernetes, no microservices. Nothing here
-makes OpenAI mandatory — Groq is the LLM provider for this path, and the
-existing OpenAI/Anthropic/Ollama providers remain fully intact and
-selectable via `LLM_PROVIDER` for anyone self-hosting instead.
-
-`render.yaml` at the repo root is a Render Blueprint that creates both
-services (backend + frontend) in one step — see it for the exact, currently
-correct field values; this section explains the reasoning.
-
-### A free-tier-specific config choice: EMBEDDING_MODEL
-
-The app's default embedding model, `BAAI/bge-large-en-v1.5`, is a
-335M-parameter model (~1.3GB of weights alone). Render's free web service
-has a hard **512MB RAM** ceiling — the default model would very likely crash
-the service during startup warmup. `render.yaml` overrides
-`EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2` instead: still a
-real, standard model through the exact same `EMBEDDING_PROVIDER=huggingface`
-code path (no code change), and the same model already proven to correctly
-retrieve relevant legal text in this repo's real (non-mocked) RAG retrieval
-integration test (`backend/tests/integration/test_embedding_retrieval.py`).
-This is a configuration choice for the free tier, not an architecture
-change — self-hosted Docker Compose deployments keep the larger default
-model untouched.
-
-### Required environment variables
-
-See `render.yaml` for the authoritative list (most are pre-filled by the
-Blueprint). The values that must be entered manually, never committed:
+`render.yaml` at the repo root is a Render Blueprint for the **backend
+only**; it is the authoritative list of settings. Nothing in this section
+has been deployed or verified yet.
 
 ```
-POSTGRES_HOST      <- from Supabase, Session Pooler (see below)
-POSTGRES_PORT      <- from Supabase, Session Pooler
-POSTGRES_DB        <- from Supabase, Session Pooler
-POSTGRES_USER      <- from Supabase, Session Pooler
-POSTGRES_PASSWORD  <- from Supabase, Session Pooler
-GROQ_API_KEY       <- from console.groq.com
-CORS_ORIGINS       <- the actual Render Static Site URL, once known
-VITE_API_BASE_URL  <- the actual Render backend URL + /api/v1, once known
+   Browser ──► Vercel (React + Vite build, frontend/)
+                  │  HTTPS, VITE_API_URL
+                  ▼
+           Render web service "chronolegal-backend" (Docker, Singapore)
+           FastAPI, one process; LegalBERT + reranker baked into the image
+           Persistent disk /var/data: Chroma index + uploaded files
+              │                    │                       │
+              ▼                    ▼                       ▼
+     Neon PostgreSQL        Upstash Redis (TLS)       Groq (LLM)
+     DATABASE_URL,          REDIS_URL: single-use
+     verify-full TLS        refresh tokens, shared
+                            rate-limit counters
 ```
 
-`VITE_WS_BASE_URL` is intentionally not introduced — the frontend has no
-WebSocket client code; chat streaming uses Server-Sent Events over a plain
-`fetch()` call, not a WebSocket.
+The self-hosted path (`docker-compose.deploy.yml`) is described earlier in
+this file and is unaffected.
 
-### Where secrets are entered
+### The backend service
 
-Never in this repo. The Render Blueprint wizard prompts for every
-`sync: false` value in `render.yaml` (the `POSTGRES_*` values and
-`GROQ_API_KEY`) at Blueprint-apply time; `SECRET_KEY`/`JWT_SECRET_KEY`/
-`REDIS_PASSWORD` are auto-generated (`generateValue: true`) and never seen
-by anyone. `VITE_API_BASE_URL` goes into the frontend static site's own
-environment variables in the Render dashboard.
+| Setting | Value (from `render.yaml`) |
+|---|---|
+| Name, branch | `chronolegal-backend`, deployed from `ui-revamp` |
+| Runtime | Docker: production stage of `backend/Dockerfile` (context `backend/`); no build command |
+| Start | the Dockerfile's command: `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --loop uvloop` |
+| Plan, region, instances | `standard` (paid), `singapore`, 1 |
+| Health check | `/health` (does not touch Redis or the database) |
+| Disk | `chroma-data` at `/var/data`, 1 GB (paid): `CHROMA_PERSIST_DIRECTORY=/var/data/chroma`, `UPLOAD_DIR=/var/data/uploads` |
+
+Why `standard` and one instance: LegalBERT, the reranker and torch need
+about 1-1.3 GB of RAM, persistent disks are not available on the free
+plan, and embedded Chroma must be opened by a single process.
+
+### Values entered in the Render dashboard
+
+Never committed. The Blueprint prompts for every `sync: false` key:
+
+| Variable | Where it comes from |
+|---|---|
+| `DATABASE_URL` | Neon: the **direct** endpoint, as `postgresql+asyncpg://...` (`DATABASE_SSL=verify-full` is set in `render.yaml`) |
+| `REDIS_URL` | Upstash: the TLS URL `rediss://default:<password>@<endpoint>:6379` (see "Managed Redis (Upstash) on Render") |
+| `GROQ_API_KEY` | console.groq.com |
+| `CORS_ORIGINS` | the exact Vercel origin, e.g. `https://chronolegal.vercel.app` (no trailing slash; never `*`) |
+| `PUBLIC_UPLOADER_IDS` | the user ids whose uploads every signed-in user may read (the demo corpus) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `FRONTEND_URL` | optional; leave all empty to deploy without Google sign-in. If set, production requires `https://` for the redirect and frontend URLs. |
+
+`SECRET_KEY`, `JWT_SECRET_KEY`, `REDIS_PASSWORD` and `POSTGRES_PASSWORD`
+are generated by Render (`generateValue: true`). The last two only satisfy
+the production check that refuses built-in default secrets; the
+connections use `REDIS_URL` and `DATABASE_URL`, which take precedence in
+the app and in migrations.
+
+### Before the first deploy
+
+1. **Push** the `ui-revamp` branch (the Blueprint deploys that branch).
+2. **Neon schema.** Every start runs `alembic upgrade head` against
+   `DATABASE_URL`. Confirm the Neon database is already at the latest
+   revision so that the first start does not change its schema.
+3. **Upstash.** The database must be in Singapore (the backend's region)
+   with eviction off.
 
 ### Deploying via the Blueprint
 
-1. In the Render dashboard: New → Blueprint → connect this GitHub repo. It
-   reads `render.yaml` and creates both `chronolegal-backend` (Docker web
-   service) and `chronolegal-frontend` (static site).
-2. Fill in the prompted values: the five `POSTGRES_*` fields (from
-   Supabase's Session Pooler, not Direct Connection — see below) and
-   `GROQ_API_KEY`.
-3. Apply. Once the backend has a URL, set `CORS_ORIGINS` on it and
-   `VITE_API_BASE_URL` on the frontend to each other's real URLs, then
-   redeploy both.
-4. Confirm `GET https://<your-backend>.onrender.com/health` returns
-   `{"status": "healthy", ...}`.
+1. Render dashboard, in the ChronoLegal project: New → Blueprint → this
+   GitHub repository. It creates `chronolegal-backend` only.
+2. Enter the dashboard values above, then apply. The first build bakes in
+   the models and takes several minutes; startup then warms them up before
+   the service answers.
+3. **Seed the disk** with the existing index: copy the contents of
+   `backend/chroma_data/` (about 84 MB) into `/var/data/chroma`, for
+   example over Render's SSH access, then restart. Until then search and
+   chat find nothing: startup does **not** rebuild an empty index. (That
+   happens only with `DEMO_DATA_SEEDING_ENABLED=true`, which stays off: it
+   would also load sample cases into an empty database.)
+4. Google sign-in, if used: add
+   `<service URL>/api/v1/auth/google/callback` as an authorised redirect URI
+   in Google Cloud Console and set `GOOGLE_REDIRECT_URI` to exactly that.
 
-### Connecting Supabase PostgreSQL
+### Frontend on Vercel
 
-The application already expects generic `POSTGRES_HOST` / `POSTGRES_PORT` /
-`POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` (see
-`backend/app/core/config.py`'s `Settings.build_database_url`), which already
-assembles the correct `postgresql+asyncpg://...` URL SQLAlchemy's async
-engine and Alembic both need — no database-layer code change was required
-or made for this.
+Set `VITE_API_URL` in the Vercel project to the Render service origin
+(`https://<service>.onrender.com`; `/api/v1` is appended automatically),
+then redeploy: the value is built into the bundle, and the production
+build fails without it. `frontend/vercel.json` rewrites every path to
+`index.html` for client-side routing. The live Vercel site still serves an
+older build until it is redeployed.
 
-**Use the Session Pooler, not the Direct Connection.** Supabase's Direct
-Connection host requires IPv6, which Render (like most PaaS hosts) does not
-support for outbound connections — the connection will simply fail. The
-Session Pooler is Supabase's own documented recommendation for exactly this
-situation (a persistent, long-running, IPv4-only backend process — as
-opposed to the Transaction Pooler, aimed at short-lived serverless
-functions). Get it from Supabase's dashboard: Project Settings → Database →
-Connect → "Session pooler" tab. It has a different host
-(`aws-0-<region>.pooler.supabase.com`), a different username format
-(`postgres.<project-ref>`), but the same `POSTGRES_HOST`/`PORT`/`DB`/`USER`/
-`PASSWORD` shape the app already expects — no code change needed.
+### After deploying
 
-Standard Postgres extensions this app's own init script normally creates
-(`uuid-ossp`, `pg_trgm`, `btree_gin` — see
-`database/migrations/001_initial_schema.sql`) do not run automatically
-against a managed database like Supabase. Create them once, manually, via
-Supabase's SQL Editor, if not already present:
+1. `GET <service URL>/health` returns `{"status": "healthy", ...}`.
+2. `GET <service URL>/health/redis` returns
+   `{"session_store": "ok", "rate_limit_storage": "redis"}`.
+3. Sign in on the Vercel site; ask a question and check that its citations
+   open the judgment.
+4. Session and rate-limit checks: "Verifying after deployment" under
+   "Redis" above.
+5. `TRUSTED_PROXY_HOPS=1` assumes Render adds one `X-Forwarded-For` entry;
+   check in the logs that two networks get different addresses.
 
-```sql
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";
-CREATE EXTENSION IF NOT EXISTS "btree_gin";
-```
+### Known limitations of this deployment
 
-Then let the backend's own startup (`run_migrations()` in
-`backend/app/core/database.py`) apply Alembic migrations as it already does
-on every boot.
-
-### Configuring CORS
-
-Set `CORS_ORIGINS` on the backend to the exact Render Static Site URL once
-it's known (not `*` — `Settings._validate_production_secrets` already
-blocks `CORS_ORIGINS=*` combined with `CORS_ALLOW_CREDENTIALS=true` in
-production).
-
-### Limitations of this free/low-cost hosted architecture
-
-- **Cold starts**: Render's free web services spin down after 15 minutes of
-  inactivity and take roughly a minute to wake back up on the next request.
-  Acceptable for a demo; not something this architecture tries to
-  eliminate.
-- **Embedded Chroma is ephemeral**: `CHROMA_MODE=embedded` persists to local
-  disk (`CHROMA_PERSIST_DIRECTORY`), which Render's free tier does not
-  guarantee to retain across restarts/redeploys/spin-downs. The existing
-  demo bootstrap (`_ensure_demo_data_ready()` in `backend/app/main.py`)
-  already handles this: on startup, if `legal_cases` is empty it reseeds
-  the small sample dataset, and if the Chroma collection is empty it
-  re-embeds everything — using the existing seed file and embedding
-  pipeline, nothing new invented for this.
-- **HuggingFace embeddings and free-tier RAM**: see the EMBEDDING_MODEL
-  section above — the free-tier deployment uses a smaller real model
-  specifically because the production default does not fit in 512MB.
-- **Redis is intentionally not provisioned** in this variant: rate limiting
-  stays in memory (`RATE_LIMIT_STORAGE=memory`, the default), and every
-  caching call site degrades gracefully without it. The disclosed
-  trade-off: refresh tokens are single-use records in Redis
-  (`backend/app/core/security.py`) and fail closed, so without Redis
-  `/auth/refresh` answers 503 and demo users must sign in again when the
-  access token expires (`JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, 60 minutes by
-  default). That is the fail-closed design working as intended.
-- **Demo dataset**: the seeded dataset is the existing small set of landmark
-  cases in `database/seeds/01_sample_cases.sql` (six cases) — enough to
-  demonstrate search/RAG/chat, not a production-scale corpus.
+- **One instance.** Embedded Chroma rules out scaling out; a service with a
+  disk is also briefly unavailable while a new deploy starts.
+- **Every start migrates.** `alembic upgrade head` runs on each start, so a
+  deploy that adds a migration changes the Neon schema immediately.
+- **Paid resources:** the `standard` instance and the disk. Upstash's free
+  tier has a monthly command quota (see "Choosing a provider").
+- **Redis data loss** reopens used refresh tokens until they expire: see
+  "Redis data loss".
