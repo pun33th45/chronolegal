@@ -8,15 +8,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.redis import SessionStoreUnavailable
 from app.core.security import (
+    RefreshTokenReused,
+    consume_refresh_token,
     create_access_token,
     create_refresh_token,
     credential_stamp,
-    decode_token,
     deny_refresh_token,
+    refresh_token_claims,
     stamp_matches,
     verify_password,
-    verify_refresh_token,
 )
 from app.middleware.rate_limit import limiter
 from app.models.user import User
@@ -146,38 +148,58 @@ async def refresh_token(
     payload: RefreshTokenRequest,
     db: AsyncSession = Depends(get_db),
 ):
+    invalid = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or revoked refresh token",
+    )
     try:
-        user_id = await verify_refresh_token(payload.refresh_token)
+        claims = refresh_token_claims(payload.refresh_token)
     except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or revoked refresh token",
-        )
+        raise invalid
     svc = UserService(db)
-    user = await svc.get_by_id(user_id)
+    user = await svc.get_by_id(claims["sub"])
     if not user or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive",
         )
     # A refresh token issued before the last password change is rejected.
-    if not stamp_matches(decode_token(payload.refresh_token), credential_stamp(user.hashed_password)):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or revoked refresh token",
-        )
-    # Token rotation: deny the old token so it cannot be reused
-    await deny_refresh_token(payload.refresh_token)
+    if not stamp_matches(claims, credential_stamp(user.hashed_password)):
+        raise invalid
+    # Rotation: each refresh token works once (atomic in Redis).
+    try:
+        await consume_refresh_token(claims)
+    except RefreshTokenReused:
+        logger.warning(f"Rejected reuse of a refresh token: user_id={user.id}")
+        raise invalid
+    except SessionStoreUnavailable:
+        logger.error("Refresh refused: the session store (Redis) is unavailable")
+        raise _session_store_down()
     return _issue_tokens(user)
+
+
+def _session_store_down() -> HTTPException:
+    # 503, not 401: the session may well be valid. The frontend keeps the
+    # user signed in and retries later (services/api.ts, refreshSession).
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Session service temporarily unavailable. Please try again shortly.",
+        headers={"Retry-After": "30"},
+    )
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(payload: RefreshTokenRequest):
-    """Invalidate the refresh token so it cannot be used after logout."""
+    """Revoke the refresh token so it cannot be used after logout. The
+    client discards its tokens whatever the answer."""
     try:
         await deny_refresh_token(payload.refresh_token)
-    except Exception:
-        pass  # always succeed; client should discard tokens regardless
+    except SessionStoreUnavailable:
+        # Not revoked: the token stays valid until it expires. Say so.
+        logger.error("Logout could not revoke the refresh token: Redis unavailable")
+        raise _session_store_down()
+    except ValueError:
+        pass  # not a valid refresh token: nothing to revoke
 
 
 # ─── Google Sign-In ──────────────────────────────────────────────────────────

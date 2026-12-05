@@ -27,7 +27,9 @@ class _InMemoryRedis:
         self.store[key] = value
         return True
 
-    async def set(self, key, value, *args, **kwargs):
+    async def set(self, key, value, *args, nx=False, **kwargs):
+        if nx and key in self.store:
+            return None  # Redis SET NX on an existing key
         self.store[key] = value
         return True
 

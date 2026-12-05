@@ -37,6 +37,47 @@ describe('refreshSession', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false)
   })
 
+  const httpError = (status: number) =>
+    new AxiosError('refresh failed', 'ERR_BAD_RESPONSE', undefined, undefined, {
+      status, statusText: '', data: {}, headers: {}, config: {} as InternalAxiosRequestConfig,
+    })
+
+  it('keeps the session when the session store is briefly unavailable (503)', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(httpError(503))
+    expect(await refreshSession()).toBeNull()
+    expect(useAuthStore.getState()).toMatchObject({ refreshToken: 'refresh-1', isAuthenticated: true })
+  })
+
+  it('logs out when the refresh token is rejected (401)', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(httpError(401))
+    expect(await refreshSession()).toBeNull()
+    expect(useAuthStore.getState().isAuthenticated).toBe(false)
+  })
+
+  // What another tab leaves in the shared saved session after it refreshed.
+  const anotherTabRefreshed = () =>
+    localStorage.setItem('chronolegal-auth', JSON.stringify({
+      state: { accessToken: 'fresh-other-tab', refreshToken: 'refresh-other-tab', user: USER, isAuthenticated: true },
+      version: 0,
+    }))
+
+  it('uses the newest saved refresh token, not this tab\'s stale copy', async () => {
+    anotherTabRefreshed() // this tab still holds refresh-1 in memory
+    expect(useAuthStore.getState().refreshToken).toBe('refresh-1')
+    const post = vi.spyOn(axios, 'post').mockResolvedValue(refreshed)
+    await refreshSession()
+    expect(post.mock.calls[0][1]).toEqual({ refresh_token: 'refresh-other-tab' })
+  })
+
+  it('adopts the tokens of a tab that rotated first instead of signing out', async () => {
+    vi.spyOn(axios, 'post').mockImplementation(async () => {
+      anotherTabRefreshed() // the other tab won the race for refresh-1
+      throw httpError(401)
+    })
+    expect(await refreshSession()).toBe('fresh-other-tab')
+    expect(useAuthStore.getState()).toMatchObject({ refreshToken: 'refresh-other-tab', isAuthenticated: true })
+  })
+
   it('starts a new refresh after the previous one has finished', async () => {
     const post = vi.spyOn(axios, 'post').mockResolvedValue(refreshed)
     await refreshSession()

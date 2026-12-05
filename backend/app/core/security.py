@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -11,10 +12,7 @@ from app.core.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-_DENYLIST_PREFIX = "rt_deny"
-_DENYLIST_TTL = (
-    settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS * 86_400
-)  # same lifetime as token
+_DENYLIST_PREFIX = "rt_deny"  # Redis key: chronolegal:rt_deny:<jti>
 
 
 def hash_password(password: str) -> str:
@@ -111,44 +109,77 @@ def verify_access_token(token: str) -> str:
     return access_token_payload(token)["sub"]
 
 
-async def deny_refresh_token(token: str) -> None:
-    """Add a refresh token's jti to the Redis denylist so it can never be reused."""
-    payload = decode_token(token)
-    jti = payload.get("jti")
-    if not jti:
-        return
-    from app.core.redis import cache
-
-    await cache.set(f"{_DENYLIST_PREFIX}:{jti}", 1, ttl=_DENYLIST_TTL)
+# ── Refresh tokens: single use, recorded in Redis ───────────────────────────
+#
+# Each refresh token has a unique jti. Using it (rotation) or logging out
+# writes "rt_deny:<jti>" to Redis until the token would have expired anyway.
+# Rotation is one atomic SET NX, so two requests racing with the same token
+# cannot both succeed. Redis failures never count as success: the caller gets
+# SessionStoreUnavailable and must refuse (the endpoint answers 503).
 
 
-async def verify_refresh_token(token: str) -> str:
-    """Verify a refresh token; raise ValueError if it's on the denylist.
+class RefreshTokenReused(ValueError):
+    """The refresh token was already used (rotated) or revoked."""
 
-    The denylist check fails CLOSED: CacheService.exists() fails open
-    (returns False on any Redis error), which is fine for ordinary caching
-    but wrong here — a Redis outage must not be silently treated as "this
-    token was never revoked", or every rotated-out/logged-out refresh
-    token becomes valid again for the outage's duration. exists_strict()
-    propagates the error instead, and it's turned into a rejected refresh
-    below rather than a 500.
-    """
+
+def refresh_token_claims(token: str) -> dict[str, Any]:
+    """Decoded refresh token (signature and expiry checked); raises ValueError
+    unless it is a refresh token with a subject and a jti."""
     payload = decode_token(token)
     if payload.get("type") != "refresh":
         raise ValueError("Not a refresh token")
-    sub = payload.get("sub")
-    if not sub:
+    if not payload.get("sub"):
         raise ValueError("Token missing subject")
+    if not payload.get("jti"):
+        raise ValueError("Token missing jti")
+    return payload
 
-    jti = payload.get("jti")
-    if jti:
-        from app.core.redis import cache
 
-        try:
-            denied = await cache.exists_strict(f"{_DENYLIST_PREFIX}:{jti}")
-        except Exception as e:
-            raise ValueError("Refresh token verification unavailable") from e
-        if denied:
-            raise ValueError("Refresh token has been revoked")
+def _remaining_lifetime(claims: dict[str, Any]) -> int:
+    """Seconds until the token expires, plus a small margin: the Redis
+    record only has to outlive the token itself."""
+    return max(1, int(claims.get("exp", 0)) - int(time.time()) + 60)
 
-    return sub
+
+async def consume_refresh_token(claims: dict[str, Any]) -> None:
+    """Mark the token used, atomically. Raises RefreshTokenReused if it was
+    already used or revoked, SessionStoreUnavailable if Redis cannot be
+    reached (the token is then neither consumed nor accepted)."""
+    from app.core.redis import cache
+
+    created = await cache.set_strict(
+        f"{_DENYLIST_PREFIX}:{claims['jti']}",
+        _remaining_lifetime(claims),
+        only_if_absent=True,
+    )
+    if not created:
+        raise RefreshTokenReused("Refresh token already used or revoked")
+
+
+async def deny_refresh_token(token: str) -> None:
+    """Revoke a refresh token (logout). Raises ValueError for a token that is
+    not a valid refresh token, SessionStoreUnavailable if Redis cannot be
+    written: the token is then still valid until it expires."""
+    claims = refresh_token_claims(token)
+    from app.core.redis import cache
+
+    await cache.set_strict(
+        f"{_DENYLIST_PREFIX}:{claims['jti']}", _remaining_lifetime(claims)
+    )
+
+
+async def verify_refresh_token(token: str) -> str:
+    """Read-only check: the subject of a valid refresh token that has not been
+    used or revoked. Fails CLOSED (ValueError) when Redis cannot answer. The
+    refresh endpoint uses consume_refresh_token, which checks and marks in
+    one atomic step."""
+    claims = refresh_token_claims(token)
+    from app.core.redis import cache
+
+    try:
+        denied = await cache.exists_strict(f"{_DENYLIST_PREFIX}:{claims['jti']}")
+    except Exception as e:
+        raise ValueError("Refresh token verification unavailable") from e
+    if denied:
+        raise RefreshTokenReused("Refresh token has been revoked")
+    return claims["sub"]
