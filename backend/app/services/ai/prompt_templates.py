@@ -44,6 +44,13 @@ ORDERS, AMOUNTS AND OUTCOMES:
 - If the documents do not show an order or an amount, say that the retrieved
   passages do not show it. Never conclude that the court did NOT order or
   award something because the documents do not mention it.
+- A judgment often describes orders made in earlier cases or by other courts
+  ("was directed to pay", "In re …", "the High Court awarded"). Such an order
+  belongs to that case or court, not to the judgment the passage comes from:
+  say which case or court made it, or say that the judgment recounts it.
+- A document's "Amounts in this passage" line says, for each amount, whether
+  this judgment ordered it. Follow it. If you cannot tell which court or case
+  made an order, say so instead of guessing.
 
 RESPONSE FORMAT:
 - Begin with a direct answer to the question.

@@ -17,19 +17,26 @@ So, for a monetary question only:
     already among the top passages, are added as extra cited documents
     ("amount evidence"), chosen by the reranker against that expansion.
 The top passages, their order and the relevance gate are unchanged.
+
+Phase 2b (docs/research/PHASE_2B_ORDER_ATTRIBUTION.md): an amount in a
+judgment's passage is not necessarily that judgment's order. D.K. Basu
+recounts an earlier order of Rs. 2 lacs, and a live answer attributed it to
+D.K. Basu. Amount passages that state an order of the judgment itself are now
+chosen first, and every passage that states an amount carries a header line
+saying who ordered each amount (legal/orders.py). Amounts are recognised by
+orders.AMOUNT_RE, which also reads amounts written in words after a currency
+word ("Rupees eight lacs").
 """
 
 from __future__ import annotations
 
 import re
 
+from app.services.legal import orders
+
 _INTENT = re.compile(
     r"\b(?:compensat\w*|damages|how\s+much|amount|sums?\s+of|pay|paid|payments?|award\w*|costs|monetary|"
     r"ex[- ]?gratia|rupees)\b|\brs\.?\s*\d",
-    re.I,
-)
-_AMOUNT = re.compile(
-    r"(?:\bRs\.?|₹|\bRupees)\s*\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:/-\s*)?(?:rupees|lakhs?|lacs?|crores?)\b",
     re.I,
 )
 EXPANSION = "order to pay a sum of Rs. as compensation or damages"
@@ -46,4 +53,16 @@ def expansion_query(question: str | None) -> str | None:
 
 
 def states_amount(text: str | None) -> bool:
-    return bool(_AMOUNT.search(text or ""))
+    return bool(orders.find_amounts(text or ""))
+
+
+def states_own_order(text: str | None) -> bool:
+    """The passage states an amount that its own judgment orders."""
+    return any(m.kind == orders.OWN_ORDER for m in orders.classify_amounts(text or ""))
+
+
+def amount_header(text: str | None) -> list[str]:
+    """Header lines for a context document: who ordered each amount in it
+    (empty when the passage states no amount)."""
+    line = orders.header_line(text or "")
+    return [line] if line else []
