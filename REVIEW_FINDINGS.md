@@ -53,3 +53,41 @@ Severity: **important** = user-visible bug or wrong data with realistic input; *
 - Listener cleanup: wheel (non-passive, removed), ResizeObserver, Ctrl+K, `[`, matchMedia, palette debounce.
 - Mobile sidebar drawer: focus in, Tab wrap, Escape, focus back to the menu button, `inert` when closed.
 - Fields shown vs backend: every verification, temporal and event field the UI displays exists in the committed backend output, except `rank` on saved messages (C1, now derived from stored order — the same numbering the backend uses).
+
+## Accessibility and cross-browser pass (Step 2)
+
+Run against the live app and backend with real data (`frontend/e2e/specs/*.e2e.ts`, see
+`frontend/playwright.config.ts`). Results of the final runs on 2026-12-05:
+
+| Check | Browsers | Result |
+|---|---|---|
+| axe-core WCAG 2.1 A/AA (`a11y.e2e.ts`): landing, dashboard, chat answer, evidence panel, events timeline / graph / table, event drawer, library, search, compare, analytics, palette; light and dark | Chromium | 26/26 pass, 0 serious/critical (before fixes: 28 `label-content-name-mismatch`, 4 `color-contrast`, 2 `definition-list`, 2 `dlitem`, 2 `aria-hidden-focus` nodes) |
+| Non-text contrast from computed colours (`contrast.e2e.ts`): focus indicators (first 10 Tab stops), field borders, placeholders, icons, every graph edge, node outlines, graph focus ring, timeline marks | Chromium | pass, light and dark |
+| Keyboard-only walkthrough (`keyboard.e2e.ts`): palette → Ask → Tab to a `[n]` chip → evidence → close → focus on the chip; graph nodes with arrows → drawer → Escape → focus on the node | Chromium, Firefox, WebKit | pass (twice in a row). Submitting the question by Enter ran once in Chromium (`KB_ASK=1`, one LLM call); routine runs reopen a saved answer |
+| 390 / 768 px (`layout.e2e.ts`): no sideways page scroll on 10 views, evidence bottom sheet fits and closes, timeline controls on screen | Chromium, Firefox, WebKit | pass |
+| Forced colors, light and dark system scheme (`forced-colors.e2e.ts`): focus outline visible, SVG text and marks in timeline / graph, claim markers keep an icon | Chromium (emulation is Chromium-only) | pass; provision graph listed below (A11) |
+| Reduced motion: no animation longer than 20 ms after opening the bottom sheet | Chromium | pass |
+
+### Fixed
+
+| ID | Issue | Fix |
+|---|---|---|
+| A1 | Timeline marks, graph nodes and provision-graph nodes: visible (truncated) text inside the `role=button/link` differed from its accessible name (WCAG 2.5.3); header search and account buttons overrode their visible text | `f215499`: visible text moved to an `aria-hidden` sibling (still clickable); names start with the visible text |
+| A2 | Conversation timestamp 80 % muted text below 4.5:1; analytics tiles used `dt/dd` outside a valid `dl`; Recharts pie added a tab stop inside its `aria-hidden` layer | `f215499` |
+| A3 | Focus rings `ring-primary/30…60` were 1.6–2.9:1 in light | `319bb70`: solid `--ring`; light `--ring` 45 % → 40 % lightness (3.69:1). `--primary` unchanged |
+| A4 | Field borders (`--input`/`--border`) 1.26:1 light, 1.45:1 dark | `319bb70`: `--input` 54 % / 45 % (3.19 / 3.56:1); search input and chat composer use `--input` |
+| A5 | Placeholders: Tailwind preflight gray-400, 2.54:1 in light | `319bb70`: `muted-foreground` (5.57:1) |
+| A6 | Graph node outlines (`--border`) 1.34:1 | `319bb70`: `--input` (3.38:1) |
+| A7 | Graph "order stated in the judgment" edges in `--primary`, 2.96:1 on card | `9e64ca2`: `--ring` (3.69:1) |
+
+### Not fixed
+
+| ID | Severity | Issue | Why not |
+|---|---|---|---|
+| A10 | minor (a11y) | Desktop evidence pane: after opening it from a chip, focus stays on the chip and the pane's Close button is 18–19 Tab presses away (pane is after the whole chat in DOM order; Escape does not close it). Focus does return to the chip on close | Adding Escape-to-close or moving focus into the pane is a behaviour change; recommend Escape when focus is in the pane or on its chip |
+| A11 | minor (a11y) | Analytics provision graph: non-shared links drawn in `--border` (1.34:1) and the shared-provision gold `--chart-2` (#C29A3E, 2.63:1 on white) are under 3:1 in light (dark: links 1.62:1). Same data is in the chart's table view; shared provisions are also marked by "· n" and bold text | Raising either changes the chart palette or makes the grey links outrank the gold ones: design decision |
+| A12 | info | Reduced-motion check covers CSS and Web Animations; framer-motion JS animations are covered by `<MotionConfig reducedMotion="user">` but not measured | — |
+
+Not verified here: real screen readers (NVDA, JAWS, VoiceOver, TalkBack), real Windows High
+Contrast themes (only Chromium's `forced-colors` emulation), physical phones and tablets (viewport
+emulation only), Safari on macOS/iOS (Playwright WebKit on Windows only), Edge (Chromium engine).
