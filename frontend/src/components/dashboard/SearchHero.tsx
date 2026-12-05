@@ -70,7 +70,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
               placeholder="e.g. basic structure doctrine"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <Button type="submit" size="lg" className="h-12 shrink-0 gap-2 px-6">
@@ -110,7 +110,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
               <select
                 value={court}
                 onChange={(e) => setCourt(e.target.value)}
-                className="h-9 min-w-[200px] rounded-lg border border-input bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="h-9 min-w-[200px] rounded-lg border border-input bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">All courts</option>
                 {courtOptions.map((c) => (

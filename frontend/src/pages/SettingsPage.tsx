@@ -244,7 +244,7 @@ export default function SettingsPage() {
                 aria-describedby="pref-results-help"
                 value={results}
                 onChange={(e) => changeResults(Number(e.target.value))}
-                className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 sm:w-32"
+                className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-32"
               >
                 {RESULTS_OPTIONS.map((n) => (
                   <option key={n} value={n}>

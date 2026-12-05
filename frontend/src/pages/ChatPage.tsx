@@ -689,7 +689,7 @@ export default function ChatPage() {
                 {scope ? `Case — ${scopeName ? displayCaseName(scopeName) : 'loading…'}` : 'All indexed judgments'}
               </span>
             </div>
-            <div className="flex gap-3 items-end rounded-xl border border-border bg-card p-3 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/30 transition-colors">
+            <div className="flex gap-3 items-end rounded-xl border border-input bg-card p-3 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring transition-colors">
               <textarea
                 ref={inputRef}
                 value={input}

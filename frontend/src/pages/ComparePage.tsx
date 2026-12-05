@@ -156,7 +156,7 @@ export default function ComparePage() {
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={500}
               placeholder="e.g. How do these judgments treat Parliament's power to amend the Constitution?"
-              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
+              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
             />
           </div>
 
@@ -268,7 +268,7 @@ function CaseSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors truncate"
+        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors truncate"
       >
         <option value="">Select a judgment…</option>
         {cases.map((c) => (

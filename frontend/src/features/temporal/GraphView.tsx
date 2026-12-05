@@ -256,7 +256,7 @@ export function GraphView({
                   <rect width={NODE_W} height={NODE_H} rx={8}
                     style={{
                       fill: 'hsl(var(--card))',
-                      stroke: conflict ? 'hsl(var(--destructive))' : sel ? 'hsl(var(--foreground))' : hl ? 'hsl(var(--primary))' : 'hsl(var(--border))',
+                      stroke: conflict ? 'hsl(var(--destructive))' : sel ? 'hsl(var(--foreground))' : hl ? 'hsl(var(--primary))' : 'hsl(var(--input))',
                       strokeWidth: conflict || sel || hl ? 2 : 1,
                       strokeDasharray: e.narrative_scope === 'cited_case' ? '4 3' : undefined,
                     }} />

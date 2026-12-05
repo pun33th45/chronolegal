@@ -45,7 +45,7 @@ export function CitationCard({ citation, index, className, sideLabel }: Citation
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="w-full flex items-start gap-3 p-3 text-left hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+        className="w-full flex items-start gap-3 p-3 text-left hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <span className="mt-0.5 flex h-5 min-w-5 px-1 shrink-0 items-center justify-center rounded-md bg-legal-gold/15 text-[11px] font-semibold text-legal-gold tabular-nums">
           {citation.rank ?? index + 1}

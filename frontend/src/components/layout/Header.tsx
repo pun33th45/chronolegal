@@ -34,7 +34,7 @@ export default function Header({ onMenuClick, menuOpen = false }: HeaderProps) {
         type="button"
         onClick={() => setPaletteOpen(true)}
         aria-keyshortcuts="Control+K Meta+K"
-        className="group relative flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-input bg-background pl-3 pr-2 text-left text-sm text-muted-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="group relative flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-input bg-background pl-3 pr-2 text-left text-sm text-muted-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Search className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
         <span className="flex-1 truncate">Search cases, events, pages…</span>
