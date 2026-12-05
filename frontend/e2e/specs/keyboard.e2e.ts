@@ -83,12 +83,30 @@ test('keyboard walkthrough: palette, ask, citation evidence, graph, drawer', asy
   const pane = page.getByRole('complementary', { name: 'Evidence panel' })
   await expect(pane).toBeVisible()
   await expect(pane.getByTestId('evidence-panel')).toBeVisible()
-  const toClose = await tabTo(page, '[aria-label="Close evidence panel"]')
-  log.push(`evidence close button reached in ${toClose} Tab presses`)
+  // Focus moves into the pane; its Close button is the next Tab stop.
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label')), { message: 'focus moves into the pane' }).toBe('Evidence panel')
+  const toClose = await tabTo(page, '[aria-label="Close evidence panel"]', 3)
+  expect(toClose, 'Close is the first stop in the pane').toBe(1)
+  log.push(`focus moved into the evidence pane; Close reached in ${toClose} Tab press`)
   await page.keyboard.press('Enter')
   await expect(pane).toBeHidden()
   await expect.poll(() => focusedIs(page, 'chip'), { message: 'focus returns to the chip' }).toBe(true)
-  log.push('evidence closed; focus back on the chip')
+  log.push('evidence closed with its button; focus back on the chip')
+
+  // Escape closes the pane and returns to the chip; Escape in the palette closes only the palette.
+  await page.keyboard.press('Enter')
+  await expect(pane).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Evidence panel')
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('combobox')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('combobox')).toBeHidden()
+  await expect(pane, 'Escape in the palette leaves the pane open').toBeVisible()
+  await pane.focus()
+  await page.keyboard.press('Escape')
+  await expect(pane).toBeHidden()
+  await expect.poll(() => focusedIs(page, 'chip'), { message: 'Escape returns focus to the chip' }).toBe(true)
+  log.push('Escape closed the pane (focus back on the chip); Escape in the palette left the pane open')
 
   // 4. Graph: Tab into the node set, move with the arrows, open the drawer, Escape.
   await openEvents(page, 'Rudul Sah', 'graph')
