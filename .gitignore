@@ -68,6 +68,8 @@ nginx/ssl/
 # Test outputs
 tests/e2e/playwright-report/
 tests/e2e/test-results/
+frontend/e2e/.results/
+frontend/*.tsbuildinfo
 tests/performance/reports/
 ai/evaluation/results.json
 
