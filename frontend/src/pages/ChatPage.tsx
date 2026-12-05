@@ -458,7 +458,7 @@ export default function ChatPage() {
                 <Bot className={cn('w-3.5 h-3.5 flex-shrink-0 mt-0.5', conv.id === activeConvId && 'text-primary')} />
                 <div className="flex-1 min-w-0">
                   <p className="truncate text-xs font-medium">{conv.title}</p>
-                  <p className="text-[11px] text-muted-foreground/80 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     {relativeTime(conv.updated_at)}
                   </p>
                 </div>

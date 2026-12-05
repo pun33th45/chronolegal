@@ -94,8 +94,17 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
     onMouseLeave: () => setActive(null),
     onFocus: () => setActive(n.id),
     onBlur: () => setActive(null),
-    style: { opacity: lit(n.id) ? 1 : 0.28, transition: 'opacity 120ms' },
   })
+  // The visible label is wrapped or truncated, so it lives in a sibling of the link (hidden
+  // from assistive tech, still clickable) and the link's name is the full text (WCAG 2.5.3).
+  const labelProps = (n: PlacedNode) => ({
+    'aria-hidden': true as const,
+    className: 'cursor-pointer',
+    onClick: () => open(n),
+    onMouseEnter: () => setActive(n.id),
+    onMouseLeave: () => setActive(null),
+  })
+  const fade = (n: PlacedNode) => ({ opacity: lit(n.id) ? 1 : 0.28, transition: 'opacity 120ms' })
 
   return (
     <div>
@@ -124,7 +133,8 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
             const name = displayCaseName(n.label)
             const lines = wrap(name, caseChars, caseLines)
             return (
-              <g key={n.id} {...nodeProps(n, `Open judgment: ${name}, cites ${plural(n.degree, 'provision')}`)}>
+              <g key={n.id} style={fade(n)}>
+                <g {...nodeProps(n, `${name}: open judgment, cites ${plural(n.degree, 'provision')}`)}>
                 <title>{`${name} — cites ${plural(n.degree, 'provision')}. Click to open.`}</title>
                 <circle cx={leftX} cy={n.y} r={14} fill="transparent" />
                 <circle
@@ -136,6 +146,8 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
                   strokeWidth={2}
                   className="group-focus-visible:[stroke:var(--chart-2)] group-focus-visible:[stroke-width:3]"
                 />
+                </g>
+                <g {...labelProps(n)}>
                 <text
                   x={leftX - 13}
                   y={n.y - (lines.length - 1) * 7}
@@ -143,7 +155,7 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
                   fontSize={12}
                   fontWeight={600}
                   fill="hsl(var(--foreground))"
-                  className="group-hover:underline group-focus-visible:underline"
+                  textDecoration={active === n.id ? 'underline' : undefined}
                 >
                   {lines.map((line, i) => (
                     <tspan key={i} x={leftX - 13} dy={i === 0 ? 4 : 14}>
@@ -151,6 +163,7 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
                     </tspan>
                   ))}
                 </text>
+                </g>
               </g>
             )
           })}
@@ -159,11 +172,11 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
             const label = n.label.length > provChars ? `${n.label.slice(0, provChars - 1)}…` : n.label
             const r = n.shared ? 7 : 5
             return (
+              <g key={n.id} style={fade(n)}>
               <g
-                key={n.id}
                 {...nodeProps(
                   n,
-                  `Search for ${n.label}${n.shared ? `, shared by ${plural(n.count ?? 0, 'judgment')}` : ''}`,
+                  `${n.label}: search for it${n.shared ? `; shared by ${plural(n.count ?? 0, 'judgment')}` : ''}`,
                 )}
               >
                 <title>{`${n.label} — cited in ${plural(n.count ?? 0, 'judgment')}. Click to search.`}</title>
@@ -177,6 +190,8 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
                   strokeWidth={n.shared ? 2 : 1.5}
                   className="group-focus-visible:[stroke-width:3]"
                 />
+                </g>
+                <g {...labelProps(n)}>
                 <text
                   x={rightX + 12}
                   y={n.y}
@@ -184,13 +199,14 @@ export function ProvisionGraph({ graph }: { graph: NonNullable<AnalyticsInsights
                   fontSize={12}
                   fontWeight={n.shared ? 600 : 400}
                   fill={n.shared ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))'}
-                  className="group-hover:underline group-focus-visible:underline"
+                  textDecoration={active === n.id ? 'underline' : undefined}
                 >
                   {label}
                   {n.shared && (
                     <tspan fill="hsl(var(--muted-foreground))" fontWeight={400}>{` · ${n.count}`}</tspan>
                   )}
                 </text>
+                </g>
               </g>
             )
           })}

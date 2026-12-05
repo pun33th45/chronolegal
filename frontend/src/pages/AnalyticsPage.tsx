@@ -406,11 +406,11 @@ function Research({ data, status, retry }: { data?: AnalyticsInsights; status: S
           emptyMessage="Response times appear after the first search."
         >
           {r && (
-            <dl className="grid grid-cols-2 lg:grid-cols-1 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
               <Metric icon={Timer} label="Average" value={formatLatency(r.avg_latency_ms)} />
               <Metric icon={Gauge} label="95th percentile" value={formatLatency(r.p95_latency_ms)} hint="95% of searches answer faster" />
               <Metric icon={Search} label="Total searches" value={fmt(r.total_searches)} />
-            </dl>
+            </div>
           )}
         </ChartCard>
 
@@ -460,9 +460,10 @@ function Metric({ icon: Icon, label, value, hint }: { icon: React.ElementType; l
         <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <dt className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</dt>
-        <dd className="text-xl font-semibold text-foreground tabular-nums leading-tight">{value}</dd>
-        {hint && <dd className="text-[11px] text-muted-foreground">{hint}</dd>}
+        {/* Plain text, not dt/dd: the icon column made the definition list invalid (axe). */}
+        <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="text-xl font-semibold text-foreground tabular-nums leading-tight">{value}</p>
+        {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   )
@@ -481,7 +482,7 @@ function SystemSection({ system }: { system: NonNullable<AnalyticsInsights['syst
         </h2>
         <span className="text-[11px] rounded-full bg-card border border-border px-2 py-0.5 text-muted-foreground">Admin only</span>
       </div>
-      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Metric icon={BookOpen} label="Indexed chunks" value={fmt(system.indexed_chunks)} hint="Searchable passages in the vector index" />
         <Metric icon={Users} label="Total users" value={fmt(system.total_users)} hint="Registered accounts" />
         <Metric
@@ -494,7 +495,7 @@ function SystemSection({ system }: { system: NonNullable<AnalyticsInsights['syst
               : 'No searches since the backend started'
           }
         />
-      </dl>
+      </div>
     </section>
   )
 }

@@ -265,13 +265,14 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
         <div className={cn('border-t border-border', collapsed ? 'p-2' : 'p-3')}>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
-              aria-label={`Account menu for ${displayName || 'your account'}`}
               className={cn(
                 'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent',
                 collapsed && 'justify-center px-0',
               )}
             >
-              <Avatar name={displayName || undefined} />
+              <span aria-hidden="true"><Avatar name={displayName || undefined} /></span>
+              {/* Named by its visible text (WCAG 2.5.3), prefixed for screen readers. */}
+              <span className="sr-only">Account menu: </span>
               <span className={cn('min-w-0 flex-1', collapsed && 'sr-only')}>
                 <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
                 <span className="block truncate text-xs text-muted-foreground">{user?.email}</span>
