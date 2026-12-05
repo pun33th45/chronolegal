@@ -105,17 +105,34 @@ export default function ChatPage() {
   // The chip or claim marker that opened the evidence, to return focus to when the
   // desktop pane closes (the mobile sheet is a Drawer and does this itself).
   const evidenceTrigger = useRef<HTMLElement | null>(null)
+  // Desktop pane: focus moves into it when a source is opened (its Close button is then
+  // the next Tab stop), and Escape inside it closes it and returns to the chip.
+  const evidencePaneRef = useRef<HTMLElement | null>(null)
+  const [paneFocusRequest, setPaneFocusRequest] = useState(0)
   const openEvidence = useCallback((sel: EvidenceSelection) => {
     const a = document.activeElement
-    if (a instanceof HTMLElement && a !== document.body) evidenceTrigger.current = a
+    // A chip clicked while the pane already has focus (or a browser that does not focus
+    // buttons on click) keeps the previous opener rather than recording the pane itself.
+    if (a instanceof HTMLElement && a !== document.body && !evidencePaneRef.current?.contains(a)) evidenceTrigger.current = a
     setEvidence(sel)
     setEvidencePaneOpen(true)
-  }, [])
+    if (isDesktop) setPaneFocusRequest((n) => n + 1)
+  }, [isDesktop])
+  useEffect(() => {
+    if (paneFocusRequest) evidencePaneRef.current?.focus({ preventScroll: true })
+  }, [paneFocusRequest])
   const closeEvidencePane = useCallback(() => {
     setEvidencePaneOpen(false)
     const el = evidenceTrigger.current
     if (el?.isConnected) requestAnimationFrame(() => el.focus({ preventScroll: true }))
   }, [])
+  const onEvidencePaneKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    // Handled here only: no outer handler (a dialog, the palette, the app shell) sees it.
+    e.preventDefault()
+    e.stopPropagation()
+    closeEvidencePane()
+  }, [closeEvidencePane])
 
   // Research scope comes from the URL (?case=<id>), which every navigation
   // below carries forward, so it survives refreshes, follow-up questions and
@@ -626,6 +643,7 @@ export default function ChatPage() {
                   <PipelineIndicator stage={pipelineStage} collapsed />
                   <AssistantMessage
                     streaming={!streamingVerification}
+                    evidencePending
                     showActions={false}
                     message={{
                       id: 'streaming-answer',
@@ -737,7 +755,13 @@ export default function ChatPage() {
       {/* Evidence: right pane (lg+), bottom sheet below */}
       {isDesktop ? (
         evidencePaneOpen && (evidence || roomForPane) && (
-          <aside aria-label="Evidence panel" className="hidden w-[40%] min-w-[22rem] max-w-[34rem] flex-shrink-0 border-l border-border bg-card/60 lg:flex lg:flex-col">
+          <aside
+            ref={evidencePaneRef}
+            aria-label="Evidence panel"
+            tabIndex={-1}
+            onKeyDown={onEvidencePaneKeyDown}
+            className="hidden w-[40%] min-w-[22rem] max-w-[34rem] flex-shrink-0 border-l border-border bg-card/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:flex lg:flex-col"
+          >
             <EvidencePanel target={evidenceTarget} onClose={closeEvidencePane} />
           </aside>
         )

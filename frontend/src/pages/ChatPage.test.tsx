@@ -17,10 +17,11 @@ const api = vi.hoisted(() => ({
   getConversation: vi.fn(),
   feedback: vi.fn(),
   refreshSession: vi.fn(),
+  getPassage: vi.fn(),
 }))
 vi.mock('@/services/api', () => ({
   BASE_URL: '/api/v1',
-  casesApi: { getSummary: api.getSummary },
+  casesApi: { getSummary: api.getSummary, getPassage: api.getPassage },
   chatApi: { getConversations: api.getConversations, getConversation: api.getConversation, deleteConversation: vi.fn() },
   feedbackApi: { submit: api.feedback },
   refreshSession: api.refreshSession,
@@ -104,6 +105,7 @@ beforeEach(() => {
   }))
   api.feedback.mockReset().mockResolvedValue({})
   api.refreshSession.mockReset().mockResolvedValue(null)
+  api.getPassage.mockReset().mockRejectedValue({ response: { status: 404 } }) // falls back to the citation preview
   fetchMock = vi.fn(async () => sse(answer()))
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -288,5 +290,78 @@ describe('ChatPage requests and feedback (frontend QA fixes)', () => {
     await ask('What compensation was awarded?')
     expect(await screen.findByText('Your session has expired. Please sign in again.')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  }, 20_000)
+})
+
+describe('ChatPage evidence pane (desktop, A10) and chips while streaming', () => {
+  const realMatchMedia = window.matchMedia
+  beforeEach(() => {
+    // A 1440 px desktop: the side pane (>= 1024 px), but no room to show it empty (< 1600 px).
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('min-width: 1024px'), media: q, addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    // jsdom has no ResizeObserver (the desktop layout measures the answer's timeline).
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  })
+  afterEach(() => { window.matchMedia = realMatchMedia })
+
+  const chip = () => screen.getByRole('button', { name: /^Source 1: .*Open in evidence panel$/ })
+  const pane = () => screen.queryByRole('complementary', { name: 'Evidence panel' })
+
+  async function openFromChip() {
+    await renderChat(`/chat/conv-1?case=${CASE}`)
+    const c = await screen.findByRole('button', { name: /^Source 1: .*Open in evidence panel$/ })
+    c.focus()
+    await act(async () => { fireEvent.click(c) })
+    return c
+  }
+
+  it('moves focus into the pane when it opens, with Close as its first control', async () => {
+    await openFromChip()
+    const p = pane()!
+    expect(p).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(p))
+    const first = p.querySelector<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    expect(first?.getAttribute('aria-label')).toBe('Close evidence panel') // one Tab away
+  }, 20_000)
+
+  it('closes on Escape, returns focus to the chip, and does not pass Escape on', async () => {
+    const outer = vi.fn()
+    document.addEventListener('keydown', outer)
+    try {
+      const c = await openFromChip()
+      await waitFor(() => expect(document.activeElement).toBe(pane()))
+      fireEvent.keyDown(pane()!, { key: 'Escape' })
+      expect(pane()).toBeNull()
+      await waitFor(() => expect(document.activeElement).toBe(c))
+      expect(outer).not.toHaveBeenCalled()
+    } finally {
+      document.removeEventListener('keydown', outer)
+    }
+  }, 20_000)
+
+  it('Escape from a control inside the pane closes it too', async () => {
+    const c = await openFromChip()
+    const close = screen.getByRole('button', { name: 'Close evidence panel' })
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Escape' })
+    expect(pane()).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(c))
+  }, 20_000)
+
+  it('a chip on a still-streaming answer is labelled and does not open an empty pane', async () => {
+    let release!: () => void
+    fetchMock.mockImplementation(async () => sse(answer(), new Promise<void>((r) => { release = r })))
+    await renderChat(`/chat?case=${CASE}`)
+    await ask('What compensation was awarded?')
+    const streamingChip = await screen.findByRole('button', { name: /^Source 1: .*Opens when the answer is complete$/ })
+    expect(streamingChip.getAttribute('aria-disabled')).toBe('true')
+    await act(async () => { fireEvent.click(streamingChip) })
+    expect(pane()).toBeNull()
+    await act(async () => { release() })
+    // The saved message replaces the streamed copy; its chip opens the passage.
+    await waitFor(() => expect(chip().getAttribute('aria-disabled')).toBeNull())
+    await act(async () => { fireEvent.click(chip()) })
+    expect(pane()?.textContent).toContain('The State must pay compensation')
   }, 20_000)
 })

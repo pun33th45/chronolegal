@@ -74,8 +74,11 @@ function ClaimText({ index, children }: { index: number; children?: ReactNode })
   )
 }
 
+/** Said by a chip or marker while the answer streams (it stays focusable and in the tooltip). */
+const PENDING_LABEL = 'Opens when the answer is complete'
+
 function ClaimMarker({ index }: { index: number }) {
-  const { record, showVerification, filter, openEvidence, setHovered, selected, messageId } = useAnswer()
+  const { record, showVerification, filter, openEvidence, setHovered, selected, messageId, pending } = useAnswer()
   const claim = record?.claims[index]
   if (!claim || !showVerification) return null
   const st = VERIFY[claim.verification_status]
@@ -87,8 +90,9 @@ function ClaimMarker({ index }: { index: number }) {
       <button
         type="button"
         data-claim-marker={index}
-        aria-label={`Claim ${index + 1}: ${st.label}. Show evidence`}
-        onClick={() => doc !== undefined && openEvidence(doc, index)}
+        aria-label={`Claim ${index + 1}: ${st.label}. ${pending ? PENDING_LABEL : 'Show evidence'}`}
+        aria-disabled={pending || undefined}
+        onClick={() => !pending && doc !== undefined && openEvidence(doc, index)}
         onMouseEnter={() => setHovered(index)}
         onMouseLeave={() => setHovered(null)}
         onFocus={() => setHovered(index)}
@@ -98,6 +102,7 @@ function ClaimMarker({ index }: { index: number }) {
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           st.text,
           filter && filter !== claim.verification_status && 'opacity-35',
+          pending && 'cursor-wait opacity-60',
           isSelected && 'ring-2 ring-current ring-offset-1 ring-offset-background',
         )}
       >
@@ -118,7 +123,7 @@ function CitationChips({ numbers, claimIndex }: { numbers: number[]; claimIndex?
 }
 
 export function CitationChip({ n, claimIndex }: { n: number; claimIndex?: number }) {
-  const { citations, openEvidence, selected, messageId, setHovered } = useAnswer()
+  const { citations, openEvidence, selected, messageId, setHovered, pending } = useAnswer()
   const c = citationByRank(citations, n)
   if (!c) {
     return <span className="mx-0.5 font-mono text-[0.8em] text-muted-foreground" title="This number does not match a retrieved source">[{n}]</span>
@@ -134,20 +139,23 @@ export function CitationChip({ n, claimIndex }: { n: number; claimIndex?: number
         <span className="block space-y-1">
           <span className="block text-[11px] font-semibold text-foreground">{displayCaseName(c.case_name)}</span>
           <span className="block text-[11px] leading-snug text-muted-foreground line-clamp-3">{preview || 'Passage text unavailable'}</span>
+          {pending && <span className="block text-[11px] font-medium text-foreground">{PENDING_LABEL}.</span>}
         </span>
       }
     >
       <button
         type="button"
         data-citation={n}
-        aria-label={`Source ${n}: ${displayCaseName(c.case_name)}. Open in evidence panel`}
-        onClick={() => openEvidence(n, claimIndex)}
+        aria-label={`Source ${n}: ${displayCaseName(c.case_name)}. ${pending ? PENDING_LABEL : 'Open in evidence panel'}`}
+        aria-disabled={pending || undefined}
+        onClick={() => !pending && openEvidence(n, claimIndex)}
         onMouseEnter={() => claimIndex !== undefined && setHovered(claimIndex)}
         onMouseLeave={() => claimIndex !== undefined && setHovered(null)}
         className={cn(
           'mx-0.5 inline-flex h-[1.35em] min-w-[1.6em] -translate-y-px items-center justify-center rounded-md border px-1 align-middle',
           'font-mono text-[0.72em] font-semibold tabular-nums leading-none no-underline transition-colors duration-150',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          pending && 'cursor-wait opacity-60',
           active
             ? 'border-primary bg-primary text-primary-foreground'
             : 'border-primary/30 bg-primary/10 text-primary hover:border-primary/60 hover:bg-primary/20',
