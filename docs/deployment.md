@@ -934,5 +934,24 @@ older build until it is redeployed.
   deploy that adds a migration changes the Neon schema immediately.
 - **Paid resources:** the `standard` instance and the disk. Upstash's free
   tier has a monthly command quota (see "Choosing a provider").
+- **Neon Free compute hours.** According to Neon's plan documentation, the
+  Free plan includes 100 CU-hours per project per month, counted as compute
+  size × hours running. Free-plan computes suspend after 5 minutes of
+  inactivity (this cannot be disabled), autoscale up to 2 CU, and once the
+  CU-hours run out, the compute is suspended until the next billing period
+  or an upgrade. The backend runs `SELECT 1` on its pooled connections
+  every 60 seconds (`DATABASE_KEEPALIVE_SECONDS`, default `60`;
+  `render.yaml` does not change it). Neon's documentation does not define
+  "inactivity", so it is **unverified** whether these queries prevent the
+  compute from reaching 5 idle minutes while the service runs. As an
+  **estimate only**: running continuously at 0.25 CU (the smallest size in
+  Neon's compute table) would use about 180 CU-hours in a month (0.25 ×
+  ~730 hours), more than the allowance. Actual use depends on the sizes
+  Neon autoscales to and the time spent at each; time above
+  0.25 CU uses the allowance faster. Before treating this as a sustainable
+  free deployment, either use a paid Neon plan or decide how the database
+  may suspend (for example a longer keepalive interval, or `0` to turn the
+  keepalive off, at the cost of slower first requests after idle periods).
+  Neither is configured today.
 - **Redis data loss** reopens used refresh tokens until they expire: see
   "Redis data loss".
