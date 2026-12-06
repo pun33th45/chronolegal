@@ -7,7 +7,7 @@
 #
 # Unlike docker-compose.yml (self-hosted Postgres + Chroma server + Ollama),
 # this matches the current configuration in backend/.env:
-#   - Postgres: the external (Supabase) database from backend/.env
+#   - Postgres: the external (Neon) database from backend/.env (DATABASE_URL)
 #   - Chroma:   embedded, persisted in ./backend/chroma_data (bind-mounted)
 #   - Embeddings: LegalBERT, LLM: Groq (GROQ_API_KEY in backend/.env)
 #   - Redis:    the container below
