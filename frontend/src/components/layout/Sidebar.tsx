@@ -149,7 +149,7 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
         inert={mobile && !open ? true : undefined}
         data-collapsed={collapsed || undefined}
         className={cn(
-          'flex flex-col flex-shrink-0 bg-card border-r border-border',
+          'flex flex-col flex-shrink-0 bg-structure text-structure-foreground border-r border-structure-border',
           'fixed inset-y-0 left-0 z-50 transition-[transform,width] duration-200 ease-out motion-reduce:transition-none',
           'md:static md:z-auto md:translate-x-0',
           collapsed ? 'w-16' : 'w-60',
@@ -160,21 +160,21 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
             lockup, so just the icon mark is used, paired with a compact
             text wordmark (same treatment as before, new asset). */}
         {/* Same height as the header (h-14) so the two bottom borders form one line. */}
-        <div className={cn('h-14 flex-shrink-0 flex items-center border-b border-border', collapsed ? 'justify-center px-2' : 'px-5')}>
+        <div className={cn('h-14 flex-shrink-0 flex items-center border-b border-structure-border', collapsed ? 'justify-center px-2' : 'px-5')}>
           <Link
             to="/dashboard"
-            className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-structure-ring"
             onClick={onClose}
             aria-label={collapsed ? 'ChronoLegal — Dashboard' : undefined}
           >
             <img
-              src="/chronolegal-mark.png"
+              src="/chronolegal-mark-light.png"
               alt={collapsed ? '' : 'ChronoLegal'}
               className="w-8 h-8 flex-shrink-0 object-contain"
             />
             <div className={cn(collapsed && 'sr-only')}>
-              <p className="font-serif font-bold text-[15px] leading-tight gold-text">ChronoLegal</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider leading-tight">
+              <p className="font-serif font-bold text-[15px] leading-tight text-structure-foreground">Chrono<span className="text-structure-indicator">Legal</span></p>
+              <p className="text-[9px] text-structure-muted uppercase tracking-wider leading-tight">
                 Legal Research Platform
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
               <p
                 id={`nav-group-${group.label}`}
                 className={cn(
-                  'px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider',
+                  'px-3 mb-1.5 text-[10px] font-semibold text-structure-muted uppercase tracking-[0.14em]',
                   collapsed && 'sr-only',
                 )}
               >
@@ -212,7 +212,7 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
 
           {user?.is_admin && (
             <div>
-              <p className={cn('px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider', collapsed && 'sr-only')}>
+              <p className={cn('px-3 mb-1.5 text-[10px] font-semibold text-structure-muted uppercase tracking-[0.14em]', collapsed && 'sr-only')}>
                 Admin
               </p>
               <NavItem
@@ -246,14 +246,14 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
               aria-keyshortcuts={SIDEBAR_SHORTCUT}
               title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (${SIDEBAR_SHORTCUT})`}
               className={cn(
-                'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-structure-muted transition-colors hover:bg-structure-accent hover:text-structure-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-structure-ring',
                 collapsed && 'justify-center px-0',
               )}
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4" aria-hidden="true" /> : <PanelLeftClose className="h-4 w-4" aria-hidden="true" />}
               <span className={cn('flex-1 text-left', collapsed && 'sr-only')}>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
               {!collapsed && (
-                <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px]" aria-hidden="true">
+                <kbd className="rounded border border-structure-border bg-structure-raised px-1.5 py-0.5 font-sans text-[11px]" aria-hidden="true">
                   {SIDEBAR_SHORTCUT}
                 </kbd>
               )}
@@ -262,22 +262,22 @@ export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPre
         )}
 
         {/* Account menu: Profile, Settings, Sign Out */}
-        <div className={cn('border-t border-border', collapsed ? 'p-2' : 'p-3')}>
+        <div className={cn('border-t border-structure-border', collapsed ? 'p-2' : 'p-3')}>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
               className={cn(
-                'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent',
+                'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-structure-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-structure-ring data-[state=open]:bg-structure-accent',
                 collapsed && 'justify-center px-0',
               )}
             >
-              <span aria-hidden="true"><Avatar name={displayName || undefined} /></span>
+              <span aria-hidden="true"><Avatar name={displayName || undefined} className="bg-structure-indicator/20 text-structure-foreground ring-1 ring-structure-indicator/40" /></span>
               {/* Named by its visible text (WCAG 2.5.3), prefixed for screen readers. */}
               <span className="sr-only">Account menu: </span>
               <span className={cn('min-w-0 flex-1', collapsed && 'sr-only')}>
-                <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
-                <span className="block truncate text-xs text-muted-foreground">{user?.email}</span>
+                <span className="block truncate text-sm font-medium text-structure-foreground">{displayName}</span>
+                <span className="block truncate text-xs text-structure-muted">{user?.email}</span>
               </span>
-              {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+              {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-structure-muted" aria-hidden="true" />}
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content
@@ -335,18 +335,19 @@ function NavItem({
       title={collapsed ? label : undefined}
       className={cn(
         'relative flex items-center gap-3 rounded-lg py-2.5 text-sm transition-colors duration-150',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-structure-ring focus-visible:ring-offset-1 focus-visible:ring-offset-structure',
         collapsed ? 'justify-center px-0' : 'px-3',
+        // Active: brass bar + faint tint, light text (no gold text or outline).
         active
-          ? 'bg-primary/15 text-primary font-semibold'
-          : 'text-muted-foreground hover:text-foreground hover:bg-accent',
+          ? 'bg-structure-accent text-structure-foreground font-semibold'
+          : 'text-structure-muted hover:text-structure-foreground hover:bg-structure-accent/60',
       )}
     >
       {active && (
         <motion.div
           layoutId="sidebar-active"
           aria-hidden="true"
-          className="absolute left-0 w-1 h-6 bg-primary rounded-r-full"
+          className="absolute left-0 w-1 h-6 bg-structure-indicator rounded-r-full"
           transition={{ duration: 0.18, ease: 'easeOut' }}
         />
       )}
