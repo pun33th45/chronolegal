@@ -17,7 +17,7 @@ const badgeVariants = cva(
         gold: 'bg-primary/10 text-primary ring-primary/30',
         info: 'bg-interactive/10 text-interactive-ink ring-interactive/30',
         navy: 'bg-foreground/[0.06] text-foreground ring-foreground/15',
-        teal: 'bg-event-record/10 text-event-record ring-event-record/30',
+        teal: 'bg-interactive/10 text-interactive-ink ring-interactive/30',
       },
     },
     defaultVariants: { variant: 'default' },

@@ -47,7 +47,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
   return (
     <div className="space-y-3 text-sm" data-testid="temporal-answer">
       <div className="flex flex-wrap items-center gap-2">
-        <CalendarClock className="w-4 h-4 text-primary" />
+        <CalendarClock className="w-4 h-4 text-interactive-ink" />
         <span className="font-medium">Temporal reasoning</span>
         {kind && <Badge variant="navy">{kind}</Badge>}
         <Badge variant={status.variant}>{status.label}</Badge>
@@ -112,22 +112,22 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
       )}
 
       {answer.events.length > 0 && (
-        <ol className="space-y-1.5 border-l-2 border-primary/30 pl-3">
+        <ol className="space-y-1.5 border-l-2 border-interactive/30 pl-3">
           {answer.events.map((e) => {
             const href = passageHref(answer.case_id, e.chunk_index, answer.case_name)
             const n = e.chunk_id ? answer.citation_map?.[e.chunk_id] : undefined
             return (
               <li key={e.event_id} className="text-xs leading-relaxed">
-                <span className="font-semibold text-primary">
+                <span className="font-semibold text-foreground">
                   {e.event_date ? formatDateLabel(e.event_date) : e.inferred_date ? `${formatDateLabel(e.inferred_date)} (inferred)` : 'date not stated'}
                   {e.event_date && e.date_precision !== 'day' && ` (${e.date_precision})`}
                 </span>{' '}
                 <span className="font-medium">{e.event_label}</span>
-                {n && <span className="ml-1 text-primary">[{n}]</span>}
+                {n && <span className="ml-1 text-interactive-ink">[{n}]</span>}
                 <span className="block text-muted-foreground">“{e.event_description}”</span>
                 {e.inference_note && <span className="block italic text-amber-600">{e.inference_note}</span>}
                 {href && !compact && (
-                  <Link to={href} className="text-primary hover:underline">
+                  <Link to={href} className="text-interactive-ink hover:underline">
                     View source passage
                   </Link>
                 )}

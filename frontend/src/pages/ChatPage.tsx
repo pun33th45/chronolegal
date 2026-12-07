@@ -599,7 +599,7 @@ export default function ChatPage() {
                     onClick={() => { setInput(p); inputRef.current?.focus() }}
                     className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[13px] text-foreground/90 transition-colors duration-150 hover:border-interactive/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                   >
-                    {TEMPORAL_EXAMPLES.includes(p) && <CalendarClock className="h-3.5 w-3.5 text-event-court" aria-hidden="true" />}
+                    {TEMPORAL_EXAMPLES.includes(p) && <CalendarClock className="h-3.5 w-3.5 text-interactive-ink" aria-hidden="true" />}
                     {p}
                     <ChevronRight className="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-interactive-ink" aria-hidden="true" />
                   </button>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { Graph, layout } from '@dagrejs/dagre'
 import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { LegalEvent, TemporalRelation } from '@/types'
@@ -114,6 +114,9 @@ export function GraphView({
 
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
+  // Per-instance marker ids: two graphs on one page must not resolve each
+  // other's arrowheads. useId output can contain characters url(#…) dislikes.
+  const markerId = 'g-arrow-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const focusId = hoverId ?? selectedId
   const neighbours = useMemo(() => {
     if (!focusId) return null
@@ -164,7 +167,7 @@ export function GraphView({
           <GBtn label="Fit graph" onClick={() => setView(fitView())}><Maximize2 className="h-3.5 w-3.5" /></GBtn>
         </div>
       </div>
-      <div className="relative overflow-hidden rounded-lg border border-border bg-card" data-graph-plot data-export-bg style={{ height }}>
+      <div className="graph-canvas relative overflow-hidden rounded-lg border border-border bg-card" data-graph-plot data-export-bg style={{ height }}>
         <svg
           ref={svgRef}
           width={width}
@@ -184,10 +187,10 @@ export function GraphView({
           onPointerUp={() => { drag.current = null }}
         >
           <defs>
-            <marker id="g-arrow-cue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <marker id={`${markerId}-cue`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--ring))' }} />
             </marker>
-            <marker id="g-arrow-date" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <marker id={`${markerId}-date`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--muted-foreground))' }} />
             </marker>
           </defs>
@@ -209,9 +212,9 @@ export function GraphView({
               }
               return (
                 <path key={i} d={pathOf(pts)} fill="none"
-                  markerEnd={directed ? `url(#g-arrow-${stated ? 'cue' : 'date'})` : undefined}
+                  markerEnd={directed ? `url(#${markerId}-${stated ? 'cue' : 'date'})` : undefined}
                   style={{
-                    // --ring is the 3:1-safe gold in light (--primary is 2.96:1 on card)
+                    // --ring is the teal focus colour, 3:1-safe on card in both modes
                     stroke: stated ? 'hsl(var(--ring))' : 'hsl(var(--muted-foreground))',
                     strokeWidth: on && neighbours ? 2.2 : stated ? 1.7 : 1.2,
                     strokeDasharray: dash,
@@ -226,6 +229,7 @@ export function GraphView({
               const id = e.event_id
               const cat = categoryOf(e.event_type)
               const sel = id === selectedId
+              const hov = id === hoverId
               const hl = highlighted?.has(id)
               const conflict = conflictIds.has(id)
               const faded = isDimmed(id) || (neighbours ? !neighbours.has(id) : false)
@@ -257,8 +261,9 @@ export function GraphView({
                   <rect width={NODE_W} height={NODE_H} rx={8}
                     style={{
                       fill: 'hsl(var(--card))',
-                      stroke: conflict ? 'hsl(var(--destructive))' : sel ? 'hsl(var(--foreground))' : hl ? 'hsl(var(--primary))' : 'hsl(var(--input))',
-                      strokeWidth: conflict || sel || hl ? 2 : 1,
+                      stroke: conflict ? 'hsl(var(--destructive))' : sel || hov ? 'hsl(var(--interactive))' : hl ? 'hsl(var(--primary-ink))' : 'hsl(var(--input))',
+                      strokeWidth: conflict || sel || hov || hl ? 2 : 1,
+                      transition: 'stroke 150ms',
                       strokeDasharray: e.narrative_scope === 'cited_case' ? '4 3' : undefined,
                     }} />
                   <rect width={4} height={NODE_H - 12} x={6} y={6} rx={2} style={{ fill: categoryColor(cat) }} />
@@ -309,7 +314,7 @@ function GraphMinimap({ laid, view, width, height, onCenter }: {
         <rect key={e.event_id} x={(x - NODE_W / 2) * s} y={(y - NODE_H / 2) * s} width={NODE_W * s} height={Math.max(NODE_H * s, 2)}
           style={{ fill: categoryColor(categoryOf(e.event_type), 0.7) }} />
       ))}
-      <rect x={rx} y={ry} width={rw} height={rh} style={{ fill: 'hsl(var(--primary) / 0.1)', stroke: 'hsl(var(--primary))', strokeWidth: 1.2 }} />
+      <rect x={rx} y={ry} width={rw} height={rh} style={{ fill: 'hsl(var(--interactive) / 0.1)', stroke: 'hsl(var(--interactive))', strokeWidth: 1.2 }} />
     </svg>
   )
 }
