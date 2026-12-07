@@ -137,12 +137,12 @@ function EventDetails({ event, graph, caseId, caseName, onSelect }: {
         <h3 id="stated-h" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           <Quote className="h-3.5 w-3.5" aria-hidden="true" /> Stated in the judgment
         </h3>
-        <blockquote className="max-h-72 overflow-auto whitespace-pre-line rounded-lg border-l-2 border-primary/60 bg-muted/30 py-2.5 pl-3 pr-2 text-[13.5px] leading-relaxed text-foreground/90">
+        <blockquote className="max-h-72 overflow-auto whitespace-pre-line rounded-lg border-l-2 border-interactive/60 bg-muted/30 py-2.5 pl-3 pr-2 text-[13.5px] leading-relaxed text-foreground/90">
           {passage.isLoading && <Loader2 className="mr-1 inline h-3 w-3 animate-spin" aria-label="Loading passage" />}
           {range ? (
             <>
               <span className="text-muted-foreground">{text.slice(0, range[0])}</span>
-              <mark ref={markRef} className="rounded bg-primary/20 px-0.5 text-foreground">{text.slice(range[0], range[1])}</mark>
+              <mark ref={markRef} className="rounded bg-interactive/15 px-0.5 text-foreground">{text.slice(range[0], range[1])}</mark>
               <span className="text-muted-foreground">{text.slice(range[1])}</span>
             </>
           ) : (
@@ -179,7 +179,7 @@ function EventDetails({ event, graph, caseId, caseName, onSelect }: {
         </dl>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           {idx !== null && (
-            <Link to={`/cases/${encodeURIComponent(caseId)}/source?passage=${idx}&name=${encodeURIComponent(caseName)}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+            <Link to={`/cases/${encodeURIComponent(caseId)}/source?passage=${idx}&name=${encodeURIComponent(caseName)}`} className="inline-flex items-center gap-1 font-medium text-interactive-ink hover:underline">
               <FileText className="h-3.5 w-3.5" aria-hidden="true" /> Open in the judgment
             </Link>
           )}
@@ -249,7 +249,7 @@ function FragmentRow({ label, children }: { label: string; children: React.React
 
 function EventLink({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+    <button type="button" onClick={onClick} className="font-medium text-interactive-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
       {children}
     </button>
   )

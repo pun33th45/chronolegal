@@ -14,7 +14,7 @@ import { VerificationSummary } from './VerificationSummary'
 
 const KIND: Record<AnswerKind, { label: string; icon: typeof Scale; className: string }> = {
   factual: { label: 'Factual', icon: Scale, className: 'text-foreground bg-foreground/[0.06] ring-foreground/15' },
-  temporal: { label: 'Temporal', icon: CalendarClock, className: 'text-event-court bg-event-court/10 ring-event-court/25' },
+  temporal: { label: 'Temporal', icon: CalendarClock, className: 'text-foreground bg-foreground/[0.06] ring-foreground/15' },
   unanswerable: { label: 'Unanswerable', icon: HelpCircle, className: 'text-verify-unknown bg-verify-unknown/10 ring-verify-unknown/25' },
 }
 
