@@ -198,9 +198,10 @@
   }
 
   /* Brass wordmark: for the logo only (on navy or as display text). */
+  /* Brass as text: the -ink step, so it passes AA on page surfaces in both modes
+     (light #7A5D0C 6.2:1; bright brass would fail as text on near-white). */
   .gold-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--structure-indicator)) 0%, hsl(var(--primary) / 0.85) 100%);
+    color: hsl(var(--primary-ink));
   }
 
   /* Raised card: white (light) / lifted navy (dark), hairline border, soft shadow. */

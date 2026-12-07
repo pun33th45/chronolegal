@@ -81,7 +81,8 @@ export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
     <div className="min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
         <Link to="/" className="inline-block mb-10">
-          <img src="/chronolegal-logo.png" alt="ChronoLegal — Legal Research Platform" className="h-8 w-auto object-contain" />
+          <img src="/chronolegal-logo.png" alt="ChronoLegal — Legal Research Platform" className="h-8 w-auto object-contain dark:hidden" />
+          <img src="/chronolegal-logo-light.png" alt="ChronoLegal — Legal Research Platform" className="hidden h-8 w-auto object-contain dark:block" />
         </Link>
 
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-2">{title}</h1>
@@ -105,7 +106,7 @@ export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
             <h2 className="font-serif text-xl font-semibold text-foreground mb-3">Contact</h2>
             <p className="text-[15px] leading-relaxed text-foreground/85">
               Questions or requests:{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary hover:underline">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link">
                 {CONTACT_EMAIL}
               </a>
             </p>
