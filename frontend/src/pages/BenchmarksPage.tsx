@@ -99,11 +99,11 @@ export default function BenchmarksPage() {
         actions={done ? (
           <>
             <Link to={`/benchmarks/${encodeURIComponent(run!.id)}/highlights`}
-              className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-legal-gold/10 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-legal-gold/10 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <Sparkles className="h-4 w-4" aria-hidden="true" /> Highlights
             </Link>
             <Link to={`/benchmarks/${encodeURIComponent(run!.id)}/present`}
-              className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <MonitorPlay className="h-4 w-4" aria-hidden="true" /> Presentation mode
             </Link>
           </>

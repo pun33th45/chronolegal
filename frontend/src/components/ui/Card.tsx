@@ -10,8 +10,8 @@ export function Card({ className, variant = 'default', ...props }: CardProps) {
     <div
       className={cn(
         'rounded-xl border border-border',
-        variant === 'default' && 'bg-surface',
-        variant === 'elevated' && 'bg-surface shadow-lg',
+        variant === 'default' && 'bg-card shadow-sm',
+        variant === 'elevated' && 'bg-popover shadow-lg',
         variant === 'glass' && 'glass',
         className,
       )}

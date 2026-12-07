@@ -405,7 +405,7 @@ function SearchResultCard({
           <Link
             id={titleId}
             to={`/cases/${result.case_id}`}
-            className="text-[15px] font-semibold text-foreground leading-snug hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-[15px] font-semibold text-foreground leading-snug hover:text-interactive-ink transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {name}
           </Link>

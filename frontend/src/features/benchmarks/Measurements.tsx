@@ -94,7 +94,7 @@ export function AnswerQualityTable({ aq, evaluatedRuns = [], onSelectRun }: {
                   <span className="text-muted-foreground">{r.dataset?.name ?? r.request?.dataset_id}</span>
                   {onSelectRun && (
                     <button type="button" onClick={() => onSelectRun(r.id)}
-                      className="rounded-md border border-legal-gold/60 bg-card px-2 py-0.5 font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      className="rounded-md border border-legal-gold/60 bg-card px-2 py-0.5 font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       View this run
                     </button>
                   )}

@@ -19,10 +19,10 @@ export function CaseRow({ caseData }: { caseData: LegalCaseSummary }) {
     <li>
       <Link
         to={`/cases/${caseData.case_id}`}
-        className="group -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 transition-colors duration-150 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="group -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 transition-colors duration-150 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="min-w-0 flex-1">
-          <p className="break-words text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+          <p className="break-words text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-interactive-ink">
             {displayCaseName(caseData.case_name)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">

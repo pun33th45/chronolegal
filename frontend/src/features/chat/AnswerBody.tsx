@@ -158,7 +158,7 @@ export function CitationChip({ n, claimIndex }: { n: number; claimIndex?: number
           pending && 'cursor-wait opacity-60',
           active
             ? 'border-primary bg-primary text-primary-foreground'
-            : 'border-primary/30 bg-primary/10 text-primary hover:border-primary/60 hover:bg-primary/20',
+            : 'border-primary/30 bg-primary/10 text-primary hover:border-interactive/60 hover:bg-primary/20',
         )}
       >
         {n}

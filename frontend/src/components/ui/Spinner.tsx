@@ -11,7 +11,7 @@ export function Spinner({ size = 'md', className }: SpinnerProps) {
   return (
     <span
       className={cn(
-        'inline-block animate-spin rounded-full border-primary/30 border-t-primary',
+        'inline-block animate-spin rounded-full border-interactive/25 border-t-interactive',
         sizeMap[size],
         className,
       )}

@@ -87,7 +87,7 @@ export function UnanswerableCard({
                     key={s}
                     type="button"
                     onClick={() => onSuggest?.(s)}
-                    className="rounded-full border border-border bg-card px-3 py-1 text-xs text-foreground transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-full border border-border bg-card px-3 py-1 text-xs text-foreground transition-colors hover:border-interactive/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {s}
                   </button>
