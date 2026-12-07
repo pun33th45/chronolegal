@@ -27,7 +27,7 @@ export function relevanceBand(score: number | null | undefined): RelevanceBand |
 
 /** Text colour per band; each keeps AA contrast on the card background. */
 export const BAND_CLASS: Record<RelevanceBand, string> = {
-  High: 'text-[#1F6F43] dark:text-emerald-300',
-  Medium: 'text-[#8A6A1F] dark:text-amber-300',
+  High: 'text-verify-supported',
+  Medium: 'text-verify-partial',
   Low: 'text-muted-foreground',
 }
