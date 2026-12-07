@@ -5,7 +5,7 @@ import { authApi } from '@/services/api'
 import { Button } from '@/components/ui/Button'
 import { AuthDivider, GoogleSignInButton, useGoogleAvailable } from '@/components/auth/GoogleSignIn'
 import {
-  AUTH_SECONDARY_BUTTON,
+  AUTH_SUBMIT_BUTTON,
   AUTH_SWITCH_LINK,
   AuthField,
   AuthHeading,
@@ -166,13 +166,13 @@ export default function RegisterPage() {
         />
 
         <div className="pt-1">
-          <Button type="submit" loading={loading} disabled={loading} className={AUTH_SECONDARY_BUTTON}>
+          <Button type="submit" loading={loading} disabled={loading} className={AUTH_SUBMIT_BUTTON}>
             {loading ? 'Creating account…' : 'Create account'}
           </Button>
         </div>
       </form>
 
-      <p className="mt-8 border-t border-[#ECE6DA] pt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-8 border-t border-border pt-6 text-center text-sm text-muted-foreground">
         Already have an account?{' '}
         <Link to={loginHref} className={AUTH_SWITCH_LINK}>
           Sign in
