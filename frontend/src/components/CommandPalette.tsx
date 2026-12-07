@@ -224,7 +224,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       <div role="status" aria-live="polite" className={cn('px-4 text-xs text-muted-foreground', status && 'pt-3')}>
         {status}
         {found.isError && debounced.length >= 2 && !searching && (
-          <button type="button" onClick={() => found.refetch()} className="ml-2 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+          <button type="button" onClick={() => found.refetch()} className="ml-2 font-medium text-interactive-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
             Retry
           </button>
         )}

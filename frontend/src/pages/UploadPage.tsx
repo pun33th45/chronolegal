@@ -138,7 +138,7 @@ function ProcessingEstimate({ status }: { status: UploadStatus }) {
   const counting = remaining != null && remaining > 0
 
   return (
-    <div className="rounded-lg border border-legal-gold/25 bg-accent/30 px-4 py-3.5 space-y-3">
+    <div className="rounded-lg border border-interactive/25 bg-accent/30 px-4 py-3.5 space-y-3">
       {embedding && (
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3 text-xs">
@@ -330,18 +330,18 @@ export default function UploadPage() {
                   'flex flex-col items-center justify-center text-center gap-2 rounded-xl border px-6 py-12 sm:py-14 cursor-pointer transition-colors',
                   'focus-within:ring-2 focus-within:ring-ring',
                   dragOver
-                    ? 'border-legal-gold bg-accent'
-                    : 'border-dashed border-legal-gold/40 bg-accent/40 hover:bg-accent/70 hover:border-legal-gold/70',
+                    ? 'border-interactive bg-accent'
+                    : 'border-dashed border-interactive/40 bg-accent/40 hover:bg-accent/70 hover:border-interactive/70',
                 )}
               >
-                <span className="w-11 h-11 rounded-full bg-card border border-legal-gold/30 flex items-center justify-center mb-1">
-                  <FileUp className="w-5 h-5 text-primary" />
+                <span className="w-11 h-11 rounded-full bg-card border border-interactive/30 flex items-center justify-center mb-1">
+                  <FileUp className="w-5 h-5 text-interactive-ink" />
                 </span>
                 <span className="font-serif text-base font-semibold text-foreground">
                   {dragOver ? 'Drop to add this judgment' : 'Upload your judgment'}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  Drag &amp; drop your file here, or <span className="font-medium text-primary underline-offset-2 hover:underline">browse files</span>
+                  Drag &amp; drop your file here, or <span className="font-medium text-interactive-ink underline-offset-2 hover:underline">browse files</span>
                 </span>
                 <span className="text-xs text-muted-foreground mt-1">
                   PDF, DOCX or TXT · up to {MAX_UPLOAD_MB} MB
@@ -356,17 +356,17 @@ export default function UploadPage() {
                 />
               </label>
             ) : (
-              <div className="rounded-xl border border-legal-gold/40 bg-accent/40 p-4 sm:p-5">
+              <div className="rounded-xl border border-interactive/40 bg-accent/40 p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-lg bg-card border border-border flex items-center justify-center shrink-0">
-                    <FileText className="w-5 h-5 text-primary" />
+                    <FileText className="w-5 h-5 text-interactive-ink" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground break-all">{file.name}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {fileKind(file.name)} · {formatBytes(file.size)}
                     </p>
-                    <p className="text-xs text-primary font-medium mt-2 flex items-center gap-1.5">
+                    <p className="text-xs text-interactive-ink font-medium mt-2 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Ready to process
                     </p>
                     {preEstimate && (
@@ -427,7 +427,7 @@ export default function UploadPage() {
             <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
               {WHAT_HAPPENS.map((step, i) => (
                 <li key={step.title} className="flex gap-3">
-                  <span className="font-serif text-sm font-semibold text-legal-gold tabular-nums pt-px">
+                  <span className="font-serif text-sm font-semibold text-muted-foreground tabular-nums pt-px">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <div>
@@ -449,8 +449,8 @@ export default function UploadPage() {
           aria-live="polite"
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-primary" />
+            <div className="w-9 h-9 rounded-lg bg-interactive/10 flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4 text-interactive-ink" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-muted-foreground">
@@ -477,7 +477,7 @@ export default function UploadPage() {
                   className={cn(
                     'h-1.5 flex-1 rounded-full transition-colors duration-300',
                     state === 'done' && 'bg-primary',
-                    state === 'active' && 'bg-primary/40 animate-pulse',
+                    state === 'active' && 'bg-interactive/40 animate-pulse',
                     state === 'failed' && 'bg-destructive',
                     state === 'pending' && 'bg-muted',
                   )}
@@ -492,8 +492,8 @@ export default function UploadPage() {
               return (
                 <li key={stage.key} className="flex items-start gap-3 text-sm">
                   <span className="mt-0.5 shrink-0">
-                    {state === 'done' && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                    {state === 'active' && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
+                    {state === 'done' && <CheckCircle2 className="w-4 h-4 text-verify-supported" />}
+                    {state === 'active' && <Loader2 className="w-4 h-4 text-interactive-ink animate-spin" />}
                     {state === 'failed' && <XCircle className="w-4 h-4 text-destructive" />}
                     {state === 'pending' && <span className="block w-4 h-4 rounded-full border border-border" />}
                   </span>
@@ -547,10 +547,10 @@ export default function UploadPage() {
           )}
 
           {isDone && (
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-4">
+            <div className="rounded-lg border border-verify-supported/25 bg-verify-supported/[0.06] p-4 space-y-4">
               <div>
                 <p className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-primary" />
+                  <CheckCircle2 className="w-4 h-4 text-verify-supported" />
                   Judgment added successfully
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">

@@ -193,7 +193,7 @@ export default function ComparePage() {
 
       {comparison.isPending && (
         <div className="legal-card flex items-start gap-3" role="status" aria-live="polite">
-          <Loader2 className="w-4 h-4 mt-0.5 text-primary animate-spin shrink-0" />
+          <Loader2 className="w-4 h-4 mt-0.5 text-interactive-ink animate-spin shrink-0" />
           <div>
             <p className="text-sm font-medium text-foreground">Comparing judgments…</p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -342,7 +342,7 @@ function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
           </div>
           {[a, b].map((c, i) => (
             <div key={c.case_id} role="columnheader" className={cn('sticky top-0 z-sticky px-3 sm:px-4 py-3 bg-muted border-b border-l border-border min-w-0', i === 1 && 'rounded-tr-xl')}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Case {i === 0 ? 'A' : 'B'}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Case {i === 0 ? 'A' : 'B'}</p>
               <Link to={`/cases/${c.case_id}`} className="font-semibold text-foreground hover:text-interactive-ink leading-snug line-clamp-2 break-words">
                 {displayCaseName(c.case_name)}
               </Link>
@@ -436,7 +436,7 @@ function EvidenceByTopic({
           <div className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Topic</div>
           {[nameA, nameB].map((n, i) => (
             <div key={i} className="px-4 py-2.5 border-l border-border min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Case {i === 0 ? 'A' : 'B'}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Case {i === 0 ? 'A' : 'B'}</p>
               <p className="text-sm font-semibold text-foreground truncate" title={n}>{n}</p>
             </div>
           ))}
@@ -453,7 +453,7 @@ function EvidenceByTopic({
               ['B', nameB, t.b, indexB],
             ] as const).map(([side, name, list, index]) => (
               <div key={side} className="px-4 py-3 lg:border-l border-border min-w-0 space-y-2">
-                <p className="lg:hidden text-[10px] font-semibold uppercase tracking-wider text-primary">
+                <p className="lg:hidden text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Case {side} · <span className="normal-case tracking-normal text-muted-foreground">{name}</span>
                 </p>
                 {list.length > 0
