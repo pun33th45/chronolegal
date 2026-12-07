@@ -38,9 +38,9 @@ function GoogleLogo() {
 export function AuthDivider({ label }: { label: string }) {
   return (
     <div className="my-6 flex items-center gap-3" role="separator" aria-label={label}>
-      <div className="h-px flex-1 bg-[#E6DFD1]" />
-      <span className="text-[12px] text-[#8B93A3]">{label}</span>
-      <div className="h-px flex-1 bg-[#E6DFD1]" />
+      <div className="h-px flex-1 bg-border" />
+      <span className="text-[12px] text-muted-foreground">{label}</span>
+      <div className="h-px flex-1 bg-border" />
     </div>
   )
 }
@@ -84,7 +84,7 @@ export function GoogleSignInButton({ label = 'Continue with Google', next }: { l
         aria-disabled={redirecting}
         aria-busy={redirecting}
         aria-describedby={isError ? 'google-signin-status' : undefined}
-        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-md border border-[#CFC7B8] bg-white text-[15px] font-semibold text-[#1F1F1F] shadow-[0_1px_2px_rgba(15,27,61,0.06),0_4px_12px_-4px_rgba(15,27,61,0.12)] transition-[background-color,border-color,box-shadow] duration-150 hover:border-[#B9B09F] hover:bg-[#FBFAF7] hover:shadow-[0_1px_2px_rgba(15,27,61,0.08),0_6px_16px_-4px_rgba(15,27,61,0.16)] focus-visible:border-legal-navy focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C8A951]/40 aria-disabled:cursor-progress aria-disabled:opacity-80"
+        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-md border border-input/60 bg-card text-[15px] font-medium text-foreground shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-input hover:bg-surface-sunken active:scale-[0.99] focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-disabled:cursor-progress aria-disabled:opacity-80"
       >
         {redirecting ? <Spinner size="sm" /> : <GoogleLogo />}
         {redirecting ? 'Connecting to Google…' : label}
