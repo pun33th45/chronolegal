@@ -472,7 +472,7 @@ export default function ChatPage() {
                   setHistoryOpen(false)
                 }}
               >
-                <Bot className={cn('w-3.5 h-3.5 flex-shrink-0 mt-0.5', conv.id === activeConvId && 'text-primary')} />
+                <Bot className={cn('w-3.5 h-3.5 flex-shrink-0 mt-0.5', conv.id === activeConvId && 'text-interactive-ink')} />
                 <div className="flex-1 min-w-0">
                   <p className="truncate text-xs font-medium">{conv.title}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -572,9 +572,9 @@ export default function ChatPage() {
           {!activeConvId && messages.length === 0 && !isStreaming && scopeStatus !== 'error' && (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <div className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center mb-5">
-                <Bot className="w-6 h-6 text-primary" />
+                <Bot className="w-6 h-6 text-foreground" />
               </div>
-              <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-2">
+              <p className="eyebrow mb-2">
                 Legal AI Research
               </p>
               <h2 className="font-serif text-xl font-bold text-foreground mb-2 max-w-md text-balance">
@@ -703,7 +703,7 @@ export default function ChatPage() {
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center gap-1.5 mb-1.5 px-1 text-[11px] text-muted-foreground">
               <span className="font-medium">Knowledge scope:</span>
-              <span className={cn(scope && 'text-primary font-medium')}>
+              <span className={cn(scope && 'text-interactive-ink font-medium')}>
                 {scope ? `Case — ${scopeName ? displayCaseName(scopeName) : 'loading…'}` : 'All indexed judgments'}
               </span>
             </div>
@@ -785,14 +785,14 @@ function PipelineIndicator({ stage, collapsed }: { stage: PipelineStage; collaps
     if (stage === 'verifying') {
       return (
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground" aria-live="polite">
-          <Loader2 className="w-3 h-3 text-primary animate-spin" />
+          <Loader2 className="w-3 h-3 text-interactive-ink animate-spin" />
           Checking each claim against the cited passages…
         </div>
       )
     }
     return (
       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <CheckCircle2 className="w-3 h-3 text-primary" />
+        <CheckCircle2 className="w-3 h-3 text-verify-supported" />
         Sources found and verified
       </div>
     )
@@ -806,8 +806,8 @@ function PipelineIndicator({ stage, collapsed }: { stage: PipelineStage; collaps
           const state = i < currentIdx ? 'done' : i === currentIdx ? 'active' : 'pending'
           return (
             <li key={step.key} className="flex items-center gap-2 text-xs">
-              {state === 'done' && <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />}
-              {state === 'active' && <Loader2 className="w-3.5 h-3.5 text-primary animate-spin shrink-0" />}
+              {state === 'done' && <CheckCircle2 className="w-3.5 h-3.5 text-verify-supported shrink-0" />}
+              {state === 'active' && <Loader2 className="w-3.5 h-3.5 text-interactive-ink animate-spin shrink-0" />}
               {state === 'pending' && <span className="w-3.5 h-3.5 rounded-full border border-border shrink-0" />}
               <span
                 className={cn(
@@ -829,11 +829,11 @@ function PipelineIndicator({ stage, collapsed }: { stage: PipelineStage; collaps
 function UserBubble({ content }: { content: string }) {
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="flex justify-end gap-3">
-      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-primary/20 bg-primary/10 px-4 py-2.5 text-[15px] leading-relaxed text-foreground">
+      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-border bg-surface-sunken px-4 py-2.5 text-[15px] leading-relaxed text-foreground">
         {content}
       </div>
-      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/15" aria-hidden="true">
-        <User className="h-4 w-4 text-primary" />
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-structure text-structure-foreground" aria-hidden="true">
+        <User className="h-4 w-4" />
       </div>
     </motion.div>
   )
@@ -842,8 +842,8 @@ function UserBubble({ content }: { content: string }) {
 function AssistantRow({ children }: { children: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="flex gap-3">
-      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/15" aria-hidden="true">
-        <Bot className="h-4 w-4 text-primary" />
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-surface-sunken ring-1 ring-border" aria-hidden="true">
+        <Bot className="h-4 w-4 text-foreground" />
       </div>
       <div className="min-w-0 flex-1">{children}</div>
     </motion.div>
@@ -919,9 +919,9 @@ function ScopeBar({
     )
   }
   return (
-    <div role="status" aria-label="Research scope" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 border-b border-primary/20 bg-primary/5 text-xs">
-      <span className="flex items-center gap-2 text-primary min-w-0">
-        <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-primary/15 flex-shrink-0">
+    <div role="status" aria-label="Research scope" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 border-b border-interactive/20 bg-interactive/[0.06] text-xs">
+      <span className="flex items-center gap-2 text-interactive-ink min-w-0">
+        <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-interactive/15 flex-shrink-0">
           Case-scoped research
         </span>
         {status === 'loading' ? (
