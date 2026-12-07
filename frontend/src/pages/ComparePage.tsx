@@ -156,7 +156,7 @@ export default function ComparePage() {
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={500}
               placeholder="e.g. How do these judgments treat Parliament's power to amend the Constitution?"
-              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
+              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
             />
           </div>
 
@@ -268,7 +268,7 @@ function CaseSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors truncate"
+        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors truncate"
       >
         <option value="">Select a judgment…</option>
         {cases.map((c) => (
@@ -305,7 +305,7 @@ function DirectionsValue({ c }: { c: LegalCase }) {
   const kind = c.directions_kind ?? 'directions'
   return (
     <details className="group">
-      <summary className="cursor-pointer select-none rounded-sm text-foreground marker:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <summary className="cursor-pointer select-none rounded-sm text-foreground marker:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {items.length} {kind} laid down
       </summary>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-foreground/90">
@@ -343,7 +343,7 @@ function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
           {[a, b].map((c, i) => (
             <div key={c.case_id} role="columnheader" className={cn('sticky top-0 z-sticky px-3 sm:px-4 py-3 bg-muted border-b border-l border-border min-w-0', i === 1 && 'rounded-tr-xl')}>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Case {i === 0 ? 'A' : 'B'}</p>
-              <Link to={`/cases/${c.case_id}`} className="font-semibold text-foreground hover:text-primary leading-snug line-clamp-2 break-words">
+              <Link to={`/cases/${c.case_id}`} className="font-semibold text-foreground hover:text-interactive-ink leading-snug line-clamp-2 break-words">
                 {displayCaseName(c.case_name)}
               </Link>
             </div>

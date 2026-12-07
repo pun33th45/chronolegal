@@ -18,11 +18,11 @@ export function PageHeader({ eyebrow, title, description, actions, className }: 
     <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-2">
+          <p className="eyebrow mb-2">
             {eyebrow}
           </p>
         )}
-        <h1 className="font-serif text-2xl md:text-3xl font-bold text-foreground text-balance">
+        <h1 className="font-serif text-[1.75rem] md:text-[2.125rem] font-bold leading-tight tracking-tight text-foreground text-balance">
           {title}
         </h1>
         {description && (

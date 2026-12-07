@@ -71,7 +71,7 @@ export function BenchmarkTabs({ value, onChange }: { value: BenchmarkTab; onChan
             if (e.key === 'ArrowLeft') { e.preventDefault(); move(i - 1) }
           }}
           className={cn(
-            '-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+            '-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             value === t.id ? 'border-legal-gold text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
           )}
         >

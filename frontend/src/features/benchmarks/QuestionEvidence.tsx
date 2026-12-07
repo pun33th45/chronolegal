@@ -69,7 +69,7 @@ export function QuestionTable({ questions }: { questions: Q[] }) {
               type="button"
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className={`rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 filter === f ? 'border-legal-navy bg-legal-navy text-white' : 'border-border bg-card text-foreground hover:bg-muted'
               }`}
             >
@@ -111,7 +111,7 @@ export function QuestionTable({ questions }: { questions: Q[] }) {
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setOpen(q) }}
-                      className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+                      className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                     >
                       <span className="mr-2 font-mono text-[11px] text-muted-foreground">{q.question_id}</span>
                       <span className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">{q.question}</span>

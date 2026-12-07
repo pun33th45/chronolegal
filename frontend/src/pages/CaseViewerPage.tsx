@@ -660,7 +660,7 @@ function CaseViewer() {
               <Link
                 key={c.case_id}
                 to={`/cases/${c.case_id}`}
-                className="block text-xs hover:text-primary transition-colors"
+                className="block text-xs hover:text-interactive-ink transition-colors"
               >
                 <p className="font-medium text-foreground">{displayCaseName(c.case_name)}</p>
                 {c.court && <p className="text-muted-foreground">{c.court}</p>}

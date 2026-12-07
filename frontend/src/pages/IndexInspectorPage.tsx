@@ -175,7 +175,7 @@ function PassageDetail({ caseId, chunk, total, info, onClose, onNavigate }: {
   if (!chunk) return null
   const chars = chunk.end_char != null && chunk.start_char != null && chunk.end_char > 0 ? chunk.end_char - chunk.start_char : chunk.content.length
   const section = passage.data?.section_header || (passage.isLoading ? '…' : null)
-  const navButton = 'inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+  const navButton = 'inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
     <Modal
@@ -236,7 +236,7 @@ function PassageDetail({ caseId, chunk, total, info, onClose, onNavigate }: {
             <h3 id="passage-vec-h" className={LABEL}>Embedding vector</h3>
             {!showVector && (
               <button type="button" onClick={() => setShowVector(true)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Binary className="h-3.5 w-3.5" aria-hidden="true" /> View vector
               </button>
             )}

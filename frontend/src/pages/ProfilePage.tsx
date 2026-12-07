@@ -202,10 +202,10 @@ export default function ProfilePage() {
                 >
                   <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground group-hover:text-primary">{title}</span>
+                    <span className="block text-sm font-medium text-foreground group-hover:text-interactive-ink">{title}</span>
                     <span className="block text-xs text-muted-foreground">{text}</span>
                   </span>
-                  <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
+                  <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-interactive-ink" aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -296,7 +296,7 @@ export default function ProfilePage() {
                   to={`/chat/${conv.id}`}
                   className="group flex flex-col gap-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60 sm:flex-row sm:items-center sm:gap-6"
                 >
-                  <span className="min-w-0 flex-1 text-sm text-foreground group-hover:text-primary line-clamp-2">
+                  <span className="min-w-0 flex-1 text-sm text-foreground group-hover:text-interactive-ink line-clamp-2">
                     {conv.title || 'Untitled research'}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
