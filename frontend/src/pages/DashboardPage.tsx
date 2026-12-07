@@ -5,6 +5,7 @@ import { casesApi, chatApi, searchApi } from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { CaseRow } from '@/components/dashboard/CaseRow'
+import { ExploreTimeline } from '@/components/dashboard/ExploreTimeline'
 import { KnowledgeBaseCard } from '@/components/dashboard/KnowledgeBaseCard'
 import { RecentResearch } from '@/components/dashboard/RecentResearch'
 import { SearchHero } from '@/components/dashboard/SearchHero'
@@ -60,9 +61,9 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 md:py-8 lg:px-8">
-      <motion.header {...fade} className="mb-6 md:mb-8">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Legal Research Workspace</p>
-        <h1 className="font-serif text-3xl font-bold leading-tight text-foreground md:text-[2.5rem]">
+      <motion.header {...fade} className="hero-band mb-6 rounded-2xl border border-border px-6 py-7 shadow-sm md:mb-8 md:px-8 md:py-9">
+        <p className="eyebrow mb-2">Legal Research Workspace</p>
+        <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-foreground md:text-[2.5rem]">
           {greeting}
           {firstName ? `, ${firstName}` : ''}.
         </h1>
@@ -83,7 +84,7 @@ export default function DashboardPage() {
               title="Recently indexed"
               action={
                 recent.data && recent.data.length > 0 ? (
-                  <Link to="/knowledge-base" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
+                  <Link to="/knowledge-base" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-interactive-ink ${LINK_FOCUS}`}>
                     View all
                   </Link>
                 ) : undefined
@@ -98,7 +99,7 @@ export default function DashboardPage() {
                 <p className="font-medium text-foreground">No judgments indexed yet</p>
                 <p className="mt-1 text-muted-foreground">
                   Judgments you upload appear here.{' '}
-                  <Link to="/upload" className={`font-medium text-foreground hover:text-primary ${LINK_FOCUS}`}>
+                  <Link to="/upload" className={`font-medium text-foreground hover:text-interactive-ink ${LINK_FOCUS}`}>
                     Upload Judgment →
                   </Link>
                 </p>
@@ -126,6 +127,7 @@ export default function DashboardPage() {
             failed={conversations.isError}
             onRetry={() => conversations.refetch()}
           />
+          <ExploreTimeline cases={recent.data} loading={recent.isLoading} failed={recent.isError} />
         </motion.aside>
       </div>
     </div>

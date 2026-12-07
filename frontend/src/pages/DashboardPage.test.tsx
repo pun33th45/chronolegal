@@ -65,7 +65,7 @@ describe('Dashboard states', () => {
     // Other sections do not wait for the slow one.
     expect(await screen.findByText('No research yet')).toBeTruthy()
     resolve([CASE])
-    expect(await screen.findByText('Rudul Sah v. State of Bihar')).toBeTruthy()
+    expect(await within(section('Recently indexed')).findByText('Rudul Sah v. State of Bihar')).toBeTruthy()
     expect(screen.queryByLabelText('Loading recently indexed judgments')).toBeNull()
   })
 
@@ -74,8 +74,11 @@ describe('Dashboard states', () => {
     await renderPage()
     const recent = await screen.findByText('Couldn’t load recently indexed judgments.')
     expect(await screen.findByText('6')).toBeTruthy() // knowledge base still shown
+    // The timeline card shares that request and stays hidden while it has failed (one banner, not two).
+    expect(screen.queryByRole('heading', { name: 'Explore a timeline' })).toBeNull()
     fireEvent.click(within(recent.closest('[role=alert]') as HTMLElement).getByRole('button', { name: 'Try Again' }))
-    expect(await screen.findByText('Rudul Sah v. State of Bihar')).toBeTruthy()
+    expect(await within(section('Recently indexed')).findByText('Rudul Sah v. State of Bihar')).toBeTruthy()
+    expect(await within(section('Explore a timeline')).findByRole('link', { name: /Rudul Sah v\. State of Bihar/ })).toBeTruthy()
     expect(api.list).toHaveBeenCalledTimes(2)
     expect(api.stats).toHaveBeenCalledTimes(1)
   })
