@@ -42,7 +42,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const QUIET_LINK =
-  'inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-legal-navy underline decoration-[#C8A951] decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60'
+  'inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-interactive-ink underline decoration-interactive/40 hover:decoration-interactive decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 // ─── Security: change password ───────────────────────────────────────────────
 
@@ -110,7 +110,7 @@ function ChangePasswordForm({ googleConnected }: { googleConnected: boolean }) {
     <div className="space-y-4">
       {googleConnected && (
         <p className="flex gap-2.5 rounded-md border border-border bg-accent/40 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-interactive-ink" aria-hidden="true" />
           <span>
             Your account signs in with Google. If you created it with Google, it has no separate
             ChronoLegal password — keep using “Continue with Google”. This form is for email-and-password
@@ -121,7 +121,7 @@ function ChangePasswordForm({ googleConnected }: { googleConnected: boolean }) {
       {serverError && <FormAlert title="Password not updated" message={serverError} />}
       {done && (
         <p role="status" className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" /> Your password has been updated.
+          <CheckCircle2 className="h-4 w-4 text-verify-supported" aria-hidden="true" /> Your password has been updated.
         </p>
       )}
       <form onSubmit={submit} noValidate className="grid gap-4">
@@ -272,7 +272,7 @@ export default function SettingsPage() {
         {analytics.isError ? (
           <p className="text-sm text-muted-foreground">
             Workspace figures are unavailable right now.{' '}
-            <button type="button" onClick={() => analytics.refetch()} className="font-medium text-primary hover:underline">
+            <button type="button" onClick={() => analytics.refetch()} className="font-medium text-interactive-ink hover:underline">
               Try again
             </button>
           </p>

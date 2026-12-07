@@ -175,7 +175,7 @@ export default function SearchPage() {
             <Button
               type="button"
               variant="secondary"
-              className={cn('h-11 flex-1 sm:flex-none', showFilters && 'border-primary/60 bg-accent')}
+              className={cn('h-11 flex-1 sm:flex-none', showFilters && 'border-interactive/60 bg-interactive/[0.06]')}
               aria-expanded={showFilters}
               aria-controls="search-filters"
               onClick={() => setShowFilters(!showFilters)}
@@ -455,7 +455,7 @@ function SearchResultCard({
           </Button>
         )}
         {sourceHref && (
-          <Link to={sourceHref} className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to={sourceHref} className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-interactive-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <BookOpenText className="w-3.5 h-3.5" aria-hidden />
             Open in judgment
           </Link>
