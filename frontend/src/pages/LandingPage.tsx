@@ -73,7 +73,8 @@ export default function LandingPage() {
       {/* Navbar */}
       <nav aria-label="Main" className="fixed inset-x-0 top-0 z-overlay border-b border-border/60 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <img src="/chronolegal-logo.png" alt="ChronoLegal" className="h-8 w-auto object-contain sm:h-10" />
+          <img src="/chronolegal-logo.png" alt="ChronoLegal" className="h-8 w-auto object-contain dark:hidden sm:h-10" />
+          <img src="/chronolegal-logo-light.png" alt="ChronoLegal" className="hidden h-8 w-auto object-contain dark:block sm:h-10" />
           <div className="flex items-center gap-2 sm:gap-4">
             <ThemeToggle />
             <Link to="/login" className="rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -81,7 +82,7 @@ export default function LandingPage() {
             </Link>
             <Link
               to="/register"
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="rounded-lg border border-input/60 bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-input hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Get started
             </Link>
@@ -91,12 +92,11 @@ export default function LandingPage() {
 
       <main id="main">
         {/* Hero */}
-        <section className="relative overflow-hidden px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
-          <div className="pointer-events-none absolute left-1/2 top-16 h-[520px] w-[880px] -translate-x-1/2 rounded-full bg-primary/[0.06] blur-3xl" aria-hidden="true" />
+        <section className="hero-band relative overflow-hidden border-b border-border px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
           <div className="relative mx-auto max-w-4xl text-center">
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Research on Indian Supreme Court judgments
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
+                <ShieldCheck className="h-3.5 w-3.5 text-interactive-ink" aria-hidden="true" /> Research on Indian Supreme Court judgments
               </p>
               <h1 className="mb-6 font-serif text-4xl font-bold leading-[1.1] text-foreground sm:text-5xl md:text-6xl">
                 Answers you can check, <span className="gold-text">down to the sentence</span>
@@ -108,13 +108,13 @@ export default function LandingPage() {
               <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   to="/register"
-                  className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-md transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   Start researching <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
                   href="#how"
-                  className="rounded-xl border border-border px-6 py-3 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded-xl border border-input/60 bg-card px-6 py-3 font-medium text-foreground shadow-sm transition-colors hover:border-input hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   See how it works
                 </a>
@@ -143,16 +143,16 @@ export default function LandingPage() {
         </section>
 
         {/* How it works */}
-        <section id="how" aria-labelledby="how-h" className="scroll-mt-20 border-y border-border bg-muted/30 px-4 py-20 sm:px-6">
+        <section id="how" aria-labelledby="how-h" className="scroll-mt-20 border-b border-border bg-surface-sunken px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <h2 id="how-h" className="mb-3 text-center font-serif text-3xl font-bold text-foreground">How it works</h2>
             <p className="mx-auto mb-12 max-w-2xl text-center text-muted-foreground">From a question to an answer whose every statement points back to the judgment.</p>
             <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="relative rounded-xl border border-border bg-card p-5">
+                <li key={s.title} className="card-lift relative rounded-xl border border-border bg-card p-5 shadow-sm">
                   <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{i + 1}</span>
-                    <s.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-structure text-xs font-bold tabular-nums text-structure-foreground" aria-hidden="true">{i + 1}</span>
+                    <s.icon className="h-5 w-5 text-interactive-ink" aria-hidden="true" />
                   </div>
                   <h3 className="mb-1.5 font-semibold text-foreground">{s.title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
@@ -169,7 +169,7 @@ export default function LandingPage() {
             {DIFFERENTIATORS.slice(1).concat(DIFFERENTIATORS[0]).map((d, i) => (
               <article key={d.title} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
                 <div className={i % 2 ? 'lg:order-2' : ''}>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">{d.eyebrow}</p>
+                  <p className="eyebrow mb-2">{d.eyebrow}</p>
                   <h3 className="mb-3 font-serif text-2xl font-bold leading-snug text-foreground sm:text-3xl">{d.title}</h3>
                   <p className="mb-5 leading-relaxed text-muted-foreground">{d.desc}</p>
                   <ul className="space-y-2 text-sm text-foreground">
@@ -194,9 +194,9 @@ export default function LandingPage() {
             <h2 id="feat-h" className="mb-10 text-center font-serif text-3xl font-bold text-foreground">Also in ChronoLegal</h2>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
-                <li key={f.title} className="flex gap-4 rounded-xl border border-border bg-card p-5">
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                    <f.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                <li key={f.title} className="card-lift flex gap-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-interactive/10">
+                    <f.icon className="h-5 w-5 text-interactive-ink" aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className="mb-1 font-semibold text-foreground">{f.title}</h3>
@@ -210,12 +210,12 @@ export default function LandingPage() {
 
         {/* CTA */}
         <section className="px-4 pb-24 sm:px-6">
-          <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-10 text-center shadow-sm sm:p-12">
-            <h2 className="mb-3 font-serif text-3xl font-bold text-foreground">Start with a judgment you know</h2>
-            <p className="mb-8 text-muted-foreground">Ask about it, open its timeline, and check each answer against the text.</p>
+          <div className="brand-surface mx-auto max-w-3xl rounded-2xl border border-structure-border p-10 text-center text-structure-foreground shadow-lg sm:p-12">
+            <h2 className="mb-3 font-serif text-3xl font-bold text-structure-foreground">Start with a judgment you know</h2>
+            <p className="mb-8 text-structure-muted">Ask about it, open its timeline, and check each answer against the text.</p>
             <Link
               to="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-3 font-semibold text-primary-foreground shadow-md transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-structure-ring focus-visible:ring-offset-2 focus-visible:ring-offset-structure"
             >
               Create a free account <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -226,7 +226,8 @@ export default function LandingPage() {
       <footer className="border-t border-border px-4 py-10 text-sm text-muted-foreground sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-md space-y-2">
-            <img src="/chronolegal-logo.png" alt="ChronoLegal" className="h-8 w-auto object-contain" />
+            <img src="/chronolegal-logo.png" alt="ChronoLegal" className="h-8 w-auto object-contain dark:hidden" />
+            <img src="/chronolegal-logo-light.png" alt="ChronoLegal" className="hidden h-8 w-auto object-contain dark:block" />
             <p>A research aid for Indian Supreme Court judgments. It does not give legal advice; always verify with official sources.</p>
           </div>
           <nav aria-label="Footer" className="flex gap-10">
