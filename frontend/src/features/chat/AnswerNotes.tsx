@@ -143,7 +143,7 @@ export function RetrievedPassages({ citations }: { citations: Citation[] }) {
                     active && 'bg-accent/60',
                   )}
                 >
-                  <span className="mt-0.5 flex h-5 min-w-5 items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-1 font-mono text-[11px] font-semibold text-primary">
+                  <span className="mt-0.5 flex h-5 min-w-5 items-center justify-center rounded-md border border-interactive/30 bg-interactive/10 px-1 font-mono text-[11px] font-semibold text-interactive-ink">
                     {c.rank}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -157,7 +157,7 @@ export function RetrievedPassages({ citations }: { citations: Citation[] }) {
                     <span className="mt-0.5 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium capitalize text-muted-foreground">{role}</span>
                   ) : showScore ? (
                     <span className="mt-1.5 h-1.5 w-16 flex-shrink-0 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Relevance ${pct}% (reranker)`} title={`Relevance ${pct}% (reranker)`}>
-                      <span className="block h-full rounded-full bg-primary/70" style={{ width: `${pct}%` }} />
+                      <span className="block h-full rounded-full bg-interactive/70" style={{ width: `${pct}%` }} />
                     </span>
                   ) : null}
                 </button>

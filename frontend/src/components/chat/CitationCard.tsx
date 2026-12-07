@@ -47,12 +47,12 @@ export function CitationCard({ citation, index, className, sideLabel }: Citation
         aria-expanded={expanded}
         className="w-full flex items-start gap-3 p-3 text-left hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <span className="mt-0.5 flex h-5 min-w-5 px-1 shrink-0 items-center justify-center rounded-md bg-legal-gold/15 text-[11px] font-semibold text-legal-gold tabular-nums">
+        <span className="mt-0.5 flex h-5 min-w-5 px-1 shrink-0 items-center justify-center rounded-md bg-interactive/10 text-[11px] font-semibold text-interactive-ink tabular-nums">
           {citation.rank ?? index + 1}
         </span>
         <div className="min-w-0 flex-1">
           {sideLabel && (
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-primary mb-0.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">
               {sideLabel}
             </p>
           )}
@@ -101,7 +101,7 @@ export function CitationCard({ citation, index, className, sideLabel }: Citation
               <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                 Relevant passage
               </p>
-              <blockquote className="text-[13px] text-foreground/85 leading-relaxed border-l-2 border-legal-gold/60 pl-3 whitespace-pre-line">
+              <blockquote className="text-[13px] text-foreground/85 leading-relaxed border-l-2 border-interactive/60 pl-3 whitespace-pre-line">
                 {passage}
               </blockquote>
             </div>

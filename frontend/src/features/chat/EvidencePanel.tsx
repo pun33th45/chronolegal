@@ -72,10 +72,10 @@ export function EvidencePanel({ target, onClose, className }: { target: Evidence
   return (
     <div className={cn('flex h-full min-h-0 flex-col', className)} data-testid="evidence-panel">
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
+        <FileText className="h-4 w-4 text-interactive-ink" aria-hidden="true" />
         <h2 className="text-sm font-semibold text-foreground">Evidence</h2>
         {citation && (
-          <span className="rounded-md border border-primary/30 bg-primary/10 px-1.5 font-mono text-[11px] font-semibold text-primary">[{target!.rank}]</span>
+          <span className="rounded-md border border-interactive/30 bg-interactive/10 px-1.5 font-mono text-[11px] font-semibold text-interactive-ink">[{target!.rank}]</span>
         )}
         <button
           type="button"
@@ -92,7 +92,7 @@ export function EvidencePanel({ target, onClose, className }: { target: Evidence
           <MousePointerClick className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
           <p className="text-sm font-medium text-foreground">No source selected</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Select a citation chip such as <span className="rounded border border-primary/30 bg-primary/10 px-1 font-mono text-primary">2</span> or a claim
+            Select a citation chip such as <span className="rounded border border-interactive/30 bg-interactive/10 px-1 font-mono text-interactive-ink">2</span> or a claim
             marker in an answer to read the exact passage it rests on.
           </p>
         </div>
@@ -140,13 +140,13 @@ export function EvidencePanel({ target, onClose, className }: { target: Evidence
               Passage{range ? ' — supporting text highlighted' : ''}
               {full.isLoading && <span className="ml-1 font-normal normal-case tracking-normal">(loading full text…)</span>}
             </p>
-            <blockquote className="whitespace-pre-line rounded-lg border-l-2 border-primary/60 bg-muted/30 py-2.5 pl-3 pr-2 text-[13.5px] leading-relaxed text-foreground/90">
+            <blockquote className="whitespace-pre-line rounded-lg border-l-2 border-interactive/60 bg-muted/30 py-2.5 pl-3 pr-2 text-[13.5px] leading-relaxed text-foreground/90">
               {range ? (
                 <>
                   {passage.slice(0, range[0])}
                   <mark
                     ref={markRef}
-                    className={cn('rounded px-0.5 text-foreground', hl ? cn(VERIFY[hl.claim.verification_status].bg, 'ring-1 ring-inset', VERIFY[hl.claim.verification_status].ring) : 'bg-primary/20')}
+                    className={cn('rounded px-0.5 text-foreground', hl ? cn(VERIFY[hl.claim.verification_status].bg, 'ring-1 ring-inset', VERIFY[hl.claim.verification_status].ring) : 'bg-interactive/15')}
                   >
                     {passage.slice(range[0], range[1])}
                   </mark>

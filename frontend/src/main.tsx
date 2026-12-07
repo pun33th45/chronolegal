@@ -38,8 +38,8 @@ createRoot(document.getElementById('root')!).render(
             boxShadow: 'var(--shadow-lg)',
             fontSize: '14px',
           },
-          success: { iconTheme: { primary: '#C8A951', secondary: '#0F1B3D' } },
-          error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
+          success: { iconTheme: { primary: 'hsl(var(--verify-supported))', secondary: 'hsl(var(--card))' } },
+          error: { iconTheme: { primary: 'hsl(var(--destructive))', secondary: 'hsl(var(--card))' } },
         }}
       />
       {/* Dev only, no floating launcher: Ctrl+Shift+D toggles the panel. */}
