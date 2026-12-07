@@ -88,7 +88,7 @@ def test_endpoint_queries_once_then_serves_from_cache_until_invalidated():
         def __init__(self, db):
             pass
 
-        async def get_filter_options(self):
+        async def get_filter_options(self, visible_for=None):
             calls.append(1)
             return OPTIONS
 

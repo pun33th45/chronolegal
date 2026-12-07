@@ -6,6 +6,8 @@ ChromaDB insertion.
 
 import asyncio
 import hashlib
+import time
+import threading
 import uuid
 from functools import lru_cache
 from typing import Any
@@ -79,8 +81,18 @@ class LegalBertEmbeddings(Embeddings):
         return self._mean_pool([text])[0]
 
 
+_embedding_model_lock = threading.Lock()
+
+
 @lru_cache(maxsize=1)
 def _get_embedding_model() -> Embeddings:
+    # Serialised for the same reason as _get_chroma_client: concurrent first
+    # requests would each load the model.
+    with _embedding_model_lock:
+        return _load_embedding_model()
+
+
+def _load_embedding_model() -> Embeddings:
     if settings.EMBEDDING_PROVIDER == "openai":
         from langchain_openai import OpenAIEmbeddings
 
@@ -109,18 +121,27 @@ def _get_embedding_model() -> Embeddings:
     )
 
 
+# lru_cache does not stop two threads that both miss the cache from running
+# the body at the same time, and two concurrent PersistentClient starts on one
+# directory race: the loser fails with "Could not connect to tenant
+# default_tenant" (seen on the first requests after a restart). Starts are
+# serialised; a second, sequential start reuses chromadb's per-path system.
+_chroma_client_lock = threading.Lock()
+
+
 @lru_cache(maxsize=1)
 def _get_chroma_client() -> ClientAPI:
-    if settings.CHROMA_MODE == "embedded":
-        logger.info(
-            f"Starting embedded ChromaDB at {settings.CHROMA_PERSIST_DIRECTORY}"
-        )
-        return chromadb.PersistentClient(path=settings.CHROMA_PERSIST_DIRECTORY)
+    with _chroma_client_lock:
+        if settings.CHROMA_MODE == "embedded":
+            logger.info(
+                f"Starting embedded ChromaDB at {settings.CHROMA_PERSIST_DIRECTORY}"
+            )
+            return chromadb.PersistentClient(path=settings.CHROMA_PERSIST_DIRECTORY)
 
-    return chromadb.HttpClient(
-        host=settings.CHROMA_HOST,
-        port=settings.CHROMA_PORT,
-    )
+        return chromadb.HttpClient(
+            host=settings.CHROMA_HOST,
+            port=settings.CHROMA_PORT,
+        )
 
 
 def get_collection() -> chromadb.Collection:
@@ -131,10 +152,30 @@ def get_collection() -> chromadb.Collection:
     )
 
 
+def query_embedding_cache_key(text: str) -> str:
+    """Cache key for a query vector. It names the provider and model, so a
+    model change can never return vectors from the previous model; it holds
+    nothing user- or scope-specific because the vector depends only on the
+    text (filters are applied to the search, not to the embedding)."""
+    model = settings.OPENAI_EMBEDDING_MODEL if settings.EMBEDDING_PROVIDER == "openai" else settings.EMBEDDING_MODEL
+    ident = hashlib.md5(f"{settings.EMBEDDING_PROVIDER}|{model}".encode()).hexdigest()[:12]
+    return f"embed:{ident}:{hashlib.md5(text.encode()).hexdigest()}"
+
+
 class EmbeddingService:
     def __init__(self) -> None:
         self._model: Embeddings | None = None
         self._collection: chromadb.Collection | None = None
+        # The retrieval benchmark turns the query-vector cache off so every
+        # timed query (in every trial) pays for its embedding, and passes a
+        # dict here to receive per-stage timings. Production leaves both alone.
+        self.query_cache = True
+        self.stage_timings: dict[str, float] | None = None
+
+    def _note(self, stage: str, since: float) -> None:
+        if self.stage_timings is not None:
+            ms = (time.perf_counter() - since) * 1000
+            self.stage_timings[stage] = round(self.stage_timings.get(stage, 0.0) + ms, 2)
 
     @property
     def model(self) -> Embeddings:
@@ -149,14 +190,18 @@ class EmbeddingService:
         return self._collection
 
     async def embed_text(self, text: str) -> list[float]:
-        cache_key = f"embed:{hashlib.md5(text.encode()).hexdigest()}"
-        cached = await cache.get(cache_key)
-        if cached:
-            return cached
+        cache_key = query_embedding_cache_key(text)
+        if self.query_cache:
+            cached = await cache.get(cache_key)
+            if cached:
+                return cached
 
         loop = asyncio.get_event_loop()
+        t0 = time.perf_counter()
         embedding = await loop.run_in_executor(None, self.model.embed_query, text)
-        await cache.set(cache_key, embedding, ttl=86400)
+        self._note("embed_ms", t0)
+        if self.query_cache:
+            await cache.set(cache_key, embedding, ttl=86400)
         return embedding
 
     async def embed_texts(self, texts: list[str]) -> list[list[float]]:
@@ -219,7 +264,9 @@ class EmbeddingService:
                 kwargs["where"] = where
             return self.collection.query(**kwargs)
 
+        t0 = time.perf_counter()
         results = await loop.run_in_executor(None, _query)
+        self._note("vector_search_ms", t0)
         return results
 
     async def get_collection_count(self) -> int:

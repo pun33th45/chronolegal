@@ -3,14 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
+import { normalizeCitationMarkers } from '@/lib/citations'
 import { AlertTriangle, ArrowLeftRight, GitCompareArrows, Loader2, Upload } from 'lucide-react'
+import { ErrorState } from '@/components/ui/ErrorState'
+import { cn } from '@/lib/utils'
 import { casesApi, compareApi } from '@/services/api'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { CitationCard } from '@/components/chat/CitationCard'
-import { courtLabel, displayCaseName, yearOf } from '@/lib/caseMeta'
+import { courtLabel, displayCaseName, judgeNames, yearOf } from '@/lib/caseMeta'
 import type { Citation, LegalCase, LegalCaseSummary } from '@/types'
 
 function errorMessage(err: unknown): string {
@@ -42,23 +45,26 @@ export default function ComparePage() {
   const [caseB, setCaseB] = useState(params.get('b') ?? '')
   const [question, setQuestion] = useState('')
 
-  const { data: cases, isLoading: casesLoading } = useQuery({
+  const { data: cases, isLoading: casesLoading, isError: casesError, refetch: refetchCases } = useQuery({
     queryKey: ['compare-case-options'],
     queryFn: () => casesApi.list({ page_size: 100, sort_by: 'name' }),
   })
   const indexed = useMemo(() => (cases ?? []).filter((c) => c.is_embedded), [cases])
   const labels = useMemo(() => optionLabels(indexed), [indexed])
 
-  const { data: detailA } = useQuery({
+  const detailAQuery = useQuery({
     queryKey: ['case', caseA],
     queryFn: () => casesApi.get(caseA),
     enabled: !!caseA,
   })
-  const { data: detailB } = useQuery({
+  const detailBQuery = useQuery({
     queryKey: ['case', caseB],
     queryFn: () => casesApi.get(caseB),
     enabled: !!caseB,
   })
+
+  const detailA = detailAQuery.data
+  const detailB = detailBQuery.data
 
   const comparison = useMutation({
     mutationFn: () => compareApi.compare(caseA, caseB, question.trim() || undefined),
@@ -89,27 +95,38 @@ export default function ComparePage() {
     setParams(next, { replace: true })
   }
 
-  const citationsA = comparison.data?.citations.filter((c) => c.case_id === caseA) ?? []
-  const citationsB = comparison.data?.citations.filter((c) => c.case_id === caseB) ?? []
+  // Citations belong to the pair that was compared, even if the selects
+  // have changed since (the result is reset on change, but stay exact).
+  const compared = comparison.data
+  const citationsA = compared?.citations.filter((c) => c.case_id === compared.case_a) ?? []
+  const citationsB = compared?.citations.filter((c) => c.case_id === compared.case_b) ?? []
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
       <PageHeader
-        eyebrow="Legal Research Workspace"
-        title="Case Comparison"
-        description="Compare two judgments from your knowledge base, with every point grounded in passages from the judgments themselves."
+        eyebrow="Research"
+        title="Compare"
+        description="Put two judgments side by side: their recorded details, a written comparison, and the passages each point rests on."
       />
 
       {casesLoading ? (
-        <Skeleton className="h-40 rounded-xl" />
+        <Skeleton className="h-[188px] rounded-xl" aria-label="Loading judgments" />
+      ) : casesError ? (
+        <ErrorState
+          className="legal-card"
+          title="Your judgments could not be loaded"
+          description="The list of judgments to compare didn’t load. Check your connection and try again."
+          onRetry={() => refetchCases()}
+        />
       ) : indexed.length < 2 ? (
         <EmptyState
+          className="legal-card"
           icon={<Upload className="w-5 h-5" />}
           title="Not enough judgments to compare"
-          description="Comparison needs at least two indexed judgments in your knowledge base. Upload a judgment to get started."
+          description={`Comparison needs two indexed judgments; your library has ${indexed.length}. Upload another to compare.`}
           action={
             <Link to="/upload">
-              <Button size="sm">Upload Judgment</Button>
+              <Button size="sm">Upload judgment</Button>
             </Link>
           }
         />
@@ -139,7 +156,7 @@ export default function ComparePage() {
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={500}
               placeholder="e.g. How do these judgments treat Parliament's power to amend the Constitution?"
-              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
+              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
             />
           </div>
 
@@ -152,17 +169,30 @@ export default function ComparePage() {
                   : 'Leave the question blank for a full comparison, or ask about something specific.'}
             </p>
             <Button onClick={() => comparison.mutate()} disabled={!canCompare} loading={comparison.isPending} className="gap-2 shrink-0">
-              <GitCompareArrows className="w-4 h-4" />
-              Compare Cases
+              <GitCompareArrows className="w-4 h-4" aria-hidden />
+              Compare
             </Button>
           </div>
         </div>
       )}
 
-      {caseA && caseB && !sameCase && <MetadataTable a={detailA} b={detailB} />}
+      {caseA && caseB && !sameCase && (
+        detailAQuery.isError || detailBQuery.isError ? (
+          <ErrorState
+            variant="banner"
+            description="The details of one of these judgments could not be loaded."
+            onRetry={() => {
+              if (detailAQuery.isError) detailAQuery.refetch()
+              if (detailBQuery.isError) detailBQuery.refetch()
+            }}
+          />
+        ) : (
+          <MetadataTable a={detailA} b={detailB} />
+        )
+      )}
 
       {comparison.isPending && (
-        <div className="legal-card flex items-start gap-3" aria-live="polite">
+        <div className="legal-card flex items-start gap-3" role="status" aria-live="polite">
           <Loader2 className="w-4 h-4 mt-0.5 text-primary animate-spin shrink-0" />
           <div>
             <p className="text-sm font-medium text-foreground">Comparing judgments…</p>
@@ -175,10 +205,12 @@ export default function ComparePage() {
       )}
 
       {comparison.isError && (
-        <div className="legal-card flex items-start gap-3 border-destructive/30">
-          <AlertTriangle className="w-4 h-4 mt-0.5 text-destructive shrink-0" />
-          <p className="text-sm text-foreground">{errorMessage(comparison.error)}</p>
-        </div>
+        <ErrorState
+          className="legal-card"
+          title="The comparison didn’t finish"
+          description={errorMessage(comparison.error)}
+          onRetry={canCompare ? () => comparison.mutate() : undefined}
+        />
       )}
 
       {comparison.data && (
@@ -188,22 +220,24 @@ export default function ComparePage() {
               How are these judgments related?
             </p>
             {comparison.data.sufficient_context ? (
-              <div className="prose prose-sm max-w-none prose-headings:font-serif prose-headings:text-foreground prose-h3:text-base prose-h3:mt-5 first:prose-h3:mt-0 prose-p:text-foreground/90 prose-li:text-foreground/90">
-                <ReactMarkdown {...SAFE_MARKDOWN}>{comparison.data.answer}</ReactMarkdown>
+              <div className="prose prose-sm max-w-none prose-headings:font-sans prose-headings:font-semibold prose-headings:text-foreground prose-h3:text-base prose-h3:mt-5 first:prose-h3:mt-0 prose-p:text-foreground/90 prose-li:text-foreground/90">
+                <ReactMarkdown {...SAFE_MARKDOWN}>{normalizeCitationMarkers(comparison.data.answer)}</ReactMarkdown>
               </div>
             ) : (
-              <div className="flex items-start gap-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 p-3">
-                <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
+              <div className="flex items-start gap-2.5 rounded-lg bg-verify-partial/10 border border-verify-partial/30 p-3">
+                <AlertTriangle className="w-4 h-4 mt-0.5 text-verify-partial shrink-0" aria-hidden />
                 <p className="text-sm text-foreground">{comparison.data.answer}</p>
               </div>
             )}
           </div>
 
           {comparison.data.sufficient_context && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <EvidenceColumn title="Evidence from Case A" caseName={detailA && displayCaseName(detailA.case_name)} citations={citationsA} />
-              <EvidenceColumn title="Evidence from Case B" caseName={detailB && displayCaseName(detailB.case_name)} citations={citationsB} />
-            </div>
+            <EvidenceByTopic
+              nameA={detailA ? displayCaseName(detailA.case_name) : 'Case A'}
+              nameB={detailB ? displayCaseName(detailB.case_name) : 'Case B'}
+              citationsA={citationsA}
+              citationsB={citationsB}
+            />
           )}
         </div>
       )}
@@ -234,7 +268,7 @@ function CaseSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors truncate"
+        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors truncate"
       >
         <option value="">Select a judgment…</option>
         {cases.map((c) => (
@@ -285,12 +319,12 @@ function DirectionsValue({ c }: { c: LegalCase }) {
 
 function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
   if (!a || !b) {
-    return <Skeleton className="h-48 rounded-xl" />
+    return <Skeleton className="h-[420px] rounded-xl" aria-label="Loading judgment details" />
   }
   const rows: { label: string; render: (c: LegalCase) => ReactNode }[] = [
     { label: 'Court', render: (c) => <CellValue value={courtLabel(c.court)} /> },
     { label: 'Year', render: (c) => <CellValue value={yearOf(c.judgment_date)} /> },
-    { label: 'Bench', render: (c) => <CellValue value={c.judges} /> },
+    { label: 'Bench', render: (c) => <CellValue value={judgeNames(c.judges)} /> },
     { label: 'Constitutional provisions', render: (c) => <CellValue value={c.constitutional_provisions} /> },
     { label: 'Statutes', render: (c) => <CellValue value={c.acts} /> },
     { label: 'Key provisions', render: (c) => <CellValue value={c.sections} /> },
@@ -300,52 +334,136 @@ function MetadataTable({ a, b }: { a?: LegalCase; b?: LegalCase }) {
   ]
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
-      <div className="grid grid-cols-[minmax(92px,0.55fr)_1fr_1fr] text-sm">
-        <div className="px-3 sm:px-4 py-3 bg-muted/40 border-b border-border" />
-        {[a, b].map((c, i) => (
-          <div key={c.case_id} className="px-3 sm:px-4 py-3 bg-muted/40 border-b border-l border-border min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Case {i === 0 ? 'A' : 'B'}</p>
-            <Link to={`/cases/${c.case_id}`} className="font-serif font-semibold text-foreground hover:text-primary leading-snug line-clamp-2 break-words">
-              {displayCaseName(c.case_name)}
-            </Link>
+    <section aria-label="Recorded details" className="rounded-xl border border-border bg-card">
+      <div role="table" aria-label="Recorded details of both judgments" className="grid grid-cols-[minmax(92px,0.55fr)_1fr_1fr] text-sm">
+        <div role="row" className="contents">
+          <div role="columnheader" className="sticky top-0 z-sticky rounded-tl-xl px-3 sm:px-4 py-3 bg-muted border-b border-border text-xs font-medium text-muted-foreground self-stretch">
+            <span className="sr-only">Detail</span>
           </div>
-        ))}
+          {[a, b].map((c, i) => (
+            <div key={c.case_id} role="columnheader" className={cn('sticky top-0 z-sticky px-3 sm:px-4 py-3 bg-muted border-b border-l border-border min-w-0', i === 1 && 'rounded-tr-xl')}>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Case {i === 0 ? 'A' : 'B'}</p>
+              <Link to={`/cases/${c.case_id}`} className="font-semibold text-foreground hover:text-primary leading-snug line-clamp-2 break-words">
+                {displayCaseName(c.case_name)}
+              </Link>
+            </div>
+          ))}
+        </div>
         {rows.map((r) => (
-          <div key={r.label} className="contents">
-            <div className="px-3 sm:px-4 py-2.5 border-b border-border text-xs font-medium text-muted-foreground">{r.label}</div>
+          <div key={r.label} role="row" className="contents">
+            <div role="rowheader" className="px-3 sm:px-4 py-2.5 border-b border-border text-xs font-medium text-muted-foreground">{r.label}</div>
             {[a, b].map((c) => (
-              <div key={c.case_id} className="px-3 sm:px-4 py-2.5 border-b border-l border-border text-xs sm:text-sm break-words min-w-0 text-foreground">
+              <div key={c.case_id} role="cell" className="px-3 sm:px-4 py-2.5 border-b border-l border-border text-xs sm:text-sm break-words min-w-0 text-foreground">
                 {r.render(c)}
               </div>
             ))}
           </div>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
 
-function EvidenceColumn({
-  title,
-  caseName,
-  citations,
+// The order the backend selects evidence in (compare_evidence.ASPECTS), then
+// passages matched to the user's question. Anything else goes last, as sent.
+const TOPIC_ORDER = ['facts', 'issue', 'reasoning', 'decision', 'directions', 'your question']
+const TOPIC_LABEL: Record<string, string> = {
+  facts: 'Facts',
+  issue: 'Issue',
+  reasoning: 'Reasoning',
+  decision: 'Decision',
+  directions: 'Directions',
+  'your question': 'Your question',
+  'title page': 'Title page',
+}
+
+/** Topic rows in backend order; citations keep their order within a topic. */
+export function groupByTopic(a: Citation[], b: Citation[]) {
+  const key = (c: Citation) => (c.selected_for ?? '').trim().toLowerCase() || 'other'
+  const keys = [...new Set([...a, ...b].map(key))]
+  const rank = (k: string) => {
+    const i = TOPIC_ORDER.indexOf(k)
+    return i === -1 ? TOPIC_ORDER.length + keys.indexOf(k) : i
+  }
+  return keys
+    .sort((x, y) => rank(x) - rank(y))
+    .map((k) => ({
+      key: k,
+      label: TOPIC_LABEL[k] ?? (k === 'other' ? 'Other passages' : k.charAt(0).toUpperCase() + k.slice(1)),
+      a: a.filter((c) => key(c) === k),
+      b: b.filter((c) => key(c) === k),
+    }))
+}
+
+function EvidenceByTopic({
+  nameA,
+  nameB,
+  citationsA,
+  citationsB,
 }: {
-  title: string
-  caseName?: string
-  citations: Citation[]
+  nameA: string
+  nameB: string
+  citationsA: Citation[]
+  citationsB: Citation[]
 }) {
+  const topics = groupByTopic(citationsA, citationsB)
+  // Numbering follows each side's own list, as in the written comparison.
+  const indexA = new Map(citationsA.map((c, i) => [c, i]))
+  const indexB = new Map(citationsB.map((c, i) => [c, i]))
+  if (topics.length === 0) {
+    return (
+      <EmptyState
+        className="legal-card"
+        title="No passages came back with this comparison"
+        description="The written comparison above has no linked passages to show."
+      />
+    )
+  }
+  const none = (name: string, topic: string) => (
+    <p className="text-xs italic text-muted-foreground py-2">No {topic.toLowerCase()} passage selected from {name}.</p>
+  )
   return (
-    <div className="space-y-2 min-w-0">
+    <section aria-labelledby="evidence-heading" className="space-y-3">
       <div>
-        <p className="text-xs font-semibold text-foreground">{title}</p>
-        {caseName && <p className="text-xs text-muted-foreground truncate">{caseName}</p>}
+        <h2 id="evidence-heading" className="text-base font-semibold text-foreground">Evidence, topic by topic</h2>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          The passages ChronoLegal selected from each judgment, lined up by what they were selected to show.
+        </p>
       </div>
-      {citations.length > 0 ? (
-        citations.map((c, i) => <CitationCard key={c.chunk_id + i} citation={c} index={i} />)
-      ) : (
-        <p className="text-xs text-muted-foreground">Source information unavailable.</p>
-      )}
-    </div>
+      <div className="rounded-xl border border-border bg-card">
+        {/* Column headers stay visible while scrolling through long evidence. */}
+        <div className="hidden lg:grid grid-cols-[120px_1fr_1fr] sticky top-0 z-sticky rounded-t-xl bg-muted border-b border-border">
+          <div className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Topic</div>
+          {[nameA, nameB].map((n, i) => (
+            <div key={i} className="px-4 py-2.5 border-l border-border min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">Case {i === 0 ? 'A' : 'B'}</p>
+              <p className="text-sm font-semibold text-foreground truncate" title={n}>{n}</p>
+            </div>
+          ))}
+        </div>
+        {topics.map((t, ti) => (
+          <div
+            key={t.key}
+            data-topic={t.key}
+            className={cn('grid grid-cols-1 lg:grid-cols-[120px_1fr_1fr]', ti > 0 && 'border-t border-border')}
+          >
+            <h3 className="px-4 pt-3 lg:py-3 text-sm font-semibold text-foreground">{t.label}</h3>
+            {([
+              ['A', nameA, t.a, indexA],
+              ['B', nameB, t.b, indexB],
+            ] as const).map(([side, name, list, index]) => (
+              <div key={side} className="px-4 py-3 lg:border-l border-border min-w-0 space-y-2">
+                <p className="lg:hidden text-[10px] font-semibold uppercase tracking-wider text-primary">
+                  Case {side} · <span className="normal-case tracking-normal text-muted-foreground">{name}</span>
+                </p>
+                {list.length > 0
+                  ? list.map((c) => <CitationCard key={c.chunk_id} citation={c} index={index.get(c) ?? 0} />)
+                  : none(name, t.label)}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }

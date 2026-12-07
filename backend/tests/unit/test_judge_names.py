@@ -64,3 +64,34 @@ def test_different_surnames_are_never_merged():
 @pytest.mark.parametrize("value", [None, [], ["", "J.", None]])
 def test_empty_inputs(value):
     assert normalize_judges(value) == []
+
+
+# ─── Indian Kanoon surname-first bench line ─────────────────────────────────
+
+from app.services.ai.case_metadata import extract_bench  # noqa: E402
+from app.services.ai.judge_names import parse_kanoon_bench  # noqa: E402
+
+
+def test_kanoon_bench_header_is_parsed_surname_first():
+    header = ("BENCH: CHANDRACHUD, Y.V. ((CJ)) BENCH: CHANDRACHUD, Y.V. ((CJ)) "
+              "SEN, AMARENDRA NATH (J) MISRA RANGNATH CITATION: 1983 AIR 1086")
+    assert extract_bench(header) == ["Y.V. Chandrachud", "Amarendra Nath Sen", "Rangnath Misra"]
+
+
+def test_already_split_kanoon_fragments_are_repaired_on_read():
+    # As stored for Rudul Sah v. State of Bihar before the fix.
+    stored = ["Y.V. ((cj) Bench: Chandrachud", "Y.V. ((cj) Sen", "Amarendra Nath (j) Misra Rangnath"]
+    assert normalize_judges(stored) == ["Y.V. Chandrachud", "Amarendra Nath Sen", "Rangnath Misra"]
+
+
+def test_five_judge_kanoon_bench_with_surname_only_tail():
+    stored = ["M.N. (j) Bench: Venkatachalliah", "M.N. (j) Sharma", "L.M. (cj) Verma",
+              "Jagdish Saran (j) Reddy", "K. Jayachandra (j) Agrawal"]
+    assert normalize_judges(stored) == [
+        "M.N. Venkatachalliah", "L.M. Sharma", "Jagdish Saran Verma", "K. Jayachandra Reddy", "Agrawal"]
+
+
+def test_kanoon_parse_is_idempotent_and_leaves_normal_lists_alone():
+    once = parse_kanoon_bench("SEN, AMARENDRA NATH (J) MISRA RANGNATH")
+    assert normalize_judges(once) == once == ["Amarendra Nath Sen", "Rangnath Misra"]
+    assert normalize_judges(["Kuldip Singh, J.", "Dr. A.S. Anand"]) == ["Kuldip Singh", "A.S. Anand"]

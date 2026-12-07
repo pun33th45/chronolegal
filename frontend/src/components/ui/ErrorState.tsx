@@ -21,6 +21,7 @@ export function ErrorState({
   if (variant === 'banner') {
     return (
       <div
+        role="alert"
         className={cn(
           'flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3',
           className,
@@ -37,7 +38,7 @@ export function ErrorState({
   }
 
   return (
-    <div className={cn('flex flex-col items-center justify-center text-center py-16 px-6', className)}>
+    <div role="alert" className={cn('flex flex-col items-center justify-center text-center py-16 px-6', className)}>
       <div className="w-12 h-12 rounded-xl bg-destructive/10 flex items-center justify-center text-destructive mb-4">
         <AlertTriangle className="w-5 h-5" />
       </div>

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
 import { benchmarksApi, describeActionError, type BenchmarkRun, type DatasetInfo, type QuestionEvidence, type SystemSummary } from './api'
 import { plainConclusion } from './conclusion'
-import { experimentLabel, formatMs, formatScore, pairOf } from './math'
+import { experimentLabel, formatMs, formatPp, formatScore, pairOf, recallAt10Improvement } from './math'
 
 // ─── A. Run button ───────────────────────────────────────────────────────────
 
@@ -79,8 +79,6 @@ export function HeadlineStats({ run }: { run: BenchmarkRun }) {
 type Better = 'baseline' | 'candidate' | null
 const higher = (b?: number | null, c?: number | null): Better =>
   typeof b === 'number' && typeof c === 'number' && b !== c ? (c > b ? 'candidate' : 'baseline') : null
-const lower = (b?: number | null, c?: number | null): Better =>
-  typeof b === 'number' && typeof c === 'number' && b !== c ? (c < b ? 'candidate' : 'baseline') : null
 
 function Row({ label, help, b, c, better }: { label: string; help?: string; b: ReactNode; c: ReactNode; better?: Better }) {
   const cell = (side: Better, v: ReactNode) => (
@@ -96,6 +94,37 @@ function Row({ label, help, b, c, better }: { label: string; help?: string; b: R
       </th>
       {cell('baseline', b)}
       {cell('candidate', c)}
+    </tr>
+  )
+}
+
+/** Recall@10 for both systems with ChronoLegal's difference highlighted in
+ * percentage points — computed from the selected run, never hardcoded. */
+function ImprovementRow({ b, c }: { b?: SystemSummary; c?: SystemSummary }) {
+  const imp = recallAt10Improvement(b, c)
+  return (
+    <tr className="border-t border-border">
+      <th scope="row" className="px-3 py-3 text-left font-normal sm:px-4">
+        <span className="text-foreground">Recall@10 Improvement</span>
+        <span className="block text-xs text-muted-foreground">Percentage points: ChronoLegal Recall@10 minus BM25 Recall@10</span>
+      </th>
+      <td className="px-2 py-3 text-right tabular-nums break-words sm:px-4">{imp ? share(imp.baseline) : '—'}</td>
+      <td className="px-2 py-3 text-right tabular-nums break-words sm:px-4">
+        {imp ? (
+          <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+            <span className={cn(imp.pp > 0 && 'font-semibold text-foreground')}>{share(imp.candidate)}</span>
+            <span
+              data-testid="recall10-improvement"
+              className={cn('rounded-full px-2 py-0.5 text-xs font-semibold',
+                imp.pp > 0 ? 'bg-legal-gold/15 text-foreground ring-1 ring-legal-gold/50' : 'bg-muted text-muted-foreground')}
+            >
+              {formatPp(imp.pp)}
+            </span>
+          </span>
+        ) : (
+          <span className="text-xs text-muted-foreground">Not available for this run</span>
+        )}
+      </td>
     </tr>
   )
 }
@@ -120,8 +149,7 @@ export function ComparisonOverview({ systems }: { systems: SystemSummary[] }) {
             b={share(b?.['recall@10'])} c={share(c?.['recall@10'])} better={higher(b?.['recall@10'], c?.['recall@10'])} />
           <Row label="First relevant passage ranked early" help="MRR@10: 1 means always first, 0.5 means second on average"
             b={formatScore(b?.['mrr@10'])} c={formatScore(c?.['mrr@10'])} better={higher(b?.['mrr@10'], c?.['mrr@10'])} />
-          <Row label="Median response time" help="Retrieval only, per question"
-            b={formatMs(b?.latency_ms_median)} c={formatMs(c?.latency_ms_median)} better={lower(b?.latency_ms_median, c?.latency_ms_median)} />
+          <ImprovementRow b={b} c={c} />
         </tbody>
       </table>
     </div>

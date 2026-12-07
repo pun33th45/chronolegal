@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -36,6 +36,13 @@ vi.mock('@/services/api', () => ({
   },
 }))
 
+// Load the module under test once, outside any single test's 5 s budget: its cold
+// transform takes several seconds and, under CPU load, pushed the first test past
+// its timeout (an intermittent failure). Later in-test imports hit the module cache.
+beforeAll(async () => {
+  await import('./SearchPage')
+}, 30_000)
+
 describe('SearchPage results', () => {
   it('renders results in API order with the band of the score that orders them', async () => {
     const { default: SearchPage } = await import('./SearchPage')
@@ -67,5 +74,23 @@ describe('SearchPage results', () => {
     )
     expect(screen.queryByRole('option', { name: 'Keyword' })).toBeNull()
     expect(screen.queryByRole('option', { name: 'Hybrid' })).toBeNull()
+  })
+})
+
+describe('SearchPage query validation (frontend QA fix)', () => {
+  it('explains the 3-character minimum instead of sending a query the API rejects', async () => {
+    const { searchApi } = await import('@/services/api')
+    vi.mocked(searchApi.search).mockClear()
+    const { default: SearchPage } = await import('./SearchPage')
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={['/search?q=ab']}>
+          <SearchPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText('Enter at least 3 characters to search.')).toBeTruthy()
+    expect(searchApi.search).not.toHaveBeenCalled()
+    expect(screen.queryByText('Unable to search the knowledge base right now.')).toBeNull()
   })
 })

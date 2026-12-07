@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -29,6 +30,13 @@ class MessageRead(BaseModel):
     token_count: int | None = None
     latency_ms: int | None = None
     created_at: datetime
+    # {"temporal": ..., "verification": ...} for assistant answers, read from
+    # the ORM attribute ``metadata_`` (``metadata`` is SQLAlchemy's own).
+    analysis: dict[str, Any] | None = Field(default=None, validation_alias="metadata_")
+    # True when this stored answer drew on a judgment the reader can no
+    # longer read (or that was deleted): content is then a notice and
+    # citations/analysis are withheld (access.hidden_message_ids).
+    hidden: bool = False
 
     model_config = {"from_attributes": True}
 

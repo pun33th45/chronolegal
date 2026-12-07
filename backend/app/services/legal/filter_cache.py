@@ -20,20 +20,20 @@ from app.models.case import LegalCase
 FILTER_CACHE_TTL_SECONDS = 600.0
 _FLAG = "legal_cases_changed"
 
-_value: dict[str, list[str]] | None = None
-_expires_at = 0.0
+# One entry per set of readable judgments (access.Scope.fingerprint): the
+# options list only values from judgments the requesting user can read.
+_entries: dict[str, tuple[float, dict[str, list[str]]]] = {}
 
 
-def get() -> dict[str, list[str]] | None:
-    if _value is None or time.monotonic() > _expires_at:
+def get(key: str = "") -> dict[str, list[str]] | None:
+    hit = _entries.get(key)
+    if hit is None or time.monotonic() > hit[0]:
         return None
-    return copy.deepcopy(_value)  # callers can't mutate the cached lists
+    return copy.deepcopy(hit[1])  # callers can't mutate the cached lists
 
 
-def put(value: dict[str, list[str]]) -> None:
-    global _value, _expires_at
-    _value = copy.deepcopy(value)
-    _expires_at = time.monotonic() + FILTER_CACHE_TTL_SECONDS
+def put(value: dict[str, list[str]], key: str = "") -> None:
+    _entries[key] = (time.monotonic() + FILTER_CACHE_TTL_SECONDS, copy.deepcopy(value))
 
 
 # Other caches of legal_cases-derived data (the Analytics insights corpus
@@ -46,8 +46,7 @@ def on_invalidate(callback) -> None:
 
 
 def invalidate() -> None:
-    global _value
-    _value = None
+    _entries.clear()
     for callback in _on_invalidate:
         callback()
 

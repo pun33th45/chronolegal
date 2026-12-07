@@ -20,6 +20,7 @@ from app.schemas.search import SearchFilters, SearchResponse, SearchResult
 from app.services.ai.embedding_service import EmbeddingService
 from app.services.ai.query_rewriter import rewrite_query
 from app.services.ai.reranker import Reranker
+from app.services.legal.access import Scope, filter_candidates
 
 
 # Query-rewrite outcomes since this process started. A timeout or failure
@@ -42,6 +43,33 @@ def _record_rewrite(outcome: str) -> None:
         )
     if n % REWRITE_STATS_LOG_EVERY == 0:
         logger.info(f"Query rewrite stats: {summary}")
+
+
+# Rewrites that missed the search's deadline and are finishing in the
+# background (strong references, so they are not garbage-collected mid-flight).
+_BACKGROUND_REWRITES: set[asyncio.Task] = set()
+
+
+def _finish_in_background(task: asyncio.Task) -> None:
+    """Let a timed-out rewrite complete (rewrite_query caches its own result)
+    for at most QUERY_REWRITE_BACKGROUND_SECONDS, then cancel it. The request
+    was already sent, so finishing it costs no extra tokens; cancelling it
+    (the previous behaviour) threw the answer away and every repeat of a
+    query that is slow when cold timed out again."""
+    budget = settings.QUERY_REWRITE_BACKGROUND_SECONDS
+    if budget <= 0 or task.done():
+        task.cancel()
+        return
+    deadline = asyncio.get_running_loop().call_later(budget, task.cancel)
+    _BACKGROUND_REWRITES.add(task)
+
+    def _done(t: asyncio.Task) -> None:
+        deadline.cancel()
+        _BACKGROUND_REWRITES.discard(t)
+        if not t.cancelled() and t.exception() is not None:
+            logger.debug(f"Background query rewrite failed: {type(t.exception()).__name__}")
+
+    task.add_done_callback(_done)
 
 
 class SearchService:
@@ -67,10 +95,21 @@ class SearchService:
         filters: SearchFilters | None = None,
         top_k: int = 10,
         search_type: str = "hybrid",
+        scope: Scope | None = None,
     ) -> SearchResponse:
+        """`scope`: the judgments this user may read (access.Scope). Every
+        API request passes one; None means unrestricted (offline tools)."""
         start = time.perf_counter()
 
         chroma_where = self._filters_to_chroma(filters)
+        if scope is not None:
+            if scope.empty:
+                return SearchResponse(
+                    query=query, rewritten_query=query, results=[], total_results=0,
+                    search_type=search_type, latency_ms=int((time.perf_counter() - start) * 1000),
+                    filters_applied=filters,
+                )
+            chroma_where = scope.combine(chroma_where)
         n_results = min(top_k * 3, 50)
 
         # Retrieve with BOTH the user's own query and the LLM rewrite. The
@@ -92,6 +131,8 @@ class SearchService:
                 await self.embedder.similarity_search(query=rewritten, n_results=n_results, where=chroma_where)
             )
         documents, metadatas, distances = self._merge_candidates(raws)
+        documents, metadatas, distances = filter_candidates(documents, metadatas, scope, distances)
+        documents, metadatas, distances = _within_dates(documents, metadatas, distances, filters)
 
         if not documents:
             return SearchResponse(
@@ -144,15 +185,24 @@ class SearchService:
     async def _rewrite_or_original(query: str) -> str:
         """The LLM rewrite of `query`, or `query` itself if the rewrite takes
         longer than QUERY_REWRITE_TIMEOUT_SECONDS or fails. Outcomes are
-        counted (REWRITE_STATS) and logged with the running rate."""
+        counted (REWRITE_STATS) and logged with the running rate.
+
+        On timeout the rewrite is not cancelled but left to finish in the
+        background (see _finish_in_background), so its result is cached for
+        the next identical query; this search still uses the original query."""
         REWRITE_STATS["searches"] += 1
         outcome = "ok"
+        task = asyncio.ensure_future(rewrite_query(query))
         try:
             return await asyncio.wait_for(
-                rewrite_query(query), timeout=settings.QUERY_REWRITE_TIMEOUT_SECONDS
+                asyncio.shield(task), timeout=settings.QUERY_REWRITE_TIMEOUT_SECONDS
             )
+        except asyncio.CancelledError:
+            task.cancel()  # the search itself was cancelled: don't leave the rewrite running
+            raise
         except asyncio.TimeoutError:
             outcome = "timeouts"
+            _finish_in_background(task)
         except Exception as e:  # rewrite_query handles its own errors; belt and braces
             outcome = "errors"
             logger.warning(f"Query rewrite failed ({type(e).__name__}); using the original query")
@@ -160,17 +210,25 @@ class SearchService:
             _record_rewrite(outcome)
         return query
 
-    async def get_suggestions(self, prefix: str, limit: int = 5) -> list[str]:
-        cache_key = f"suggest:{prefix.lower()}"
+    async def get_suggestions(self, prefix: str, limit: int = 5, scope: Scope | None = None) -> list[str]:
+        if scope is not None and scope.empty:
+            return []
+        # Case names are only suggested from judgments the user may read, so
+        # the cache is per readable set.
+        cache_key = f"suggest:{scope.fingerprint + ':' if scope is not None else ''}{prefix.lower()}"
         cached = await cache.get(cache_key)
         if cached:
             return cached
 
-        raw = await self.embedder.similarity_search(query=prefix, n_results=limit * 2)
+        raw = await self.embedder.similarity_search(
+            query=prefix, n_results=limit * 2, where=scope.where() if scope is not None else None
+        )
         metas = raw.get("metadatas", [[]])[0]
         seen = set()
         suggestions = []
         for meta in metas:
+            if scope is not None and not scope.allows(meta):
+                continue
             name = meta.get("case_name", "")
             if name and name not in seen:
                 seen.add(name)
@@ -182,10 +240,12 @@ class SearchService:
         return suggestions
 
     async def find_similar_cases(
-        self, case_id: str, case_name: str, top_k: int = 5
+        self, case_id: str, case_name: str, top_k: int = 5, scope: Scope | None = None
     ) -> list[dict]:
+        if scope is not None and scope.empty:
+            return []
         raw = await self.embedder.similarity_search(
-            query=case_name, n_results=top_k + 5
+            query=case_name, n_results=top_k + 5, where=scope.where() if scope is not None else None
         )
         metas = raw.get("metadatas", [[]])[0]
         distances = raw.get("distances", [[]])[0]
@@ -194,7 +254,7 @@ class SearchService:
         results = []
         for meta, dist in zip(metas, distances):
             cid = meta.get("case_id", "")
-            if cid == case_id or cid in seen_cases:
+            if cid == case_id or cid in seen_cases or (scope is not None and not scope.allows(meta)):
                 continue
             seen_cases.add(cid)
             results.append(
@@ -237,3 +297,27 @@ class SearchService:
         if not conditions:
             return None
         return {"$and": conditions} if len(conditions) > 1 else conditions[0]
+
+
+def _within_dates(documents: list, metadatas: list, distances: list, filters: SearchFilters | None):
+    """Keep candidates whose judgment date lies in [date_from, date_to].
+
+    The Search page sends Date From / Date To, but Chroma compares only
+    numbers and the passage metadata stores the date as an ISO string
+    ("1983-08-01"), so these filters were silently ignored. They are applied
+    here, to the retrieved candidates, before reranking. With a date filter
+    set, a passage without a readable date is left out: it cannot be shown
+    to match. Without one, nothing changes."""
+    lo = filters.date_from.isoformat() if filters and filters.date_from else None
+    hi = filters.date_to.isoformat() if filters and filters.date_to else None
+    if not lo and not hi:
+        return documents, metadatas, distances
+    keep = []
+    for i, meta in enumerate(metadatas):
+        d = str((meta or {}).get("date") or "")[:10]
+        if len(d) != 10 or d[4] != "-" or d[7] != "-":
+            continue
+        if (lo and d < lo) or (hi and d > hi):
+            continue
+        keep.append(i)
+    return [documents[i] for i in keep], [metadatas[i] for i in keep], [distances[i] for i in keep]

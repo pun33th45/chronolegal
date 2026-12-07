@@ -9,7 +9,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from loguru import logger
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
 
 from app.api.v1.router import api_router
 from app.api.websocket import router as ws_router
@@ -29,22 +28,57 @@ from app.middleware.security import SecurityMiddleware
 
 
 async def _warmup_models() -> None:
-    """Load embedding model and reranker eagerly so the first request pays no model-load penalty."""
+    """Load the embedding model and reranker, run one forward pass through each,
+    and build the lexical BM25 index, so the first request pays none of it
+    (measured on the dev laptop: ~0.6 s first LegalBERT pass, ~0.4 s first
+    cross-encoder pass, ~0.15 s index build for 1,362 passages)."""
     loop = asyncio.get_event_loop()
     try:
         from app.services.ai.embedding_service import _get_embedding_model
 
-        await loop.run_in_executor(None, _get_embedding_model)
+        model = await loop.run_in_executor(None, _get_embedding_model)
+        await loop.run_in_executor(None, model.embed_query, "warm up")
         logger.info("Embedding model warmed up")
     except Exception as exc:
         logger.warning(f"Embedding model warmup failed (non-fatal): {exc}")
     try:
         from app.services.ai.reranker import _get_cross_encoder
 
-        await loop.run_in_executor(None, _get_cross_encoder)
+        encoder = await loop.run_in_executor(None, _get_cross_encoder)
+        await loop.run_in_executor(None, lambda: encoder.predict([["warm up", "warm up"]], show_progress_bar=False))
         logger.info("Reranker warmed up")
     except Exception as exc:
         logger.warning(f"Reranker warmup failed (non-fatal): {exc}")
+    if settings.HYBRID_SEARCH and settings.HYBRID_BM25_CANDIDATES > 0:
+        try:
+            from app.services.ai import lexical_index
+            from app.services.ai.embedding_service import get_collection
+
+            ms = await loop.run_in_executor(None, lambda: lexical_index.warm(get_collection()))
+            logger.info(f"Lexical candidate index warmed up ({ms:.0f} ms)")
+        except Exception as exc:
+            logger.warning(f"Lexical index warmup failed (non-fatal): {exc}")
+    try:
+        # Build the LLM client now (imports the provider SDK and constructs
+        # the client: ~0.6 s measured). Otherwise the first search after a
+        # restart pays it inside its 1.5 s query-rewrite budget. No request
+        # is sent, so no tokens are used.
+        from app.services.ai.llm_provider import get_llm
+
+        await loop.run_in_executor(None, get_llm)
+        logger.info("LLM client built")
+    except Exception as exc:
+        logger.warning(f"LLM client warmup failed (non-fatal): {exc}")
+    if settings.CLAIM_VERIFICATION_ENABLED and settings.VERIFIER_USE_NLI:
+        try:
+            from app.services.verification.nli import get_nli
+
+            nli = await loop.run_in_executor(None, get_nli)
+            if nli is not None:
+                await loop.run_in_executor(None, lambda: nli.score([("warm up", "warm up")]))
+                logger.info("NLI claim verifier warmed up")
+        except Exception as exc:
+            logger.warning(f"NLI verifier warmup failed (non-fatal): {exc}")
 
 
 async def _ensure_demo_data_ready(session_factory=None) -> None:
@@ -182,13 +216,17 @@ app = FastAPI(
 
 # --- Middleware (order matters) ---
 app.add_middleware(SecurityMiddleware)
-app.add_middleware(SlowAPIMiddleware)
+# No SlowAPIMiddleware: route limits are applied by the decorators; the
+# middleware only adds default limits (none are set) and would ping Redis
+# on the event loop during an outage (app/middleware/rate_limit.py).
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
     allow_credentials=settings.CORS_ALLOW_CREDENTIALS,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Lets the browser read the partial-timeline flag (see endpoints/timeline.py).
+    expose_headers=["X-Timeline-Incomplete"],
 )
 
 app.state.limiter = limiter
@@ -247,6 +285,25 @@ async def health_check():
         "version": settings.APP_VERSION,
         "environment": settings.APP_ENV,
     }
+
+
+@app.get("/health/redis", tags=["Health"])
+@limiter.limit("6/minute")
+async def redis_health(request: Request):
+    """Post-deploy check of the session store and rate-limit storage. Not the
+    platform health check: Redis being down must not restart the service,
+    and pinging on every health probe would use up a metered Redis plan."""
+    from app.core.redis import cache
+    from app.middleware.rate_limit import storage_status
+
+    ok = await cache.ping_strict()
+    return JSONResponse(
+        status_code=status.HTTP_200_OK if ok else status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={
+            "session_store": "ok" if ok else "unavailable",
+            "rate_limit_storage": storage_status(),
+        },
+    )
 
 
 @app.get("/", tags=["Root"])

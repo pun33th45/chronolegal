@@ -98,10 +98,19 @@ def test_oversized_upload_is_refused_without_processing(client, monkeypatch):
 def test_identical_upload_while_first_is_processing_is_refused(client):
     content = b"%PDF-1.7 same bytes"
     dp._upload_sha["t1"] = __import__("hashlib").sha256(content).hexdigest()
-    dp._upload_status["t1"] = {"status": "embedding", "user_id": "someone", "filename": "a.pdf"}
+    dp._upload_status["t1"] = {"status": "embedding", "user_id": str(USER.id), "filename": "a.pdf"}
     r = _upload(client, content, PDF)
     assert r.status_code == 409 and client.started == []
     dp._upload_status["t1"]["status"] = "done"  # finished -> no longer "in flight"
+    assert _upload(client, content, PDF).status_code == 202
+
+
+def test_another_users_identical_upload_in_flight_is_not_revealed(client):
+    """Someone else uploading the same file must not block this user or tell
+    them (by a 409) what that user is uploading."""
+    content = b"%PDF-1.7 their bytes"
+    dp._upload_sha["t2"] = __import__("hashlib").sha256(content).hexdigest()
+    dp._upload_status["t2"] = {"status": "embedding", "user_id": "someone-else", "filename": "b.pdf"}
     assert _upload(client, content, PDF).status_code == 202
 
 

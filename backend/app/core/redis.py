@@ -14,6 +14,12 @@ from app.core.config import settings
 
 _redis_client: aioredis.Redis | None = None
 
+
+class SessionStoreUnavailable(RedisConnectionError):
+    """Redis could not be used for a security-critical operation (refresh-token
+    rotation or revocation). Callers must fail closed: the operation did not
+    happen and must not be treated as if it had."""
+
 # In-process fallback store, used only when Redis itself is unreachable (e.g.
 # this dev/demo environment, which has no Redis service running at all). Without
 # this, every cache.get()/set() silently no-ops on the connection error, so
@@ -118,6 +124,25 @@ def _note_failure(exc: Exception) -> None:
         _redis_down_until = time.monotonic() + _REDIS_RETRY_SECONDS
 
 
+def client_options(url: str | None = None) -> dict[str, Any]:
+    """Connection settings shared by the async client below and the
+    rate-limit storage. For a rediss:// URL: TLS with the certificate
+    verified AND matched to the host name. redis-py 5 verifies the
+    certificate but, by default, not the host name, which would accept any
+    publicly trusted certificate (a man-in-the-middle's included)."""
+    options: dict[str, Any] = {
+        "socket_connect_timeout": settings.REDIS_CONNECT_TIMEOUT_SECONDS,
+        "socket_timeout": settings.REDIS_SOCKET_TIMEOUT_SECONDS,
+        # Ping a connection that has been idle this long before reusing it:
+        # managed Redis services close idle connections.
+        "health_check_interval": 30,
+    }
+    if (url or settings.REDIS_URL).lower().startswith("rediss://"):
+        options["ssl_cert_reqs"] = "required"
+        options["ssl_check_hostname"] = True
+    return options
+
+
 async def get_redis() -> aioredis.Redis:
     global _redis_client
     if _redis_client is None:
@@ -126,8 +151,26 @@ async def get_redis() -> aioredis.Redis:
             encoding="utf-8",
             decode_responses=True,
             max_connections=20,
+            **client_options(),
         )
     return _redis_client
+
+
+async def _strict_client() -> aioredis.Redis:
+    """The client for security-critical calls. Unlike the cache, these do
+    not wait out the circuit breaker: a Redis that has recovered is used at
+    once (each attempt is bounded by the timeouts above). Only a host that
+    does not resolve at all (no Redis configured) fails immediately."""
+    if _host_unresolvable:
+        raise SessionStoreUnavailable("Redis host does not resolve")
+    return await get_redis()
+
+
+def _note_success() -> None:
+    global _redis_down_until
+    if _redis_down_until:
+        _redis_down_until = 0.0
+        logger.info("Redis reachable again; the cache uses it again")
 
 
 async def close_redis() -> None:
@@ -223,19 +266,43 @@ class CacheService:
             return _local_get(full_key) is not None
 
     async def exists_strict(self, key: str) -> bool:
-        """Like exists(), but propagates Redis errors instead of failing
-        open. Use only for security-critical checks (e.g. token
-        revocation) where an unreachable cache must not be silently
-        treated as "not found"."""
-        if not _redis_available():
-            # Still fails closed, just without another connection timeout.
-            raise RedisConnectionError("Redis unavailable (circuit open)")
-        client = await get_redis()
+        """Like exists(), but never falls back: raises SessionStoreUnavailable
+        when Redis cannot answer. Use only for security-critical checks."""
+        client = await _strict_client()
         try:
-            return bool(await client.exists(self._key(key)))
+            found = bool(await client.exists(self._key(key)))
         except Exception as e:
             _note_failure(e)
-            raise
+            raise SessionStoreUnavailable("Redis check failed") from e
+        _note_success()
+        return found
+
+    async def set_strict(self, key: str, ttl: int, only_if_absent: bool = False) -> bool:
+        """Set the key with a TTL in Redis only (never the in-process
+        fallback). With only_if_absent it is one atomic SET NX: True if this
+        call created the key, False if it already existed. Raises
+        SessionStoreUnavailable when Redis cannot be written."""
+        client = await _strict_client()
+        try:
+            created = await client.set(
+                self._key(key), "1", ex=max(1, int(ttl)), nx=only_if_absent
+            )
+        except Exception as e:
+            _note_failure(e)
+            raise SessionStoreUnavailable("Redis write failed") from e
+        _note_success()
+        return bool(created)
+
+    async def ping_strict(self) -> bool:
+        """True if Redis answers; for the /health/redis check."""
+        try:
+            client = await _strict_client()
+            await client.ping()
+        except Exception as e:
+            _note_failure(e)
+            return False
+        _note_success()
+        return True
 
     async def increment(self, key: str, ttl: int | None = None) -> int:
         client = await get_redis()

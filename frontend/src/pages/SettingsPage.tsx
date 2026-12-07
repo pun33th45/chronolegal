@@ -61,10 +61,14 @@ function ChangePasswordForm({ googleConnected }: { googleConnected: boolean }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const setTokens = useAuthStore((s) => s.setTokens)
 
   const mutation = useMutation({
     mutationFn: () => authApi.changePassword(form.current_password, form.new_password),
-    onSuccess: () => {
+    onSuccess: (tokens) => {
+      // Earlier sessions (including this tab's old tokens) are now invalid;
+      // keep this one signed in with the tokens the server just issued.
+      setTokens(tokens.access_token, tokens.refresh_token, tokens.user)
       setForm({ current_password: '', new_password: '', confirm_password: '' })
       setDone(true)
       toast.success('Password updated.')
@@ -244,7 +248,7 @@ export default function SettingsPage() {
                 aria-describedby="pref-results-help"
                 value={results}
                 onChange={(e) => changeResults(Number(e.target.value))}
-                className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 sm:w-32"
+                className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-32"
               >
                 {RESULTS_OPTIONS.map((n) => (
                   <option key={n} value={n}>

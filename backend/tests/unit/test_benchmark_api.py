@@ -29,7 +29,10 @@ QUESTIONS = {"name": "demo", "version": "1", "questions": [
     {"id": "q1", "question": "first?", "relevant_passage_ids": [f"{C1}__chunk_1", f"{C1}__chunk_2"]},
     {"id": "q2", "question": "second?", "relevant_passage_ids": [f"{C2}__chunk_0"]},
 ]}
-USER = SimpleNamespace(id=uuid.uuid4(), is_admin=False, is_active=True)
+# Benchmark endpoints are admin-only (they read the whole index, every
+# user's uploads included; docs/security/PHASE_1_PRIVACY_AUDIT.md P-10).
+USER = SimpleNamespace(id=uuid.uuid4(), is_admin=True, is_active=True)
+MEMBER = SimpleNamespace(id=uuid.uuid4(), is_admin=False, is_active=True)
 
 
 @pytest.fixture
@@ -138,16 +141,25 @@ def test_every_endpoint_requires_sign_in(root, method, path):
     assert r.status_code == 401
 
 
-def test_admin_only_setting_hides_run_controls_for_non_admins(root, monkeypatch):
-    monkeypatch.setattr(settings, "BENCHMARK_RUNS_ADMIN_ONLY", True)
-    c = _client()
-    assert c.get("/api/v1/benchmarks/config").json()["can_run"] is False
-    assert c.post("/api/v1/benchmarks/runs", json={"dataset_id": "demo_set"}).status_code == 403
-    assert c.post("/api/v1/benchmarks/runs/x/cancel").status_code == 403
-    assert c.get("/api/v1/benchmarks/config").json()["can_cancel"] is False
-    assert c.get("/api/v1/benchmarks/runs").status_code == 200  # viewing still allowed
-    admin = SimpleNamespace(id=uuid.uuid4(), is_admin=True, is_active=True)
-    assert _client(admin).get("/api/v1/benchmarks/config").json()["can_run"] is True
+@pytest.mark.parametrize("method, path", [
+    ("get", "/api/v1/benchmarks/config"),
+    ("get", "/api/v1/benchmarks/corpus"),
+    ("get", "/api/v1/benchmarks/datasets"),
+    ("get", "/api/v1/benchmarks/runs"),
+    ("post", "/api/v1/benchmarks/runs"),
+    ("post", "/api/v1/benchmarks/runs/x/cancel"),
+    ("get", "/api/v1/benchmarks/runs/x"),
+    ("get", "/api/v1/benchmarks/runs/x/questions"),
+    ("get", "/api/v1/benchmarks/runs/x/files/aggregate_metrics.csv"),
+    ("get", "/api/v1/benchmark-suites/config"),
+    ("get", "/api/v1/benchmark-suites/answer_quality/runs"),
+])
+def test_benchmarks_are_admin_only(root, method, path):
+    """Benchmark data can contain passages of any user's uploads, so every
+    benchmark endpoint, reading included, is for administrators only."""
+    kwargs = {"json": {"dataset_id": "demo_set"}} if method == "post" else {}
+    assert getattr(_client(MEMBER), method)(path, **kwargs).status_code == 403
+    assert _client(USER).get("/api/v1/benchmarks/config").status_code == 200
 
 
 def test_config_reports_only_supported_options(root):
@@ -298,13 +310,15 @@ def test_report_is_generated_from_measured_values(root):
 class _FakeSystem:
     def __init__(self, name, ranked_by, gate=None):
         self.name, self.ranked_by, self.gate = name, ranked_by, gate
+        self.seen: list[str] = []
 
     async def retrieve(self, question, depth):
         from benchmarks.retrieval.systems import Retrieval
 
+        self.seen.append(question.id)
         if self.gate is not None and question.id == "q2":
             await self.gate.wait()
-        return Retrieval(self.ranked_by[question.id], 10.0 if self.name == "bm25" else 200.0, {"candidates": 6})
+        return Retrieval(self.ranked_by.get(question.id, []), 10.0 if self.name == "bm25" else 200.0, {"candidates": 6})
 
 
 @pytest.fixture

@@ -76,24 +76,31 @@ class DocumentProcessor:
         return task_id
 
     @staticmethod
-    def in_flight_task_for(content: bytes) -> str | None:
-        """Task id of an upload of exactly these bytes that is still being
-        processed (a double-click, a retried request, a second tab)."""
+    def in_flight_task_for(content: bytes, user_id: str) -> str | None:
+        """Task id of this user's upload of exactly these bytes that is still
+        being processed (a double-click, a retried request, a second tab).
+        Other users' uploads are never matched: that would reveal what they
+        are uploading."""
         digest = hashlib.sha256(content).hexdigest()
         for task_id, sha in list(_upload_sha.items()):
-            state = _upload_status.get(task_id, {}).get("status")
-            if sha == digest and state not in (None, "done", "failed"):
+            status = _upload_status.get(task_id, {})
+            state = status.get("status")
+            if sha == digest and state not in (None, "done", "failed") and status.get("user_id") == str(user_id):
                 return task_id
         return None
 
     @staticmethod
-    async def find_case_with_text(text: str) -> tuple[str, str] | None:
-        """(case_id, case_name) of a judgment already stored with exactly this
-        text. Compared by md5 in the database, so it also covers judgments
-        uploaded before this check existed (no new column needed)."""
+    async def find_case_with_text(text: str, user_id: str) -> tuple[str, str] | None:
+        """(case_id, case_name) of a judgment this user can read that is
+        already stored with exactly this text. Compared by md5 in the
+        database, so it also covers judgments uploaded before this check
+        existed (no new column needed). Judgments the user cannot read are
+        not considered: naming one would reveal another user's private
+        upload, and the user may add their own copy."""
         from sqlalchemy import text as sql
 
         from app.core.database import AsyncSessionLocal
+        from app.services.legal.access import VISIBLE_SQL, visible_params
 
         digest = hashlib.md5(text.encode("utf-8")).hexdigest()
         async with AsyncSessionLocal() as db:
@@ -101,9 +108,10 @@ class DocumentProcessor:
                 await db.execute(
                     sql(
                         "SELECT case_id, case_name FROM legal_cases "
-                        "WHERE full_text IS NOT NULL AND md5(full_text) = :h LIMIT 1"
+                        "WHERE full_text IS NOT NULL AND md5(full_text) = :h AND "
+                        + VISIBLE_SQL + " LIMIT 1"
                     ),
-                    {"h": digest},
+                    {"h": digest, **visible_params(user_id)},
                 )
             ).first()
         return (row[0], row[1]) if row else None
@@ -160,7 +168,7 @@ class DocumentProcessor:
                 )
 
             # Before any expensive work: the same judgment text is already stored.
-            existing = await self.find_case_with_text(text)
+            existing = await self.find_case_with_text(text, user_id)
             if existing is not None:
                 raise _UserFacingError(
                     f"This judgment is already in the knowledge base as “{existing[1]}”, "
@@ -299,6 +307,18 @@ class DocumentProcessor:
                 await loop.run_in_executor(None, lambda: self._save_original(doc_id, filename, content))
             except OSError as e:
                 logger.warning(f"Could not store original file for {doc_id}: {e}")
+
+            # Legal events + temporal knowledge graph from the same passages
+            # (rule-based, ~0.1-0.7 s). Best effort: it is rebuilt on first
+            # use if this fails, and never fails the upload.
+            try:
+                from app.services.temporal import store as temporal_store
+
+                graph = await temporal_store.get_or_build(doc_id, chunks=list(chunks), force=True)
+                if graph:
+                    logger.info(f"Temporal graph built for {doc_id}: {graph['stats']}")
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"Temporal graph extraction failed for {doc_id}: {e}")
 
             run.finish()
             upload_estimator.record(run)

@@ -104,7 +104,7 @@ def test_hooks_are_registered_on_every_session():
 @pytest.mark.asyncio
 async def test_get_current_user_skips_the_lookup_on_a_hit(monkeypatch):
     from app.api.v1.endpoints import auth
-    from app.core.security import create_access_token
+    from app.core.security import create_access_token, credential_stamp
 
     u = _user()
     lookups = []
@@ -114,7 +114,7 @@ async def test_get_current_user_skips_the_lookup_on_a_hit(monkeypatch):
         return u
 
     monkeypatch.setattr(auth.UserService, "get_by_id", fake_get_by_id)
-    token = create_access_token(str(u.id))
+    token = create_access_token(str(u.id), stamp=credential_stamp(u.hashed_password))
     s = FakeSession()
     first = await auth.get_current_user(token=token, db=s)
     second = await auth.get_current_user(token=token, db=s)
@@ -127,10 +127,12 @@ async def test_inactive_cached_user_is_still_rejected(monkeypatch):
     from fastapi import HTTPException
 
     from app.api.v1.endpoints import auth
-    from app.core.security import create_access_token
+    from app.core.security import create_access_token, credential_stamp
 
     u = _user(is_active=False)
     user_cache.put(u)
     with pytest.raises(HTTPException) as e:
-        await auth.get_current_user(token=create_access_token(str(u.id)), db=FakeSession())
+        await auth.get_current_user(
+            token=create_access_token(str(u.id), stamp=credential_stamp(u.hashed_password)), db=FakeSession()
+        )
     assert e.value.status_code == 400

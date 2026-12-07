@@ -1,0 +1,154 @@
+{
+ "created_at": "2026-12-01T17:25:56.450550+00:00",
+ "dataset": {
+  "name": "chronolegal-retrieval-2026-10-12-v2",
+  "version": "2",
+  "path": "C:\\Users\\punee\\OneDrive\\Desktop\\chronolegal-main\\chronolegal-main\\benchmark_results\\retrieval_2026-10-12_v2\\dataset\\questions.json",
+  "sha256": "8841c8f5710daa9e37509bbd4e7e4d1e2f599d68255eb3ba9176b7dbc6bb48e6",
+  "questions": 30
+ },
+ "corpus": {
+  "collection": "legal_documents",
+  "passages": 1486,
+  "judgments": {
+   "upload_c27d8f9d-bde1-464a-a187-26d10e837385_6b976662": 968,
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15": 51,
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_5d35d3a7": 124,
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_7ae65c23": 186,
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_9a419de9": 105,
+   "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_dde485b2": 52
+  },
+  "sha256": "128b1a739f5a999126963c7be4e373190b20afc31cba08f132c807bd0d97ae5c"
+ },
+ "cutoffs": {
+  "recall": [
+   5,
+   10
+  ],
+  "mrr": 10
+ },
+ "systems": {
+  "bm25": {
+   "component": "rank_bm25.BM25Okapi over lowercase whitespace tokens (as RAGPipeline._bm25_rank)",
+   "index": "built once per scope before timing (bm25_index_build in warmup_ms); latency = scoring + sort",
+   "scope": "all passages (or the question's case_id)",
+   "query": "original question"
+  },
+  "hybrid": {
+   "component": "RAGPipeline: rewrite_query -> _retrieve_candidates -> _fuse_results -> _rerank",
+   "query_rewrite": "off",
+   "rerank_depth": 10,
+   "note": "production passes TOP_K_RERANKED=5 to the LLM; the benchmark ranks the top 10 with the same stages for @10 metrics",
+   "reranker_activation": "sigmoid (Reranker.rerank)",
+   "candidate_pool": "TOP_K_RETRIEVAL=6 dense + HYBRID_BM25_CANDIDATES=10 BM25 per query, de-duplicated; all of it is reranked"
+  }
+ },
+ "settings": {
+  "HYBRID_SEARCH": true,
+  "HYBRID_RRF_K": 60,
+  "HYBRID_BM25_CANDIDATES": 10,
+  "TOP_K_RETRIEVAL": 6,
+  "TOP_K_RETRIEVAL_SCOPED": 200,
+  "TOP_K_RERANK_SCOPED": 60,
+  "TOP_K_RERANKED": 5,
+  "SIMILARITY_THRESHOLD": 0.6,
+  "EMBEDDING_PROVIDER": "legalbert",
+  "EMBEDDING_MODEL": "./.model_cache/legalbert",
+  "EMBEDDING_BATCH_SIZE": 32,
+  "RERANKER_MODEL": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "RERANKER_INT8": true,
+  "LLM_PROVIDER": "groq",
+  "GROQ_MODEL": "openai/gpt-oss-20b",
+  "CHROMA_MODE": "embedded",
+  "CHROMA_COLLECTION_NAME": "legal_documents"
+ },
+ "libraries": {
+  "chromadb": "1.5.9",
+  "rank-bm25": "0.2.2",
+  "sentence-transformers": "5.7.0",
+  "transformers": "5.15.0",
+  "torch": "2.13.0",
+  "langchain-core": "0.3.86",
+  "numpy": "2.5.2"
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "git": {
+  "commit": "c9eea587337f90396a550b3a8cc3e2d623c514e4",
+  "dirty": true,
+  "modified_tracked_files": 0,
+  "untracked_files": 22
+ },
+ "code": {
+  "process_started": "2026-12-01T17:25:34.282244+00:00",
+  "files": {
+   "app/services/ai/rag_pipeline.py": {
+    "sha256": "0ed7be517f7e1a31",
+    "modified": "2026-12-01T16:28:28.813487+00:00"
+   },
+   "app/services/ai/lexical_index.py": {
+    "sha256": "fbfbec0d631fafed",
+    "modified": "2026-10-26T12:05:14.107441+00:00"
+   },
+   "app/services/ai/reranker.py": {
+    "sha256": "675a775e72256002",
+    "modified": "2026-10-26T16:06:57.430940+00:00"
+   },
+   "app/services/ai/embedding_service.py": {
+    "sha256": "13033e1190cce8eb",
+    "modified": "2026-10-26T13:31:01.156641+00:00"
+   },
+   "app/services/ai/search_service.py": {
+    "sha256": "49e048de4d8f0777",
+    "modified": "2026-10-11T17:47:59.232928+00:00"
+   },
+   "benchmarks/retrieval/systems.py": {
+    "sha256": "a28f5bc5316f1d5c",
+    "modified": "2026-12-01T14:41:08.552419+00:00"
+   },
+   "benchmarks/retrieval/runner.py": {
+    "sha256": "2d73a76d6355a120",
+    "modified": "2026-12-01T14:43:40.964978+00:00"
+   },
+   "benchmarks/retrieval/metrics.py": {
+    "sha256": "c76cd2080f0e9586",
+    "modified": "2026-12-01T14:39:57.242782+00:00"
+   }
+  },
+  "modified_after_process_start": [],
+  "code_matches_disk": true
+ },
+ "warmup_ms": {
+  "embedding_model": 527,
+  "reranker": 533,
+  "lexical_index_build": 111.4,
+  "warmup_queries": 3,
+  "warmup_queries_ms": 526.1
+ },
+ "measurement": {
+  "trials": 1,
+  "warm_up": {
+   "embedding_model": 527,
+   "reranker": 533,
+   "lexical_index_build": 111.4,
+   "warmup_queries": 3,
+   "warmup_queries_ms": 526.1
+  },
+  "latency_statistics": "median, mean and p95 over every timed query (questions x trials)",
+  "query_embedding_cache": "off during the run (every timed query computes its query vector)",
+  "result_cache": "none (retrieval only; no answer cache involved)",
+  "llm_answer_generation": "not included (retrieval-only comparison)",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 12,
+  "reranker_batch_size": 16,
+  "torch_threads": 6,
+  "device": "cpu",
+  "power": "ac",
+  "memory_gb": 15.3
+ },
+ "read_only": "Chroma opened with get_collection behind ReadOnlyCollection; no database access",
+ "experiment": "A: BM25 over all passages vs the full hybrid pipeline (its own candidate generation)",
+ "systems_run": [
+  "hybrid"
+ ]
+}

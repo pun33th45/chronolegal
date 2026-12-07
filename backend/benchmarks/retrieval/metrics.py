@@ -50,6 +50,19 @@ def reciprocal_rank_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int)
     return 1.0 / rank if rank else 0.0
 
 
+def ndcg_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int) -> float:
+    """Binary-relevance nDCG@k: DCG of the top k over the DCG of an ideal
+    ranking that puts min(|relevant|, k) relevant passages first."""
+    import math
+
+    if k <= 0:
+        raise ValueError("k must be positive")
+    rel = _relevant(relevant)
+    dcg = sum(1.0 / math.log2(i + 2) for i, pid in enumerate(_dedupe(ranked)[:k]) if pid in rel)
+    idcg = sum(1.0 / math.log2(i + 2) for i in range(min(len(rel), k)))
+    return dcg / idcg
+
+
 def mean(values: Sequence[float]) -> float:
     if not values:
         raise ValueError("no values to average")

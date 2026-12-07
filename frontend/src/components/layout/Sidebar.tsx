@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
@@ -5,6 +6,8 @@ import {
   BarChart3,
   Bot,
   ChevronsUpDown,
+  PanelLeftClose,
+  PanelLeftOpen,
   FileUp,
   FlaskConical,
   GitCompareArrows,
@@ -18,17 +21,21 @@ import {
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAuthStore } from '@/store/authStore'
+import { authApi } from '@/services/api'
 import { Avatar } from '@/components/ui/Avatar'
 import { titleCase } from '@/lib/caseMeta'
 
-const NAV_GROUPS = [
+type NavEntry = { to: string; icon: React.ElementType; label: string; also?: string[] }
+
+const NAV_GROUPS: { label: string; items: NavEntry[] }[] = [
   {
     label: 'Research',
     items: [
       { to: '/dashboard', icon: Home, label: 'Dashboard' },
-      { to: '/knowledge-base', icon: Library, label: 'Browse Library' },
+      // A judgment's own pages belong to the Library.
+      { to: '/knowledge-base', icon: Library, label: 'Library', also: ['/cases'] },
       { to: '/chat', icon: Bot, label: 'Legal AI Chat' },
-      { to: '/compare', icon: GitCompareArrows, label: 'Compare Cases' },
+      { to: '/compare', icon: GitCompareArrows, label: 'Compare' },
       { to: '/search', icon: Search, label: 'Search' },
     ],
   },
@@ -38,32 +45,82 @@ const NAV_GROUPS = [
   },
   {
     label: 'Insights',
-    items: [
-      { to: '/analytics', icon: BarChart3, label: 'Analytics' },
-      { to: '/benchmarks', icon: FlaskConical, label: 'Benchmarks' },
-    ],
+    // Benchmarks are admin-only (they read the whole index, every user's
+    // uploads included): listed under Admin below.
+    items: [{ to: '/analytics', icon: BarChart3, label: 'Analytics' }],
   },
 ]
 
 const MENU_ITEM =
   'flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground outline-none transition-colors duration-150 data-[highlighted]:bg-accent'
 
+/** Key that collapses / expands the sidebar on wide screens (AppLayout). */
+export const SIDEBAR_SHORTCUT = '['
+
+const isActive = (path: string, item: NavEntry) =>
+  [item.to, ...(item.also ?? [])].some((p) => path === p || path.startsWith(`${p}/`))
+
 interface SidebarProps {
+  /** Mobile drawer open. */
   open: boolean
   onClose: () => void
+  /** Narrow screens: the sidebar is a drawer (dialog) rather than a column. */
+  mobile: boolean
+  /** Wide screens: icon-only rail. */
+  collapsed: boolean
+  onToggleCollapsed: () => void
 }
 
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({ open, onClose, mobile, collapsed: collapsedPref, onToggleCollapsed }: SidebarProps) {
+  const collapsed = collapsedPref && !mobile
+  const asideRef = useRef<HTMLElement>(null)
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, logout } = useAuthStore()
+  const { user, logout, refreshToken } = useAuthStore()
 
   function handleLogout() {
+    // Revoke the refresh token server-side (best effort: sign-out on this
+    // device must not wait for, or depend on, the network).
+    if (refreshToken) authApi.logout(refreshToken).catch(() => {})
     logout()
     navigate('/login')
   }
 
   const displayName = titleCase(user?.full_name || user?.username || '')
+  const drawerOpen = mobile && open
+
+  // Mobile drawer: focus moves into it on open and back to the menu button
+  // on close; Escape closes; Tab stays inside while it is open.
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (drawerOpen) {
+      asideRef.current?.querySelector<HTMLElement>('nav a')?.focus()
+    } else if (wasOpen.current) {
+      document.getElementById('nav-menu-button')?.focus()
+    }
+    wasOpen.current = drawerOpen
+  }, [drawerOpen])
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (!drawerOpen) return
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      onClose()
+      return
+    }
+    if (e.key !== 'Tab') return
+    const items = [...(asideRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])]
+    if (!items.length) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
 
   return (
     <>
@@ -75,16 +132,27 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
+            aria-hidden="true"
             className="fixed inset-0 z-40 bg-black/60 md:hidden"
           />
         )}
       </AnimatePresence>
 
       <aside
+        id="app-sidebar"
+        ref={asideRef}
+        onKeyDown={onKeyDown}
+        {...(mobile
+          ? { role: 'dialog', 'aria-modal': drawerOpen || undefined, 'aria-label': 'Navigation' }
+          : { 'aria-label': 'Sidebar' })}
+        // Off-screen drawer: not reachable by Tab or screen readers.
+        inert={mobile && !open ? true : undefined}
+        data-collapsed={collapsed || undefined}
         className={cn(
-          'flex flex-col w-60 flex-shrink-0 bg-card border-r border-border',
-          'fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out',
+          'flex flex-col flex-shrink-0 bg-card border-r border-border',
+          'fixed inset-y-0 left-0 z-50 transition-[transform,width] duration-200 ease-out motion-reduce:transition-none',
           'md:static md:z-auto md:translate-x-0',
+          collapsed ? 'w-16' : 'w-60',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -92,14 +160,19 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             lockup, so just the icon mark is used, paired with a compact
             text wordmark (same treatment as before, new asset). */}
         {/* Same height as the header (h-14) so the two bottom borders form one line. */}
-        <div className="h-14 flex-shrink-0 flex items-center px-5 border-b border-border">
-          <Link to="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
+        <div className={cn('h-14 flex-shrink-0 flex items-center border-b border-border', collapsed ? 'justify-center px-2' : 'px-5')}>
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={onClose}
+            aria-label={collapsed ? 'ChronoLegal — Dashboard' : undefined}
+          >
             <img
               src="/chronolegal-mark.png"
-              alt="ChronoLegal"
+              alt={collapsed ? '' : 'ChronoLegal'}
               className="w-8 h-8 flex-shrink-0 object-contain"
             />
-            <div>
+            <div className={cn(collapsed && 'sr-only')}>
               <p className="font-serif font-bold text-[15px] leading-tight gold-text">ChronoLegal</p>
               <p className="text-[9px] text-muted-foreground uppercase tracking-wider leading-tight">
                 Legal Research Platform
@@ -109,10 +182,16 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         </div>
 
         {/* Main nav */}
-        <nav aria-label="Main" className="flex-1 px-3 py-4 space-y-5 overflow-y-auto no-scrollbar">
+        <nav aria-label="Main" className={cn('flex-1 py-4 space-y-5 overflow-y-auto no-scrollbar', collapsed ? 'px-2' : 'px-3')}>
           {NAV_GROUPS.map((group) => (
-            <div key={group.label}>
-              <p className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">
+            <div key={group.label} role="group" aria-labelledby={`nav-group-${group.label}`}>
+              <p
+                id={`nav-group-${group.label}`}
+                className={cn(
+                  'px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider',
+                  collapsed && 'sr-only',
+                )}
+              >
                 {group.label}
               </p>
               <div className="space-y-0.5">
@@ -122,7 +201,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                     to={item.to}
                     icon={item.icon}
                     label={item.label}
-                    active={location.pathname.startsWith(item.to)}
+                    active={isActive(location.pathname, item)}
+                    collapsed={collapsed}
                     onClick={onClose}
                   />
                 ))}
@@ -132,7 +212,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
           {user?.is_admin && (
             <div>
-              <p className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">
+              <p className={cn('px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider', collapsed && 'sr-only')}>
                 Admin
               </p>
               <NavItem
@@ -140,32 +220,71 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 icon={Shield}
                 label="Admin Panel"
                 active={location.pathname.startsWith('/admin')}
+                collapsed={collapsed}
+                onClick={onClose}
+              />
+              <NavItem
+                to="/benchmarks"
+                icon={FlaskConical}
+                label="Benchmarks"
+                active={location.pathname.startsWith('/benchmarks')}
+                collapsed={collapsed}
                 onClick={onClose}
               />
             </div>
           )}
         </nav>
 
+        {/* Wide screens: collapse to an icon rail ([ key). */}
+        {!mobile && (
+          <div className={cn('px-3 pb-2', collapsed && 'px-2')}>
+            <button
+              type="button"
+              onClick={onToggleCollapsed}
+              aria-expanded={!collapsed}
+              aria-controls="app-sidebar"
+              aria-keyshortcuts={SIDEBAR_SHORTCUT}
+              title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (${SIDEBAR_SHORTCUT})`}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                collapsed && 'justify-center px-0',
+              )}
+            >
+              {collapsed ? <PanelLeftOpen className="h-4 w-4" aria-hidden="true" /> : <PanelLeftClose className="h-4 w-4" aria-hidden="true" />}
+              <span className={cn('flex-1 text-left', collapsed && 'sr-only')}>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+              {!collapsed && (
+                <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px]" aria-hidden="true">
+                  {SIDEBAR_SHORTCUT}
+                </kbd>
+              )}
+            </button>
+          </div>
+        )}
+
         {/* Account menu: Profile, Settings, Sign Out */}
-        <div className="p-3 border-t border-border">
+        <div className={cn('border-t border-border', collapsed ? 'p-2' : 'p-3')}>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
-              aria-label={`Account menu for ${displayName || 'your account'}`}
-              className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=open]:bg-accent"
+              className={cn(
+                'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent',
+                collapsed && 'justify-center px-0',
+              )}
             >
-              <Avatar name={displayName || undefined} />
-              <span className="min-w-0 flex-1">
+              <span aria-hidden="true"><Avatar name={displayName || undefined} /></span>
+              {/* Named by its visible text (WCAG 2.5.3), prefixed for screen readers. */}
+              <span className="sr-only">Account menu: </span>
+              <span className={cn('min-w-0 flex-1', collapsed && 'sr-only')}>
                 <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
                 <span className="block truncate text-xs text-muted-foreground">{user?.email}</span>
               </span>
-              <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content
                 side="top"
                 align="start"
                 sideOffset={6}
-                className="z-[60] w-[var(--radix-dropdown-menu-trigger-width)] min-w-[12rem] rounded-lg border border-border bg-card p-1 shadow-lg"
+                className="z-[60] w-[var(--radix-dropdown-menu-trigger-width)] min-w-[13rem] rounded-lg border border-border bg-card p-1 shadow-lg"
               >
                 <DropdownMenu.Item asChild className={MENU_ITEM}>
                   <Link to="/profile" onClick={onClose}>
@@ -198,12 +317,14 @@ function NavItem({
   icon: Icon,
   label,
   active,
+  collapsed,
   onClick,
 }: {
   to: string
   icon: React.ElementType
   label: string
   active: boolean
+  collapsed?: boolean
   onClick?: () => void
 }) {
   return (
@@ -211,22 +332,26 @@ function NavItem({
       to={to}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      title={collapsed ? label : undefined}
       className={cn(
-        'relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'relative flex items-center gap-3 rounded-lg py-2.5 text-sm transition-colors duration-150',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card',
+        collapsed ? 'justify-center px-0' : 'px-3',
         active
-          ? 'bg-primary/15 text-primary font-medium'
+          ? 'bg-primary/15 text-primary font-semibold'
           : 'text-muted-foreground hover:text-foreground hover:bg-accent',
       )}
     >
       {active && (
         <motion.div
           layoutId="sidebar-active"
-          className="absolute left-0 w-0.5 h-6 bg-primary rounded-r-full"
+          aria-hidden="true"
+          className="absolute left-0 w-1 h-6 bg-primary rounded-r-full"
           transition={{ duration: 0.18, ease: 'easeOut' }}
         />
       )}
       <Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-      {label}
+      <span className={cn(collapsed && 'sr-only')}>{label}</span>
     </Link>
   )
 }

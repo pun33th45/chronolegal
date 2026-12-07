@@ -18,7 +18,7 @@ export function KpiCard({ icon: Icon, label, value, context, loading }: KpiCardP
           <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
         </div>
       </div>
-      <p className="font-serif text-2xl sm:text-3xl font-bold text-foreground tabular-nums leading-none break-words">
+      <p className="text-2xl xl:text-3xl font-bold text-foreground tabular-nums leading-none break-words">
         {value}
       </p>
       <p className="text-sm font-medium text-foreground mt-1.5">{label}</p>

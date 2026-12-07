@@ -28,7 +28,10 @@ USER_CACHE_TTL_SECONDS = 60.0
 USER_CACHE_MAX_ENTRIES = 1024
 _EXCLUDED = {"hashed_password"}
 
-_entries: "OrderedDict[str, tuple[float, dict[str, Any]]]" = OrderedDict()
+# user id -> (expiry, column values, credential stamp). The stamp
+# (security.credential_stamp of the password hash) is kept instead of the
+# hash itself, so token checks never need the excluded column.
+_entries: "OrderedDict[str, tuple[float, dict[str, Any], str]]" = OrderedDict()
 
 
 def _columns() -> list[str]:
@@ -36,27 +39,41 @@ def _columns() -> list[str]:
 
 
 def put(user: User) -> None:
+    """Cache `user`, which must have been loaded with its password hash."""
+    from app.core.security import credential_stamp
+
     values = {k: getattr(user, k) for k in _columns()}
     key = str(user.id)
-    _entries[key] = (time.monotonic() + USER_CACHE_TTL_SECONDS, values)
+    _entries[key] = (
+        time.monotonic() + USER_CACHE_TTL_SECONDS,
+        values,
+        credential_stamp(user.hashed_password),
+    )
     _entries.move_to_end(key)
     while len(_entries) > USER_CACHE_MAX_ENTRIES:
         _entries.popitem(last=False)
 
 
-async def get_attached(user_id: str, session) -> User | None:
-    """The cached user, attached to `session` without a query, or None."""
+async def get_attached_with_stamp(user_id: str, session) -> tuple[User, str] | None:
+    """The cached user, attached to `session` without a query, and their
+    credential stamp; or None."""
     entry = _entries.get(str(user_id))
     if entry is None:
         return None
-    expires_at, values = entry
+    expires_at, values, stamp = entry
     if time.monotonic() > expires_at:
         _entries.pop(str(user_id), None)
         return None
     _entries.move_to_end(str(user_id))
     user = User(**values)
     make_transient_to_detached(user)
-    return await session.merge(user, load=False)
+    return await session.merge(user, load=False), stamp
+
+
+async def get_attached(user_id: str, session) -> User | None:
+    """The cached user, attached to `session` without a query, or None."""
+    hit = await get_attached_with_stamp(user_id, session)
+    return hit[0] if hit else None
 
 
 def invalidate(user_id: Any) -> None:

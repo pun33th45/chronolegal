@@ -211,30 +211,30 @@ def _fresh(monkeypatch):
 @pytest.mark.asyncio
 async def test_insights_one_statement_and_corpus_cached():
     db = FakeDB(_row())
-    first = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    first = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert len(db.statements) == 1 and "case_refs" in db.statements[0]
     assert (first.year_from, first.year_to) == (1996, 2014)
     assert first.research.avg_latency_ms == 812.4
     assert first.research.by_day[1].avg_latency_ms is None
     assert {o.category for o in first.outcomes} == {ALLOWED, DIRECTIONS}
 
-    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert len(db.statements) == 2 and "case_refs" not in db.statements[1]  # corpus served from cache
 
     filter_cache.invalidate()  # an upload/delete committed
-    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert "case_refs" in db.statements[2]
 
 
 @pytest.mark.asyncio
 async def test_system_block_is_admin_only():
-    user = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=False)
+    user = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert user.system is None
     assert CountingEmbedder.calls == 0  # indexed chunks not even counted for non-admins
     dumped = user.model_dump()
     assert "indexed_chunks" not in json.dumps(dumped) and "total_users" not in dumped
 
-    admin = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=True)
+    admin = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=True, scope_key="k")
     assert admin.system.indexed_chunks == 2345 and admin.system.total_users == 9
 
 
@@ -275,13 +275,13 @@ async def test_one_failing_section_does_not_break_the_response(monkeypatch):
 
     monkeypatch.setattr(analytics_service, "provision_graph", boom)
     db = FakeDB(_row())
-    out = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    out = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert out.errors == ["provision_graph"]
     assert db.rollbacks == 0  # a section-building failure needs no rollback
     assert out.provision_graph is None
     assert out.total_cases == 2 and out.outcomes and out.top_acts and out.top_concepts and out.research
     # A partial corpus is never cached: the next request recomputes it.
-    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert "case_refs" in db.statements[-1]
 
 
@@ -289,7 +289,7 @@ async def test_one_failing_section_does_not_break_the_response(monkeypatch):
 async def test_one_bad_value_fails_only_its_section():
     row = _row()
     row["top_courts"] = [[None, 2]]  # a court name that can't be serialised
-    out = await AnalyticsService(FakeDB(row)).get_insights(uuid.uuid4(), is_admin=False)
+    out = await AnalyticsService(FakeDB(row)).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     assert out.errors == ["courts"]
     assert out.top_courts is None and out.case_trends and out.top_acts and out.provision_graph
 
@@ -297,7 +297,7 @@ async def test_one_bad_value_fails_only_its_section():
 @pytest.mark.asyncio
 async def test_failed_corpus_query_keeps_research_and_rolls_back():
     db = FakeDB(_row(), fail_on="case_refs")
-    out = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False)
+    out = await AnalyticsService(db).get_insights(uuid.uuid4(), is_admin=False, scope_key="k")
     # combined failed -> activity alone (ok) -> corpus alone (failed); each
     # failure is rolled back so the next statement can run.
     assert len(db.statements) == 3 and db.rollbacks == 2
@@ -308,7 +308,7 @@ async def test_failed_corpus_query_keeps_research_and_rolls_back():
 
 @pytest.mark.asyncio
 async def test_failed_activity_query_keeps_corpus():
-    out = await AnalyticsService(FakeDB(_row(), fail_on="search_logs")).get_insights(uuid.uuid4(), is_admin=True)
+    out = await AnalyticsService(FakeDB(_row(), fail_on="search_logs")).get_insights(uuid.uuid4(), is_admin=True, scope_key="k")
     assert out.research is None and out.system is None
     assert set(out.errors) == {"research", "system"}
     assert out.total_cases == 2 and out.provision_graph is not None
@@ -321,6 +321,6 @@ async def test_admin_chunk_count_failure_only_fails_system(monkeypatch):
             raise RuntimeError("chroma unavailable")
 
     monkeypatch.setattr(analytics_service, "EmbeddingService", Broken)
-    out = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=True)
+    out = await AnalyticsService(FakeDB(_row())).get_insights(uuid.uuid4(), is_admin=True, scope_key="k")
     assert out.errors == ["system"] and out.system is None
     assert out.research is not None and out.total_cases == 2

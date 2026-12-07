@@ -1,0 +1,2212 @@
+{
+ "generated_at": "2026-12-01T14:49:29.929579+00:00",
+ "real_judgments": {
+  "annotation_status": "DRAFT - NOT HUMAN-VALIDATED",
+  "documents": {
+   "rudul": {
+    "extraction": {
+     "strict": {
+      "precision": 0.8333,
+      "recall": 0.8824,
+      "f1": 0.8571,
+      "tp": 15,
+      "fp": 3,
+      "fn": 2
+     },
+     "lenient": {
+      "precision": 0.8333,
+      "recall": 0.8824,
+      "f1": 0.8571,
+      "tp": 15,
+      "fp": 3,
+      "fn": 2
+     },
+     "missed": [
+      "R12",
+      "R16"
+     ],
+     "spurious": [
+      "E006:ACQUITTAL:None",
+      "E014:OTHER:1974-05-10",
+      "E018:OTHER:1983-08"
+     ]
+    },
+    "relations": {
+     "n": 15,
+     "accuracy": 0.9333,
+     "per_label": {
+      "BEFORE": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 8,
+       "fp": 0,
+       "fn": 0
+      },
+      "AFTER": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 2,
+       "fp": 0,
+       "fn": 0
+      },
+      "SIMULTANEOUS": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 1,
+       "fp": 0,
+       "fn": 0
+      },
+      "INCLUDES": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "DURING": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "OVERLAP": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "UNDETERMINED": {
+       "precision": 1.0,
+       "recall": 0.75,
+       "f1": 0.8571,
+       "tp": 3,
+       "fp": 0,
+       "fn": 1
+      },
+      "MISSING": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 1,
+       "fn": 0
+      }
+     },
+     "macro_f1": 0.9643
+    },
+    "gold_events": 17,
+    "predicted_events_in_scope": 18,
+    "graph_stats": {
+     "events": 19,
+     "dated_events": 15,
+     "day_precision_events": 13,
+     "cited_case_events": 0,
+     "relations": {
+      "BEFORE": 15,
+      "SIMULTANEOUS": 1,
+      "AFTER": 1
+     },
+     "entities": 12,
+     "contradictions": 0
+    }
+   },
+   "dkbasu": {
+    "extraction": {
+     "strict": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1": 0.75,
+      "tp": 9,
+      "fp": 3,
+      "fn": 3
+     },
+     "lenient": {
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333,
+      "tp": 10,
+      "fp": 2,
+      "fn": 2
+     },
+     "missed": [
+      "D5",
+      "D12"
+     ],
+     "spurious": [
+      "E005:OTHER:1986-08-17",
+      "E006:PETITION_FILED:None"
+     ]
+    },
+    "relations": {
+     "n": 11,
+     "accuracy": 0.7273,
+     "per_label": {
+      "BEFORE": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "f1": 0.9091,
+       "tp": 5,
+       "fp": 0,
+       "fn": 1
+      },
+      "AFTER": {
+       "precision": 1.0,
+       "recall": 0.3333,
+       "f1": 0.5,
+       "tp": 1,
+       "fp": 0,
+       "fn": 2
+      },
+      "SIMULTANEOUS": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "INCLUDES": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "DURING": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "OVERLAP": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "UNDETERMINED": {
+       "precision": 0.6667,
+       "recall": 1.0,
+       "f1": 0.8,
+       "tp": 2,
+       "fp": 1,
+       "fn": 0
+      },
+      "MISSING": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0
+      }
+     },
+     "macro_f1": 0.7364
+    },
+    "gold_events": 12,
+    "predicted_events_in_scope": 12,
+    "graph_stats": {
+     "events": 19,
+     "dated_events": 15,
+     "day_precision_events": 14,
+     "cited_case_events": 7,
+     "relations": {
+      "BEFORE": 14,
+      "AFTER": 1
+     },
+     "entities": 7,
+     "contradictions": 0
+    }
+   },
+   "arnesh": {
+    "extraction": {
+     "strict": {
+      "precision": 1.0,
+      "recall": 0.7778,
+      "f1": 0.875,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2
+     },
+     "lenient": {
+      "precision": 1.0,
+      "recall": 0.7778,
+      "f1": 0.875,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2
+     },
+     "missed": [
+      "A6",
+      "A7"
+     ],
+     "spurious": []
+    },
+    "relations": {
+     "n": 7,
+     "accuracy": 0.7143,
+     "per_label": {
+      "BEFORE": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 3,
+       "fp": 0,
+       "fn": 0
+      },
+      "AFTER": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 2
+      },
+      "SIMULTANEOUS": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "INCLUDES": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "DURING": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "OVERLAP": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 0,
+       "fn": 0
+      },
+      "UNDETERMINED": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 2,
+       "fp": 0,
+       "fn": 0
+      },
+      "MISSING": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "tp": 0,
+       "fp": 2,
+       "fn": 0
+      }
+     },
+     "macro_f1": 0.6667
+    },
+    "gold_events": 9,
+    "predicted_events_in_scope": 7,
+    "graph_stats": {
+     "events": 7,
+     "dated_events": 5,
+     "day_precision_events": 3,
+     "cited_case_events": 0,
+     "relations": {
+      "BEFORE": 6
+     },
+     "entities": 4,
+     "contradictions": 0
+    }
+   }
+  },
+  "extraction_micro": {
+   "strict": {
+    "precision": 0.8378,
+    "recall": 0.8158,
+    "f1": 0.8267,
+    "tp": 31,
+    "fp": 6,
+    "fn": 7
+   },
+   "lenient": {
+    "precision": 0.8649,
+    "recall": 0.8421,
+    "f1": 0.8533,
+    "tp": 32,
+    "fp": 5,
+    "fn": 6
+   }
+  },
+  "relations": {
+   "n": 33,
+   "accuracy": 0.8182,
+   "per_label": {
+    "BEFORE": {
+     "precision": 1.0,
+     "recall": 0.9412,
+     "f1": 0.9697,
+     "tp": 16,
+     "fp": 0,
+     "fn": 1
+    },
+    "AFTER": {
+     "precision": 1.0,
+     "recall": 0.4286,
+     "f1": 0.6,
+     "tp": 3,
+     "fp": 0,
+     "fn": 4
+    },
+    "SIMULTANEOUS": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 1,
+     "fp": 0,
+     "fn": 0
+    },
+    "INCLUDES": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "DURING": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "OVERLAP": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "UNDETERMINED": {
+     "precision": 0.875,
+     "recall": 0.875,
+     "f1": 0.875,
+     "tp": 7,
+     "fp": 1,
+     "fn": 1
+    },
+    "MISSING": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 5,
+     "fn": 0
+    }
+   },
+   "macro_f1": 0.8612
+  },
+  "qa": {
+   "n": 20,
+   "accuracy": 0.6,
+   "accuracy_by_kind": {
+    "AFTER": {
+     "n": 4,
+     "accuracy": 0.25
+    },
+    "BEFORE": {
+     "n": 2,
+     "accuracy": 0.0
+    },
+    "BETWEEN": {
+     "n": 1,
+     "accuracy": 1.0
+    },
+    "GAP": {
+     "n": 3,
+     "accuracy": 1.0
+    },
+    "ORDER": {
+     "n": 4,
+     "accuracy": 0.75
+    },
+    "SEQUENCE": {
+     "n": 1,
+     "accuracy": 0.0
+    },
+    "WHEN": {
+     "n": 5,
+     "accuracy": 0.8
+    }
+   },
+   "set_answers_micro": {
+    "precision": 0.8235,
+    "recall": 0.7368,
+    "f1": 0.7778,
+    "tp": 14,
+    "fp": 3,
+    "fn": 5
+   },
+   "order_questions": {
+    "n": 4,
+    "accuracy": 0.75,
+    "per_label": {
+     "BEFORE": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1
+     },
+     "AFTER": {
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+     },
+     "SIMULTANEOUS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "INCLUDES": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "DURING": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "OVERLAP": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "UNDETERMINED": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+     },
+     "NOT_FOUND": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     }
+    },
+    "macro_f1": 0.6
+   }
+  },
+  "qa_outcomes": [
+   {
+    "id": "tq01",
+    "kind": "BEFORE",
+    "question": "What happened before the release of the petitioner from jail?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "R10",
+      "R3",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R17"
+     ]
+    },
+    "anchors": [
+     [
+      "release of the petitioner from jail",
+      "E005"
+     ]
+    ],
+    "set": {
+     "precision": 0.8571,
+     "recall": 0.8571,
+     "f1": 0.8571,
+     "tp": 6,
+     "fp": 1,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": [
+     "R10",
+     "R11",
+     "R13",
+     "R14",
+     "R17",
+     "R3",
+     "pred:E014"
+    ]
+   },
+   {
+    "id": "tq02",
+    "kind": "AFTER",
+    "question": "What happened after the affidavit was filed by the jailor?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "R15",
+      "R16",
+      "R1"
+     ]
+    },
+    "anchors": [
+     [
+      "affidavit was filed by the jailor",
+      "E011"
+     ]
+    ],
+    "set": {
+     "precision": 0.6667,
+     "recall": 0.6667,
+     "f1": 0.6667,
+     "tp": 2,
+     "fp": 1,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": [
+     "R1",
+     "R15",
+     "pred:E018"
+    ]
+   },
+   {
+    "id": "tq03",
+    "kind": "GAP",
+    "question": "How long was it between the acquittal and the release from jail?",
+    "status": "answered",
+    "gold": {
+     "type": "gap_days",
+     "value": 5248
+    },
+    "anchors": [
+     [
+      "acquittal",
+      "E004"
+     ],
+     [
+      "release from jail",
+      "E005"
+     ]
+    ],
+    "predicted": 5248,
+    "correct": true
+   },
+   {
+    "id": "tq04",
+    "kind": "ORDER",
+    "question": "Was the affidavit filed before or after the specific order calling for an explanation?",
+    "status": "answered",
+    "gold": {
+     "type": "relation",
+     "value": "AFTER"
+    },
+    "anchors": [
+     [
+      "affidavit",
+      "E011"
+     ],
+     [
+      "specific order calling for an explanation",
+      "E010"
+     ]
+    ],
+    "predicted": "AFTER",
+    "correct": true
+   },
+   {
+    "id": "tq05",
+    "kind": "WHEN",
+    "question": "When did the Civil Surgeon report that the petitioner was normal?",
+    "status": "answered",
+    "gold": {
+     "type": "date",
+     "value": "1977-02-18"
+    },
+    "anchors": [
+     [
+      "Civil Surgeon report that the petitioner was normal",
+      "E003"
+     ]
+    ],
+    "predicted": "1982",
+    "correct": false
+   },
+   {
+    "id": "tq06",
+    "kind": "BETWEEN",
+    "question": "Which events occurred between the hearing on November 22, 1982 and the hearing on April 26, 1983?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "R7",
+      "R8",
+      "R9"
+     ]
+    },
+    "anchors": [
+     [
+      "hearing on November 22, 1982",
+      "E007"
+     ],
+     [
+      "hearing on April 26",
+      "E017"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0
+    },
+    "correct": true,
+    "predicted": [
+     "R7",
+     "R8",
+     "R9"
+    ]
+   },
+   {
+    "id": "tq07",
+    "kind": "AFTER",
+    "question": "What happened after the filing of the appeal?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "unanswerable"
+    },
+    "anchors": [
+     [
+      "filing of the appeal",
+      null
+     ]
+    ],
+    "predicted": "anchor_not_found",
+    "correct": true
+   },
+   {
+    "id": "tq08",
+    "kind": "SEQUENCE",
+    "question": "What is the chronological sequence of events?",
+    "status": "answered",
+    "gold": {
+     "type": "sequence",
+     "events": [
+      "R10",
+      "R3",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R17",
+      "R4",
+      "R5",
+      "R7",
+      "R9",
+      "R15",
+      "R1"
+     ]
+    },
+    "anchors": [],
+    "pairwise_order_accuracy": 0.8462,
+    "coverage": 0.9231,
+    "correct": false
+   },
+   {
+    "id": "tq09",
+    "kind": "ORDER",
+    "question": "Was the petitioner received in jail before his acquittal?",
+    "status": "answered",
+    "gold": {
+     "type": "relation",
+     "value": "BEFORE",
+     "answer": "yes"
+    },
+    "anchors": [
+     [
+      "petitioner received in jail",
+      "E003"
+     ],
+     [
+      "his acquittal",
+      "E004"
+     ]
+    ],
+    "predicted": "AFTER",
+    "correct": false
+   },
+   {
+    "id": "tq10",
+    "kind": "BEFORE",
+    "question": "What happened before notice was issued to the respondents?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "D4",
+      "D5",
+      "D3"
+     ]
+    },
+    "anchors": [
+     [
+      "notice was issued to the respondents",
+      "E008"
+     ]
+    ],
+    "set": {
+     "precision": 0.6667,
+     "recall": 0.6667,
+     "f1": 0.6667,
+     "tp": 2,
+     "fp": 1,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": [
+     "D3",
+     "D4",
+     "pred:E005"
+    ]
+   },
+   {
+    "id": "tq11",
+    "kind": "AFTER",
+    "question": "What happened after the order of 14 August 1987?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "D12",
+      "D1"
+     ]
+    },
+    "anchors": [
+     [
+      "order of 14 August 1987",
+      "E012"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "tp": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": [
+     "D1"
+    ]
+   },
+   {
+    "id": "tq12",
+    "kind": "GAP",
+    "question": "How many days passed between the letter to the Chief Justice and the judgment?",
+    "status": "answered",
+    "gold": {
+     "type": "gap_days",
+     "value": 3767
+    },
+    "anchors": [
+     [
+      "letter to the Chief Justice",
+      "E003"
+     ],
+     [
+      "judgment",
+      "E001"
+     ]
+    ],
+    "predicted": 3767,
+    "correct": true
+   },
+   {
+    "id": "tq13",
+    "kind": "ORDER",
+    "question": "Was the counter filed by the State of West Bengal before or after the notice was issued?",
+    "status": "answered",
+    "gold": {
+     "type": "relation",
+     "value": "AFTER"
+    },
+    "anchors": [
+     [
+      "counter filed by the State of West Bengal",
+      "E009"
+     ],
+     [
+      "notice was issued",
+      "E008"
+     ]
+    ],
+    "predicted": "AFTER",
+    "correct": true
+   },
+   {
+    "id": "tq14",
+    "kind": "WHEN",
+    "question": "When did Ashok Kumar Johri address his letter?",
+    "status": "answered",
+    "gold": {
+     "type": "date",
+     "value": "1987-07-29"
+    },
+    "anchors": [
+     [
+      "Ashok Kumar Johri address his letter",
+      "E010"
+     ]
+    ],
+    "predicted": "1987-07-29",
+    "correct": true
+   },
+   {
+    "id": "tq15",
+    "kind": "WHEN",
+    "question": "When was the accused convicted?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "unanswerable"
+    },
+    "anchors": [
+     [
+      "accused convicted",
+      null
+     ]
+    ],
+    "predicted": "anchor_not_found",
+    "correct": true
+   },
+   {
+    "id": "tq16",
+    "kind": "WHEN",
+    "question": "When was the marriage solemnized?",
+    "status": "answered",
+    "gold": {
+     "type": "date",
+     "value": "2007-07-01"
+    },
+    "anchors": [
+     [
+      "marriage solemnized",
+      "E003"
+     ]
+    ],
+    "predicted": "2007-07-01",
+    "correct": true
+   },
+   {
+    "id": "tq17",
+    "kind": "GAP",
+    "question": "How long was it between the order granting provisional bail and the judgment?",
+    "status": "answered",
+    "gold": {
+     "type": "gap_days",
+     "value": 244
+    },
+    "anchors": [
+     [
+      "order granting provisional bail",
+      "E006"
+     ],
+     [
+      "judgment",
+      "E007"
+     ]
+    ],
+    "predicted": 244,
+    "correct": true
+   },
+   {
+    "id": "tq18",
+    "kind": "ORDER",
+    "question": "Was the special leave petition filed before or after the order granting provisional bail?",
+    "status": "undetermined",
+    "gold": {
+     "type": "relation",
+     "value": "UNDETERMINED"
+    },
+    "anchors": [
+     [
+      "special leave petition",
+      "E002"
+     ],
+     [
+      "order granting provisional bail",
+      "E006"
+     ]
+    ],
+    "predicted": "UNDETERMINED",
+    "correct": true
+   },
+   {
+    "id": "tq19",
+    "kind": "AFTER",
+    "question": "What happened after the anticipatory bail application was rejected by the Sessions Judge?",
+    "status": "answered_empty",
+    "gold": {
+     "type": "set",
+     "events": [
+      "A7"
+     ]
+    },
+    "anchors": [
+     [
+      "anticipatory bail application was rejected by the Sessions Judge",
+      "E005"
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "tq20",
+    "kind": "WHEN",
+    "question": "When was the FIR registered?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "unanswerable"
+    },
+    "anchors": [
+     [
+      "FIR registered",
+      null
+     ]
+    ],
+    "predicted": "anchor_not_found",
+    "correct": true
+   }
+  ]
+ },
+ "synthetic": {
+  "documents": 40,
+  "seed": 7,
+  "gold_events": 299,
+  "extraction_micro": {
+   "strict": {
+    "precision": 1.0,
+    "recall": 0.7291,
+    "f1": 0.8433,
+    "tp": 218,
+    "fp": 0,
+    "fn": 81
+   },
+   "lenient": {
+    "precision": 1.0,
+    "recall": 0.7291,
+    "f1": 0.8433,
+    "tp": 218,
+    "fp": 0,
+    "fn": 81
+   }
+  },
+  "cited_precedent_events_leaked": 0,
+  "relations": {
+   "n": 995,
+   "accuracy": 0.5809,
+   "per_label": {
+    "BEFORE": {
+     "precision": 1.0,
+     "recall": 0.5895,
+     "f1": 0.7418,
+     "tp": 517,
+     "fp": 0,
+     "fn": 360
+    },
+    "AFTER": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "SIMULTANEOUS": {
+     "precision": 0.8571,
+     "recall": 0.4615,
+     "f1": 0.6,
+     "tp": 6,
+     "fp": 1,
+     "fn": 7
+    },
+    "INCLUDES": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "DURING": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "OVERLAP": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "UNDETERMINED": {
+     "precision": 1.0,
+     "recall": 0.5238,
+     "f1": 0.6875,
+     "tp": 55,
+     "fp": 0,
+     "fn": 50
+    },
+    "MISSING": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 416,
+     "fn": 0
+    }
+   },
+   "macro_f1": 0.6764
+  },
+  "qa": {
+   "n": 273,
+   "accuracy": 0.641,
+   "accuracy_by_kind": {
+    "AFTER": {
+     "n": 40,
+     "accuracy": 0.475
+    },
+    "BEFORE": {
+     "n": 40,
+     "accuracy": 0.675
+    },
+    "GAP": {
+     "n": 73,
+     "accuracy": 0.5479
+    },
+    "ORDER": {
+     "n": 40,
+     "accuracy": 0.575
+    },
+    "WHEN": {
+     "n": 80,
+     "accuracy": 0.825
+    }
+   },
+   "set_answers_micro": {
+    "precision": 1.0,
+    "recall": 0.6008,
+    "f1": 0.7507,
+    "tp": 143,
+    "fp": 0,
+    "fn": 95
+   },
+   "order_questions": {
+    "n": 40,
+    "accuracy": 0.575,
+    "per_label": {
+     "BEFORE": {
+      "precision": 1.0,
+      "recall": 0.5833,
+      "f1": 0.7368,
+      "tp": 14,
+      "fp": 0,
+      "fn": 10
+     },
+     "AFTER": {
+      "precision": 1.0,
+      "recall": 0.5556,
+      "f1": 0.7143,
+      "tp": 5,
+      "fp": 0,
+      "fn": 4
+     },
+     "SIMULTANEOUS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+     },
+     "INCLUDES": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "DURING": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "OVERLAP": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "UNDETERMINED": {
+      "precision": 1.0,
+      "recall": 0.5714,
+      "f1": 0.7273,
+      "tp": 4,
+      "fp": 0,
+      "fn": 3
+     },
+     "NOT_FOUND": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 16,
+      "fn": 0
+     }
+    },
+    "macro_f1": 0.7261
+   }
+  },
+  "qa_failures": [
+   {
+    "id": "syn000-q1",
+    "kind": "BEFORE",
+    "question": "What happened before the release on bail?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S1"
+     ]
+    },
+    "anchors": [
+     [
+      "release on bail",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn000-q2",
+    "kind": "AFTER",
+    "question": "What happened after the release on bail?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8"
+     ]
+    },
+    "anchors": [
+     [
+      "release on bail",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 6
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn000-q3",
+    "kind": "ORDER",
+    "question": "Was the complaint before or after the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "relation",
+     "value": "BEFORE"
+    },
+    "anchors": [
+     [
+      "complaint",
+      null
+     ],
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": "NOT_FOUND",
+    "correct": false
+   },
+   {
+    "id": "syn000-q5",
+    "kind": "GAP",
+    "question": "How long was it between the interim order and the filing of the appeal?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_inexact"
+    },
+    "anchors": [
+     [
+      "interim order",
+      null
+     ],
+     [
+      "filing of the appeal",
+      "E006"
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn000-q6",
+    "kind": "WHEN",
+    "question": "When was the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "no_date"
+    },
+    "anchors": [
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": "anchor_not_found",
+    "correct": false
+   },
+   {
+    "id": "syn002-q2",
+    "kind": "AFTER",
+    "question": "What happened after the complaint?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8"
+     ]
+    },
+    "anchors": [
+     [
+      "complaint",
+      "E002"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 0.2857,
+     "f1": 0.4444,
+     "tp": 2,
+     "fp": 0,
+     "fn": 5
+    },
+    "correct": false,
+    "predicted": [
+     "S7",
+     "S8"
+    ]
+   },
+   {
+    "id": "syn002-q3",
+    "kind": "ORDER",
+    "question": "Was the release on bail before or after the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "relation",
+     "value": "BEFORE"
+    },
+    "anchors": [
+     [
+      "release on bail",
+      null
+     ],
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": "NOT_FOUND",
+    "correct": false
+   },
+   {
+    "id": "syn002-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the complaint and the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 709
+    },
+    "anchors": [
+     [
+      "complaint",
+      "E002"
+     ],
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn002-q5",
+    "kind": "GAP",
+    "question": "How long was it between the release on bail and the arrest?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_inexact"
+    },
+    "anchors": [
+     [
+      "release on bail",
+      null
+     ],
+     [
+      "arrest",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn002-q6",
+    "kind": "WHEN",
+    "question": "When was the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "date",
+     "value": "2006-09-26"
+    },
+    "anchors": [
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": null,
+    "correct": false
+   },
+   {
+    "id": "syn004-q2",
+    "kind": "AFTER",
+    "question": "What happened after the filing of the petition?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9"
+     ]
+    },
+    "anchors": [
+     [
+      "filing of the petition",
+      "E004"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 0.3333,
+     "f1": 0.5,
+     "tp": 2,
+     "fp": 0,
+     "fn": 4
+    },
+    "correct": false,
+    "predicted": [
+     "S8",
+     "S9"
+    ]
+   },
+   {
+    "id": "syn004-q3",
+    "kind": "ORDER",
+    "question": "Was the conviction before or after the filing of the appeal?",
+    "status": "answered",
+    "gold": {
+     "type": "relation",
+     "value": "BEFORE"
+    },
+    "anchors": [
+     [
+      "conviction",
+      "E009"
+     ],
+     [
+      "filing of the appeal",
+      "E009"
+     ]
+    ],
+    "predicted": "SIMULTANEOUS",
+    "correct": false
+   },
+   {
+    "id": "syn004-q5",
+    "kind": "GAP",
+    "question": "How long was it between the complaint and the issue of notice?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_inexact"
+    },
+    "anchors": [
+     [
+      "complaint",
+      "E002"
+     ],
+     [
+      "issue of notice",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn004-q6",
+    "kind": "WHEN",
+    "question": "When was the issue of notice?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "date",
+     "value": "1998-07-23"
+    },
+    "anchors": [
+     [
+      "issue of notice",
+      null
+     ]
+    ],
+    "predicted": null,
+    "correct": false
+   },
+   {
+    "id": "syn005-q6",
+    "kind": "WHEN",
+    "question": "When was the conviction?",
+    "status": "answered",
+    "gold": {
+     "type": "unanswerable"
+    },
+    "anchors": [
+     [
+      "conviction",
+      "E007"
+     ]
+    ],
+    "predicted": "answered",
+    "correct": false
+   },
+   {
+    "id": "syn006-q1",
+    "kind": "BEFORE",
+    "question": "What happened before the arrest?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": []
+    },
+    "anchors": [
+     [
+      "arrest",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn006-q2",
+    "kind": "AFTER",
+    "question": "What happened after the arrest?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7"
+     ]
+    },
+    "anchors": [
+     [
+      "arrest",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 6
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn006-q3",
+    "kind": "ORDER",
+    "question": "Was the issue of notice before or after the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "relation",
+     "value": "BEFORE"
+    },
+    "anchors": [
+     [
+      "issue of notice",
+      null
+     ],
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": "NOT_FOUND",
+    "correct": false
+   },
+   {
+    "id": "syn006-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the hearing and the conviction?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 421
+    },
+    "anchors": [
+     [
+      "hearing",
+      null
+     ],
+     [
+      "conviction",
+      "E006"
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn006-q5",
+    "kind": "GAP",
+    "question": "How long was it between the issue of notice and the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_inexact"
+    },
+    "anchors": [
+     [
+      "issue of notice",
+      null
+     ],
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn006-q6",
+    "kind": "WHEN",
+    "question": "When was the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "date",
+     "value": "2004-05-17"
+    },
+    "anchors": [
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": null,
+    "correct": false
+   },
+   {
+    "id": "syn007-q2",
+    "kind": "AFTER",
+    "question": "What happened after the arrest?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8"
+     ]
+    },
+    "anchors": [
+     [
+      "arrest",
+      "E003"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 0.3333,
+     "f1": 0.5,
+     "tp": 2,
+     "fp": 0,
+     "fn": 4
+    },
+    "correct": false,
+    "predicted": [
+     "S3",
+     "S8"
+    ]
+   },
+   {
+    "id": "syn007-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the hearing and the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 86
+    },
+    "anchors": [
+     [
+      "hearing",
+      null
+     ],
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn007-q5",
+    "kind": "GAP",
+    "question": "How long was it between the arrest and the conviction?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_inexact"
+    },
+    "anchors": [
+     [
+      "arrest",
+      "E003"
+     ],
+     [
+      "conviction",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn007-q6",
+    "kind": "WHEN",
+    "question": "When was the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "date",
+     "value": "2000-08-18"
+    },
+    "anchors": [
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": null,
+    "correct": false
+   },
+   {
+    "id": "syn008-q2",
+    "kind": "AFTER",
+    "question": "What happened after the interim order?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S6",
+      "S7"
+     ]
+    },
+    "anchors": [
+     [
+      "interim order",
+      "E006"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "tp": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": [
+     "S7"
+    ]
+   },
+   {
+    "id": "syn008-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the release on bail and the conviction?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 784
+    },
+    "anchors": [
+     [
+      "release on bail",
+      "E003"
+     ],
+     [
+      "conviction",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn008-q5",
+    "kind": "WHEN",
+    "question": "When was the conviction?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "date",
+     "value": "1993-12-17"
+    },
+    "anchors": [
+     [
+      "conviction",
+      null
+     ]
+    ],
+    "predicted": null,
+    "correct": false
+   },
+   {
+    "id": "syn009-q1",
+    "kind": "BEFORE",
+    "question": "What happened before the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S1"
+     ]
+    },
+    "anchors": [
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn009-q2",
+    "kind": "AFTER",
+    "question": "What happened after the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S4",
+      "S5",
+      "S6"
+     ]
+    },
+    "anchors": [
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn009-q3",
+    "kind": "ORDER",
+    "question": "Was the conviction before or after the filing of the petition?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "relation",
+     "value": "UNDETERMINED"
+    },
+    "anchors": [
+     [
+      "conviction",
+      null
+     ],
+     [
+      "filing of the petition",
+      null
+     ]
+    ],
+    "predicted": "NOT_FOUND",
+    "correct": false
+   },
+   {
+    "id": "syn009-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the release on bail and the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 188
+    },
+    "anchors": [
+     [
+      "release on bail",
+      "E002"
+     ],
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn009-q5",
+    "kind": "GAP",
+    "question": "How long was it between the filing of the petition and the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_inexact"
+    },
+    "anchors": [
+     [
+      "filing of the petition",
+      null
+     ],
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn009-q6",
+    "kind": "WHEN",
+    "question": "When was the filing of the appeal?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "no_date"
+    },
+    "anchors": [
+     [
+      "filing of the appeal",
+      null
+     ]
+    ],
+    "predicted": "anchor_not_found",
+    "correct": false
+   },
+   {
+    "id": "syn010-q1",
+    "kind": "BEFORE",
+    "question": "What happened before the filing of the appeal?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S1",
+      "S2",
+      "S4"
+     ]
+    },
+    "anchors": [
+     [
+      "filing of the appeal",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn010-q2",
+    "kind": "AFTER",
+    "question": "What happened after the filing of the appeal?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S6"
+     ]
+    },
+    "anchors": [
+     [
+      "filing of the appeal",
+      null
+     ]
+    ],
+    "set": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    "correct": false,
+    "predicted": []
+   },
+   {
+    "id": "syn010-q3",
+    "kind": "ORDER",
+    "question": "Was the hearing before or after the complaint?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "relation",
+     "value": "AFTER"
+    },
+    "anchors": [
+     [
+      "hearing",
+      null
+     ],
+     [
+      "complaint",
+      "E002"
+     ]
+    ],
+    "predicted": "NOT_FOUND",
+    "correct": false
+   },
+   {
+    "id": "syn010-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the arrest and the hearing?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 336
+    },
+    "anchors": [
+     [
+      "arrest",
+      "E003"
+     ],
+     [
+      "hearing",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   },
+   {
+    "id": "syn013-q2",
+    "kind": "AFTER",
+    "question": "What happened after the filing of the petition?",
+    "status": "answered",
+    "gold": {
+     "type": "set",
+     "events": [
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8"
+     ]
+    },
+    "anchors": [
+     [
+      "filing of the petition",
+      "E003"
+     ]
+    ],
+    "set": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "tp": 3,
+     "fp": 0,
+     "fn": 3
+    },
+    "correct": false,
+    "predicted": [
+     "S3",
+     "S4",
+     "S8"
+    ]
+   },
+   {
+    "id": "syn013-q4",
+    "kind": "GAP",
+    "question": "How many days were there between the issue of notice and the interim order?",
+    "status": "anchor_not_found",
+    "gold": {
+     "type": "gap_days",
+     "value": 240
+    },
+    "anchors": [
+     [
+      "issue of notice",
+      "E004"
+     ],
+     [
+      "interim order",
+      null
+     ]
+    ],
+    "predicted": {},
+    "correct": false
+   }
+  ]
+ }
+}

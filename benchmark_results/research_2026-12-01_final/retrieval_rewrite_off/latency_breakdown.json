@@ -1,0 +1,53 @@
+{
+ "hybrid": {
+  "rewrite": {
+   "median": 0.0,
+   "mean": 0.0,
+   "p95": 0.0,
+   "n": 30
+  },
+  "candidates": {
+   "median": 75.74,
+   "mean": 74.81,
+   "p95": 88.37,
+   "n": 30
+  },
+  "fusion": {
+   "median": 1.27,
+   "mean": 1.22,
+   "p95": 1.52,
+   "n": 30
+  },
+  "rerank": {
+   "median": 147.97,
+   "mean": 163.26,
+   "p95": 264.11,
+   "n": 30
+  },
+  "lexical": {
+   "median": 18.07,
+   "mean": 17.85,
+   "p95": 22.9,
+   "n": 30
+  },
+  "embed": {
+   "median": 68.78,
+   "mean": 67.58,
+   "p95": 79.68,
+   "n": 30
+  },
+  "vector_search": {
+   "median": 7.29,
+   "mean": 7.0,
+   "p95": 8.45,
+   "n": 30
+  },
+  "total": {
+   "median": 224.1,
+   "mean": 239.3,
+   "p95": 343.47,
+   "n": 30
+  },
+  "rerank_pairs_mean": 13.8
+ }
+}

@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import chromadb
+
+from app.services.legal.access import can_read
 import pytest
 from fastapi.testclient import TestClient
 
@@ -128,10 +130,11 @@ def test_nonexistent_case_returns_404(env):
 
 
 def test_another_user_cannot_delete_someone_elses_upload(env):
-    """403, and the record, its chunks and its vectors are all untouched."""
+    """404 (the upload is private, so it is reported exactly like a missing
+    judgment), and the record, its chunks and its vectors are all untouched."""
     env.state["user"] = OTHER
     r = env.client.delete(f"/api/v1/cases/{env.owned}")
-    assert r.status_code == 403
+    assert r.status_code == 404
     assert env.owned in env.store and env.store[env.owned]["chunks"]
     assert _vectors(env.collection, env.owned) == 2
     assert env.state["db"].committed == 0
@@ -205,3 +208,39 @@ def test_chunks_are_deleted_by_the_database_cascade_not_row_by_row():
     assert LegalCase.chunks.property.passive_deletes is True
     fk = next(iter(CaseChunk.__table__.c.case_id.foreign_keys))
     assert fk.ondelete == "CASCADE"
+
+
+def test_library_of_two_uploaders_list_flags_match_what_delete_allows(env):
+    """The reported library: four judgments uploaded by one account, R.C.
+    Poudyal by another, some with optional metadata missing. For every kind of
+    user, the list's can_delete flag is exactly what DELETE allows: a flag of
+    False is a 403 that deletes nothing. (Fake store; nothing real is deleted.)"""
+    a, b = OWNER, OTHER  # the two uploaders
+    third = SimpleNamespace(id=uuid.uuid4(), is_admin=False, is_active=True)
+    rows = {
+        f"upload_{a.id}_631c2d20": "Rudul Sah v. State of Bihar and Another",
+        f"upload_{a.id}_9a419de9": "Prakash Singh v. Union of India",
+        f"upload_{b.id}_6b976662": "R.C. Poudyal and Anr. v. Union of India",
+        f"upload_{a.id}_dde485b2": "Arnesh Kumar v. State of Bihar",
+        f"upload_{a.id}_7ae65c23": "D.K. Basu v. State of West Bengal",
+    }
+    env.store.clear()
+    for i, (cid, name) in enumerate(rows.items()):
+        case = _case(cid, name)
+        if i % 2:  # missing optional metadata must not matter
+            case.court = None
+            case.judgment_date = None
+            case.source_file = None
+        env.store[cid] = {"case": case, "chunks": []}
+
+    for user, may in ((a, lambda cid: cid.startswith(f"upload_{a.id}_")), (b, lambda cid: cid.startswith(f"upload_{b.id}_")),
+                      (ADMIN, lambda cid: True), (third, lambda cid: False)):
+        env.state["user"] = user
+        flags = {c["case_id"]: c["can_delete"] for c in env.client.get("/api/v1/cases/").json()}
+        assert flags == {cid: may(cid) for cid in rows}, user
+        for cid, allowed in flags.items():
+            if not allowed:
+                r = env.client.delete(f"/api/v1/cases/{cid}")
+                # Readable but not deletable: 403. Another user's private
+                # upload: 404, as if it did not exist.
+                assert r.status_code == (403 if can_read(cid, user) else 404) and cid in env.store

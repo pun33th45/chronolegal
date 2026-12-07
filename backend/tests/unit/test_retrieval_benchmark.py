@@ -162,25 +162,38 @@ def test_load_corpus_pages_and_orders_by_case_then_chunk():
 
 # ─── BM25-only system ───────────────────────────────────────────────────────
 
-async def test_bm25_system_uses_the_pipelines_bm25_over_the_whole_scope():
+async def test_bm25_system_ranks_exactly_like_the_pipelines_bm25_over_the_whole_scope():
+    """The baseline keeps one prebuilt index per scope, but its rankings must be
+    exactly RAGPipeline._bm25_rank's over the same passages (same tokens, scores
+    and tie order) — only the per-query rebuild is gone."""
     from app.services.ai.rag_pipeline import RAGPipeline
 
     corpus = load_corpus(FakeCollection(_records()))
-    calls = []
-    real = RAGPipeline._bm25_rank
-
-    def spy(self, query, documents):
-        calls.append((query, len(documents)))
-        return real(self, query, documents)
-
-    with patch.object(RAGPipeline, "_bm25_rank", spy):
-        rag = RAGPipeline()
-        r = await BM25System(rag, corpus).retrieve(SimpleNamespace(question="c1 passage 3", case_id=None), 10)
-        scoped = await BM25System(rag, corpus).retrieve(SimpleNamespace(question="passage", case_id="c2"), 10)
-    assert calls == [("c1 passage 3", 6), ("passage", 2)]  # whole corpus, then only c2
+    rag = RAGPipeline()
+    system = BM25System(rag, corpus)
+    for question, case_id in [("c1 passage 3", None), ("passage", "c2"), ("Case c2 passage 1", None), ("zzz", None)]:
+        ids, docs = corpus.scope(case_id)
+        expected = [ids[i] for i in rag._bm25_rank(question, docs)][:10]
+        got = await system.retrieve(SimpleNamespace(question=question, case_id=case_id), 10)
+        assert got.ranked_ids == expected
+        assert got.details["candidates"] == len(ids) and got.latency_ms >= 0
+    r = await system.retrieve(SimpleNamespace(question="c1 passage 3", case_id=None), 10)
     assert r.ranked_ids[0] == "c1__chunk_3" and len(r.ranked_ids) == 6
-    assert set(scoped.ranked_ids) == {"c2__chunk_0", "c2__chunk_1"}
-    assert r.latency_ms >= 0 and r.details["candidates"] == 6
+    scoped = await system.retrieve(SimpleNamespace(question="passage", case_id="c2"), 10)
+    assert set(scoped.ranked_ids) == {"c2__chunk_0", "c2__chunk_1"}  # scope respected
+
+
+async def test_bm25_index_is_built_once_per_scope_and_never_timed():
+    corpus = load_corpus(FakeCollection(_records()))
+    system = BM25System(None, corpus)
+    with patch("rank_bm25.BM25Okapi", wraps=__import__("rank_bm25").BM25Okapi) as built:
+        for _ in range(3):
+            await system.retrieve(SimpleNamespace(question="passage", case_id=None), 10)
+            await system.retrieve(SimpleNamespace(question="passage", case_id="c2"), 10)
+    assert built.call_count == 2  # the whole corpus and c2, once each
+    assert set(system.build_ms) == {"all", "c2"}
+    r = await system.retrieve(SimpleNamespace(question="passage", case_id=None), 10)
+    assert r.latency_ms == r.details["score_ms"] or abs(r.latency_ms - r.details["score_ms"]) < 0.01
 
 
 # ─── Hybrid system must mirror RAGPipeline.run() ────────────────────────────
@@ -237,7 +250,8 @@ async def test_hybrid_calls_the_same_stages_as_run_in_the_same_order(case_id):
         rewrites.append((q.question, case_name))
         return rewritten
 
-    res = await HybridSystem(_recording_pipeline(bench_log), corpus, bench_rewrite).retrieve(
+    bench_rag = _recording_pipeline(bench_log)
+    res = await HybridSystem(bench_rag, corpus, bench_rewrite).retrieve(
         SimpleNamespace(question=question, case_id=case_id), 10)
 
     assert rewrites[0] == rewrites[1]  # same rewrite call (incl. case name when scoped)
@@ -249,7 +263,9 @@ async def test_hybrid_calls_the_same_stages_as_run_in_the_same_order(case_id):
     # Ranked IDs follow rerank order over the fused list: fused = [C, A, B]; rerank picks 1, 0, 2
     assert res.ranked_ids == ["c1__chunk_7", "c1__chunk_5", "c1__chunk_2"]
     assert res.details["rewritten_query"] == rewritten and res.details["candidates"] == 3
-    assert {"rewrite_ms", "dense_ms", "fusion_ms", "rerank_ms"} <= set(res.details)
+    assert {"rewrite_ms", "candidates_ms", "fusion_ms", "rerank_ms"} <= set(res.details)
+    assert res.details["rerank_pairs"] == 3 * 2  # reranked against the question and the rewrite
+    assert bench_rag.stage_timings is None  # timing hooks are switched off again after the query
 
 
 # ─── Runner & outputs ───────────────────────────────────────────────────────
@@ -269,9 +285,15 @@ async def test_runner_metrics_aggregates_and_csv_outputs(tmp_path):
     results = await run_benchmark(ds, [bm25, hybrid])
 
     by = {(r.question_id, r.system): r for r in results}
-    assert by[("q1", "bm25")].metrics == {"recall@5": 0.5, "recall@10": 0.5, "rr@10": 0.5}
-    assert by[("q2", "bm25")].metrics == {"recall@5": 0.0, "recall@10": 0.0, "rr@10": 0.0}
-    assert by[("q1", "hybrid")].metrics == {"recall@5": 1.0, "recall@10": 1.0, "rr@10": 1.0}
+    # nDCG@10, binary relevance: q1 has 2 relevant passages; bm25 finds one at
+    # rank 2 -> (1/log2 3) / (1 + 1/log2 3).
+    import math
+
+    ndcg_q1_bm25 = (1 / math.log2(3)) / (1 + 1 / math.log2(3))
+    assert by[("q1", "bm25")].metrics == {"recall@5": 0.5, "recall@10": 0.5, "rr@10": 0.5,
+                                          "ndcg@10": pytest.approx(ndcg_q1_bm25)}
+    assert by[("q2", "bm25")].metrics == {"recall@5": 0.0, "recall@10": 0.0, "rr@10": 0.0, "ndcg@10": 0.0}
+    assert by[("q1", "hybrid")].metrics == {"recall@5": 1.0, "recall@10": 1.0, "rr@10": 1.0, "ndcg@10": 1.0}
 
     aggs = {a["system"]: a for a in aggregate(results)}
     assert aggs["bm25"]["recall@5"] == 0.25 and aggs["bm25"]["mrr@10"] == 0.25

@@ -15,6 +15,8 @@ text.
 
 - [Project Objective](#project-objective)
 - [Key Features](#key-features)
+- [Research Extensions: Temporal Reasoning & Claim Verification](#research-extensions-temporal-reasoning--claim-verification)
+- [User Interface](#user-interface)
 - [Architecture](#architecture)
 - [Technology Stack](#technology-stack)
 - [How the RAG Pipeline Works](#how-the-rag-pipeline-works)
@@ -25,6 +27,7 @@ text.
 - [Upload Pipeline](#upload-pipeline)
 - [Final Verification](#final-verification)
 - [Setup](#setup)
+- [Docker Deployment](#docker-deployment)
 - [Embedded Chroma — Single-Process Constraint](#embedded-chroma--single-process-constraint)
 - [Redis](#redis)
 - [Project Structure](#project-structure)
@@ -76,9 +79,83 @@ real legal text.
 - Judgment upload with live, backend-driven processing stages
 - Case Viewer (metadata, NER-extracted entities, timeline, AI summary)
 - Research chat (case-scoped or corpus-wide, streaming, citations)
-- Semantic/hybrid/keyword search with filters
+- Semantic search (dense retrieval of the question and its rewrite, then cross-encoder reranking) with court and date filters
 - Analytics dashboard (corpus trends, top acts/courts, decision types)
 - Admin panel (corpus stats, manual reindex trigger)
+
+## Research Extensions: Temporal Reasoning & Claim Verification
+
+Three modules added on top of the pipeline below (details: [ARCHITECTURE.md](ARCHITECTURE.md),
+API: [API_DOCUMENTATION.md](API_DOCUMENTATION.md), results: [EVALUATION_REPORT.md](EVALUATION_REPORT.md)):
+
+| Module | What it does | Where in the app |
+|---|---|---|
+| **A. Event extraction + temporal knowledge graph** | Rule-based extraction of legal events (filing, complaint, notice, order, hearing, affidavit, judgment, arrest, release, …) with dates at their stated precision, ordering cues and the exact source sentence/passage; NetworkX graph with BEFORE/AFTER/SIMULTANEOUS/INCLUDES/OVERLAP relations; contradiction reports | Case Viewer → **Events & Graph** tab; built automatically on upload |
+| **B. Temporal reasoning** | Answers before / after / between / order / time-gap / when / sequence questions from the graph (no LLM); exact day counts only for day-precise dates; feeds its result and the events' passages into the chat answer | Research Chat (temporal questions) and the Events tab's question box |
+| **C. Claim-level verification** | Splits every answer into claims, checks each against the retrieved passages with an NLI model plus date/number/name checks, labels SUPPORTED / PARTIALLY SUPPORTED / UNSUPPORTED, checks that citations point at supporting passages, and removes unsupported claims | Research Chat → *Claim-level evidence check* under each answer |
+
+Switches (in `backend/.env`): `TEMPORAL_REASONING_ENABLED`, `CLAIM_VERIFICATION_ENABLED`,
+`VERIFIER_USE_NLI`, `VERIFIER_NLI_MODEL` (default `cross-encoder/nli-deberta-v3-small`, downloaded
+from Hugging Face on first use, ~350 MB), `TEMPORAL_DATA_DIR` (default `./temporal_data`).
+
+Run the evaluation: `cd backend && python scripts/run_research_eval.py {temporal|verification|ablation|report} --out ../benchmark_results/<run>`.
+The gold annotations it uses are AI-prepared drafts awaiting human review — see
+[DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md).
+
+## User Interface
+
+React 19 + Vite + Tailwind with a token-based design system (light and dark themes, WCAG AA text contrast,
+`prefers-reduced-motion` respected). Details of every change: [`UI_CHANGES.md`](UI_CHANGES.md); audit: [`UI_AUDIT.md`](UI_AUDIT.md).
+
+- **Research Chat** — answers stream with citation chips; click one to open the **Evidence panel** with the full passage and
+  the supporting sentence highlighted. Each claim is marked supported / partially supported (icon + label);
+  unsupported claims are removed and listed with the reason. Temporal answers can be read as a timeline.
+- **Timeline & graph** (case page) — events and dates read from the judgment on a proportional timeline (zoom, pan,
+  minimap), a relation graph and a table; one drawer separates what the judgment states from what was inferred.
+  Undated events are listed, never placed by guesswork. "View in graph" from a chat answer highlights its events.
+- **Library, Search, Compare, Analytics, Dashboard** — each fetch shows a skeleton, an empty state with the next step,
+  or an error with Retry. Library has grid / list views; Search shows passage cards with the query words marked
+  (raw scores behind **Show scores**); Compare lines up each judgment's evidence by topic under sticky headers;
+  every Analytics chart has a table view.
+- **Navigation** — "Skip to content" link; the sidebar collapses to an icon rail (`[`), becomes a modal drawer on
+  phones; **Ctrl/⌘ + K** opens the command palette for cases, events, pages and search.
+
+```bash
+cd frontend
+npm test                 # vitest + Testing Library
+npm run lint && npm run type-check
+npx playwright install chromium   # once, for the e2e scripts (dev dependency)
+```
+
+### Screenshots and the test account
+
+`frontend/e2e/` holds two scripts that drive the real app with Playwright (real backend, real data, no mocks):
+
+1. **`test-account.mjs`** registers a throwaway non-admin account through `POST /api/v1/auth/register` (or reuses
+   one), signs it in through the login form and saves the browser session. Both files must live **outside the
+   repository**; the script refuses paths inside it and never prints the password.
+2. **`screenshots.mjs`** captures landing, chat (factual, temporal, unanswerable), the case timeline / graph / table /
+   event drawer, the case page, Library, Search, Compare, Analytics and two dark-mode views.
+
+```bash
+# backend running on :8000 with PUBLIC_UPLOADER_IDS set (see Environment Variables), frontend on :5173
+cd frontend
+mkdir -p ~/cl-e2e                  # outside the repository
+ACCOUNT_FILE=~/cl-e2e/account.json AUTH_STATE=~/cl-e2e/state.json \
+  BASE_URL=http://localhost:5173 node e2e/test-account.mjs
+AUTH_STATE=~/cl-e2e/state.json CONV_FILE=~/cl-e2e/conversations.json \
+  BASE_URL=http://localhost:5173 OUT=../docs/screenshots/after ASK=1 node e2e/screenshots.mjs
+```
+
+`ASK=1` asks the three chat questions once (three LLM calls) and stores the conversation links in `CONV_FILE`; later
+runs (another build, `ONLY=library,search`) reopen them without new chat calls. Compare runs one real comparison.
+If the LLM is rate-limited the chat captures are logged as skipped, never faked. The sign-in state is tied to the
+origin, so run `test-account.mjs` once per `BASE_URL`. The committed images are in `docs/screenshots/{before,after}/`
+(see [`UI_CHANGES.md`](UI_CHANGES.md) §7).
+
+ChronoLegal is a research aid; it does not give legal advice. Always verify with official sources.
+
+---
 
 ## Architecture
 
@@ -120,7 +197,7 @@ Zustand · TanStack Query · Axios · Framer Motion · Radix UI ·
 react-markdown
 
 **Backend** — FastAPI · Python · SQLAlchemy (async) · Alembic ·
-PostgreSQL (Supabase in this deployment) · ChromaDB
+PostgreSQL (Neon in the current deployment) · ChromaDB
 
 **AI / RAG** — LegalBERT (`nlpaueb/legal-bert-base-uncased`, 768-dim,
 via `transformers`) · `cross-encoder/ms-marco-MiniLM-L-6-v2` (reranking) ·
@@ -141,19 +218,27 @@ Only packages actually declared in `frontend/package.json` and
 5. Chroma stores the vectors for semantic retrieval; PostgreSQL stores
    the structured case and chunk records.
 6. A user's question is rewritten for retrieval, then embedded the same
-   way.
+   way. In a conversation, the rewrite also resolves follow-ups ("When was
+   that case decided?") from the earlier turns, with a deterministic
+   fallback when the rewrite is unusable.
 7. Chroma returns the most similar chunks by dense similarity.
-8. If hybrid search is enabled (it is, by default), a BM25 keyword
-   ranking of the same candidates is fused with the dense ranking via
-   Reciprocal Rank Fusion.
+8. If hybrid search is enabled (it is, by default), BM25 keyword
+   candidates are added and fused with the dense ranking via Reciprocal
+   Rank Fusion.
 9. A cross-encoder reranker re-scores the fused candidates for final
    ordering.
 10. The best reranked score is checked against `SIMILARITY_THRESHOLD`. If
     it doesn't clear the bar, the pipeline returns an insufficient-evidence
     message instead of generating an answer.
-11. Otherwise, Groq generates an answer using only the retrieved chunks as
-    context.
-12. Citations returned alongside the answer point back to the exact
+11. For a question about time (when / before / after / how long …), the
+    temporal module answers from the judgment's event graph and its
+    result and evidence passages are added to the prompt.
+12. Otherwise, or in addition, Groq generates an answer using only the
+    retrieved chunks as context.
+13. Claim-level verification checks every claim of the answer against the
+    passages; unsupported claims are removed and partly supported ones
+    marked before the answer is shown.
+14. Citations returned alongside the answer point back to the exact
     retrieved chunks.
 
 ## Why LegalBERT
@@ -195,8 +280,10 @@ instead of asking the LLM to answer anyway.
 This reduces the chance of a fabricated answer for questions the corpus
 can't support. It is **not** described as "hallucination-proof" or "zero
 hallucination" — the LLM still generates the wording of in-corpus
-answers, and generation is not independently fact-checked beyond the
-retrieval-gate mechanism above.
+answers. After generation, claim-level verification (see Research
+Extensions) checks each claim against the passages and removes the ones it
+finds unsupported, but the verifier itself is imperfect: on the 39-claim
+test set it caught about three in four unsupported claims (recall 0.77).
 
 ## Citations
 
@@ -222,8 +309,25 @@ processing stages (polled by the frontend, not simulated):
 
 ## Final Verification
 
-The results below were captured from one local final-verification run of
-this exact codebase, immediately before this documentation update. They
+### Demo-sprint verification (2026-12-04)
+
+Run on an isolated local stack (local PostgreSQL 16 copy, a copy of the
+Chroma index, six public Supreme Court judgments, 1,486 passages); no
+production data was used. Details: [`docs/demo-sprint/DEMO_READINESS.md`](docs/demo-sprint/DEMO_READINESS.md).
+
+| Check | Result |
+|---|---|
+| Backend unit tests | 917 passed, 18 skipped, 0 failed |
+| Browser: login, dashboard, library, upload, chat with citations and claim verification, View Source, follow-up, search (incl. date filters), summary, timeline, events graph, graph temporal Q&A, compare, analytics, benchmarks | Working (see the readiness report for limitations) |
+| Out-of-corpus refusal (Navtej Johar) | Refused 3 of 3 runs |
+| LLM rate-limit handling | Graceful "model is busy" message; partial timelines flagged |
+| Temporal / verification evaluations | Reproduced from the current code; see [`docs/demo-sprint/RESEARCH_EVIDENCE.md`](docs/demo-sprint/RESEARCH_EVIDENCE.md) |
+
+### Earlier verification (before the move to Neon)
+
+The results below were captured from one earlier local verification run,
+when the database was Supabase PostgreSQL at Alembic head `0002`. The
+current head is `0003` and the database is Neon. They
 describe what worked in that environment at that time — they are **not**
 production benchmarks, guaranteed performance numbers, or permanent
 limits.
@@ -265,8 +369,8 @@ gate with zero citations returned.
 - Python 3.11+ (backend `Dockerfile` pins `python:3.11-slim`; this
   project has also been run and verified on 3.13)
 - Node.js 20+
-- A PostgreSQL database (this project targets Supabase's pooled
-  connection; any standard PostgreSQL works)
+- A PostgreSQL database (the current deployment uses Neon; any standard
+  PostgreSQL 14+ works, and the local QA stack used PostgreSQL 16)
 - A [Groq](https://console.groq.com) API key
 - ~450MB free disk for the local LegalBERT model cache
 
@@ -302,7 +406,10 @@ docs: http://localhost:8000/api/docs
 Key variables in `backend/.env` (see `.env.example` for the full list):
 
 ```bash
-# Database
+# Database: either one URL ...
+DATABASE_URL=postgresql+asyncpg://user:password@host/dbname
+DATABASE_SSL=require            # "", "require" or "verify-full" (Neon: require)
+# ... or the separate parts (used only when DATABASE_URL is empty)
 POSTGRES_HOST=your_postgres_host
 POSTGRES_PORT=5432
 POSTGRES_DB=postgres
@@ -317,6 +424,11 @@ CHROMA_PERSIST_DIRECTORY=./chroma_data
 EMBEDDING_PROVIDER=legalbert
 EMBEDDING_MODEL=nlpaueb/legal-bert-base-uncased
 
+# Document privacy: an uploaded judgment is readable only by its uploader.
+# Uploads by these accounts (comma-separated user ids) are published to every
+# signed-in user, e.g. a curated set of public judgments. Empty = nothing shared.
+PUBLIC_UPLOADER_IDS=
+
 # LLM
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_groq_api_key
@@ -329,6 +441,36 @@ SIMILARITY_THRESHOLD=0.6
 `EMBEDDING_MODEL` can point at a Hugging Face model id (downloaded on
 first use) or a local directory containing a previously-downloaded
 checkpoint, as this project's own `backend/.env` does.
+
+## Docker Deployment
+
+`docker-compose.deploy.yml` runs the stack the app uses today on one host:
+the backend (LegalBERT, embedded Chroma, Groq, the Postgres database from
+`backend/.env`), Redis, and an nginx `web` container that serves the built
+frontend and proxies `/api`, `/ws` and `/health` to the backend — one origin,
+no CORS setup.
+
+1. Add a non-default `REDIS_PASSWORD=...` to `backend/.env` (production
+   startup refuses the default). Everything else is read from that file;
+   the compose file overrides only the host-specific paths.
+2. Build and start:
+
+   ```bash
+   docker compose -f docker-compose.deploy.yml up --build -d
+   ```
+
+3. Open http://localhost:8080 (set `APP_PORT` to change the port). The first
+   start takes a few minutes while the models warm up; `docker compose -f
+   docker-compose.deploy.yml ps` shows the backend as `healthy` when ready.
+
+Mounted from the host, so data survives rebuilds: `backend/chroma_data` (the
+vector index), `backend/uploads` (uploaded judgments) and `benchmark_results`.
+The backend runs a single worker (see below) and needs about 4 GB of RAM. If
+it is served under another URL, add it to `CORS_ORIGINS`, and for Google
+sign-in point `GOOGLE_REDIRECT_URI` / `FRONTEND_URL` at it.
+
+`docker-compose.yml` (+ `docker-compose.prod.yml`) is the older fully
+self-hosted variant with its own Postgres, Chroma server and Ollama.
 
 ## Embedded Chroma — Single-Process Constraint
 
@@ -343,8 +485,9 @@ development/demo constraint, not a scalability feature.
 
 The codebase can use Redis for response caching and the refresh-token
 denylist, but it is **not required to run the application**. If Redis is
-unreachable, cache reads/writes fail as warnings (logged, not raised) and
-the application continues to function without caching. The one exception
+unreachable, the cache falls back to an in-process memory store (logged at
+debug level), so caching still works inside one backend process but is lost
+on restart and not shared between processes. The one exception
 is refresh-token revocation checking, which fails closed (rejects the
 refresh rather than silently trusting it) if Redis is unavailable — a
 deliberate security choice, not a crash. Installing Docker solely to run
@@ -397,8 +540,22 @@ chronolegal/
 - The evidence threshold reduces but does not eliminate the possibility
   of an unsupported answer.
 - Embedded Chroma requires single-process access (see above).
-- Redis is optional; without it, response caching is disabled and
-  refresh-token revocation checks fail closed.
+- Redis is optional; without it, caching uses in-process memory (lost on
+  restart) and refresh-token revocation checks fail closed.
+- The LLM provider's free plan limits throughput (about 8,000 tokens per
+  minute and 200,000 per day); heavy use returns a "model is busy" message
+  until the limit resets.
+- Answers can fail to name which judgment laid down a rule ("Which judgment
+  … in which year?" was refused 2 of 3 times), and some phrasings of a
+  question retrieve the wrong passages (see the demo readiness report).
+- Temporal event extraction scores F1 0.94 on development judgments but
+  0.31 on a held-out judgment; the evaluation sets are small and the labels
+  are AI-drafted, not yet human-reviewed.
+- The Search page uses dense retrieval and reranking only (no keyword
+  stage), and its date filter is applied to the top candidates retrieved.
+
+Demo-sprint documents (demo script, IEEE submission material, evidence,
+diagrams, report, slides): [`docs/demo-sprint/`](docs/demo-sprint/).
 - Processing a judgment (chunking, NER, embedding, reranking) is
   CPU-bound and can take a noticeable amount of time on modest hardware.
 - LegalBERT and the cross-encoder reranker are loaded locally at startup

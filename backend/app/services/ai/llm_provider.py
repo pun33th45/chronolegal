@@ -5,6 +5,7 @@ Supported: ollama, openai, anthropic, groq
 Each provider's client is built once and cached per unique configuration.
 """
 
+import re
 from functools import lru_cache
 from typing import AsyncGenerator
 
@@ -13,6 +14,8 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from loguru import logger
 
 from app.core.config import settings
+from app.core.exceptions import AppException, LLMError, LLMRateLimitedError
+from app.services.ai.citations import normalize_citation_markers
 
 
 @lru_cache(maxsize=4)
@@ -125,6 +128,41 @@ def _extract_text(content: str | list[str | dict]) -> str:
     return "".join(parts)
 
 
+def _provider_error(exc: Exception) -> AppException:
+    """A provider failure as an application error the API reports clearly:
+    429 with a "wait and retry" message for rate limits (Groq's free tier is
+    8,000 tokens per minute), otherwise a generic 503. Provider details stay
+    in the server log."""
+    if getattr(exc, "status_code", None) == 429 or type(exc).__name__ == "RateLimitError":
+        return LLMRateLimitedError(retry_after=_retry_after_seconds(exc))
+    return LLMError("the language model request failed")
+
+
+_TRY_AGAIN_RE = re.compile(r"try again in\s+(?:(\d+)m)?\s*([\d.]+)\s*(ms|s)\b", re.I)
+
+
+def _retry_after_seconds(exc: Exception) -> float | None:
+    """The provider's suggested wait before retrying, in seconds, or None.
+
+    Prefers the HTTP Retry-After header (seconds); falls back to Groq's
+    message text ("Please try again in 17.055s", "674.99ms", "1m2.5s")."""
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None)
+    if headers is not None:
+        try:
+            value = headers.get("retry-after")
+            if value is not None:
+                return max(0.0, float(value))
+        except (TypeError, ValueError):
+            pass
+    m = _TRY_AGAIN_RE.search(str(exc))
+    if not m:
+        return None
+    minutes, amount, unit = m.group(1), float(m.group(2)), m.group(3).lower()
+    seconds = amount / 1000 if unit == "ms" else amount
+    return seconds + (int(minutes) * 60 if minutes else 0)
+
+
 async def generate_text(prompt: str, system_prompt: str | None = None) -> str:
     llm = get_llm()
     messages: list[BaseMessage] = []
@@ -134,10 +172,13 @@ async def generate_text(prompt: str, system_prompt: str | None = None) -> str:
 
     try:
         response = await llm.ainvoke(messages)
-        return _extract_text(response.content)
+        # "【1】" (gpt-oss) -> "[1]": every citation parser expects brackets.
+        return normalize_citation_markers(_extract_text(response.content))
+    except AppException:
+        raise
     except Exception as e:
         logger.error(f"LLM generation failed: {e}")
-        raise
+        raise _provider_error(e) from e
 
 
 async def stream_text(
@@ -156,6 +197,8 @@ async def stream_text(
                 text = _extract_text(chunk.content)
                 if text:
                     yield text
+    except AppException:
+        raise
     except Exception as e:
         logger.error(f"LLM streaming failed: {e}")
-        raise
+        raise _provider_error(e) from e

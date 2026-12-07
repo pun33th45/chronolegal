@@ -10,7 +10,15 @@
 #   - LegalBERT embeddings + cross-encoder reranker, both baked into the
 #     image at build time (no download on boot).
 #   - Groq for LLM calls. The key lives only here, never in the frontend.
-#   - Existing Supabase PostgreSQL (session pooler). No Redis.
+#   - Neon PostgreSQL over TLS (DATABASE_URL + DATABASE_SSL=verify-full;
+#     the database moved from Supabase on 2026-12-02).
+#   - Redis (REDIS_URL) for single-use refresh tokens and shared rate-limit
+#     counters. REQUIRED: without it every token refresh is refused (503;
+#     it fails closed) and users must sign in again when their 60-minute
+#     access token expires. Recommended: Upstash Redis, created in the same
+#     region as this service, with eviction OFF. REDIS_URL must be the TLS
+#     URL (rediss://...); startup refuses anything else (REDIS_REQUIRE_TLS).
+#     See docs/deployment.md, "Managed Redis (Upstash) on Render".
 #
 # Why a paid plan: LegalBERT + reranker + torch need roughly 1–1.3GB RAM
 # (free/starter instances have 512MB), and persistent disks are not
@@ -18,21 +26,32 @@
 # instance, which is exactly what embedded Chroma requires.
 #
 # MANUAL STEPS after creating the service from this Blueprint:
-#   1. Enter every `sync: false` value in the Render dashboard.
-#      POSTGRES_* = Supabase "Session pooler" values (port 5432, IPv4), not
-#      "Direct connection" (IPv6-only) or the transaction pooler (6543,
-#      breaks asyncpg prepared statements).
+#   1. Enter every `sync: false` value in the Render dashboard:
+#      DATABASE_URL (Neon, postgresql+asyncpg://..., direct endpoint),
+#      REDIS_URL (rediss://default:<password>@<endpoint>:6379),
+#      GROQ_API_KEY, CORS_ORIGINS, PUBLIC_UPLOADER_IDS, and the Google values.
 #   2. Set CORS_ORIGINS to the exact Vercel URL (no trailing slash), plus
 #      localhost for local development, e.g.
 #        https://chronolegal.vercel.app,http://localhost:5173,http://127.0.0.1:5173
 #   3. Seed the disk with the existing local index: copy the contents of
-#      backend/chroma_data/ into /var/data/chroma (Render shell / scp), then
-#      restart. If the disk is empty, startup re-embeds every case from
-#      Supabase instead (slower, and uses the generic chunker).
+#      backend/chroma_data/ into /var/data/chroma (for example over Render's
+#      SSH access), then restart. Until then search and chat find nothing:
+#      startup does NOT rebuild an empty index. (Rebuilding happens only
+#      with DEMO_DATA_SEEDING_ENABLED=true, which is off here: it would also
+#      load sample cases into an empty database.)
+#   4. Google sign-in: add <this service URL>/api/v1/auth/google/callback as
+#      an authorised redirect URI in Google Cloud Console, and set
+#      GOOGLE_REDIRECT_URI to exactly that value.
+#
+# Every start runs `alembic upgrade head` against DATABASE_URL (app/main.py,
+# lifespan). Before the first deploy, confirm the Neon database is already at
+# the latest revision, so the start does not change its schema.
 
 services:
   - type: web
     name: chronolegal-backend
+    # The deployable code (security and Redis work) is on ui-revamp, not main.
+    branch: ui-revamp
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -53,23 +72,30 @@ services:
         generateValue: true
       - key: JWT_SECRET_KEY
         generateValue: true
-      # Never used to connect (no Redis is provisioned), but the production
-      # secret check rejects the .env.example default.
+      # The production secret check rejects the .env.example default; the
+      # connection itself uses REDIS_URL below.
       - key: REDIS_PASSWORD
         generateValue: true
+      - key: REDIS_URL
+        sync: false
+      - key: REDIS_REQUIRE_TLS
+        value: "true"
+      # Counters shared through Redis; the same limits are enforced from
+      # process memory while Redis is unreachable.
+      - key: RATE_LIMIT_STORAGE
+        value: redis
 
-      # Supabase PostgreSQL (session pooler)
-      - key: POSTGRES_HOST
+      # Neon PostgreSQL (TLS, certificate and host verified)
+      - key: DATABASE_URL
         sync: false
-      - key: POSTGRES_PORT
-        value: "5432"
-      - key: POSTGRES_DB
-        value: postgres
-      - key: POSTGRES_USER
-        sync: false
+      # Only satisfies the production check, which refuses the built-in
+      # default. Never used to connect: DATABASE_URL takes precedence in the
+      # app (config.py) and in migrations (db_migrations/env.py).
       - key: POSTGRES_PASSWORD
-        sync: false
-      # The defaults (10 + 20 overflow) exceed Supabase's pooler limits.
+        generateValue: true
+      - key: DATABASE_SSL
+        value: verify-full
+      # Small pool: one process, and no request needs more than one connection.
       - key: DATABASE_POOL_SIZE
         value: "5"
       - key: DATABASE_MAX_OVERFLOW
@@ -80,6 +106,19 @@ services:
         value: embedded
       - key: CHROMA_PERSIST_DIRECTORY
         value: /var/data/chroma
+      # Original uploaded files (View Source) must survive redeploys too.
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+
+      # Render's proxy appends the client address to X-Forwarded-For; rate
+      # limits use the rightmost entry. VERIFY after the first deploy (see
+      # docs/deployment.md): if Render adds more than one entry, raise this.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      # User ids whose uploads every signed-in user may read (the demo
+      # corpus). Empty = every library starts empty except the uploader's.
+      - key: PUBLIC_UPLOADER_IDS
+        sync: false
 
       # LegalBERT + reranker (pre-downloaded into HF_HOME by the Dockerfile)
       - key: EMBEDDING_PROVIDER
@@ -112,3 +151,13 @@ services:
         sync: false
       - key: CORS_ALLOW_CREDENTIALS
         value: "true"
+
+      # Google sign-in (optional; disabled unless both client values are set)
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: FRONTEND_URL
+        sync: false

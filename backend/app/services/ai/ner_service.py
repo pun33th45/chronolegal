@@ -1,5 +1,7 @@
 from loguru import logger
 
+from app.core.exceptions import AppException, LLMError
+
 from app.schemas.case import LegalEntityExtraction
 from app.services.ai.json_parser import parse_llm_json
 from app.services.ai.llm_provider import generate_text
@@ -25,6 +27,10 @@ class NERService:
             return await parse_llm_json(
                 raw, LegalEntityExtraction, generate_fn=generate_text
             )
+        except AppException:
+            raise  # e.g. the provider's rate limit: reported, never shown as "no entities"
         except Exception as e:
+            # An empty result here would read as "this judgment has no
+            # entities"; a failed extraction is reported as a failure.
             logger.error(f"NER extraction failed: {e}")
-            return LegalEntityExtraction()
+            raise LLMError("entity extraction failed") from e

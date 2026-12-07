@@ -16,22 +16,69 @@ ChronoLegal ships as a fully Dockerised stack. Production deployment is a three-
 
 Known gaps to close before real users rely on this deployment:
 
-- [ ] **Real Redis in production** — or make token refresh not depend on it.
-  Without a reachable Redis the refresh-token denylist fails closed, so every
-  refresh is rejected and users are signed out hourly (when the 60-minute
-  access token expires). See "Redis" below.
+- [ ] **Real Redis in production.** No Redis is configured in any verified
+  deployment yet. Without one, every token refresh is refused (503, fails
+  closed) and users must sign in again when the 60-minute access token
+  expires. The code is ready; follow "Managed Redis (Upstash) on Render"
+  below, then run its verification steps.
 - [ ] **Re-calibrate the relevance cut-offs** (High ≥ 0.8, Medium ≥ 0.2 in
   `frontend/src/lib/relevance.ts`) once 20–30 judgments are indexed — they
   were calibrated on a single-judgment corpus. Re-run
   `backend/scripts/calibrate_relevance.py` with on/off-topic queries suited
   to the new corpus.
-- [ ] **Consider moving the database region near users.** Each database round
-  trip to the current Supabase region (ap-southeast-2, Sydney) takes
-  ~0.45–0.5 s from India and is over 95% of most requests' time; server-side
-  query work is a few milliseconds.
+- [ ] **Database region.** The database moved from Supabase (Sydney; about
+  0.45–0.5 s per round trip from India) to Neon on 2 Dec 2026. Re-measure
+  latency on the deployed stack before setting targets.
+- [ ] **Client addresses behind the proxy.** Set `TRUSTED_PROXY_HOPS` to the
+  number of proxies in front of the backend that append to
+  `X-Forwarded-For` (`docker-compose.deploy.yml` and `render.yaml` set
+  1). The client address is taken that many entries from the right, so a
+  client cannot forge it. Do **not** set uvicorn's `FORWARDED_ALLOW_IPS`
+  to `*`: it trusts the leftmost, client-supplied entry. With 0 (the
+  default) every client behind the proxy shares one address, and the per-IP
+  auth rate limits (for example 5 registrations a minute) apply to all users
+  together. **On Render this has not been verified:** after the first
+  deploy, check in the logs that two networks get different addresses; if
+  Render adds more than one entry, raise the value.
+- [ ] **Publish the shared judgments.** Set `PUBLIC_UPLOADER_IDS` to the user
+  ids whose uploads every signed-in user may read. Without it, each library
+  shows only the user's own uploads.
+- [ ] **Keep uploads on persistent storage** (`UPLOAD_DIR` on the disk;
+  `render.yaml` uses `/var/data/uploads`).
 - [ ] **Add keyword / hybrid search.** Retrieval is semantic + rerank only;
   the Hybrid / Semantic / Keyword selector is hidden until keyword (BM25)
   search exists.
+
+### Security behaviour to know before launch
+
+- **Deploying this release signs everyone out once.** Tokens issued before
+  it carry no credential fingerprint and are refused, so every user must
+  sign in again after the deploy. Announce this before deploying.
+- **Sessions end when the password changes.** Every token carries a
+  fingerprint of the user's credentials. After a password change, all
+  earlier access and refresh tokens are refused on every device, and an
+  open chat websocket is closed at its next question. The session that made
+  the change receives new tokens. Other open tabs of the same browser pick
+  up those tokens from the shared saved session at their next refresh.
+- **Each refresh token works once.** Tabs of one browser share the saved
+  session: a tab refreshes with the newest saved token, and if another tab
+  used it a moment earlier, it adopts that tab's new tokens instead of
+  signing out (`frontend/src/services/api.ts`).
+- **Per-user rate limits** apply to the routes that call the LLM or do heavy
+  work. Override them with environment variables:
+
+  | Setting | Default | Routes |
+  |---|---|---|
+  | `RATE_LIMIT_LLM` | `20/minute` | **one budget per user, shared** by chat, chat stream, summary, compare, timeline, temporal extraction and NER |
+  | `RATE_LIMIT_UPLOAD` | `10/hour` | upload |
+  | `RATE_LIMIT_VERIFY` | `30/minute` | claim verification |
+
+  Counters are kept in process memory by default (`RATE_LIMIT_STORAGE=memory`):
+  correct for one worker, reset on restart. `render.yaml` and
+  `docker-compose.deploy.yml` set `RATE_LIMIT_STORAGE=redis`, which shares
+  them through Redis (see "Redis" below).
+- **Redis is still required** for refresh tokens (see above). It is not yet
+  configured in any verified deployment.
 
 ---
 
@@ -513,28 +560,175 @@ replication is actually happening.
 
 ## Redis
 
-The backend reads `REDIS_URL`; when it is not set, the URL is built from
-`REDIS_HOST` (default `redis`, the docker-compose service name),
-`REDIS_PORT`, `REDIS_PASSWORD` and `REDIS_DB`. There is no setting that turns
-Redis off — so on a machine without that host (e.g. local development
-outside Docker) the backend logs one warning at startup:
+### What Redis is used for
 
-```
-Redis host 'redis:6379' does not resolve. Caching falls back to this process's memory …
-```
+| Use | Keys | If Redis is unreachable |
+|---|---|---|
+| Single-use refresh tokens: each refresh token works once; logout revokes it | `chronolegal:rt_deny:<jti>`, kept until the token would expire | **Fails closed.** `/auth/refresh` answers 503 (`Retry-After: 30`) and the token is not used up; `/auth/logout` answers 503 (the token stays valid until it expires). The frontend keeps the user signed in on a 503 and tries again on the next request. |
+| Rate-limit counters, when `RATE_LIMIT_STORAGE=redis` | `LIMITS:*` | The **same limits** are enforced from each process's memory (never no limit), with a warning in the log; Redis is re-checked with back-off and used again once it answers. |
+| Caches (query rewrites, embeddings, suggestions, answers) | `chronolegal:*` | Each process uses its own memory, with a 5-minute circuit breaker so requests do not wait on Redis. |
 
-and then never tries Redis on a request (a failed lookup costs ~2.7 s on
-Windows); it re-checks in the background every 30 minutes and switches back
-once the host resolves. That is fine for a single local process.
+A refresh-token check never waits for that circuit breaker: each one asks
+Redis again, bounded by `REDIS_CONNECT_TIMEOUT_SECONDS` and
+`REDIS_SOCKET_TIMEOUT_SECONDS` (3 s each), so refresh works again as soon as
+Redis does.
 
-**Production needs a reachable Redis.** Point `REDIS_URL` (or `REDIS_HOST`
-and friends) at a real instance. Without one:
+Rotation is a single atomic `SET NX` per refresh, so two requests racing
+with the same refresh token cannot both succeed. Rate-limit counting is one
+atomic Lua script per request (INCR and EXPIRE together). That client is
+synchronous, so with Redis storage the check runs in a worker thread: a
+slow Redis delays only the limited request, not other requests or
+streams. Keys name the endpoint, never the URL (so a different case id does
+not get a fresh allowance).
 
-- caches (query rewrites, query embeddings, suggestions) are per process, so
-  each worker warms its own and nothing survives a restart;
-- the refresh-token denylist fails closed, so every token refresh is
-  rejected and users must sign in again when their access token expires
-  (60 minutes) — and revocations cannot be shared between workers.
+Why rate limits fall back to memory instead of refusing requests: the
+deployment runs one process (embedded Chroma), so during an outage the
+in-memory limits are exactly as strict as the shared ones, per user and
+per IP as before. With N processes they would be at most N times looser,
+never absent. Refusing instead would turn a Redis outage into a total
+outage, sign-in included.
+
+### Settings
+
+| Variable | Production value | Notes |
+|---|---|---|
+| `REDIS_URL` | `rediss://default:<password>@<endpoint>:6379` | Secret: enter it in the dashboard, never in a file. `rediss://` is TLS; the app requires the certificate to be valid **and** issued for that host name (redis-py 5 does not check the host name by default). |
+| `REDIS_REQUIRE_TLS` | `true` (`render.yaml`) | Production startup refuses a `redis://` URL, or any `ssl_*` option in the URL (such options would override the checks above). The URL is never printed. |
+| `RATE_LIMIT_STORAGE` | `redis` | `memory` (the default) keeps counters per process. |
+| `REDIS_CONNECT_TIMEOUT_SECONDS`, `REDIS_SOCKET_TIMEOUT_SECONDS` | `3` (default) | Upper bound on any single Redis call. |
+| `REDIS_PASSWORD` | generated (`render.yaml`) | Only satisfies the production default-secret check; the connection uses `REDIS_URL`. |
+
+Without `REDIS_URL`, the URL is built from `REDIS_HOST` (default `redis`, the
+compose service name), `REDIS_PORT`, `REDIS_PASSWORD` and `REDIS_DB`. On a
+machine where that host does not resolve (local development outside
+Docker), the backend logs one warning at startup, keeps caches in memory,
+and refuses token refresh at once (no timeout) until the host resolves; it
+re-checks every 30 minutes.
+
+### Choosing a provider
+
+Compared on 5 Dec 2026 from the providers' own pages; check them again
+before signing up, because free tiers change.
+
+| | Upstash Redis (free) | Redis Cloud (free, 30 MB) |
+|---|---|---|
+| Memory | 256 MB | 30 MB |
+| Usage cap | 500,000 commands a month; 10 GB bandwidth | 100 ops/s; 5 GB bandwidth |
+| Connections | up to 10,000 | 30 |
+| TLS | yes | **not available on the free plan** |
+| Persistence | yes (block storage) | no backups on free |
+| Eviction | off by default | — |
+| Inactivity | archived after 30 days unused (with warning emails; data kept as a backup) | free databases may be deleted when inactive |
+| Availability | no SLA on free or pay-as-you-go | best effort |
+
+**Recommendation: Upstash.** It is the only one of the two whose free tier
+has TLS, which a connection from Render over the internet needs. Its
+standard Redis protocol works with redis-py and the rate-limit library
+(including Lua scripts). The free tier's 500,000 commands a month is
+enough for a demo. Each refresh, logout or rate-limited request is one
+command, and a chat question makes a few cache calls. If usage grows,
+pay-as-you-go ($0.20 per 100,000 commands) removes the cap without
+changing anything here. Render Key Value is the alternative if you want
+Redis inside Render's private network; its free instance has no
+persistence.
+
+Sources: https://upstash.com/pricing/redis, https://upstash.com/docs/redis/overall/pricing,
+https://upstash.com/docs/redis/help/faq, https://redis.io/pricing/,
+https://redis.io/docs/latest/operate/rc/subscriptions/view-essentials-subscription/essentials-plan-details/,
+https://redis.io/docs/latest/operate/rc/security/database-security/tls-ssl/,
+https://render.com/docs/key-value.
+
+### Managed Redis (Upstash) on Render
+
+Needs your approval: creating the account and the database, and entering
+the secret. None of this has been done or verified.
+
+1. In Upstash, create a Redis database in the region closest to the
+   Render service's region (each rate-limited request waits for one Redis
+   round trip). Leave **eviction off**: an evicted refresh-token record
+   would let that token be used again. Every key the app writes has a TTL,
+   so memory stays bounded.
+2. Copy the database's TLS connection string (`rediss://default:...@...:6379`).
+3. In the Render dashboard, set `REDIS_URL` to it (Environment, as a secret).
+   `REDIS_REQUIRE_TLS=true` and `RATE_LIMIT_STORAGE=redis` come from
+   `render.yaml`. Redeploy.
+4. Do not paste the URL into chat, tickets, logs or files in the repository.
+
+### Verifying after deployment
+
+1. **Connectivity.** The startup log shows `Redis connection verified`.
+   Then call the backend's `GET /health/redis` (on Render, the service URL;
+   with `docker-compose.deploy.yml`, `docker compose exec backend curl -s
+   localhost:8000/health/redis`, because nginx proxies only `/health`).
+   Expected: `200 {"session_store": "ok", "rate_limit_storage": "redis"}`.
+   The platform health check stays `/health`: a Redis outage must not
+   restart the service, and pinging Redis on every probe would use up the
+   free command quota.
+2. **Refresh works.** Sign in, then in the browser's developer tools call
+   `POST /api/v1/auth/refresh` with the stored refresh token: expect 200 and
+   new tokens. Send the *same* old token again: expect 401. Or wait more
+   than 60 minutes on an open page: you should stay signed in.
+3. **Logout revokes.** Sign in, note the refresh token, sign out, then
+   refresh with that token: expect 401.
+4. **Shared rate limits.** In Upstash's data browser, keys starting with
+   `LIMITS` appear after a chat question. Across a restart, the count
+   continues: with `RATE_LIMIT_LLM` temporarily set to `2/minute`, ask two
+   questions, restart the service, and the third question within the minute
+   gets 429. Restore the setting afterwards. (The backend runs one worker,
+   so "shared across workers" means across restarts and instances; the
+   unit tests cover several workers.)
+
+### When Redis is unavailable
+
+- **Symptoms:** `/health/redis` answers 503; the log shows `Refresh
+  refused: the session store (Redis) is unavailable` and `Rate limit storage
+  unreachable - falling back to in-memory storage`. Users stay signed in
+  until their access token expires (up to 60 minutes), then see errors
+  until Redis is back; they are not signed out by a 503.
+- **Recovery:** check the provider's status page and the database (quota
+  reached? archived for inactivity?). Once Redis answers, refresh and
+  shared counters resume by themselves, without a restart. If the
+  database was recreated, update `REDIS_URL` and redeploy.
+- **Data loss:** see the next section.
+- **Quota:** if the Upstash free quota runs out, writes fail, and refresh
+  fails closed as above. Switch the database to pay-as-you-go.
+
+### Redis data loss
+
+Single use is only as durable as Redis. If Redis loses its records (data
+lost, database recreated or flushed, restored from an older backup):
+
+| Token | After the loss |
+|---|---|
+| A refresh token already rotated (used) | **Accepted once more**, until it expires (up to 30 days). Whoever holds a copy gets a new, working session. |
+| A refresh token revoked by logout | **Accepted again** until it expires. |
+| Any token issued before a password change | Still refused: the password fingerprint is checked against the database, not Redis. |
+| Any token of a deactivated account | Still refused (checked against the database). |
+| Access tokens | Unaffected (they never used Redis; they expire after 60 minutes). |
+
+So the guarantee is "each refresh token works once while Redis keeps its
+data", not exactly-once under arbitrary data loss. The exposure matters only
+to someone who already holds a copy of an old refresh token (for example
+from a shared or stolen device).
+
+How likely: Upstash keeps data on persistent storage, but the free tier has
+no SLA, and a free database unused for 30 days is archived (restorable from
+a backup, which may be older). `docker-compose.deploy.yml` keeps an
+append-only file on the `redis_data` volume (up to about one second of
+writes can be lost in a crash); deleting that volume loses everything.
+
+What to do after a known loss: rotate `JWT_SECRET_KEY` (needs your
+approval). Every token becomes invalid and all users sign in again, which
+closes the gap completely.
+
+Stronger protection, proposed but **not implemented**: a "session epoch"
+kept in Redis, a random id written once (`SET NX`) and carried as a claim
+in every refresh token. After a data loss the epoch is new, so every
+refresh token issued before it is refused: users sign in again instead of
+old tokens working. No database migration. The cost: issuing tokens needs
+Redis (sign-in would have to tolerate an outage by issuing tokens that
+cannot be refreshed). Alternatively, a refresh-session table in Postgres
+removes the dependency on Redis durability, but needs a migration.
 
 ---
 
@@ -603,186 +797,161 @@ docker compose exec backend alembic downgrade -1
 
 ---
 
-## College Demo Deployment (Free-Tier: Render + Supabase + Groq)
+## Hosted Deployment (Render + Neon + Upstash + Vercel)
 
-This is a separate, additive deployment path for a low-traffic college
-demonstration — it does not replace anything above. The self-hosted Docker
-Compose stack documented in the rest of this file remains the primary,
-fully-featured deployment; nothing in this section changes it.
-
-```
-                    ┌─────────────────┐
-                    │ Render Static   │
-                    │ React + Vite    │
-                    └────────┬────────┘
-                             │
-                             ▼
-                    ┌─────────────────┐
-                    │ Render Backend  │
-                    │ FastAPI         │
-                    │                 │
-                    │ RAG             │
-                    │ ├─ Chroma       │
-                    │ ├─ Embeddings   │
-                    │ ├─ Retrieval    │
-                    │ └─ Reranker     │
-                    └──────┬─────┬────┘
-                           │     │
-                   ┌───────┘     └────────┐
-                   ▼                       ▼
-             ┌─────────────┐        ┌───────────┐
-             │  Supabase   │        │   Groq    │
-             │ PostgreSQL  │        │    LLM    │
-             └─────────────┘        └───────────┘
-```
-
-The judgment cases are the knowledge base: they're chunked, embedded with a
-HuggingFace model, and stored in an embedded Chroma vector index. A user
-question is embedded the same way, matched against that index (with
-optional BM25 hybrid fusion and cross-encoder reranking), and only the
-retrieved judgment chunks — never the model's general knowledge — are
-handed to Groq to generate an answer. Citations returned alongside the
-answer point back to the exact retrieved case/chunk. None of this pipeline
-changes for this deployment path; only *where* it runs does.
-
-No Redis, no Ollama, no nginx, no Kubernetes, no microservices. Nothing here
-makes OpenAI mandatory — Groq is the LLM provider for this path, and the
-existing OpenAI/Anthropic/Ollama providers remain fully intact and
-selectable via `LLM_PROVIDER` for anyone self-hosting instead.
-
-`render.yaml` at the repo root is a Render Blueprint that creates both
-services (backend + frontend) in one step — see it for the exact, currently
-correct field values; this section explains the reasoning.
-
-### A free-tier-specific config choice: EMBEDDING_MODEL
-
-The app's default embedding model, `BAAI/bge-large-en-v1.5`, is a
-335M-parameter model (~1.3GB of weights alone). Render's free web service
-has a hard **512MB RAM** ceiling — the default model would very likely crash
-the service during startup warmup. `render.yaml` overrides
-`EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2` instead: still a
-real, standard model through the exact same `EMBEDDING_PROVIDER=huggingface`
-code path (no code change), and the same model already proven to correctly
-retrieve relevant legal text in this repo's real (non-mocked) RAG retrieval
-integration test (`backend/tests/integration/test_embedding_retrieval.py`).
-This is a configuration choice for the free tier, not an architecture
-change — self-hosted Docker Compose deployments keep the larger default
-model untouched.
-
-### Required environment variables
-
-See `render.yaml` for the authoritative list (most are pre-filled by the
-Blueprint). The values that must be entered manually, never committed:
+`render.yaml` at the repo root is a Render Blueprint for the **backend
+only**; it is the authoritative list of settings. Nothing in this section
+has been deployed or verified yet.
 
 ```
-POSTGRES_HOST      <- from Supabase, Session Pooler (see below)
-POSTGRES_PORT      <- from Supabase, Session Pooler
-POSTGRES_DB        <- from Supabase, Session Pooler
-POSTGRES_USER      <- from Supabase, Session Pooler
-POSTGRES_PASSWORD  <- from Supabase, Session Pooler
-GROQ_API_KEY       <- from console.groq.com
-CORS_ORIGINS       <- the actual Render Static Site URL, once known
-VITE_API_BASE_URL  <- the actual Render backend URL + /api/v1, once known
+   Browser ──► Vercel (React + Vite build, frontend/)
+                  │  HTTPS, VITE_API_URL
+                  ▼
+           Render web service "chronolegal-backend" (Docker, Singapore)
+           FastAPI, one process; LegalBERT + reranker baked into the image
+           Persistent disk /var/data: Chroma index + uploaded files
+              │                    │                       │
+              ▼                    ▼                       ▼
+     Neon PostgreSQL        Upstash Redis (TLS)       Groq (LLM)
+     DATABASE_URL,          REDIS_URL: single-use
+     verify-full TLS        refresh tokens, shared
+                            rate-limit counters
 ```
 
-`VITE_WS_BASE_URL` is intentionally not introduced — the frontend has no
-WebSocket client code; chat streaming uses Server-Sent Events over a plain
-`fetch()` call, not a WebSocket.
+The self-hosted path (`docker-compose.deploy.yml`) is described earlier in
+this file and is unaffected.
 
-### Where secrets are entered
+### The backend service
 
-Never in this repo. The Render Blueprint wizard prompts for every
-`sync: false` value in `render.yaml` (the `POSTGRES_*` values and
-`GROQ_API_KEY`) at Blueprint-apply time; `SECRET_KEY`/`JWT_SECRET_KEY`/
-`REDIS_PASSWORD` are auto-generated (`generateValue: true`) and never seen
-by anyone. `VITE_API_BASE_URL` goes into the frontend static site's own
-environment variables in the Render dashboard.
+| Setting | Value (from `render.yaml`) |
+|---|---|
+| Name, branch | `chronolegal-backend`, deployed from `ui-revamp` |
+| Runtime | Docker: production stage of `backend/Dockerfile` (context `backend/`); no build command |
+| Start | the Dockerfile's command: `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --loop uvloop` |
+| Plan, region, instances | `standard` (paid), `singapore`, 1 |
+| Health check | `/health` (does not touch Redis or the database) |
+| Disk | `chroma-data` at `/var/data`, 1 GB (paid): `CHROMA_PERSIST_DIRECTORY=/var/data/chroma`, `UPLOAD_DIR=/var/data/uploads` |
+
+Why `standard` and one instance: LegalBERT, the reranker and torch need
+about 1-1.3 GB of RAM, persistent disks are not available on the free
+plan, and embedded Chroma must be opened by a single process.
+
+### Values entered in the Render dashboard
+
+Never committed. The Blueprint prompts for every `sync: false` key:
+
+| Variable | Where it comes from |
+|---|---|
+| `DATABASE_URL` | Neon: the **direct** endpoint, as `postgresql+asyncpg://...` with **no query string** (see "Formatting the Neon `DATABASE_URL`" below) |
+| `REDIS_URL` | Upstash: the TLS URL `rediss://default:<password>@<endpoint>:6379` (see "Managed Redis (Upstash) on Render") |
+| `GROQ_API_KEY` | console.groq.com |
+| `CORS_ORIGINS` | the exact Vercel origin, e.g. `https://chronolegal.vercel.app` (no trailing slash; never `*`) |
+| `PUBLIC_UPLOADER_IDS` | the user ids whose uploads every signed-in user may read (the demo corpus) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `FRONTEND_URL` | optional; leave all empty to deploy without Google sign-in. If set, production requires `https://` for the redirect and frontend URLs. |
+
+`SECRET_KEY`, `JWT_SECRET_KEY`, `REDIS_PASSWORD` and `POSTGRES_PASSWORD`
+are generated by Render (`generateValue: true`). The last two only satisfy
+the production check that refuses built-in default secrets; the
+connections use `REDIS_URL` and `DATABASE_URL`, which take precedence in
+the app and in migrations.
+
+#### Formatting the Neon `DATABASE_URL`
+
+The connection string Neon's console shows does not work as-is. Change it
+in three ways before pasting it into Render:
+
+1. **Use the direct endpoint.** Turn off "Connection pooling" in Neon's
+   connection dialog; the host name must not contain `-pooler`.
+2. **Change the scheme** from `postgresql://` to `postgresql+asyncpg://`.
+3. **Delete the query string**: everything from `?` onwards, including
+   `sslmode=require` and `channel_binding=require`. The asyncpg driver
+   rejects those parameters, so the startup migration, and with it the
+   service, would fail to start.
+
+TLS stays on: the app verifies the server certificate and host name itself,
+because `render.yaml` sets `DATABASE_SSL=verify-full`. Do not change that
+setting, and do not put any TLS option back into the URL.
+
+Example (fake host and credentials):
+
+```
+Neon shows:  postgresql://app_user:example-password@ep-example-000000-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+Enter:       postgresql+asyncpg://app_user:example-password@ep-example-000000.ap-southeast-1.aws.neon.tech/neondb
+```
+
+### Before the first deploy
+
+1. **Push** the `ui-revamp` branch (the Blueprint deploys that branch).
+2. **Neon schema.** Every start runs `alembic upgrade head` against
+   `DATABASE_URL`. Confirm the Neon database is already at the latest
+   revision so that the first start does not change its schema.
+3. **Upstash.** The database must be in Singapore (the backend's region)
+   with eviction off.
 
 ### Deploying via the Blueprint
 
-1. In the Render dashboard: New → Blueprint → connect this GitHub repo. It
-   reads `render.yaml` and creates both `chronolegal-backend` (Docker web
-   service) and `chronolegal-frontend` (static site).
-2. Fill in the prompted values: the five `POSTGRES_*` fields (from
-   Supabase's Session Pooler, not Direct Connection — see below) and
-   `GROQ_API_KEY`.
-3. Apply. Once the backend has a URL, set `CORS_ORIGINS` on it and
-   `VITE_API_BASE_URL` on the frontend to each other's real URLs, then
-   redeploy both.
-4. Confirm `GET https://<your-backend>.onrender.com/health` returns
-   `{"status": "healthy", ...}`.
+1. Render dashboard, in the ChronoLegal project: New → Blueprint → this
+   GitHub repository. It creates `chronolegal-backend` only.
+2. Enter the dashboard values above, then apply. The first build bakes in
+   the models and takes several minutes; startup then warms them up before
+   the service answers.
+3. **Seed the disk** with the existing index: copy the contents of
+   `backend/chroma_data/` (about 84 MB) into `/var/data/chroma`, for
+   example over Render's SSH access, then restart. Until then search and
+   chat find nothing: startup does **not** rebuild an empty index. (That
+   happens only with `DEMO_DATA_SEEDING_ENABLED=true`, which stays off: it
+   would also load sample cases into an empty database.)
+4. Google sign-in, if used: add
+   `<service URL>/api/v1/auth/google/callback` as an authorised redirect URI
+   in Google Cloud Console and set `GOOGLE_REDIRECT_URI` to exactly that.
 
-### Connecting Supabase PostgreSQL
+### Frontend on Vercel
 
-The application already expects generic `POSTGRES_HOST` / `POSTGRES_PORT` /
-`POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` (see
-`backend/app/core/config.py`'s `Settings.build_database_url`), which already
-assembles the correct `postgresql+asyncpg://...` URL SQLAlchemy's async
-engine and Alembic both need — no database-layer code change was required
-or made for this.
+Set `VITE_API_URL` in the Vercel project to the Render service origin
+(`https://<service>.onrender.com`; `/api/v1` is appended automatically),
+then redeploy: the value is built into the bundle, and the production
+build fails without it. `frontend/vercel.json` rewrites every path to
+`index.html` for client-side routing. The live Vercel site still serves an
+older build until it is redeployed.
 
-**Use the Session Pooler, not the Direct Connection.** Supabase's Direct
-Connection host requires IPv6, which Render (like most PaaS hosts) does not
-support for outbound connections — the connection will simply fail. The
-Session Pooler is Supabase's own documented recommendation for exactly this
-situation (a persistent, long-running, IPv4-only backend process — as
-opposed to the Transaction Pooler, aimed at short-lived serverless
-functions). Get it from Supabase's dashboard: Project Settings → Database →
-Connect → "Session pooler" tab. It has a different host
-(`aws-0-<region>.pooler.supabase.com`), a different username format
-(`postgres.<project-ref>`), but the same `POSTGRES_HOST`/`PORT`/`DB`/`USER`/
-`PASSWORD` shape the app already expects — no code change needed.
+### After deploying
 
-Standard Postgres extensions this app's own init script normally creates
-(`uuid-ossp`, `pg_trgm`, `btree_gin` — see
-`database/migrations/001_initial_schema.sql`) do not run automatically
-against a managed database like Supabase. Create them once, manually, via
-Supabase's SQL Editor, if not already present:
+1. `GET <service URL>/health` returns `{"status": "healthy", ...}`.
+2. `GET <service URL>/health/redis` returns
+   `{"session_store": "ok", "rate_limit_storage": "redis"}`.
+3. Sign in on the Vercel site; ask a question and check that its citations
+   open the judgment.
+4. Session and rate-limit checks: "Verifying after deployment" under
+   "Redis" above.
+5. `TRUSTED_PROXY_HOPS=1` assumes Render adds one `X-Forwarded-For` entry;
+   check in the logs that two networks get different addresses.
 
-```sql
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";
-CREATE EXTENSION IF NOT EXISTS "btree_gin";
-```
+### Known limitations of this deployment
 
-Then let the backend's own startup (`run_migrations()` in
-`backend/app/core/database.py`) apply Alembic migrations as it already does
-on every boot.
-
-### Configuring CORS
-
-Set `CORS_ORIGINS` on the backend to the exact Render Static Site URL once
-it's known (not `*` — `Settings._validate_production_secrets` already
-blocks `CORS_ORIGINS=*` combined with `CORS_ALLOW_CREDENTIALS=true` in
-production).
-
-### Limitations of this free/low-cost hosted architecture
-
-- **Cold starts**: Render's free web services spin down after 15 minutes of
-  inactivity and take roughly a minute to wake back up on the next request.
-  Acceptable for a demo; not something this architecture tries to
-  eliminate.
-- **Embedded Chroma is ephemeral**: `CHROMA_MODE=embedded` persists to local
-  disk (`CHROMA_PERSIST_DIRECTORY`), which Render's free tier does not
-  guarantee to retain across restarts/redeploys/spin-downs. The existing
-  demo bootstrap (`_ensure_demo_data_ready()` in `backend/app/main.py`)
-  already handles this: on startup, if `legal_cases` is empty it reseeds
-  the small sample dataset, and if the Chroma collection is empty it
-  re-embeds everything — using the existing seed file and embedding
-  pipeline, nothing new invented for this.
-- **HuggingFace embeddings and free-tier RAM**: see the EMBEDDING_MODEL
-  section above — the free-tier deployment uses a smaller real model
-  specifically because the production default does not fit in 512MB.
-- **Redis is intentionally not provisioned**: rate limiting is already
-  in-memory (no Redis dependency), and every caching call site already
-  degrades gracefully without it. The one real, disclosed trade-off: the
-  refresh-token revocation denylist (`backend/app/core/security.py`) fails
-  closed by design — without Redis, `/auth/refresh` always fails, so demo
-  users stay logged in for the access token's natural lifetime
-  (`JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, 60 minutes by default) and then need
-  to log in again. This is not a weakened security behavior; it's the
-  existing fail-closed design doing exactly what it's supposed to when
-  Redis isn't there.
-- **Demo dataset**: the seeded dataset is the existing small set of landmark
-  cases in `database/seeds/01_sample_cases.sql` (six cases) — enough to
-  demonstrate search/RAG/chat, not a production-scale corpus.
+- **One instance.** Embedded Chroma rules out scaling out; a service with a
+  disk is also briefly unavailable while a new deploy starts.
+- **Every start migrates.** `alembic upgrade head` runs on each start, so a
+  deploy that adds a migration changes the Neon schema immediately.
+- **Paid resources:** the `standard` instance and the disk. Upstash's free
+  tier has a monthly command quota (see "Choosing a provider").
+- **Neon Free compute hours.** According to Neon's plan documentation, the
+  Free plan includes 100 CU-hours per project per month, counted as compute
+  size × hours running. Free-plan computes suspend after 5 minutes of
+  inactivity (this cannot be disabled), autoscale up to 2 CU, and once the
+  CU-hours run out, the compute is suspended until the next billing period
+  or an upgrade. The backend runs `SELECT 1` on its pooled connections
+  every 60 seconds (`DATABASE_KEEPALIVE_SECONDS`, default `60`;
+  `render.yaml` does not change it). Neon's documentation does not define
+  "inactivity", so it is **unverified** whether these queries prevent the
+  compute from reaching 5 idle minutes while the service runs. As an
+  **estimate only**: running continuously at 0.25 CU (the smallest size in
+  Neon's compute table) would use about 180 CU-hours in a month (0.25 ×
+  ~730 hours), more than the allowance. Actual use depends on the sizes
+  Neon autoscales to and the time spent at each; time above
+  0.25 CU uses the allowance faster. Before treating this as a sustainable
+  free deployment, either use a paid Neon plan or decide how the database
+  may suspend (for example a longer keepalive interval, or `0` to turn the
+  keepalive off, at the cost of slower first requests after idle periods).
+  Neither is configured today.
+- **Redis data loss** reopens used refresh tokens until they expire: see
+  "Redis data loss".

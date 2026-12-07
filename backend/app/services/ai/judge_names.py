@@ -76,7 +76,46 @@ def _fuller(a: str, b: str) -> str:
     return b if (pb[2], len(pb[1]), len(b)) > (pa[2], len(pa[1]), len(a)) else a
 
 
+# Indian Kanoon's surname-first bench line:
+#   "BENCH: CHANDRACHUD, Y.V. ((CJ)) BENCH: CHANDRACHUD, Y.V. ((CJ)) SEN, AMARENDRA NATH (J) MISRA RANGNATH"
+# i.e. "SURNAME, GIVEN (DESIGNATION)" per judge, the presiding judge repeated
+# after a second "BENCH:", and the last judge without a comma or designation.
+_KANOON_DESIG = re.compile(r"\(+\s*(c\.?\s*j\.?i?|j)\.?\s*\)+", re.IGNORECASE)
+_KANOON_MARK = re.compile(r"\(+\s*(?:c\.?\s*j\.?i?|j)\.?\s*\)+\s*\S", re.IGNORECASE)
+
+
+def looks_kanoon_bench(text: str) -> bool:
+    return bool(_KANOON_MARK.search(text))
+
+
+def parse_kanoon_bench(text: str) -> list[str]:
+    """'CHANDRACHUD, Y.V. ((CJ)) SEN, AMARENDRA NATH (J) MISRA RANGNATH'
+    -> ['Y.V. Chandrachud', 'Amarendra Nath Sen', 'Rangnath Misra'].
+    Also repairs lists that were already split at the commas (rejoin with ", ")."""
+    flat = re.sub(r"\s+", " ", text).strip()
+    parts = re.split(r"\bbench\s*:", flat, flags=re.IGNORECASE)
+    flat = parts[-1].strip(" ,;")  # the last BENCH: lists the whole bench
+    segments = _KANOON_DESIG.split(flat)  # [name, desig, name, desig, ..., tail]
+    names: list[str] = []
+    for i in range(0, len(segments), 2):
+        seg = segments[i].strip(" ,;")
+        if not seg:
+            continue
+        if "," in seg:
+            surname, given = (s.strip() for s in seg.split(",", 1))
+        else:  # last judge, still surname-first: "MISRA RANGNATH"
+            words = seg.split()
+            surname, given = words[0], " ".join(words[1:])
+        name = clean_judge_name(f"{given} {surname}".strip())
+        if name:
+            names.append(" ".join(w if _INITIALS_RE.match(w) else w.capitalize() for w in name.split()))
+    return names
+
+
 def normalize_judges(judges: list[str] | None) -> list[str]:
+    joined = ", ".join(j for j in judges or [] if j)
+    if looks_kanoon_bench(joined):
+        judges = parse_kanoon_bench(joined)
     cleaned: list[str] = []
     for raw in judges or []:
         name = clean_judge_name(raw)

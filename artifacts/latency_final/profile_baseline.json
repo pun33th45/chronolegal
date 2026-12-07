@@ -1,0 +1,172 @@
+{
+ "settings": {
+  "TOP_K_RETRIEVAL": 6,
+  "TOP_K_RETRIEVAL_SCOPED": 200,
+  "HYBRID_BM25_CANDIDATES": 10,
+  "TOP_K_RERANKED": 5
+ },
+ "torch_threads": 6,
+ "trials": 1,
+ "questions": 30,
+ "cold": {
+  "general": {
+   "embed_ms": 530.8337000024039,
+   "vector_search_ms": 8.56949997250922,
+   "lexical_ms": 129.40110001363792,
+   "fusion_ms": 0.9866000036709011,
+   "rerank_tokenize_ms": 2.8220000094734132,
+   "rerank_forward_ms": 193.2258000015281,
+   "rerank_ms": 9922.343399986858,
+   "total_ms": 10592.141899978742,
+   "pairs": 16,
+   "real_tokens": 2025,
+   "padded_tokens": 2304,
+   "max_tokens": 144,
+   "wall_ms": 10592.37870000652
+  },
+  "scoped": {
+   "embed_ms": 52.36869998043403,
+   "vector_search_ms": 16.600600007222965,
+   "lexical_ms": 9.674200002336875,
+   "fusion_ms": 4.402899998240173,
+   "rerank_tokenize_ms": 22.784999950090423,
+   "rerank_forward_ms": 1462.8594000823796,
+   "rerank_ms": 1486.0109000001103,
+   "total_ms": 1569.0685999870766,
+   "pairs": 105,
+   "real_tokens": 11497,
+   "padded_tokens": 15628,
+   "max_tokens": 228
+  }
+ },
+ "general": {
+  "embed_ms": {
+   "median": 53.23,
+   "p95": 61.52,
+   "mean": 54.02,
+   "n": 30
+  },
+  "vector_search_ms": {
+   "median": 7.5,
+   "p95": 8.02,
+   "mean": 7.1,
+   "n": 30
+  },
+  "lexical_ms": {
+   "median": 9.99,
+   "p95": 12.15,
+   "mean": 10.12,
+   "n": 30
+  },
+  "fusion_ms": {
+   "median": 1.29,
+   "p95": 1.47,
+   "mean": 1.25,
+   "n": 30
+  },
+  "rerank_tokenize_ms": {
+   "median": 3.52,
+   "p95": 5.29,
+   "mean": 3.64,
+   "n": 30
+  },
+  "rerank_forward_ms": {
+   "median": 211.92,
+   "p95": 339.32,
+   "mean": 229.33,
+   "n": 30
+  },
+  "rerank_ms": {
+   "median": 215.59,
+   "p95": 344.71,
+   "mean": 233.06,
+   "n": 30
+  },
+  "total_ms": {
+   "median": 285.02,
+   "p95": 420.46,
+   "mean": 305.55,
+   "n": 30
+  },
+  "pairs": {
+   "median": 14.0,
+   "p95": 16,
+   "mean": 13.77,
+   "n": 30
+  },
+  "max_tokens": {
+   "median": 148.5,
+   "p95": 261,
+   "mean": 164.77,
+   "n": 30
+  },
+  "padding_waste_pct": 20.2,
+  "mean_tokens_per_pair": 131.4,
+  "forward_ms_per_pair": 14.94
+ },
+ "scoped": {
+  "embed_ms": {
+   "median": 53.19,
+   "p95": 64.25,
+   "mean": 54.39,
+   "n": 30
+  },
+  "vector_search_ms": {
+   "median": 18.83,
+   "p95": 25.84,
+   "mean": 18.43,
+   "n": 30
+  },
+  "lexical_ms": {
+   "median": 11.06,
+   "p95": 13.57,
+   "mean": 10.91,
+   "n": 30
+  },
+  "fusion_ms": {
+   "median": 7.16,
+   "p95": 10.43,
+   "mean": 6.67,
+   "n": 30
+  },
+  "rerank_tokenize_ms": {
+   "median": 42.24,
+   "p95": 51.92,
+   "mean": 34.63,
+   "n": 30
+  },
+  "rerank_forward_ms": {
+   "median": 2709.72,
+   "p95": 3354.26,
+   "mean": 2174.88,
+   "n": 30
+  },
+  "rerank_ms": {
+   "median": 2753.82,
+   "p95": 3402.56,
+   "mean": 2210.04,
+   "n": 30
+  },
+  "total_ms": {
+   "median": 2840.69,
+   "p95": 3504.2,
+   "mean": 2300.44,
+   "n": 30
+  },
+  "pairs": {
+   "median": 186.0,
+   "p95": 203,
+   "mean": 142.23,
+   "n": 30
+  },
+  "max_tokens": {
+   "median": 228.0,
+   "p95": 261,
+   "mean": 212.73,
+   "n": 30
+  },
+  "padding_waste_pct": 19.3,
+  "mean_tokens_per_pair": 129.3,
+  "forward_ms_per_pair": 14.78
+ }
+}
