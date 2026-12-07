@@ -121,9 +121,11 @@ describe('Library states', () => {
     fireEvent.keyDown(list, { key: 'ArrowRight' })
     expect(within(group).getByRole('radio', { name: 'Grid view' }).getAttribute('aria-checked')).toBe('true')
     expect(localStorage.getItem('chronolegal-library-view')).toBe('grid')
-    // Grid cards keep every action reachable by name even when icon-only.
+    // Grid cards keep every action reachable by name (menu actions included).
     const card = screen.getByRole('article', { name: 'D.K. Basu v. State of West Bengal' })
-    expect(within(card).getByRole('button', { name: 'Compare D.K. Basu v. State of West Bengal' })).toBeTruthy()
-    expect(within(card).getByRole('button', { name: 'Indexed passages of D.K. Basu v. State of West Bengal' })).toBeTruthy()
+    fireEvent.keyDown(within(card).getByRole('button', { name: 'More actions for D.K. Basu v. State of West Bengal' }), { key: 'Enter' })
+    const menu = within(screen.getByRole('menu'))
+    expect(menu.getByRole('menuitem', { name: 'Compare D.K. Basu v. State of West Bengal' })).toBeTruthy()
+    expect(menu.getByRole('menuitem', { name: 'Indexed passages of D.K. Basu v. State of West Bengal' })).toBeTruthy()
   })
 })
