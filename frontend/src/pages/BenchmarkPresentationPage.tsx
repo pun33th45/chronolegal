@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { benchmarksApi, type BenchmarkRun, type Comparison, type QuestionEvidence } from '@/features/benchmarks/api'
 import { LatencyChart, MrrChart, QuestionDeltaChart, RecallChart } from '@/features/benchmarks/Charts'
 import { DownloadButtons } from '@/features/benchmarks/History'
+import { LatencyPanel } from '@/features/benchmarks/Latency'
 import { experimentLabel, formatPp, formatScore, latencySentence, pairOf, systemLabel } from '@/features/benchmarks/math'
 import { outcome } from '@/features/benchmarks/QuestionEvidence'
 import { CandidateNote, ComparisonTable, Conclusion, ExperimentExplainer, Limitations, Methodology, SystemColumns } from '@/features/benchmarks/Summary'
@@ -114,6 +115,10 @@ export default function BenchmarkPresentationPage() {
                 <div className="rounded-2xl border border-border bg-card p-5"><h3 className="mb-2 text-sm font-semibold">Recall@5 and Recall@10</h3><RecallChart systems={r.summary.systems} /></div>
                 <div className="rounded-2xl border border-border bg-card p-5"><h3 className="mb-2 text-sm font-semibold">MRR@10</h3><MrrChart systems={r.summary.systems} /></div>
                 <div className="rounded-2xl border border-border bg-card p-5"><h3 className="mb-2 text-sm font-semibold">Latency (lower is better)</h3><LatencyChart systems={r.summary.systems} /></div>
+              </div>
+              <div className="rounded-2xl border border-border bg-card p-5 print:break-inside-avoid">
+                <h3 className="mb-3 text-sm font-semibold">Speed and relevance</h3>
+                <LatencyPanel run={r} />
               </div>
               {questions.data && questions.data[0]?.systems.length > 1 && (
                 <div className="rounded-2xl border border-border bg-card p-5 print:break-inside-avoid">

@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/store/authStore'
+import { withCitationRanks } from '@/lib/citations'
 import type {
   CaseStats,
   AdminStats,
@@ -19,11 +20,17 @@ import type {
   SummaryResponse,
   SummaryType,
   TimelineEvent,
+  TimelineResult,
   TokenResponse,
   User,
   ChunkVector,
   RetrievalResult,
   IndexInfo,
+  LegalEvent,
+  TemporalAnswer,
+  TemporalContradiction,
+  TemporalGraph,
+  VerificationRecord,
 } from '@/types'
 
 // VITE_API_URL is the backend's public origin (e.g. the Render service URL);
@@ -56,28 +63,80 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// One refresh at a time. The backend rotates refresh tokens (the old one is
+// revoked on first use), so when several requests get a 401 together — e.g.
+// a page loading four sections after the access token expired — they must
+// share a single /auth/refresh call. Separate calls each sent the same token;
+// all but the first were rejected and the user was logged out.
+let refreshInFlight: Promise<string | null> | null = null
+
+// Every tab shares one saved session (localStorage), but each tab keeps its
+// own copy in memory. Each refresh token works once, so a tab must use the
+// newest saved token, and a 401 may only mean that another tab rotated the
+// token a moment earlier: adopt that tab's tokens instead of signing out.
+export const OTHER_TAB_GRACE_MS = 500
+
+async function reloadSavedSession(): Promise<void> {
+  await useAuthStore.persist?.rehydrate()
+}
+
+/** The saved access token if another tab has replaced `usedRefreshToken`. */
+async function tokenFromAnotherTab(usedRefreshToken: string): Promise<string | null> {
+  for (const wait of [0, OTHER_TAB_GRACE_MS]) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait))
+    await reloadSavedSession()
+    const { refreshToken, accessToken } = useAuthStore.getState()
+    if (!refreshToken) return null // signed out elsewhere
+    if (refreshToken !== usedRefreshToken && accessToken) return accessToken
+  }
+  return null
+}
+
+/** Exchange the stored refresh token for a new access token (shared by
+ *  concurrent callers). Resolves to the new access token, or null after
+ *  logging the user out when the session cannot be renewed. */
+export function refreshSession(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      await reloadSavedSession()
+      const { refreshToken, logout, setTokens } = useAuthStore.getState()
+      if (!refreshToken) {
+        logout()
+        return null
+      }
+      try {
+        const res = await axios.post(`${BASE_URL}/auth/refresh`, { refresh_token: refreshToken })
+        const { access_token, refresh_token: new_refresh, user } = res.data as TokenResponse
+        setTokens(access_token, new_refresh, user)
+        return access_token
+      } catch (err) {
+        // 503: the server's session store is briefly unavailable, and the
+        // refresh token was not used. Keep the session; the next request
+        // tries again.
+        if (axios.isAxiosError(err) && err.response?.status === 503) return null
+        const adopted = await tokenFromAnotherTab(refreshToken)
+        if (adopted) return adopted
+        useAuthStore.getState().logout()
+        return null
+      }
+    })().finally(() => {
+      refreshInFlight = null
+    })
+  }
+  return refreshInFlight
+}
+
 // Response interceptor: handle 401 → refresh or logout
 api.interceptors.response.use(
   (r) => r,
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true
-      const { refreshToken, logout, setTokens } = useAuthStore.getState()
-      if (refreshToken) {
-        try {
-          const res = await axios.post(`${BASE_URL}/auth/refresh`, {
-            refresh_token: refreshToken,
-          })
-          const { access_token, refresh_token: new_refresh, user } = res.data as TokenResponse
-          setTokens(access_token, new_refresh, user)
-          originalRequest.headers.Authorization = `Bearer ${access_token}`
-          return api(originalRequest)
-        } catch {
-          logout()
-        }
-      } else {
-        logout()
+      const accessToken = await refreshSession()
+      if (accessToken) {
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`
+        return api(originalRequest)
       }
     }
     return Promise.reject(error)
@@ -95,10 +154,14 @@ export const authApi = {
   refresh: (refresh_token: string) =>
     api.post<TokenResponse>('/auth/refresh', { refresh_token }).then((r) => r.data),
 
+  /** Revoke the refresh token on the server, so it cannot be used after sign-out. */
+  logout: (refresh_token: string) => api.post('/auth/logout', { refresh_token }),
+
   me: () => api.get<User>('/auth/me').then((r) => r.data),
 
+  // Ends every other session; the response carries fresh tokens for this one.
   changePassword: (current_password: string, new_password: string) =>
-    api.post('/auth/change-password', { current_password, new_password }),
+    api.post<TokenResponse>('/auth/change-password', { current_password, new_password }).then((r) => r.data),
 
   providers: () =>
     api.get<{ password: boolean; google: boolean }>('/auth/providers').then((r) => r.data),
@@ -125,7 +188,9 @@ export const chatApi = {
     api.get<Conversation[]>('/chat/conversations', { params: { page, page_size } }).then((r) => r.data),
 
   getConversation: (id: string) =>
-    api.get<Conversation>(`/chat/conversations/${id}`).then((r) => r.data),
+    api
+      .get<Conversation>(`/chat/conversations/${id}`)
+      .then((r) => (r.data.messages ? { ...r.data, messages: r.data.messages.map(withCitationRanks) } : r.data)),
 
   updateConversation: (id: string, data: { title?: string; is_archived?: boolean }) =>
     api.patch<Conversation>(`/chat/conversations/${id}`, data).then((r) => r.data),
@@ -227,9 +292,46 @@ export const nerApi = {
 }
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
+/** Parse the backend's X-Timeline-Incomplete header ("<failed>/<total>").
+ *  Anything missing or malformed means the timeline is complete. */
+export function parseTimelineIncomplete(header: unknown): TimelineResult['incomplete'] {
+  const m = typeof header === 'string' ? /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(header) : null
+  if (!m) return null
+  const failed = Number(m[1])
+  const total = Number(m[2])
+  return failed > 0 && total >= failed ? { failed, total } : null
+}
+
 export const timelineApi = {
-  get: (caseId: string) =>
-    api.get<TimelineEvent[]>(`/timeline/${caseId}`).then((r) => r.data),
+  get: (caseId: string): Promise<TimelineResult> =>
+    api.get<TimelineEvent[]>(`/timeline/${caseId}`).then((r) => ({
+      events: r.data,
+      incomplete: parseTimelineIncomplete(r.headers?.['x-timeline-incomplete']),
+    })),
+}
+
+// ─── Temporal knowledge graph & temporal QA ─────────────────────────────────
+export const temporalApi = {
+  graph: (caseId: string) =>
+    api.get<TemporalGraph>(`/temporal/${caseId}/graph`).then((r) => r.data),
+  events: (caseId: string) =>
+    api
+      .get<{ case_id: string; case_name: string; events: LegalEvent[]; contradictions: TemporalContradiction[] }>(
+        `/temporal/${caseId}/events`,
+      )
+      .then((r) => r.data),
+  /** Rebuild the graph from the judgment's indexed passages. */
+  extract: (caseId: string) =>
+    api.post<TemporalGraph>(`/temporal/${caseId}/extract`).then((r) => r.data),
+  /** Deterministic graph reasoning (no language model). */
+  query: (caseId: string, question: string) =>
+    api.post<TemporalAnswer>(`/temporal/${caseId}/query`, { question }).then((r) => r.data),
+}
+
+// ─── Claim-level verification ───────────────────────────────────────────────
+export const verifyApi = {
+  verify: (answer: string, passages: { doc_number: number; text: string; case_id?: string; chunk_id?: string }[]) =>
+    api.post<VerificationRecord>('/verify/', { answer, passages }).then((r) => r.data),
 }
 
 // ─── Analytics ────────────────────────────────────────────────────────────────

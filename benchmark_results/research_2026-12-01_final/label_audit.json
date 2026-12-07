@@ -1,0 +1,68 @@
+{
+ "generated_at": "2026-12-01T16:38:17.916204+00:00",
+ "provenance": {
+  "git_commit": "5cc1d22e48538cd01aab3370d0c6d93df921b992",
+  "git_dirty": false,
+  "python": "3.13.5",
+  "packages": {
+   "torch": "2.13.0",
+   "transformers": "5.15.0",
+   "sentence-transformers": "5.7.0",
+   "chromadb": "1.5.9",
+   "networkx": "3.6.1",
+   "rank-bm25": "0.2.2"
+  },
+  "extractor_version": "rule-1.2",
+  "models": {
+   "embedding": "./.model_cache/legalbert",
+   "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+   "verifier_nli": "cross-encoder/nli-deberta-v3-small",
+   "llm": "groq:openai/gpt-oss-20b",
+   "llm_temperature": 0.1
+  }
+ },
+ "events_and_relations": {
+  "issues": [],
+  "judgement_calls": [
+   {
+    "id": "R2",
+    "note": "filing dated by a case-number year (registration year, not a stated filing date)"
+   },
+   {
+    "id": "R16",
+    "note": "a scheduled (adjourned-to) hearing counted as an event"
+   },
+   {
+    "id": "D2",
+    "note": "filing dated by a case-number year (registration year, not a stated filing date)"
+   },
+   {
+    "id": "D4",
+    "note": "several days collapsed into one month-precision event"
+   },
+   {
+    "id": "A1",
+    "note": "filing dated by a case-number year (registration year, not a stated filing date)"
+   },
+   {
+    "id": "A2",
+    "note": "filing dated by a case-number year (registration year, not a stated filing date)"
+   },
+   {
+    "id": "A4",
+    "note": "'Leave granted' annotated as APPEAL_FILED"
+   }
+  ]
+ },
+ "temporal_qa": {
+  "issues": []
+ },
+ "claims": {
+  "issues": [],
+  "judgement_calls": []
+ },
+ "qa_benchmark": {
+  "issues": []
+ },
+ "total_issues": 0
+}

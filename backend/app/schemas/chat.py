@@ -54,12 +54,39 @@ class ChatResponse(BaseModel):
     latency_ms: int
     token_count: int | None = None
     generated_at: datetime
+    # Temporal reasoning result (temporal questions) and claim-level
+    # verification record; see app/services/temporal and app/services/verification.
+    temporal: dict[str, Any] | None = None
+    verification: dict[str, Any] | None = None
 
 
 class StreamChunk(BaseModel):
-    type: str  # text | citation | done | error
+    type: str  # status | text | citation | temporal | verification | done | error
     content: str | None = None
     citations: list[Citation] | None = None
     conversation_id: str | None = None
     message_id: str | None = None
     error: str | None = None
+    temporal: dict[str, Any] | None = None
+    verification: dict[str, Any] | None = None
+
+
+class VerifyPassage(BaseModel):
+    doc_number: int = Field(ge=1, le=100)
+    text: str = Field(min_length=1, max_length=20000)
+    case_id: str = ""
+    case_name: str = ""
+    chunk_id: str = ""
+
+
+class VerifyRequest(BaseModel):
+    """Verify an answer against given passages (POST /verify/)."""
+
+    answer: str = Field(min_length=1, max_length=20000)
+    passages: list[VerifyPassage] = Field(min_length=1, max_length=30)
+    correct: bool = True
+    use_nli: bool = True
+
+
+class TemporalQueryRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=1000)

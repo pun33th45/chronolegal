@@ -328,7 +328,7 @@ export default function UploadPage() {
                 }}
                 className={cn(
                   'flex flex-col items-center justify-center text-center gap-2 rounded-xl border px-6 py-12 sm:py-14 cursor-pointer transition-colors',
-                  'focus-within:ring-2 focus-within:ring-primary/40',
+                  'focus-within:ring-2 focus-within:ring-ring',
                   dragOver
                     ? 'border-legal-gold bg-accent'
                     : 'border-dashed border-legal-gold/40 bg-accent/40 hover:bg-accent/70 hover:border-legal-gold/70',

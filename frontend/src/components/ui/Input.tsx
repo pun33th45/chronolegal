@@ -32,7 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             className={cn(
               'w-full rounded-lg border bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground',
               'border-border transition-colors',
-              'focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60',
+              'focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/60',
               'disabled:opacity-40 disabled:cursor-not-allowed',
               error && 'border-red-500/60 focus:ring-red-500/40',
               leftIcon && 'pl-9',

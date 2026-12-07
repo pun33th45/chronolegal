@@ -53,6 +53,20 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           hover: 'hsl(var(--accent))',
         },
+        verify: {
+          supported: 'hsl(var(--verify-supported) / <alpha-value>)',
+          partial: 'hsl(var(--verify-partial) / <alpha-value>)',
+          unsupported: 'hsl(var(--verify-unsupported) / <alpha-value>)',
+          unknown: 'hsl(var(--verify-unknown) / <alpha-value>)',
+        },
+        event: {
+          filing: 'hsl(var(--event-filing) / <alpha-value>)',
+          court: 'hsl(var(--event-court) / <alpha-value>)',
+          record: 'hsl(var(--event-record) / <alpha-value>)',
+          custody: 'hsl(var(--event-custody) / <alpha-value>)',
+          judgment: 'hsl(var(--event-judgment) / <alpha-value>)',
+          other: 'hsl(var(--event-other) / <alpha-value>)',
+        },
         // Legal theme colors
         legal: {
           gold: '#C8A951',
@@ -63,7 +77,29 @@ const config: Config = {
           slate: '#334155',
         },
       },
-      borderRadius: {
+      // Gold as text needs a darker ink than gold as a fill (AA contrast).
+      textColor: {
+        primary: {
+          DEFAULT: 'hsl(var(--primary-ink) / <alpha-value>)',
+          foreground: 'hsl(var(--primary-foreground) / <alpha-value>)',
+        },
+      },
+      zIndex: {
+        sticky: '10',
+        dropdown: '30',
+        overlay: '40',
+        drawer: '50',
+        modal: '60',
+        toast: '70',
+      },
+      boxShadow: {
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow-md)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)',
+      },
+      transitionTimingFunction: { out: 'var(--ease-out)' },
+            borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',

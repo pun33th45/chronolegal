@@ -4,6 +4,7 @@ pytest-asyncio==0.24.0
 pytest-cov==6.0.0
 pytest-mock==3.14.0
 httpx==0.28.0
+fakeredis[lua]==2.26.2  # Redis protocol + Lua in-process, for unit tests
 factory-boy==3.3.1
 faker==33.1.0
 black==24.10.0

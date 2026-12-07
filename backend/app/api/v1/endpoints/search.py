@@ -7,6 +7,7 @@ from app.api.v1.endpoints.auth import get_current_user
 from app.core.database import get_db
 from app.schemas.search import SearchRequest, SearchResponse
 from app.services.ai.search_service import SearchService
+from app.services.legal.access import retrieval_scope
 from app.services.legal.search_log_service import SearchLogService
 
 router = APIRouter()
@@ -26,6 +27,7 @@ async def semantic_search(
         filters=payload.filters,
         top_k=payload.top_k,
         search_type=payload.search_type,
+        scope=await retrieval_scope(db, current_user),
     )
     latency_ms = int((time.perf_counter() - start) * 1000)
 
@@ -55,7 +57,7 @@ async def search_suggestions(
     db: AsyncSession = Depends(get_db),
 ):
     svc = SearchService()
-    return await svc.get_suggestions(q, limit=limit)
+    return await svc.get_suggestions(q, limit=limit, scope=await retrieval_scope(db, current_user))
 
 
 @router.get("/filters")
@@ -67,9 +69,12 @@ async def get_available_filters(
 
     from app.services.legal import filter_cache
 
-    cached = filter_cache.get()
+    # Options come only from judgments this user can read; cached per
+    # readable set.
+    key = (await retrieval_scope(db, current_user)).fingerprint
+    cached = filter_cache.get(key)
     if cached is not None:
         return cached
-    options = await CaseService(db).get_filter_options()
-    filter_cache.put(options)
+    options = await CaseService(db).get_filter_options(visible_for=current_user)
+    filter_cache.put(options, key)
     return options

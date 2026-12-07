@@ -9,12 +9,16 @@ interface PageHeaderProps {
   className?: string
 }
 
+/**
+ * The one page-title pattern: eyebrow, serif title (the only serif on a page),
+ * sans description, actions to the right on wide screens and below on narrow.
+ */
 export function PageHeader({ eyebrow, title, description, actions, className }: PageHeaderProps) {
   return (
-    <div className={cn('space-y-4', className)}>
-      <div>
+    <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1.5">
+          <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-2">
             {eyebrow}
           </p>
         )}
@@ -27,7 +31,7 @@ export function PageHeader({ eyebrow, title, description, actions, className }: 
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
-    </div>
+      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+    </header>
   )
 }

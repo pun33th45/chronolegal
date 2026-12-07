@@ -27,9 +27,100 @@
     /* Warm-gray rather than cool-gray borders, consistent with the ivory
        background and navy/gold identity. */
     --border: 32 12% 87%;
-    --input: 32 12% 87%;
-    --ring: 40 68% 45%;
+    --input: 32 10% 54%; /* form-control borders and graph node outlines: 3:1 on background and card (WCAG 1.4.11) */
+    --ring: 40 68% 40%; /* focus indicator: 3:1 on background and card */
     --radius: 0.6rem;
+    /* Gold used as TEXT (links, labels): the button gold is 2.8:1 on ivory,
+       this is 5.8:1 (WCAG AA). text-primary maps here (tailwind.config). */
+    --primary-ink: 36 85% 29%;
+
+    /* ── Design tokens (UI revamp) ─────────────────────────────────────
+       Verification semantics: always paired with an icon + text label. */
+    --verify-supported: 152 61% 28%;
+    --verify-partial: 32 90% 34%;
+    --verify-unsupported: 0 66% 42%;
+    --verify-unknown: 215 12% 42%;
+    /* Event categories — one palette for graph, timeline, legend and chat.
+       Red is reserved for contradictions/unsupported, so custody is orange. */
+    --event-filing: 217 71% 45%;
+    --event-court: 262 48% 50%;
+    --event-record: 174 62% 27%;
+    --event-custody: 24 80% 37%;
+    --event-judgment: 36 75% 30%;
+    --event-other: 215 14% 41%;
+    /* Elevation: subtle, warm-tinted shadows. */
+    --shadow-color: 32 20% 30%;
+    --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+    --shadow-md: 0 2px 8px -2px hsl(var(--shadow-color) / 0.10), 0 1px 2px hsl(var(--shadow-color) / 0.05);
+    --shadow-lg: 0 12px 32px -8px hsl(var(--shadow-color) / 0.18), 0 2px 6px hsl(var(--shadow-color) / 0.06);
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-base: 200ms;
+    --dur-slow: 250ms;
+    color-scheme: light;
+    /* Chart series (categorical, fixed order) — validated on #ffffff with the
+       dataviz checker: lightness, chroma, CVD ΔE ≥ 11 all pairs, normal ≥ 16.
+       Slot 2 (gold) is < 3:1, so every chart has labels and a table view. */
+    --chart-1: #2E4C8F;
+    --chart-2: #C29A3E;
+    --chart-3: #14948F;
+    --chart-4: #B85A3C;
+    --chart-neutral: #9AA3B2;
+    /* Analytics provision graph links (WCAG 1.4.11, on the white card): plain links
+       3.17:1, shared provisions 4.49:1 (3.76:1 at their 0.9 opacity). The chart-2 gold
+       (2.63:1) and --border (1.34:1) were too faint for a mark that carries meaning. */
+    --provision-link: hsl(32 8% 56%);
+    --provision-shared: #9E6D1A;
+  }
+
+  .dark {
+    /* Dark steps chosen and validated on the dark card (#141824): all pass,
+       all ≥ 3:1; worst CVD pair ΔE 6.2 (rose/teal), legal with the legends,
+       gaps and table view every chart has. Slot 4 is rose here: no rust step
+       stayed apart from gold under deuteranopia on this surface. */
+    --chart-1: #6A8BE0;
+    --chart-2: #BE9438;
+    --chart-3: #1FA9A3;
+    --chart-4: #D2607A;
+    --chart-neutral: #6B7385;
+    /* Dark: plain links 3.03:1 on the card (were --border, 1.36:1, barely visible);
+       shared links keep the chart-2 gold (6.3:1). */
+    --provision-link: hsl(225 12% 42%);
+    --provision-shared: var(--chart-2);
+    --background: 225 35% 8%;
+    --foreground: 40 25% 92%;
+    --card: 225 30% 11%;
+    --card-foreground: 40 25% 92%;
+    --popover: 225 30% 12%;
+    --popover-foreground: 40 25% 92%;
+    --primary: 42 66% 56%;
+    --primary-foreground: 225 45% 10%;
+    --secondary: 225 22% 17%;
+    --secondary-foreground: 40 20% 90%;
+    --muted: 225 22% 15%;
+    --muted-foreground: 220 12% 68%;
+    --accent: 40 28% 17%;
+    --accent-foreground: 40 25% 92%;
+    --destructive: 0 72% 62%;
+    --destructive-foreground: 225 45% 10%;
+    --border: 225 18% 21%;
+    --input: 225 14% 45%;
+    --ring: 42 66% 56%;
+    --primary-ink: 42 66% 60%;
+
+    --verify-supported: 150 50% 58%;
+    --verify-partial: 38 92% 62%;
+    --verify-unsupported: 0 80% 70%;
+    --verify-unknown: 220 12% 66%;
+    --event-filing: 213 85% 70%;
+    --event-court: 262 75% 76%;
+    --event-record: 172 55% 55%;
+    --event-custody: 28 90% 64%;
+    --event-judgment: 42 70% 62%;
+    --event-other: 220 12% 64%;
+    --shadow-color: 225 60% 2%;
+    color-scheme: dark;
   }
 }
 
@@ -40,6 +131,12 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  /* Preflight's gray-400 placeholder is ~2.5:1 on the light surface; muted-foreground passes 4.5:1. */
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
   }
 
   /* Custom scrollbar */
@@ -64,6 +161,12 @@
 }
 
 @layer components {
+  /* Query words marked in a search result (weight + tint: not colour alone). */
+  .search-hit {
+    @apply rounded-sm px-0.5 font-semibold text-foreground;
+    background-color: hsl(var(--primary) / 0.22);
+  }
+
   .glass {
     @apply bg-card/80 backdrop-blur-md border border-border/50;
   }
@@ -90,8 +193,48 @@
 
   /* Prose overrides for legal documents */
   .legal-prose {
-    @apply prose prose-sm max-w-none;
+    @apply prose prose-sm max-w-none dark:prose-invert;
   }
+  /* Answer body: 15px / 1.65 for long-form reading. */
+  .answer-prose {
+    @apply prose max-w-none dark:prose-invert;
+    font-size: 15px;
+    line-height: 1.65;
+    --tw-prose-body: hsl(var(--foreground) / 0.92);
+    --tw-prose-headings: hsl(var(--foreground));
+    --tw-prose-bold: hsl(var(--foreground));
+    --tw-prose-links: hsl(var(--primary));
+    --tw-prose-bullets: hsl(var(--muted-foreground));
+    --tw-prose-counters: hsl(var(--muted-foreground));
+    --tw-prose-quotes: hsl(var(--foreground) / 0.85);
+    --tw-prose-hr: hsl(var(--border));
+    --tw-prose-th-borders: hsl(var(--border));
+    --tw-prose-td-borders: hsl(var(--border));
+  }
+  .answer-prose :where(h1, h2, h3, h4) {
+    @apply font-sans font-semibold tracking-tight;
+  }
+  .answer-prose :where(h1) { font-size: 1.2em; }
+  .answer-prose :where(h2) { font-size: 1.1em; margin-top: 1.4em; }
+  .answer-prose :where(h3, h4) { font-size: 1em; margin-top: 1.2em; }
+  .answer-prose :where(p, li) { margin-top: 0.5em; margin-bottom: 0.5em; }
+  .answer-prose :where(table) { margin: 0; font-size: 0.92em; }
+  /* Answer tables: own scroll box (horizontal on small screens, vertical for
+     long tables) so the header row can stick; zebra rows. */
+  .answer-table {
+    @apply my-4 max-h-[30rem] overflow-auto rounded-lg border border-border bg-card;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+  .answer-table table { @apply w-full border-collapse text-left; min-width: 32rem; }
+  .answer-table thead th {
+    @apply sticky top-0 z-[1] border-b border-border bg-muted px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+  }
+  .answer-table tbody td { @apply border-b border-border/60 px-3 py-2 align-top; }
+  .answer-table tbody tr:nth-child(even) td { @apply bg-muted/40; }
+  .answer-table tbody tr:last-child td { @apply border-b-0; }
+  .answer-table td:first-child { @apply whitespace-nowrap font-medium text-foreground; }
+  .dark .text-legal-navy { color: hsl(var(--foreground)); }
+  .dark .border-legal-navy { border-color: hsl(var(--border)); }
   .legal-prose h1, .legal-prose h2, .legal-prose h3 {
     @apply font-serif text-foreground;
   }

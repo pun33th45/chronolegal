@@ -17,6 +17,8 @@ import { AnswerQualityTable, CodeVersionNote, MeasurementStatus } from '@/featur
 import { AdvantagesSection } from '@/features/benchmarks/Advantages'
 import { GraphicalAnalysis } from '@/features/benchmarks/GraphicalAnalysis'
 import { ResultsMeaning } from '@/features/benchmarks/ResultsMeaning'
+import { BenchmarkTabs, useBenchmarkTab, useSelectedRun } from '@/features/benchmarkSuites/Tabs'
+import { SuiteSection } from '@/features/benchmarkSuites/SuiteSection'
 
 function Card({ title, children, actions, id }: { title: string; children: React.ReactNode; actions?: React.ReactNode; id: string }) {
   return (
@@ -49,22 +51,29 @@ export default function BenchmarksPage() {
   const [showOptions, setShowOptions] = useState(false)
 
   const latest = useMemo(() => latestCompleted(runs.data), [runs.data])
-  const newest = runs.data?.[0]
   const active = runs.data?.find(isActive)
-  const [selectedId, setSelectedId] = useState<string | undefined>()
-  useEffect(() => {
-    if (!selectedId && latest) setSelectedId(latest.id)
-  }, [latest, selectedId])
-  // The run that was active becomes the one shown as soon as it completes — no refresh needed.
+  // The page starts clean: no run is selected until the user starts one (its
+  // results appear when it completes) or opens a previous one from the list.
+  // The choice lives in the URL (?run=), so only an explicit choice survives a refresh.
+  const [selectedId, setSelectedId] = useSelectedRun()
+  // The run started (or found running) while this page is open. Its results
+  // replace whatever was shown; if it fails, its error is shown and nothing
+  // older is presented as its result.
   const [watching, setWatching] = useState<string | undefined>()
+  const [outcome, setOutcome] = useState<BenchmarkRun | undefined>()
   useEffect(() => {
-    if (active) setWatching(active.id)
-  }, [active])
+    if (active && active.id !== watching) {
+      setWatching(active.id)
+      setOutcome(undefined)
+      setSelectedId(undefined)
+    }
+  }, [active?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!watching) return
     const r = runs.data?.find((x) => x.id === watching)
     if (r && !isActive(r)) {
       if (r.state === 'completed') setSelectedId(r.id)
+      else setOutcome(r)
       setWatching(undefined)
       corpus.refetch()
     }
@@ -77,8 +86,9 @@ export default function BenchmarksPage() {
 
   const loading = config.isLoading || runs.isLoading
   const failed = config.isError || runs.isError
-  const ended = !active && newest && ['failed', 'cancelled', 'interrupted'].includes(newest.state) ? newest : undefined
+  const ended = !active && outcome && !selectedId ? outcome : undefined
   const canRun = !!config.data?.can_run
+  const [tab, setTab] = useBenchmarkTab()
 
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-6 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
@@ -100,7 +110,13 @@ export default function BenchmarksPage() {
         ) : undefined}
       />
 
-      {loading ? (
+      <BenchmarkTabs value={tab} onChange={setTab} />
+
+      {tab !== 'main' ? (
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+          <SuiteSection key={tab} suite={tab} />
+        </div>
+      ) : loading ? (
         <div className="space-y-4" role="status" aria-label="Loading benchmarks">
           <Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-56 rounded-2xl" />
         </div>
@@ -118,11 +134,17 @@ export default function BenchmarksPage() {
               <ActiveRun run={active} canCancel={!!(config.data?.can_cancel ?? config.data?.can_run)} />
             ) : done ? (
               <HeadlineStats run={run!} />
+            ) : selectedId && !detail.isError && run?.state !== 'completed' && !(run && !run.summary) ? (
+              <Skeleton className="h-20" />
             ) : !latest ? (
               <EmptyState className="py-8" icon={<FlaskConical className="h-5 w-5" />} title="No benchmark results yet"
                 description={canRun ? 'Press Run benchmark. Results appear only after a run has actually completed.'
                   : 'No completed runs yet. Only administrators can start a run.'} />
-            ) : <Skeleton className="h-20" />}
+            ) : (
+              <EmptyState className="py-8" icon={<FlaskConical className="h-5 w-5" />} title="No results shown yet"
+                description={canRun ? 'Press Run benchmark to measure now, or open a previous run below. Results appear only for a run you start or choose.'
+                  : 'Open a previous run below to view its results. Only administrators can start a run.'} />
+            )}
             {!canRun && latest && <p className="mt-4 text-xs text-muted-foreground">Only administrators can start benchmark runs.</p>}
             {canRun && showOptions && !active && (
               <div className="mt-5 border-t border-border pt-5">
@@ -136,6 +158,16 @@ export default function BenchmarksPage() {
           </Card>
 
           {ended && <RunOutcome run={ended} />}
+
+          {/* Previous runs: viewing one is always an explicit choice. */}
+          {!done && !active && (runs.data ?? []).length > 0 && (
+            <details className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <summary className="cursor-pointer font-serif text-lg font-semibold text-foreground">Previous runs</summary>
+              <div className="mt-4">
+                <RunHistory runs={runs.data ?? []} selectedId={selectedId} onSelect={setSelectedId} />
+              </div>
+            </details>
+          )}
 
           {/* B. Side-by-side results */}
           {done && (

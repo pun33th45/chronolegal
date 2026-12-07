@@ -31,7 +31,7 @@ def _client(stats=STATS, signed_in=True):
         def __init__(self, db):
             pass
 
-        async def get_stats(self):
+        async def get_stats(self, visible_for=None):
             return stats
 
     async def _db():

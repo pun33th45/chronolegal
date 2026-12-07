@@ -21,3 +21,24 @@ export function sourceHref(citation: Pick<Citation, 'case_id' | 'chunk_id' | 'ca
   const name = citation.case_name ? `&name=${encodeURIComponent(citation.case_name)}` : ''
   return `/cases/${citation.case_id}/source?passage=${idx}${name}`
 }
+
+/** "【1】", "【1, 3】", "【1†L3-L8】" (gpt-oss "harmony" style) -> "[1]", "[1, 3]".
+ * The backend normalises saved answers; this covers text while it streams
+ * and answers saved before normalisation existed. Numbering is unchanged. */
+export function normalizeCitationMarkers(text: string): string {
+  if (!text || !text.includes('【')) return text
+  return text.replace(/【\s*(\d{1,3}(?:\s*[,，]\s*\d{1,3})*)\s*(?:†[^】]*)?】/g, (_m, nums: string) =>
+    `[${nums.split(/\s*[,，]\s*/).join(', ')}]`,
+  )
+}
+
+/**
+ * Saved conversations (GET /chat/conversations/{id}) return citations without `rank`:
+ * the backend's conversation schema drops it, although the answer's [n] markers refer to
+ * it (TODO_BACKEND B12). The backend numbers an answer's documents 1..k in the order it
+ * stores them, so a missing rank is the 1-based position. A rank that is present is kept.
+ */
+export function withCitationRanks<T extends { citations?: Citation[] | null }>(message: T): T {
+  if (!message.citations?.some((c) => typeof c.rank !== 'number')) return message
+  return { ...message, citations: message.citations.map((c, i) => (typeof c.rank === 'number' ? c : { ...c, rank: i + 1 })) }
+}

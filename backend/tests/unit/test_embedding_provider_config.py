@@ -93,3 +93,42 @@ def test_embedded_chroma_mode_uses_persistent_client(monkeypatch, tmp_path):
 
     assert client == "persistent-client-sentinel"
     assert captured == {"path": str(tmp_path)}
+
+
+def test_concurrent_first_calls_never_start_chroma_twice_at_once(monkeypatch, tmp_path):
+    """Regression: two requests right after startup both opened the embedded
+    store at the same moment and one failed ("Could not connect to tenant
+    default_tenant"). Starts must not overlap."""
+    import threading
+    import time
+
+    active, overlaps = [0], []
+    lock = threading.Lock()
+
+    def _slow_client(**kwargs):
+        with lock:
+            active[0] += 1
+            overlaps.append(active[0] > 1)
+        time.sleep(0.05)
+        with lock:
+            active[0] -= 1
+        return "client"
+
+    monkeypatch.setattr(embedding_service.chromadb, "PersistentClient", _slow_client)
+    monkeypatch.setattr(settings, "CHROMA_MODE", "embedded")
+    monkeypatch.setattr(settings, "CHROMA_PERSIST_DIRECTORY", str(tmp_path))
+
+    start = threading.Barrier(8)
+    results = []
+
+    def call():
+        start.wait()
+        results.append(embedding_service._get_chroma_client())
+
+    threads = [threading.Thread(target=call) for _ in range(8)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    assert results == ["client"] * 8
+    assert overlaps and not any(overlaps)

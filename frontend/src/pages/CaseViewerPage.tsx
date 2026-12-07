@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
 import {
+  AlertTriangle,
   ArrowRight,
   BotMessageSquare,
   Calendar,
   Clock,
   FileText,
   Gavel,
+  GitBranch,
   List,
   Loader2,
   Quote,
@@ -19,13 +21,15 @@ import {
   Tag,
   X,
 } from 'lucide-react'
-import { casesApi, summaryApi, nerApi, timelineApi } from '@/services/api'
+import { casesApi, summaryApi, nerApi, temporalApi, timelineApi } from '@/services/api'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { cn } from '@/utils/cn'
 import type { CasePassage, LegalCase, LegalCaseSummary, LegalEntities, SummaryType } from '@/types'
-import { displayCaseName } from '@/lib/caseMeta'
+import { displayCaseName, judgeNames } from '@/lib/caseMeta'
+import { chatHref } from '@/lib/chatScope'
+import { EventsPanel } from '@/features/temporal/EventsPanel'
 
 const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
   { value: 'concise', label: 'Concise' },
@@ -33,7 +37,15 @@ const SUMMARY_TYPES: { value: SummaryType; label: string }[] = [
   { value: 'bullet', label: 'Bullet Points' },
 ]
 
-type ViewerTab = 'judgment' | 'entities' | 'timeline' | 'summary'
+type ViewerTab = 'judgment' | 'entities' | 'timeline' | 'events' | 'summary'
+const VIEWER_TABS: ViewerTab[] = ['judgment', 'entities', 'timeline', 'events', 'summary']
+
+/** The API's own message (e.g. the AI model's rate limit: "wait about a
+ * minute and try again"), else a fallback. */
+function apiErrorMessage(error: unknown, fallback: string): string {
+  const detail = (error as { response?: { data?: { detail?: unknown } } } | null)?.response?.data?.detail
+  return typeof detail === 'string' && detail.trim() ? detail : fallback
+}
 
 const ENTITY_LABELS: Partial<Record<keyof LegalEntities, string>> = {
   judges: 'Judges',
@@ -83,12 +95,32 @@ function formatDate(value: string | null | undefined): string | null {
 }
 
 export default function CaseViewerPage() {
+  // One instance per case: the route is reused across /cases/:caseId, and with a cached
+  // summary as placeholder the page never unmounts, so tab, event selection, filters and
+  // entity results would otherwise carry over to the next case.
+  const { caseId } = useParams<{ caseId: string }>()
+  return <CaseViewer key={caseId} />
+}
+
+function CaseViewer() {
   const { caseId } = useParams<{ caseId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   // ?passage=<chunk index> — set by a citation's "View Source" link.
   const passageParam = searchParams.get('passage')
   const passageIndex = passageParam !== null && /^\d+$/.test(passageParam) ? Number(passageParam) : null
-  const [activeTab, setActiveTab] = useState<ViewerTab>('judgment')
+  // ?tab=events — set by links from a chat answer's temporal analysis.
+  const tabParam = searchParams.get('tab') as ViewerTab | null
+  const [activeTab, setActiveTab] = useState<ViewerTab>(
+    tabParam && VIEWER_TABS.includes(tabParam) && passageIndex === null ? tabParam : 'judgment',
+  )
+  // A link to this same page (command palette: ?tab=events&event=…) does not remount it, so
+  // follow ?tab on every push or back/forward. The page's own replace() updates are ignored.
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  useEffect(() => {
+    if (navigationType !== 'REPLACE' && tabParam && VIEWER_TABS.includes(tabParam) && passageIndex === null) setActiveTab(tabParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run per navigation only
+  }, [location.key])
   const [summaryType, setSummaryType] = useState<SummaryType>('concise')
 
   const qc = useQueryClient()
@@ -109,11 +141,27 @@ export default function CaseViewerPage() {
     mutationFn: () => nerApi.extract(caseId),
   })
 
-  const { data: timeline } = useQuery({
+  const { data: timelineResult, isError: timelineFailed, error: timelineError, refetch: refetchTimeline, isFetching: timelineFetching } = useQuery({
     queryKey: ['timeline', caseId],
     queryFn: () => timelineApi.get(caseId!),
     enabled: activeTab === 'timeline' && !!caseId,
+    // Each attempt is a dozen LLM calls; retrying a rate limit at once only
+    // repeats it. The tab shows the error with a Try Again button instead.
+    retry: false,
   })
+  const timeline = timelineResult?.events
+  // Set when some sections of the judgment could not be analysed (e.g. the
+  // AI model's rate limit): the events shown are real but the list is partial.
+  const timelinePartial = timelineResult?.incomplete ?? null
+
+  // Event count for the tab label, only once the Events tab has loaded the
+  // graph (fetching it here would trigger an extraction for uncached cases).
+  const { data: cachedGraph } = useQuery({
+    queryKey: ['temporal-graph', caseId],
+    queryFn: () => temporalApi.graph(caseId!),
+    enabled: false,
+  })
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const { data: similar } = useQuery({
     queryKey: ['similar', caseId],
@@ -194,66 +242,73 @@ export default function CaseViewerPage() {
       {/* Main content */}
       <div className="flex-1 min-w-0 space-y-4">
         {/* Header */}
-        <motion.div
+        <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-border bg-card p-6"
+          className="rounded-xl border border-border bg-card p-5 sm:p-6"
         >
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h1 className="font-serif text-xl font-bold text-foreground">
-              {displayCaseName(caseData.case_name)}
-            </h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-serif text-xl font-bold leading-snug text-foreground sm:text-2xl">
+                {displayCaseName(caseData.case_name)}
+              </h1>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                {[
+                  caseData.court,
+                  formattedDate,
+                  judgeNames(caseData.judges).length > 0 ? `${judgeNames(caseData.judges).length}-judge bench` : null,
+                  caseData.decision_type,
+                  citationCounts ? `Cites ${citationCounts.cites} · Cited by ${citationCounts.citedBy}` : null,
+                ]
+                  .filter(Boolean)
+                  .map((item, i) => (
+                    <span key={i} className="inline-flex items-center gap-2">
+                      {i > 0 && <span aria-hidden="true" className="text-border">•</span>}
+                      {item}
+                    </span>
+                  ))}
+              </p>
+              {caseData.core_issue && (
+                <p className="mt-2 max-w-[72ch] text-sm text-foreground/85">
+                  <span className="font-medium text-foreground">Issue: </span>{caseData.core_issue}
+                </p>
+              )}
+            </div>
             <Link
-              to={`/chat?case=${caseData.case_id}&name=${encodeURIComponent(displayCaseName(caseData.case_name))}`}
-              className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0"
+              to={chatHref(null, { id: caseData.case_id, name: displayCaseName(caseData.case_name) })}
+              className="flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <BotMessageSquare className="w-3.5 h-3.5" />
+              <BotMessageSquare className="h-4 w-4" aria-hidden="true" />
               Research in Chat
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
           {caseData.source_file && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground mt-2.5">
-              <ScanSearch className="w-3 h-3" />
-              Metadata extracted via NER
+            <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <ScanSearch className="h-3 w-3" aria-hidden="true" />
+              Uploaded document · metadata read automatically from the text
             </span>
           )}
-        </motion.div>
+        </motion.header>
 
-        {/* Tabs */}
-        <div className="flex gap-1 border-b border-border">
-          {[
-            { id: 'judgment', label: 'Judgment', icon: FileText },
-            { id: 'entities', label: 'Entities', icon: Tag },
-            { id: 'timeline', label: 'Timeline', icon: Clock },
-            { id: 'summary', label: 'Summary', icon: List },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id as ViewerTab)
-                if (tab.id === 'entities' && !nerMutation.data) nerMutation.mutate()
-              }}
-              className={cn(
-                'relative flex items-center gap-1.5 px-4 py-2.5 text-sm transition-colors outline-none',
-                activeTab === tab.id
-                  ? 'text-primary font-medium'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              <tab.icon className="w-3.5 h-3.5" />
-              {tab.label}
-              {activeTab === tab.id && (
-                <motion.div
-                  layoutId="case-viewer-tab"
-                  className="absolute left-0 right-0 -bottom-px h-0.5 bg-primary rounded-full"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
+        {/* Tabs — scroll sideways on narrow screens so every tab stays reachable. */}
+        <CaseTabs
+          active={activeTab}
+          tabRefs={tabRefs}
+          onSelect={(id) => {
+            setActiveTab(id)
+            if (id === 'entities' && !nerMutation.data) nerMutation.mutate()
+          }}
+          counts={{
+            events: cachedGraph?.stats.events ?? null,
+            timeline: timeline?.length ?? null,
+            entities: nerMutation.data
+              ? Object.values(nerMutation.data).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0)
+              : null,
+          }}
+        />
 
+        <div role="tabpanel" id="case-tabpanel" aria-labelledby={`case-tab-${activeTab}`} className="space-y-4">
         {/* Tab Content */}
         {activeTab === 'judgment' && passageIndex !== null && (
           <ReferencedPassage
@@ -336,6 +391,11 @@ export default function CaseViewerPage() {
                 Extracting entities...
               </div>
             )}
+            {nerMutation.isError && (
+              <ErrorState variant="banner" className="mb-4"
+                description={apiErrorMessage(nerMutation.error, 'Entity extraction failed.')}
+                onRetry={() => nerMutation.mutate()} />
+            )}
             {nerMutation.data && (
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
                 {(Object.entries(ENTITY_LABELS) as [keyof LegalEntities, string][]).map(([key, label]) => {
@@ -367,7 +427,7 @@ export default function CaseViewerPage() {
                 })}
               </div>
             )}
-            {!nerMutation.data && !nerMutation.isPending && (
+            {!nerMutation.data && !nerMutation.isPending && !nerMutation.isError && (
               <button
                 onClick={() => nerMutation.mutate()}
                 className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20 transition-colors"
@@ -380,10 +440,35 @@ export default function CaseViewerPage() {
 
         {activeTab === 'timeline' && (
           <div className="rounded-xl border border-border bg-card p-6">
-            {!timeline && (
+            {timelineFailed && !timelineFetching && (
+              <ErrorState variant="banner"
+                description={apiErrorMessage(timelineError, 'The timeline could not be generated.')}
+                onRetry={() => refetchTimeline()} />
+            )}
+            {!timeline && (!timelineFailed || timelineFetching) && (
               <div className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Generating timeline...
+              </div>
+            )}
+            {timeline && timelinePartial && !timelineFetching && (
+              <div role="status" className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
+                  <p className="text-sm text-foreground">
+                    <span className="font-medium">Partial timeline.</span>{' '}
+                    {timelinePartial.failed} of {timelinePartial.total} sections of this judgment could not be
+                    analysed (the AI model was busy), so some events may be missing. Try again in a minute for
+                    a complete timeline.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => refetchTimeline()}
+                  className="shrink-0 text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
+                >
+                  Try Again
+                </button>
               </div>
             )}
             {timeline && timeline.length > 0 && (
@@ -421,6 +506,10 @@ export default function CaseViewerPage() {
           </div>
         )}
 
+        {activeTab === 'events' && caseId && (
+          <EventsPanel caseId={caseId} caseName={caseData.case_name} />
+        )}
+
         {activeTab === 'summary' && (
           <div className="rounded-xl border border-border bg-card p-6 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -448,6 +537,11 @@ export default function CaseViewerPage() {
               </button>
             </div>
 
+            {summaryMutation.isError && !summaryMutation.isPending && (
+              <ErrorState variant="banner"
+                description={apiErrorMessage(summaryMutation.error, 'The summary could not be generated.')}
+                onRetry={() => summaryMutation.mutate()} />
+            )}
             {summaryMutation.isPending && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -475,6 +569,7 @@ export default function CaseViewerPage() {
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Sidebar — case dossier */}
@@ -506,12 +601,12 @@ export default function CaseViewerPage() {
           </SidebarSection>
         )}
 
-        {caseData.judges && caseData.judges.length > 0 && (
+        {judgeNames(caseData.judges).length > 0 && (
           <SidebarSection title="Judicial Panel">
             <div className="flex items-start gap-1.5">
               <Gavel className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
               <ul className="space-y-1">
-                {caseData.judges.map((j) => (
+                {judgeNames(caseData.judges).map((j) => (
                   <li key={j} className="text-foreground text-sm">{j}</li>
                 ))}
               </ul>
@@ -705,4 +800,72 @@ function cachedSummary(qc: QueryClient, caseId: string | undefined): LegalCase |
     }
   }
   return undefined
+}
+
+const CASE_TABS: { id: ViewerTab; label: string; icon: typeof FileText; title?: string }[] = [
+  { id: 'judgment', label: 'Judgment', icon: FileText },
+  { id: 'events', label: 'Timeline & graph', icon: GitBranch, title: 'Events and dates read from the judgment, each linked to its sentence' },
+  { id: 'summary', label: 'Summary', icon: List },
+  { id: 'timeline', label: 'AI chronology', icon: Clock, title: 'A chronology written by the language model, section by section' },
+  { id: 'entities', label: 'Entities', icon: Tag },
+]
+
+/** Case views as an ARIA tablist (arrow keys move between tabs), with counts once known. */
+function CaseTabs({
+  active,
+  onSelect,
+  counts,
+  tabRefs,
+}: {
+  active: ViewerTab
+  onSelect: (id: ViewerTab) => void
+  counts: Partial<Record<ViewerTab, number | null>>
+  tabRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>
+}) {
+  return (
+    <div role="tablist" aria-label="Case views" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-border">
+      {CASE_TABS.map((tab, i) => {
+        const on = active === tab.id
+        const count = counts[tab.id]
+        return (
+          <button
+            key={tab.id}
+            ref={(el) => { tabRefs.current[i] = el }}
+            role="tab"
+            id={`case-tab-${tab.id}`}
+            aria-selected={on}
+            aria-controls="case-tabpanel"
+            tabIndex={on ? 0 : -1}
+            title={tab.title}
+            onClick={() => onSelect(tab.id)}
+            onKeyDown={(e) => {
+              const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+              if (!d) return
+              e.preventDefault()
+              const n = (i + d + CASE_TABS.length) % CASE_TABS.length
+              onSelect(CASE_TABS[n].id)
+              tabRefs.current[n]?.focus()
+            }}
+            className={cn(
+              'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md px-4 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+              on ? 'font-medium text-primary' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <tab.icon className="h-3.5 w-3.5" aria-hidden="true" />
+            {tab.label}
+            {typeof count === 'number' && (
+              <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', on ? 'bg-primary/10' : 'bg-muted')}>{count}</span>
+            )}
+            {on && (
+              <motion.div
+                layoutId="case-viewer-tab"
+                className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-primary"
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              />
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
 }

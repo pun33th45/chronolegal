@@ -27,7 +27,9 @@ class _InMemoryRedis:
         self.store[key] = value
         return True
 
-    async def set(self, key, value, *args, **kwargs):
+    async def set(self, key, value, *args, nx=False, **kwargs):
+        if nx and key in self.store:
+            return None  # Redis SET NX on an existing key
         self.store[key] = value
         return True
 
@@ -67,3 +69,62 @@ def _no_real_redis(monkeypatch):
     monkeypatch.setattr(redis_module, "_redis_client", None)
     monkeypatch.setattr(redis_module, "_redis_down_until", 0.0)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def _research_extensions_off(monkeypatch, tmp_path):
+    """The temporal-reasoning and claim-verification stages are off by
+    default in unit tests, so the existing tests keep testing the baseline
+    pipeline they were written for; tests of the extensions turn them on
+    explicitly. Graphs never touch the real temporal_data directory, and
+    the NLI model is never downloaded/loaded in unit tests."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "TEMPORAL_REASONING_ENABLED", False)
+    monkeypatch.setattr(settings, "CLAIM_VERIFICATION_ENABLED", False)
+    monkeypatch.setattr(settings, "VERIFIER_USE_NLI", False)
+    monkeypatch.setattr(settings, "TEMPORAL_DATA_DIR", str(tmp_path / "temporal_data"))
+
+
+@pytest.fixture(autouse=True)
+def _scope_without_a_database(request, monkeypatch):
+    """Endpoints compute the caller's retrieval scope (the case ids they may
+    read) from Postgres; unit tests have no database. By default every
+    readable-id lookup returns the case ids in `request.node`'s
+    `readable_case_ids` marker (none if absent), and the per-user scope
+    cache starts empty. Tests marked `real_scope` use the real lookup."""
+    from app.services.legal import access
+
+    access.invalidate_scopes()
+    if request.node.get_closest_marker("real_scope"):
+        yield
+        access.invalidate_scopes()
+        return
+    marker = request.node.get_closest_marker("readable_case_ids")
+    ids = frozenset(marker.args[0]) if marker else frozenset()
+
+    async def fake_ids(db, user):
+        return ids
+
+    monkeypatch.setattr(access, "_readable_case_ids", fake_ids)
+    yield
+    access.invalidate_scopes()
+
+
+@pytest.fixture(autouse=True)
+def _cited_judgments_exist(request, monkeypatch):
+    """Reading chat history checks which cited judgments still exist
+    (access.hidden_message_ids); unit tests have no database. By default every
+    cited judgment exists, except the ids in a `deleted_case_ids` marker.
+    Tests marked `real_scope` use the real lookup."""
+    from app.services.legal import access
+
+    if request.node.get_closest_marker("real_scope"):
+        return
+    marker = request.node.get_closest_marker("deleted_case_ids")
+    deleted = frozenset(marker.args[0]) if marker else frozenset()
+
+    async def fake_existing(db, case_ids):
+        return frozenset(case_ids) - deleted
+
+    monkeypatch.setattr(access, "_existing_case_ids", fake_existing)

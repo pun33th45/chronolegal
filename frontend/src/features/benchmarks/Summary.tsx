@@ -105,7 +105,7 @@ export function ComparisonTable({ summary }: { summary: RunSummary }) {
               Latency per question — lower is better · retrieval only, no answer generation
             </caption>
             <thead className="bg-muted/40 text-xs text-muted-foreground">
-              <tr><th className={th}>Statistic</th><th className={th}>BM25</th><th className={th}>ChronoLegal</th><th className={th}>Faster</th><th className={th}>ChronoLegal ÷ BM25</th></tr>
+              <tr><th className={th}>Statistic</th><th className={th}>BM25</th><th className={th}>ChronoLegal</th><th className={th}>Faster</th><th className={th}>Difference</th><th className={th}>ChronoLegal ÷ BM25</th></tr>
             </thead>
             <tbody>
               {([['Median', 'latency_ms_median'], ['p95', 'latency_ms_p95']] as const).map(([label, k]) => {
@@ -118,6 +118,7 @@ export function ComparisonTable({ summary }: { summary: RunSummary }) {
                     <td className={td}>{formatMs(b)}</td>
                     <td className={td}>{formatMs(h)}</td>
                     <td className="px-3 py-2">{!ok ? '—' : h < b ? 'ChronoLegal' : b < h ? 'BM25' : 'Tie'}</td>
+                    <td className={td}>{ok ? `${h - b > 0 ? '+' : h - b < 0 ? '−' : '±'}${formatMs(Math.abs(h - b))}` : '—'}</td>
                     <td className={td}>{ok && b > 0 ? `${(h / b).toFixed(h / b >= 10 ? 0 : 1)}×` : '—'}</td>
                   </tr>
                 )

@@ -28,7 +28,7 @@ export function RecentResearch({ conversations, loading, failed, onRetry }: Prop
         title="Recent research"
         action={
           items.length > 0 ? (
-            <Link to="/chat" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-[#8A6A1F] ${LINK_FOCUS}`}>
+            <Link to="/chat" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
               View all
             </Link>
           ) : undefined
@@ -39,7 +39,15 @@ export function RecentResearch({ conversations, loading, failed, onRetry }: Prop
       ) : failed ? (
         <ErrorState variant="banner" description="Couldn’t load your research history." onRetry={onRetry} />
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Your research history will appear here.</p>
+        <div className="rounded-xl border border-dashed border-border px-4 py-5 text-sm">
+          <p className="font-medium text-foreground">No research yet</p>
+          <p className="mt-1 text-muted-foreground">
+            Ask a question about your judgments and the conversation is saved here.{' '}
+            <Link to="/chat" className={`font-medium text-foreground hover:text-primary ${LINK_FOCUS}`}>
+              Start research →
+            </Link>
+          </p>
+        </div>
       ) : (
         <ul className="space-y-1">
           {items.map((c) => (
@@ -50,7 +58,7 @@ export function RecentResearch({ conversations, loading, failed, onRetry }: Prop
               >
                 <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block line-clamp-2 text-sm leading-snug text-foreground transition-colors group-hover:text-[#8A6A1F]">
+                  <span className="block line-clamp-2 text-sm leading-snug text-foreground transition-colors group-hover:text-primary">
                     {c.title}
                   </span>
                   <time dateTime={c.updated_at} className="mt-0.5 block text-[11px] text-muted-foreground">

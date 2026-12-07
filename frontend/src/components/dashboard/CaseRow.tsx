@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Layers } from 'lucide-react'
 import { Tooltip } from '@/components/ui/Tooltip'
-import { courtLabel, displayCaseName, formatCount, formatJudgmentDate } from '@/lib/caseMeta'
+import { courtLabel, displayCaseName, formatCount, formatJudgmentDate, judgeNames } from '@/lib/caseMeta'
 import type { LegalCaseSummary } from '@/types'
 
 /**
@@ -12,7 +12,7 @@ import type { LegalCaseSummary } from '@/types'
 export function CaseRow({ caseData }: { caseData: LegalCaseSummary }) {
   const court = courtLabel(caseData.court)
   const date = formatJudgmentDate(caseData.judgment_date)
-  const judges = caseData.judges?.filter(Boolean) ?? []
+  const judges = judgeNames(caseData.judges)
   const passages = `${formatCount(caseData.chunk_count)} indexed ${caseData.chunk_count === 1 ? 'passage' : 'passages'}`
 
   return (
@@ -22,7 +22,7 @@ export function CaseRow({ caseData }: { caseData: LegalCaseSummary }) {
         className="group -mx-3 flex items-start gap-4 rounded-lg px-3 py-4 transition-colors duration-150 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <div className="min-w-0 flex-1">
-          <p className="break-words font-serif text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[#8A6A1F]">
+          <p className="break-words text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
             {displayCaseName(caseData.case_name)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">

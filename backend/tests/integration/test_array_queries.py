@@ -5,13 +5,18 @@ against a live PostgreSQL database (see tests/conftest.py). CaseService,
 AnalyticsService, and LegalCase are used directly — nothing is mocked.
 """
 
+import uuid
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 
 from app.models.case import LegalCase
 from app.services.legal.analytics_service import AnalyticsService
 from app.services.legal.case_service import CaseService
+
+# Corpus case ids (not uploads) are visible to every user, so any member sees them all.
+MEMBER = SimpleNamespace(id=uuid.uuid4(), is_admin=False)
 
 
 def _case(case_id: str, **kwargs) -> LegalCase:
@@ -72,7 +77,7 @@ async def test_get_top_acts_judges_keywords_aggregate_counts(db):
 
     svc = AnalyticsService(db)
 
-    top_acts = await svc.get_top_acts()
+    top_acts = await svc.get_top_acts(MEMBER)
     assert [(i.name, i.count) for i in top_acts] == [("X", 3), ("Y", 1)]
 
     top_judges = await svc.get_top_judges()
@@ -106,7 +111,7 @@ async def test_array_null_and_empty_behavior(db):
     assert await case_svc.get_distinct_acts() == ["Z"]
 
     analytics_svc = AnalyticsService(db)
-    top_acts = await analytics_svc.get_top_acts()
+    top_acts = await analytics_svc.get_top_acts(MEMBER)
     assert [(i.name, i.count) for i in top_acts] == [("Z", 1)]
 
 
@@ -130,7 +135,7 @@ async def test_get_case_trends_buckets_by_year_and_respects_cutoff(db):
     await db.commit()
 
     svc = AnalyticsService(db)
-    trends = await svc.get_case_trends(years=2)
+    trends = await svc.get_case_trends(MEMBER, years=2)
 
     by_year = {t.year: t.count for t in trends}
     assert by_year.get(current_year) == 2

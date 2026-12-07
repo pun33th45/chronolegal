@@ -31,6 +31,7 @@ import csv
 import json
 import re
 import secrets
+import statistics
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,6 +47,7 @@ DOWNLOADS = {
     "per_question.csv": "text/csv",
     "run_config.json": "application/json",
     "rewrites.json": "application/json",
+    "latency_breakdown.json": "application/json",
     "report.md": "text/markdown",
 }
 PAIRS = [("bm25", "hybrid"), ("bm25@all", "hybrid@all"), ("bm25@dense", "hybrid@dense")]
@@ -190,9 +192,21 @@ def _run_dir(run_id: str) -> Path:
 
 
 def _write_json(path: Path, data: dict) -> None:
-    tmp = path.with_suffix(".tmp")
+    """Atomic write. On Windows the final rename fails (WinError 5) while
+    another request is reading the file — e.g. the Benchmarks page polling a
+    running run's status.json — so it is retried briefly instead of failing
+    the run (as benchmark_suites._write_json does)."""
+    tmp = path.with_name(path.name + f".{secrets.token_hex(3)}.tmp")
     tmp.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
-    tmp.replace(path)
+    for attempt in range(40):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if attempt == 39:
+                tmp.unlink(missing_ok=True)
+                raise
+            time.sleep(0.05)
 
 
 def _read_json(path: Path) -> dict | None:
@@ -376,12 +390,47 @@ def answer_quality(run_path: Path) -> dict:
             "reason": "No answer-quality evaluation has been run for this retrieval run."}
 
 
+# Older runs named the whole candidate stage "dense" (it also held the BM25
+# candidate lookup); it is reported as "candidates" like newer runs.
+_LEGACY_STAGES = {"dense": "candidates"}
+
+
+def latency_breakdown(run_path: Path) -> dict | None:
+    """Per system and pipeline stage: median / mean / p95 ms, from the run's
+    latency_breakdown.json, or (runs made before it existed) recomputed from
+    the stage timings stored per question in per_question.csv."""
+    saved = _read_json(run_path / "latency_breakdown.json")
+    if saved:
+        return saved
+    from benchmarks.retrieval.runner import _pct
+
+    rows = _read_csv(run_path / "per_question.csv")
+    by: dict[str, dict[str, list[float]]] = {}
+    for r in rows:
+        stages = by.setdefault(r.get("system") or "", {})
+        try:
+            details = json.loads(r.get("details_json") or "{}")
+        except ValueError:
+            details = {}
+        for k, v in details.items():
+            if k.endswith("_ms") and isinstance(v, (int, float)):
+                stages.setdefault(_LEGACY_STAGES.get(k[:-3], k[:-3]), []).append(float(v))
+        if r.get("latency_ms"):
+            stages.setdefault("total", []).append(float(r["latency_ms"]))
+    if not any(by.values()):
+        return None
+    return {system: {k: {"median": round(statistics.median(v), 2), "mean": round(statistics.fmean(v), 2),
+                         "p95": round(_pct(v, 0.95), 2), "n": len(v)} for k, v in stages.items() if v}
+            for system, stages in by.items() if system}
+
+
 def get_run(run_id: str) -> dict:
     path = _run_dir(run_id)
     st = _status(run_id, path)
     if st["state"] == "completed":
         st["summary"] = summarize(_read_csv(path / "aggregate_metrics.csv"))
         st["answer_quality"] = answer_quality(path)
+        st["latency_breakdown"] = latency_breakdown(path)
     st["files"] = [name for name in DOWNLOADS if name == "report.md" and st["state"] == "completed" or (path / name).is_file()]
     return st
 
@@ -430,7 +479,7 @@ def run_questions(run_id: str, corpus=None) -> list[dict]:
             "latency_ms": float(r["latency_ms"]) if r.get("latency_ms") else None,
             "candidates": int(float(r["candidates"])) if r.get("candidates") else None,
             "rewritten_query": r.get("rewritten_query") or None,
-            "timings": {k: v for k, v in details.items() if k.endswith("_ms")},
+            "timings": {k: v for k, v in details.items() if k.endswith("_ms") and isinstance(v, (int, float))},
             "ranked": [{"rank": i + 1, "passage_id": pid, "relevant": pid in rel,
                         "rerank_score": scores[i] if i < len(scores) else None,
                         **(passages.get(pid) or {})} for i, pid in enumerate(ranked)],
@@ -476,8 +525,29 @@ def build_report(run_id: str) -> str:
         for c in s["comparisons"]:
             rel = f"{c['relative_change_pct']:+.1f}%" if c["relative_change_pct"] is not None else "n/a (baseline 0)"
             lines.append(f"| {c['metric']} | {c['difference_pp']:+.1f} pp | {rel} | {c['better']} |")
+    by = {x["system"]: x for x in s["systems"]}
+    if "bm25" in by and "hybrid" in by and by["bm25"]["latency_ms_median"] and by["hybrid"]["latency_ms_median"]:
+        b, h = by["bm25"], by["hybrid"]
+        lines += ["", "## Latency (retrieval only, lower is better)", "",
+                  "| Statistic | BM25 (ms) | ChronoLegal (ms) | Difference (ms) | ChronoLegal ÷ BM25 |", "|---|---|---|---|---|"]
+        for label, k in (("Median", "latency_ms_median"), ("p95", "latency_ms_p95"), ("Mean", "latency_ms_mean")):
+            if b.get(k) and h.get(k):
+                lines.append(f"| {label} | {b[k]:.1f} | {h[k]:.1f} | {h[k] - b[k]:+.1f} | {h[k] / b[k]:.1f}× |")
+    breakdown = (run.get("latency_breakdown") or {}).get("hybrid")
+    if breakdown:
+        lines += ["", "### ChronoLegal stages (ms)", "", "| Stage | Median | p95 |", "|---|---|---|"]
+        for stage, v in breakdown.items():
+            if isinstance(v, dict):
+                lines.append(f"| {stage} | {v['median']:.1f} | {v['p95']:.1f} |")
+    m = cfg.get("measurement") or {}
+    if m:
+        lines += ["", f"Measured with {m.get('trials', 1)} trial(s) per question after untimed warm-up queries; "
+                      f"query-vector cache: {m.get('query_embedding_cache', 'n/a')}; CPU: {m.get('cpu', 'n/a')} "
+                      f"({m.get('logical_cpus', '?')} logical, torch threads {m.get('torch_threads', '?')}); "
+                      f"power: {m.get('power', 'n/a')}."]
     lines += ["", "## Method", "",
-              "BM25 = `RAGPipeline._bm25_rank` over the passages in scope. Hybrid = the production retrieval stages "
+              "BM25 = BM25Okapi over the passages in scope (index prebuilt once per scope, as `RAGPipeline._bm25_rank` "
+              "tokenises). Hybrid = the production retrieval stages "
               "(query rewrite → LegalBERT dense retrieval → BM25 + RRF fusion → cross-encoder rerank). Recall@k is the share "
               "of labelled relevant passages in the top k; MRR@10 averages 1 / rank of the first relevant passage. "
               "The vector store is read-only during runs.",
@@ -489,6 +559,12 @@ def build_report(run_id: str) -> str:
 
 
 # ─── Starting runs ──────────────────────────────────────────────────────────
+
+# Each question is retrieved this many times per system; latency statistics
+# cover every one (quality comes from the first — rankings are deterministic).
+DEFAULT_TRIALS = 3
+MAX_TRIALS = 5
+
 
 def validate_request(req: dict, corpus) -> dict:
     from benchmarks.retrieval.systems import END_TO_END_SYSTEMS, EXPERIMENTS
@@ -519,8 +595,12 @@ def validate_request(req: dict, corpus) -> dict:
         missing = [q.id for q in dataset.questions if q.id not in replay]
         if missing:
             raise BenchmarkError(f"That run has no rewrite for {len(missing)} question(s), e.g. {missing[:3]}")
+    trials = req.get("trials", DEFAULT_TRIALS)
+    if not isinstance(trials, int) or isinstance(trials, bool) or not 1 <= trials <= MAX_TRIALS:
+        raise BenchmarkError(f"trials must be a whole number from 1 to {MAX_TRIALS}")
     return {"dataset": dataset, "dataset_id": req["dataset_id"], "experiment": experiment, "systems": list(systems),
-            "rewrite": rewrite, "replay": replay, "replay_run_id": replay_from if rewrite == "replay" else None}
+            "rewrite": rewrite, "replay": replay, "replay_run_id": replay_from if rewrite == "replay" else None,
+            "trials": trials}
 
 
 def active_run_id() -> str | None:
@@ -568,7 +648,8 @@ def start_run(req: dict, user_id: str, loaded=None) -> dict:
         "live": None,
         "integrity": {"before": _fingerprint_sha(corpus), "after": None, "unchanged": None},
         "request": {"dataset_id": v["dataset_id"], "experiment": v["experiment"], "systems": v["systems"],
-                    "rewrite": v["rewrite"], "replay_run_id": v["replay_run_id"], "cutoffs": [5, 10], "mrr_cutoff": 10},
+                    "rewrite": v["rewrite"], "replay_run_id": v["replay_run_id"], "cutoffs": [5, 10], "mrr_cutoff": 10,
+                    "trials": v.get("trials", 1)},
         "requested_by": str(user_id), "error": None,
     }
     _write_json(path / "status.json", status)
@@ -580,7 +661,8 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
     from app.services.ai.embedding_service import EmbeddingService
     from app.services.ai.rag_pipeline import RAGPipeline, rewrite_query
     from benchmarks.retrieval.runner import CUTOFFS, MRR_CUTOFF, aggregate, build_config, run_benchmark, write_outputs
-    from benchmarks.retrieval.systems import EXPERIMENTS, build_systems, load_corpus, make_rewriter
+    from benchmarks.retrieval.systems import (EXPERIMENTS, build_systems, load_corpus, make_rewriter,
+                                              measurement_conditions, warm_up)
 
     status = _read_json(path / "status.json") or {}
 
@@ -593,6 +675,9 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
         rag = RAGPipeline()
         rag._embedder = EmbeddingService()
         rag._embedder._collection = collection  # the read-only wrapper
+        # Every timed query computes its own query vector (in every trial), so
+        # a repeated run or trial never times a cache hit.
+        rag._embedder.query_cache = False
         rewrite, mode = make_rewriter(v["rewrite"], rewrite_query=rewrite_query, replay=v["replay"])
         systems = build_systems(rag, corpus, v["experiment"], rewrite, tuple(v["systems"]))
         n_systems = len(systems)
@@ -619,7 +704,14 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
                 last[0] = now
                 save(progress=dict(progress))
 
-        results = await run_benchmark(v["dataset"], systems, on_progress=on_progress, on_result=on_result)
+        # Untimed: build the indexes and run warm-up queries through each
+        # system, so the first question measures steady state.
+        save(state="running", phase="warming_up")
+        warm = await warm_up(rag, systems, v["dataset"])
+        save(phase="measuring")
+        trials = v.get("trials", 1)
+        results = await run_benchmark(v["dataset"], systems, on_progress=on_progress, on_result=on_result,
+                                      trials=trials)
 
         save(state="finalizing", progress=dict(progress))
         reread = await asyncio.to_thread(load_corpus, collection)
@@ -628,7 +720,8 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
         depth = max(max(CUTOFFS), MRR_CUTOFF)
         rewrite_desc = f"replay:{v['replay_run_id']}" if mode == "replay" else (
             f"llm:{getattr(settings, 'LLM_PROVIDER', '')}" if mode == "llm" else "off")
-        config = build_config(settings, v["dataset"], corpus, rewrite_mode=rewrite_desc, depth=depth)
+        config = build_config(settings, v["dataset"], corpus, rewrite_mode=rewrite_desc, depth=depth, warmup_ms=warm,
+                              measurement=measurement_conditions(rag, trials=trials, warmup=warm))
         config["experiment"] = EXPERIMENTS[v["experiment"]]
         config["systems_run"] = [s.name for s in systems]
         config["source"] = "chronolegal-app"

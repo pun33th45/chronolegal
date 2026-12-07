@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, ChevronDown, FileUp, Search, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { courtLabel } from '@/lib/caseMeta'
-import { SEARCH_SHORTCUT_LABEL } from '@/hooks/useSearchShortcut'
 import { LINK_FOCUS } from './SectionHeader'
 
 const SUGGESTIONS = [
@@ -53,7 +52,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
           run(query)
         }}
       >
-        <label htmlFor="dashboard-research" id="search-heading" className="font-serif text-xl font-semibold text-foreground sm:text-2xl">
+        <label htmlFor="dashboard-research" id="search-heading" className="text-xl font-semibold text-foreground sm:text-2xl">
           What are you researching?
         </label>
         {scopeHint && <p className="mt-1.5 text-sm text-muted-foreground">{scopeHint}</p>}
@@ -71,11 +70,8 @@ export function SearchHero({ scopeHint, courts }: Props) {
               placeholder="e.g. basic structure doctrine"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-20 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
             />
-            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground sm:block">
-              {SEARCH_SHORTCUT_LABEL}
-            </kbd>
           </div>
           <Button type="submit" size="lg" className="h-12 shrink-0 gap-2 px-6">
             Search
@@ -114,7 +110,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
               <select
                 value={court}
                 onChange={(e) => setCourt(e.target.value)}
-                className="h-9 min-w-[200px] rounded-lg border border-input bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="h-9 min-w-[200px] rounded-lg border border-input bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">All courts</option>
                 {courtOptions.map((c) => (
@@ -131,7 +127,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
       <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           Prefer to ask a question?{' '}
-          <Link to="/chat" className={`whitespace-nowrap font-medium text-foreground transition-colors hover:text-[#8A6A1F] ${LINK_FOCUS}`}>
+          <Link to="/chat" className={`whitespace-nowrap font-medium text-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
             Open Legal AI Chat →
           </Link>
         </p>

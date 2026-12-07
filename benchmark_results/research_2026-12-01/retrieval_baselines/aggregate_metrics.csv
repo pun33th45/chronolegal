@@ -1,0 +1,4 @@
+system,questions,recall@5,recall@10,mrr@10,ndcg@10,questions_with_hit@10,candidate_recall,candidates_mean,latency_ms_mean,latency_ms_median,latency_ms_p95,latency_ms_max
+bm25,30,0.4142,0.4573,0.7403,0.5034,30,1.0,1486.0,13.04,12.53,16.93,18.17
+dense,30,0.3138,0.3962,0.4957,0.3646,24,,,89.54,88.58,116.88,136.13
+hybrid,30,0.478,0.5869,0.769,0.5886,29,0.6363,19.2,675.9,627.35,1126.22,1442.06

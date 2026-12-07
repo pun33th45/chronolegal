@@ -108,17 +108,21 @@ class UserService:
 
     async def change_password(
         self, user_id: uuid.UUID, current_password: str, new_password: str
-    ) -> None:
+    ) -> str:
+        """Set a new password and return its hash. Every token issued before
+        this call stops being accepted (security.credential_stamp)."""
         user = await self.get_by_id(user_id)
         if not user:
             raise NotFoundError("User", user_id)
         if not verify_password(current_password, user.hashed_password):
             raise ValidationError("Current password is incorrect")
+        new_hash = hash_password(new_password)
         await self.db.execute(
             update(User)
             .where(User.id == user_id)
-            .values(hashed_password=hash_password(new_password))
+            .values(hashed_password=new_hash)
         )
+        return new_hash
 
     async def list_all(self, page: int = 1, page_size: int = 50) -> list[User]:
         offset = (page - 1) * page_size

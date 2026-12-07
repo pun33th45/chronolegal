@@ -56,8 +56,8 @@ export function MessageInput({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        'relative flex flex-col rounded-xl border border-border bg-surface transition-colors',
-        'focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/30',
+        'relative flex flex-col rounded-xl border border-input bg-surface transition-colors',
+        'focus-within:border-ring focus-within:ring-1 focus-within:ring-ring',
         disabled && 'opacity-60',
         className,
       )}

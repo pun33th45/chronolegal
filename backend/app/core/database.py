@@ -11,8 +11,32 @@ from starlette.requests import HTTPConnection
 from app.core.config import settings
 from app.core.logging import logger
 
+def ssl_connect_args(mode: str) -> dict:
+    """asyncpg TLS settings for DATABASE_SSL.
+
+    ""            asyncpg default (tries TLS, falls back, no certificate check) —
+                  unchanged behaviour for existing deployments
+    "require"     TLS required, certificate not verified
+    "verify-full" TLS required, certificate and host name verified (Neon)"""
+    if not mode:
+        return {}
+    if mode == "require":
+        import ssl
+
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return {"ssl": ctx}
+    if mode == "verify-full":
+        import ssl
+
+        return {"ssl": ssl.create_default_context()}
+    raise ValueError(f"DATABASE_SSL must be '', 'require' or 'verify-full', not {mode!r}")
+
+
 engine = create_async_engine(
     settings.DATABASE_URL,
+    connect_args=ssl_connect_args(settings.DATABASE_SSL),
     pool_size=settings.DATABASE_POOL_SIZE,
     max_overflow=settings.DATABASE_MAX_OVERFLOW,
     # Supabase is ~0.45 s away per round trip from this backend. pool_pre_ping
