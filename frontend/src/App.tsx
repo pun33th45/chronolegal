@@ -40,8 +40,6 @@ const IndexInspectorPage = lazy(() => import('@/pages/IndexInspectorPage'))
 // Dev only: palette preview. `import.meta.env.DEV` is false in `vite build`,
 // so the import (and the route) is dropped from production bundles.
 const ThemePreviewPage = import.meta.env.DEV ? lazy(() => import('@/dev/ThemePreviewPage')) : null
-// Dev only: the new layouts (shell, dashboard, chat) on live data, before roll-out.
-const LayoutsPreview = import.meta.env.DEV ? lazy(() => import('@/dev/layouts/LayoutsPreview')) : null
 
 function PageFallback() {
   return (
@@ -91,12 +89,6 @@ export default function App() {
             path="/benchmarks/:runId/highlights"
             element={<ProtectedRoute><Suspense fallback={<PageFallback />}><BenchmarkHighlightsPage /></Suspense></ProtectedRoute>}
           />
-          {LayoutsPreview && (
-            <Route
-              path="/dev/layouts/*"
-              element={<ProtectedRoute><Suspense fallback={<PageFallback />}><LayoutsPreview /></Suspense></ProtectedRoute>}
-            />
-          )}
           <Route path="/privacy" element={<LegalPage kind="privacy" />} />
           <Route path="/terms" element={<LegalPage kind="terms" />} />
 

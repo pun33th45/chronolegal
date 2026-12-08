@@ -17,7 +17,7 @@ const AXIS_Y = 58
  * is a dot on a time axis, coloured by category. The graph comes from the
  * rules-based extractor (GET /temporal/{id}/graph, no language model).
  */
-export function TimelineSpotlight({ kase }: { kase: LegalCaseSummary | undefined }) {
+export function TimelineSpotlight({ kase, loading = false }: { kase: LegalCaseSummary | undefined; loading?: boolean }) {
   const graph = useQuery({
     queryKey: ['temporal-graph', kase?.case_id],
     queryFn: () => temporalApi.graph(kase!.case_id),
@@ -58,10 +58,10 @@ export function TimelineSpotlight({ kase }: { kase: LegalCaseSummary | undefined
           <GitBranch className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">Timeline spotlight</p>
-          <h2 id="spotlight-heading" className="truncate font-serif text-lg font-semibold text-foreground">
-            {name || 'No judgment yet'}
-          </h2>
+          <h2 id="spotlight-heading" className="eyebrow">Timeline spotlight</h2>
+          <p className="truncate font-serif text-lg font-semibold text-foreground">
+            {loading ? ' ' : name || 'No timeline yet'}
+          </p>
           {plot?.span && (
             <p className="text-xs text-muted-foreground">
               {plot.dots.length} dated events · {plot.span.from} – {plot.span.to}
@@ -71,10 +71,12 @@ export function TimelineSpotlight({ kase }: { kase: LegalCaseSummary | undefined
       </div>
 
       <div className="mt-4 flex-1">
-        {!kase ? (
-          <p className="text-sm text-muted-foreground">Index a judgment to see its events on a timeline.</p>
-        ) : graph.isLoading ? (
+        {loading || (kase && graph.isLoading) ? (
           <div className="h-[92px] animate-pulse rounded-lg bg-surface-sunken" aria-label="Loading timeline" role="status" />
+        ) : !kase ? (
+          <p className="text-sm text-muted-foreground">Once a judgment is indexed, its dated events appear here on a timeline.</p>
+        ) : graph.isError ? (
+          <p className="text-sm text-muted-foreground">This judgment’s events couldn’t be loaded. Its timeline is on the judgment page.</p>
         ) : !plot ? (
           <p className="text-sm text-muted-foreground">Not enough dated events in this judgment to draw a timeline.</p>
         ) : (
@@ -113,12 +115,12 @@ export function TimelineSpotlight({ kase }: { kase: LegalCaseSummary | undefined
         )}
       </div>
 
-      <Link
-        to={href}
-        className="link mt-4 inline-flex items-center gap-1 self-start text-sm font-medium"
-      >
-        Explore timeline <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-      </Link>
+      {kase && (
+        <Link to={href} className="link mt-4 inline-flex items-center gap-1 self-start text-sm font-medium">
+          Explore timeline <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="sr-only">of {name}</span>
+        </Link>
+      )}
     </section>
   )
 }
