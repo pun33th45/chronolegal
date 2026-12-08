@@ -18,10 +18,11 @@ const api = vi.hoisted(() => ({
   feedback: vi.fn(),
   refreshSession: vi.fn(),
   getPassage: vi.fn(),
+  listCases: vi.fn(),
 }))
 vi.mock('@/services/api', () => ({
   BASE_URL: '/api/v1',
-  casesApi: { getSummary: api.getSummary, getPassage: api.getPassage },
+  casesApi: { getSummary: api.getSummary, getPassage: api.getPassage, list: api.listCases },
   chatApi: { getConversations: api.getConversations, getConversation: api.getConversation, deleteConversation: vi.fn() },
   feedbackApi: { submit: api.feedback },
   refreshSession: api.refreshSession,
@@ -106,6 +107,7 @@ beforeEach(() => {
   api.feedback.mockReset().mockResolvedValue({})
   api.refreshSession.mockReset().mockResolvedValue(null)
   api.getPassage.mockReset().mockRejectedValue({ response: { status: 404 } }) // falls back to the citation preview
+  api.listCases.mockReset().mockResolvedValue([summary(CASE, NAME), summary(OTHER, 'Other Party v. Union of India')])
   fetchMock = vi.fn(async () => sse(answer()))
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -363,5 +365,55 @@ describe('ChatPage evidence pane (desktop, A10) and chips while streaming', () =
     await waitFor(() => expect(chip().getAttribute('aria-disabled')).toBeNull())
     await act(async () => { fireEvent.click(chip()) })
     expect(pane()?.textContent).toContain('The State must pay compensation')
+  }, 20_000)
+})
+
+describe('ChatPage layout: starters, history, evidence drawer and pin', () => {
+  const realMatchMedia = window.matchMedia
+  beforeEach(() => {
+    localStorage.clear()
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('min-width: 1024px') || q.includes('min-width: 768px'), media: q, addEventListener: () => {}, removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  })
+  afterEach(() => { window.matchMedia = realMatchMedia })
+  const pane = () => screen.queryByRole('complementary', { name: 'Evidence panel' })
+
+  it('offers four typed starters; the temporal one names a real indexed judgment', async () => {
+    await renderChat('/chat')
+    const list = screen.getByRole('list', { name: 'Research starters' })
+    await waitFor(() => expect(list.textContent).toContain(`chronological sequence of events in ${NAME}`))
+    for (const kind of ['Factual', 'Temporal', 'Compare', 'Case-specific']) expect(list.textContent).toContain(kind)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Temporal/ })) })
+    expect(box().value).toBe(`What is the chronological sequence of events in ${NAME}?`)
+    expect(fetchMock).not.toHaveBeenCalled() // a starter fills the box; it never sends
+  }, 20_000)
+
+  it('keeps the evidence pane closed until a citation is opened', async () => {
+    await renderChat(`/chat/conv-1?case=${CASE}`)
+    await screen.findByRole('button', { name: /^Source 1: .*Open in evidence panel$/ })
+    expect(pane()).toBeNull()
+  }, 20_000)
+
+  it('pins the pane open, remembers it, and keeps Close as its first control', async () => {
+    await renderChat(`/chat/conv-1?case=${CASE}`)
+    const chip = await screen.findByRole('button', { name: /^Source 1: .*Open in evidence panel$/ })
+    await act(async () => { fireEvent.click(chip) })
+    const pin = screen.getByRole('button', { name: 'Pin evidence panel open' })
+    expect(pin.getAttribute('aria-pressed')).toBe('false')
+    await act(async () => { fireEvent.click(pin) })
+    expect(localStorage.getItem('chronolegal-evidence-pinned')).toBe('1')
+    expect(screen.getByRole('button', { name: 'Unpin evidence panel' }).getAttribute('aria-pressed')).toBe('true')
+    const first = pane()!.querySelector<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    expect(first?.getAttribute('aria-label')).toBe('Close evidence panel')
+  }, 20_000)
+
+  it('hides and shows the history column, remembered per browser', async () => {
+    await renderChat('/chat')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Hide conversation history' })) })
+    expect(localStorage.getItem('chronolegal-chat-history-hidden')).toBe('1')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Show conversation history' })) })
+    expect(localStorage.getItem('chronolegal-chat-history-hidden')).toBe('0')
   }, 20_000)
 })
