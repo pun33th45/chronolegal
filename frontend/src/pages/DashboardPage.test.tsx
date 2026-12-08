@@ -12,11 +12,12 @@ window.matchMedia ??= ((q: string) => ({
   addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false,
 })) as unknown as typeof window.matchMedia
 
-const api = vi.hoisted(() => ({ stats: vi.fn(), list: vi.fn(), conversations: vi.fn(), filters: vi.fn() }))
+const api = vi.hoisted(() => ({ stats: vi.fn(), list: vi.fn(), conversations: vi.fn(), filters: vi.fn(), graph: vi.fn() }))
 vi.mock('@/services/api', () => ({
   casesApi: { stats: api.stats, list: api.list },
   chatApi: { getConversations: api.conversations },
   searchApi: { filters: api.filters },
+  temporalApi: { graph: api.graph },
 }))
 // One attempt per section here (the app retries once, after a delay).
 vi.mock('@/lib/queryTimeout', () => ({ SECTION_RETRY: false, SECTION_TIMEOUT_MS: 5_000, withTimeout: <T,>(p: Promise<T>) => p }))
@@ -39,6 +40,12 @@ beforeEach(() => {
   api.stats.mockReset().mockResolvedValue(STATS)
   api.list.mockReset().mockResolvedValue([CASE])
   api.conversations.mockReset().mockResolvedValue([])
+  api.graph.mockReset().mockResolvedValue({
+    events: [
+      { event_id: 'e1', event_type: 'ACQUITTAL', event_label: 'Acquittal', event_date: '1968-06-03', entities: {} },
+      { event_id: 'e2', event_type: 'RELEASE', event_label: 'Release', event_date: '1982-10-16', entities: {} },
+    ],
+  })
   api.filters.mockReset().mockResolvedValue({ courts: ['Supreme Court of India'], judges: [], acts: [], decision_types: [] })
 })
 afterEach(cleanup)
@@ -73,12 +80,15 @@ describe('Dashboard states', () => {
     api.list.mockRejectedValueOnce(new Error('network'))
     await renderPage()
     const recent = await screen.findByText('Couldn’t load recently indexed judgments.')
-    expect(await screen.findByText('6')).toBeTruthy() // knowledge base still shown
-    // The timeline card shares that request and stays hidden while it has failed (one banner, not two).
-    expect(screen.queryByRole('heading', { name: 'Explore a timeline' })).toBeNull()
+    expect(await screen.findByText('6')).toBeTruthy() // library figures still shown
+    // The timeline spotlight shares that request and stays hidden while it has failed (one banner, not two).
+    expect(screen.queryByRole('heading', { name: 'Timeline spotlight' })).toBeNull()
     fireEvent.click(within(recent.closest('[role=alert]') as HTMLElement).getByRole('button', { name: 'Try Again' }))
     expect(await within(section('Recently indexed')).findByText('Rudul Sah v. State of Bihar')).toBeTruthy()
-    expect(await within(section('Explore a timeline')).findByRole('link', { name: /Rudul Sah v\. State of Bihar/ })).toBeTruthy()
+    const spotlight = section('Timeline spotlight')
+    expect(within(spotlight).getByRole('link', { name: /Explore timeline of Rudul Sah v\. State of Bihar/ }).getAttribute('href')).toBe('/cases/c1?tab=events')
+    // Drawn from the judgment's real extracted events.
+    expect(await within(spotlight).findByRole('img', { name: /Timeline of 2 dated events/ })).toBeTruthy()
     expect(api.list).toHaveBeenCalledTimes(2)
     expect(api.stats).toHaveBeenCalledTimes(1)
   })
@@ -89,9 +99,10 @@ describe('Dashboard states', () => {
     await renderPage()
     expect(await screen.findByText('No research yet')).toBeTruthy()
     expect(within(section('Recent research')).getByRole('link', { name: /Start research/ }).getAttribute('href')).toBe('/chat')
-    const kb = section('Knowledge base')
-    expect(await within(kb).findByText('No judgments indexed yet')).toBeTruthy()
-    expect(within(kb).getByRole('link').getAttribute('href')).toBe('/upload')
-    expect(within(section('Recently indexed')).getByRole('link', { name: /Upload Judgment/ }).getAttribute('href')).toBe('/upload')
+    const figures = section('Library at a glance')
+    expect(await within(figures).findByText('No judgments indexed yet')).toBeTruthy()
+    expect(within(figures).getByRole('link').getAttribute('href')).toBe('/upload')
+    expect(within(section('Recently indexed')).getByRole('link', { name: /Upload a judgment/ }).getAttribute('href')).toBe('/upload')
+    expect(within(section('Timeline spotlight')).queryByRole('link')).toBeNull() // nothing to explore yet
   })
 })
