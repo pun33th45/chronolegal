@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { LegalCase } from '@/types'
@@ -143,5 +143,21 @@ describe('CaseViewerPage header and tabs', () => {
     expect(events.getAttribute('aria-selected')).toBe('true')
     expect(document.activeElement).toBe(events)
     expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('case-tab-events')
+  })
+})
+
+describe('CaseViewerPage right rail', () => {
+  it('folds behind a "Case details" toggle on smaller screens and has header actions', async () => {
+    await renderViewer()
+    const toggle = screen.getByRole('button', { name: /Case details/ })
+    const rail = document.getElementById('case-rail')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(rail.className).toContain('hidden')
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(rail.className).not.toMatch(/(^|\s)hidden(\s|$)/)
+    const header = screen.getByRole('banner')
+    expect(within(header).getByRole('link', { name: /Compare/ }).getAttribute('href')).toBe(`/compare?a=${CASE.case_id}`)
+    expect(within(header).getByRole('link', { name: /Research in Chat/ })).toBeTruthy()
   })
 })
