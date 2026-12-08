@@ -250,13 +250,14 @@ function CaseViewer() {
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-6 sm:px-6 lg:flex-row">
       {/* Main content */}
       <div className="min-w-0 flex-1 space-y-4">
-        {/* Sticky case header: name, court · date · bench, actions, then the tabs. */}
-        <div className="sticky top-14 z-[9] -mx-4 border-b border-border/70 bg-background/90 px-4 pt-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mr-0 lg:pr-0">
+        {/* Case header: name, court · date, bench, actions, then the tabs. Sticky
+            from md up; on phones it would cover most of the screen. */}
+        <div className="-mx-4 md:sticky md:top-14 md:z-[9] border-b border-border/70 bg-background/90 px-4 pt-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mr-0 lg:pr-0">
           <motion.header
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 pb-3"
+            className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
           >
             <div className="min-w-0 flex-1">
               <p className="eyebrow mb-1">Judgment</p>
@@ -267,7 +268,6 @@ function CaseViewer() {
                 {[
                   caseData.court,
                   formattedDate,
-                  bench,
                   citationCounts ? `Cites ${citationCounts.cites} · Cited by ${citationCounts.citedBy}` : null,
                 ]
                   .filter(Boolean)
@@ -278,6 +278,7 @@ function CaseViewer() {
                     </span>
                   ))}
               </p>
+              {bench && <p className="mt-0.5 text-sm text-muted-foreground">{bench}</p>}
             </div>
             <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
               <Link
