@@ -117,7 +117,12 @@ function Shell({ badge }: { badge?: ReactNode }) {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="flex min-h-0 flex-1 flex-col"
+              // Chat fills exactly the space under the top bar (and above the
+              // phone tab bar) so its composer stays put and its thread scrolls.
+              className={cn(
+                'flex min-h-0 flex-col',
+                onChat ? 'h-[calc(100dvh-3.5rem-var(--shell-bottom))] flex-none overflow-hidden' : 'flex-1',
+              )}
             >
               <Outlet />
             </motion.div>
