@@ -62,7 +62,7 @@ describe('Search states', () => {
     expect(screen.queryByLabelText('Searching')).toBeNull()
     expect(within(card).getByText('Passage 40')).toBeTruthy()
     expect([...card.querySelectorAll('mark')].map((m) => m.textContent)).toEqual(['compensation', 'illegal', 'detention'])
-    expect(within(card).getByRole('link', { name: /Open in judgment/ }).getAttribute('href')).toBe(
+    expect(within(card).getByRole('link', { name: /Open passage/ }).getAttribute('href')).toBe(
       `/cases/c1/source?passage=39&name=${encodeURIComponent(RESULT.case_name)}`,
     )
   })
@@ -100,5 +100,46 @@ describe('Search states', () => {
     fireEvent.click(screen.getByRole('button', { name: /Clear filters/ }))
     await screen.findByRole('link', { name: RESULT.case_name })
     expect(api.search.mock.calls.slice(-1)[0][0].filters).toEqual({})
+  })
+})
+
+describe('Search filters', () => {
+  it('a year range is sent as whole years; a reversed range is refused', async () => {
+    await renderAt('/search?q=compensation+for+illegal+detention')
+    await screen.findByRole('link', { name: RESULT.case_name })
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Filters' })
+    const from = within(sheet).getByLabelText('From year')
+    const to = within(sheet).getByLabelText('To year')
+    fireEvent.change(from, { target: { value: '1995' } })
+    fireEvent.change(to, { target: { value: '1980' } })
+    expect(within(sheet).getByText(/“from” year is after the “to” year/)).toBeTruthy()
+    expect((within(sheet).getByRole('button', { name: /Apply and search/ }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(from, { target: { value: '1980' } })
+    fireEvent.change(to, { target: { value: '1990' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: /Apply and search/ }))
+    await screen.findByRole('link', { name: RESULT.case_name })
+    expect(api.search.mock.calls.slice(-1)[0][0].filters).toEqual({ date_from: '1980-01-01', date_to: '1990-12-31' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('narrows the results shown to one judgment without a new search', async () => {
+    Element.prototype.hasPointerCapture ??= () => false
+    Element.prototype.scrollIntoView ??= () => {}
+    const OTHER = { ...RESULT, case_id: 'c2', case_name: 'D.K. Basu v. State of West Bengal', chunk_id: 'c2__chunk_4', relevance_score: 0.5 }
+    api.search.mockResolvedValue(response([RESULT, OTHER]))
+    await renderAt('/search?q=compensation+for+illegal+detention')
+    await screen.findByRole('link', { name: OTHER.case_name })
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Filters' })
+    const pick = within(sheet).getByRole('combobox', { name: 'Show passages from one judgment' })
+    fireEvent.keyDown(pick, { key: 'Enter' })
+    fireEvent.keyDown(await screen.findByRole('option', { name: OTHER.case_name }), { key: 'Enter' })
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    expect(await screen.findByText(/Showing/)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: RESULT.case_name })).toBeNull()
+    expect(screen.getByRole('link', { name: OTHER.case_name })).toBeTruthy()
+    expect(screen.getByLabelText('Rank 2')).toBeTruthy() // keeps its rank in the full list
+    expect(api.search).toHaveBeenCalledTimes(1)
   })
 })
