@@ -15,13 +15,13 @@ const LOGO_ALT = 'ChronoLegal — Legal Research Platform'
 // tall screens, never closer than 1.5rem to the logo row on short ones.
 const CONTENT_OFFSET = 'max(1.5rem, calc((100vh - 44rem) / 2 - 4rem))'
 
-// Google is the primary sign-in; email/password is the quieter alternative.
-export const AUTH_SECONDARY_BUTTON =
-  'h-11 w-full rounded-md border border-legal-navy/70 bg-transparent text-[15px] font-medium text-legal-navy shadow-none hover:bg-legal-navy hover:text-white active:scale-[0.99] focus-visible:ring-offset-2 focus-visible:ring-[#C8A951]/70 disabled:opacity-70'
+// The form's submit button: the screen's one filled primary action (Google,
+// above it, is the bordered secondary).
+export const AUTH_SUBMIT_BUTTON = 'h-11 w-full text-[15px] font-semibold disabled:opacity-70'
 
 // The "Create an account" / "Sign in" switch link under each form.
 export const AUTH_SWITCH_LINK =
-  'inline-block rounded-sm py-1.5 font-medium text-legal-navy underline decoration-[#C8A951] decoration-1 underline-offset-4 transition-colors hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60'
+  'inline-block rounded-sm py-1.5 font-medium text-interactive-ink underline decoration-interactive/40 decoration-1 underline-offset-4 transition-colors hover:decoration-interactive hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.18, ease: 'easeOut' } } as const
 
@@ -34,7 +34,8 @@ export function AuthLayout() {
         <main className="flex min-h-screen flex-col px-5 pb-12 sm:px-10">
           {/* Logo above the form when the brand panel is hidden (< 768px). */}
           <div className="flex h-16 items-center justify-center md:invisible">
-            <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-9 w-auto object-contain md:hidden" />
+            <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-9 w-auto object-contain md:hidden dark:hidden" />
+            <img src="/chronolegal-logo-light.png" alt={LOGO_ALT} className="hidden h-9 w-auto object-contain dark:block md:dark:hidden" />
           </div>
           <div className="flex flex-1 justify-center" style={{ paddingTop: CONTENT_OFFSET }}>
             <motion.div key={location.pathname} {...fade} className="w-full max-w-[400px]">
@@ -49,50 +50,56 @@ export function AuthLayout() {
 
 function BrandPanel() {
   return (
-    <aside className="hidden md:flex md:sticky md:top-0 md:h-screen flex-col border-r border-[#E6DFD1] bg-[#F5F0E6] px-8 lg:px-12 xl:px-16">
+    <aside className="brand-surface hidden md:flex md:sticky md:top-0 md:h-screen flex-col border-r border-structure-border px-8 text-structure-foreground lg:px-12 xl:px-16">
       <div className="flex h-16 shrink-0 items-center">
-        <img src="/chronolegal-logo.png" alt={LOGO_ALT} className="h-10 w-auto object-contain" />
+        <img src="/chronolegal-logo-light.png" alt={LOGO_ALT} className="h-10 w-auto object-contain" />
       </div>
       <div className="max-w-[460px]" style={{ paddingTop: CONTENT_OFFSET }}>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">Legal Research Platform</p>
-        <h2 className="mt-3 font-serif text-[1.75rem] lg:text-[2.25rem] xl:text-[2.6rem] font-semibold leading-[1.12] text-legal-navy">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-structure-indicator">Legal Research Platform</p>
+        <h2 className="mt-3 font-serif text-[1.75rem] lg:text-[2.25rem] xl:text-[2.6rem] font-semibold leading-[1.12] text-structure-foreground">
           Legal research,
           <br />
           grounded in the law.
         </h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-[#4A5468]">
+        <p className="mt-4 text-[15px] leading-relaxed text-structure-muted">
           Ask questions of the judgments you upload and get answers that cite the exact passages they come from.
         </p>
         <CitedAnswerPreview />
-        <p className="mt-6 font-serif text-[17px] italic text-legal-navy">Research with evidence. Not assumptions.</p>
+        <p className="mt-6 font-serif text-[17px] italic text-structure-foreground/90">Research with evidence. Not assumptions.</p>
       </div>
     </aside>
   )
 }
 
-/** A small, static example of what an answer looks like: a question, a
- *  short grounded answer and its citation. Content is from D.K. Basu v.
- *  State of West Bengal (1996), requirements (1)–(3) for every arrest. */
+/** A small, static example of what an answer looks like, labelled "Example"
+ *  on screen: a question, a short grounded answer and its citation. Content
+ *  is from D.K. Basu v. State of West Bengal (1996), requirements (1)–(3)
+ *  for every arrest. */
 function CitedAnswerPreview() {
   return (
     <figure
       aria-label="Example: a question and an answer citing D.K. Basu v. State of West Bengal, 1996"
-      className="mt-8 rounded-xl border border-[#E0D7C6] bg-white p-5 shadow-[0_1px_2px_rgba(15,27,61,0.04),0_8px_24px_-12px_rgba(15,27,61,0.12)]"
+      className="mt-8 rounded-xl border border-structure-border bg-structure-raised p-5 shadow-lg"
     >
-      <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#8B93A3]">You asked</p>
-      <p className="mt-1.5 text-[15px] font-medium leading-snug text-legal-navy">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-structure-muted">You asked</p>
+        <span className="rounded-full border border-structure-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-structure-muted">
+          Example
+        </span>
+      </div>
+      <p className="mt-1.5 text-[15px] font-medium leading-snug text-structure-foreground">
         What must police do when they arrest someone?
       </p>
-      <div className="my-4 h-px bg-[#EFE9DD]" />
-      <p className="text-[14px] leading-relaxed text-[#3B4456]">
+      <div className="my-4 h-px bg-structure-border" />
+      <p className="text-[14px] leading-relaxed text-structure-foreground/85">
         Officers must carry clear identification, prepare an arrest memo attested by a witness, and let a friend or
         relative know where the person is held.
-        <sup className="ml-0.5 rounded bg-[#C8A951]/20 px-1 text-[10px] font-semibold text-[#8A6A1F]">1</sup>
+        <sup className="ml-0.5 rounded bg-structure-ring/15 px-1 text-[10px] font-semibold text-structure-ring">1</sup>
       </p>
-      <figcaption className="mt-4 inline-flex max-w-full items-start gap-2 rounded-2xl border border-[#E0D7C6] bg-[#FBF8F1] py-1 pl-1 pr-3 text-[12px] leading-5 text-[#4A5468]">
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C8A951]/25 text-[10px] font-semibold text-[#8A6A1F]">1</span>
+      <figcaption className="mt-4 inline-flex max-w-full items-start gap-2 rounded-2xl border border-structure-border bg-structure-accent py-1 pl-1 pr-3 text-[12px] leading-5 text-structure-muted">
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-structure-ring/20 text-[10px] font-semibold text-structure-ring">1</span>
         <span>
-          <span className="font-medium text-legal-navy">D.K. Basu v. State of West Bengal</span>, 1996
+          <span className="font-medium text-structure-foreground">D.K. Basu v. State of West Bengal</span>, 1996
         </span>
       </figcaption>
     </figure>
@@ -102,8 +109,8 @@ function CitedAnswerPreview() {
 export function AuthHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return (
     <div className="mb-7">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">{eyebrow}</p>
-      <h1 className="mt-3 font-serif text-[1.75rem] lg:text-[2rem] font-semibold leading-tight text-legal-navy">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 className="mt-3 font-serif text-[1.75rem] lg:text-[2rem] font-semibold leading-tight text-foreground">
         {title}
       </h1>
       <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{description}</p>
@@ -126,7 +133,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
     const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
     return (
       <div>
-        <label htmlFor={id} className="mb-2 block text-[13px] font-medium text-legal-navy">
+        <label htmlFor={id} className="mb-2 block text-[13px] font-medium text-foreground">
           {label}
         </label>
         <div className="relative">
@@ -136,11 +143,11 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             className={cn(
-              'h-12 w-full rounded-md border bg-[#FBFAF7] px-3.5 text-[15px] text-foreground placeholder:text-[#9AA1AE]',
+              'h-12 w-full rounded-md border bg-surface-sunken px-3.5 text-[15px] text-foreground placeholder:text-muted-foreground/80',
               'transition-[border-color,box-shadow,background-color] duration-150',
-              'focus:outline-none focus:bg-white focus:border-legal-navy focus:ring-[3px] focus:ring-[#C8A951]/30',
+              'focus:outline-none focus:bg-card focus:border-ring focus:ring-[3px] focus:ring-ring/25',
               'read-only:opacity-70',
-              error ? 'border-destructive/70 focus:border-destructive focus:ring-destructive/15' : 'border-[#D9D3C7] hover:border-[#C4BCAD]',
+              error ? 'border-destructive/70 focus:border-destructive focus:ring-destructive/15' : 'border-input/60 hover:border-input',
               trailing && 'pr-12',
               className,
             )}
@@ -172,7 +179,7 @@ export function PasswordToggle({ visible, onToggle }: { visible: boolean; onTogg
       onClick={onToggle}
       aria-label={visible ? 'Hide password' : 'Show password'}
       aria-pressed={visible}
-      className="flex h-9 w-9 items-center justify-center rounded-md text-[#6B7385] transition-colors hover:bg-[#F0EBE1] hover:text-legal-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60"
+      className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
     </button>
@@ -190,8 +197,8 @@ export function FormAlert({ title, message }: { title: string; message: string }
     >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
       <div className="text-sm leading-relaxed">
-        <p className="font-medium text-legal-navy">{title}</p>
-        <p className="text-[#4A5468]">{message}</p>
+        <p className="font-medium text-foreground">{title}</p>
+        <p className="text-muted-foreground">{message}</p>
       </div>
     </motion.div>
   )

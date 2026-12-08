@@ -163,7 +163,7 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row">
           <div className="min-w-0 flex-1">
             <h2 id="events-h" className="flex items-center gap-2 font-serif text-lg font-semibold">
-              <CalendarClock className="h-5 w-5 text-primary" aria-hidden="true" /> What happened, and when
+              <CalendarClock className="h-5 w-5 text-interactive-ink" aria-hidden="true" /> What happened, and when
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {scoped.length} event{scoped.length === 1 ? '' : 's'} read from the judgment
@@ -206,10 +206,10 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
 
         {/* Banners */}
         {highlighted && (
-          <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
-            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+          <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-interactive/30 bg-interactive/[0.06] px-3 py-2 text-sm">
+            <Sparkles className="h-4 w-4 text-interactive-ink" aria-hidden="true" />
             <span>Showing the <strong className="font-semibold">{highlighted.size}</strong> event{highlighted.size === 1 ? '' : 's'} used in your chat answer; others are faded.</span>
-            <button type="button" onClick={clearHighlight} className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+            <button type="button" onClick={clearHighlight} className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-interactive-ink hover:underline">
               <X className="h-3.5 w-3.5" aria-hidden="true" /> Show all equally
             </button>
           </div>
@@ -354,7 +354,7 @@ function ToggleSwitch({ checked, onChange, label }: { checked: boolean; onChange
       <Switch.Root
         checked={checked}
         onCheckedChange={onChange}
-        className="relative h-5 w-9 flex-shrink-0 rounded-full bg-muted-foreground/30 transition-colors data-[state=checked]:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative h-5 w-9 flex-shrink-0 rounded-full bg-muted-foreground/30 transition-colors data-[state=checked]:bg-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-card shadow-sm transition-transform duration-150 data-[state=checked]:translate-x-[18px]" />
       </Switch.Root>
@@ -434,7 +434,7 @@ function ContradictionBanner({ graph, onSelect }: { graph: TemporalGraphDoc; onS
               <span className="font-medium">{c.severity === 'conflict' ? 'Conflict' : c.severity === 'possible' ? 'Possible conflict' : 'Warning'}:</span>
               <span>{c.detail}</span>
               {c.events.map((id) => (
-                <button key={id} type="button" onClick={() => onSelect(id)} className="font-medium text-primary hover:underline">
+                <button key={id} type="button" onClick={() => onSelect(id)} className="font-medium text-interactive-ink hover:underline">
                   {byId.get(id) ? eventTitle(byId.get(id)!) : id}
                 </button>
               ))}

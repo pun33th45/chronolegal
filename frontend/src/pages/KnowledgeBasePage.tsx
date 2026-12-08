@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import toast from 'react-hot-toast'
 import {
   BotMessageSquare,
@@ -18,11 +19,11 @@ import {
   Upload,
   GitCompareArrows,
   LayoutGrid,
+  MoreHorizontal,
   List,
   X,
 } from 'lucide-react'
 import { analyticsApi, casesApi, searchApi } from '@/services/api'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -213,10 +214,10 @@ export default function KnowledgeBasePage() {
           never sits next to a placeholder for another. */}
       <section aria-label="Library totals" className="space-y-2">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {stats ? <MetricCard icon={FileText} label="Judgments" value={formatCount(stats.total_cases)} /> : <MetricCardSkeleton />}
-          {stats ? <MetricCard icon={Layers} label="Indexed passages" value={formatCount(stats.total_embeddings)} /> : <MetricCardSkeleton />}
-          {filters ? <MetricCard icon={Scale} label="Courts" value={filters.courts.length} /> : <MetricCardSkeleton />}
-          {stats ? <MetricCard icon={Calendar} label="Years covered" value={yearSpan} /> : <MetricCardSkeleton />}
+          {stats ? <MetricCard icon={FileText} tint="brass" label="Judgments" value={formatCount(stats.total_cases)} /> : <MetricCardSkeleton />}
+          {stats ? <MetricCard icon={Layers} tint="teal" label="Indexed passages" value={formatCount(stats.total_embeddings)} /> : <MetricCardSkeleton />}
+          {filters ? <MetricCard icon={Scale} tint="navy" label="Courts" value={filters.courts.length} /> : <MetricCardSkeleton />}
+          {stats ? <MetricCard icon={Calendar} tint="slate" label="Years covered" value={yearSpan} /> : <MetricCardSkeleton />}
         </div>
         {statsError && (
           <ErrorState variant="banner" description="Library totals could not be loaded." onRetry={() => refetchStats()} />
@@ -240,7 +241,7 @@ export default function KnowledgeBasePage() {
             <span
               role="status"
               aria-label="Updating results"
-              className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-primary/30 border-t-primary animate-spin"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-interactive/25 border-t-interactive animate-spin"
             />
           )}
         </div>
@@ -437,35 +438,35 @@ export function JudgmentCard({
   const name = displayCaseName(caseData.case_name)
   const judges = judgeNames(caseData.judges)
   const grid = layout === 'grid'
+  const canDelete = canDeleteJudgment(caseData)
+  const added = new Date(caseData.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <motion.article
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       aria-label={name}
-      className={cn('legal-card p-4 h-full', grid && 'flex flex-col')}
+      className={cn('legal-card card-lift p-4 sm:p-5 h-full', grid && 'flex flex-col')}
     >
-      <div className={cn('flex gap-4', grid ? 'flex-col flex-1' : 'flex-col xl:flex-row xl:items-center')}>
+      <div className={cn('flex gap-4', grid ? 'flex-col flex-1' : 'flex-col md:flex-row md:items-start')}>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <Link
-              to={`/cases/${caseData.case_id}`}
-              className="text-[15px] font-semibold text-foreground leading-snug hover:text-primary transition-colors line-clamp-2 break-words rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {name}
-            </Link>
-            <Badge variant={caseData.is_embedded ? 'gold' : 'secondary'} className="shrink-0 mt-0.5">
+          <Link
+            to={`/cases/${caseData.case_id}`}
+            className="text-base font-semibold text-foreground leading-snug hover:text-interactive-ink transition-colors line-clamp-2 break-words rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {name}
+          </Link>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <span>{courtLabel(caseData.court) ?? 'Court not recorded'}</span>
+            <span aria-hidden className="text-border">·</span>
+            <span className="tabular-nums">{yearOf(caseData.judgment_date) ?? 'Year not recorded'}</span>
+            <span aria-hidden className="text-border">·</span>
+            {/* Status: a dot + text, never a coloured badge. */}
+            <span className="inline-flex items-center gap-1.5 text-xs">
+              <span className={cn('h-2 w-2 rounded-full', caseData.is_embedded ? 'bg-verify-supported' : 'bg-verify-partial animate-pulse')} aria-hidden />
               {caseData.is_embedded ? 'Indexed' : 'Processing'}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {courtLabel(caseData.court) ?? 'Court not recorded'}
-            <span className="mx-1.5 text-border" aria-hidden>•</span>
-            {yearOf(caseData.judgment_date) ?? 'Year not recorded'}
-          </p>
-          <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-muted-foreground', grid && 'flex-col items-start')}>
-            <span className="flex items-center gap-1">
-              <Layers className="w-3 h-3" aria-hidden /> {formatCount(caseData.chunk_count)} passages
             </span>
+          </p>
+          <div className={cn('mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground', grid && 'flex-col items-start')}>
             {judges.length > 0 && (
               <span className="flex items-center gap-1 min-w-0 max-w-full">
                 <Gavel className="w-3 h-3 shrink-0" aria-hidden />
@@ -475,6 +476,9 @@ export function JudgmentCard({
                 </span>
               </span>
             )}
+            <span className="flex items-center gap-1 tabular-nums">
+              <Layers className="w-3 h-3" aria-hidden /> {formatCount(caseData.chunk_count)} passages
+            </span>
             {!grid && caseData.source_file && (
               <span className="flex items-center gap-1 min-w-0 max-w-full">
                 <FileText className="w-3 h-3 shrink-0" aria-hidden />
@@ -482,67 +486,77 @@ export function JudgmentCard({
               </span>
             )}
             <span className="flex items-center gap-1">
-              <Calendar className="w-3 h-3" aria-hidden /> Added {new Date(caseData.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+              <Calendar className="w-3 h-3" aria-hidden /> Added {added}
             </span>
           </div>
         </div>
 
-        <div className={cn('flex items-center gap-2 flex-shrink-0 flex-wrap', grid && 'pt-3 border-t border-border')}>
-          <Link to={`/cases/${caseData.case_id}`} tabIndex={-1}>
-            <Button variant="secondary" size="sm">Open</Button>
-          </Link>
+        {/* Two visible actions; the rest (and Delete) in the overflow menu. */}
+        <div className={cn('flex items-center gap-1.5 flex-shrink-0', grid && 'pt-3 border-t border-border')}>
           <Link to={`/chat?case=${caseData.case_id}&name=${encodeURIComponent(name)}`} tabIndex={-1}>
             <Button variant="secondary" size="sm" className="gap-1.5">
-              <BotMessageSquare className="w-3.5 h-3.5" aria-hidden />
+              <BotMessageSquare className="w-3.5 h-3.5 text-interactive-ink" aria-hidden />
               Research
             </Button>
           </Link>
-          <Link to={`/compare?a=${caseData.case_id}`} tabIndex={-1}>
-            <Button variant="ghost" size="sm" className="gap-1.5" disabled={!caseData.is_embedded} aria-label={`Compare ${name}`} title="Compare with another judgment">
-              <GitCompareArrows className="w-3.5 h-3.5" aria-hidden />
-              {grid ? null : 'Compare'}
-            </Button>
+          <Link to={`/cases/${caseData.case_id}`} tabIndex={-1}>
+            <Button variant="ghost" size="sm">Open</Button>
           </Link>
-          <Link to={`/knowledge-base/${caseData.case_id}/chunks`} tabIndex={-1}>
-            <Button variant="ghost" size="sm" aria-label={`Indexed passages of ${name}`} title="Indexed passages">
-              {grid ? <Layers className="w-3.5 h-3.5" aria-hidden /> : 'Passages'}
-            </Button>
-          </Link>
-          {/* Same rule as the backend's DELETE authorisation (uploader or
-              admin), via the server's per-user can_delete flag. Every card
-              shows the action; where it isn't allowed it is disabled and
-              says why, instead of silently missing. */}
-          {canDeleteJudgment(caseData) ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDelete}
-              aria-label={`Delete judgment "${displayCaseName(caseData.case_name)}"`}
-              title="Delete this judgment"
-              className="gap-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-            >
-              <Trash2 className="w-3.5 h-3.5" aria-hidden />
-              {grid ? null : 'Delete'}
-            </Button>
-          ) : (
-            // The wrapper carries the tooltip: a disabled button gets no hover events.
-            <span title={DELETE_POLICY} className="inline-flex">
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled
-                aria-label={`Delete judgment "${displayCaseName(caseData.case_name)}" (not allowed)`}
-                aria-describedby={`delete-policy-${caseData.case_id}`}
-                className="gap-1.5 text-muted-foreground"
-              >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden />
-                {grid ? null : 'Delete'}
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <Button variant="ghost" size="icon-sm" className={cn('text-muted-foreground', grid && 'ml-auto')} aria-label={`More actions for ${name}`} title="More actions">
+                <MoreHorizontal className="w-4 h-4" aria-hidden />
               </Button>
-              <span id={`delete-policy-${caseData.case_id}`} className="sr-only">{DELETE_POLICY}</span>
-            </span>
-          )}
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={6} className="z-dropdown min-w-[14rem] rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg animate-fade-in">
+                {caseData.is_embedded ? (
+                  <DropdownMenu.Item asChild className={MENU_ITEM}>
+                    <Link to={`/compare?a=${caseData.case_id}`} aria-label={`Compare ${name}`}>
+                      <GitCompareArrows className="w-4 h-4 text-muted-foreground" aria-hidden /> Compare with…
+                    </Link>
+                  </DropdownMenu.Item>
+                ) : (
+                  <DropdownMenu.Item disabled className={MENU_ITEM} aria-label={`Compare ${name}`}>
+                    <GitCompareArrows className="w-4 h-4" aria-hidden /> Compare with…
+                  </DropdownMenu.Item>
+                )}
+                <DropdownMenu.Item asChild className={MENU_ITEM}>
+                  <Link to={`/knowledge-base/${caseData.case_id}/chunks`} aria-label={`Indexed passages of ${name}`}>
+                    <Layers className="w-4 h-4 text-muted-foreground" aria-hidden /> Indexed passages
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-border" />
+                {/* Same rule as the backend's DELETE authorisation (uploader or
+                    admin), via the server's per-user can_delete flag. Where it
+                    isn't allowed the item stays visible, disabled, and says why. */}
+                {canDelete ? (
+                  <DropdownMenu.Item
+                    onSelect={onDelete}
+                    aria-label={`Delete judgment "${name}"`}
+                    className={cn(MENU_ITEM, 'text-destructive data-[highlighted]:bg-destructive/10')}
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden /> Delete…
+                  </DropdownMenu.Item>
+                ) : (
+                  <DropdownMenu.Item
+                    disabled
+                    aria-label={`Delete judgment "${name}" (not allowed)`}
+                    aria-describedby={`delete-policy-${caseData.case_id}`}
+                    className={cn(MENU_ITEM, 'flex-col items-start gap-0.5')}
+                  >
+                    <span className="flex items-center gap-2.5"><Trash2 className="w-4 h-4" aria-hidden /> Delete</span>
+                    <span id={`delete-policy-${caseData.case_id}`} className="pl-[26px] text-[11px] leading-snug text-muted-foreground">{DELETE_POLICY}</span>
+                  </DropdownMenu.Item>
+                )}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         </div>
       </div>
     </motion.article>
   )
 }
+
+const MENU_ITEM =
+  'flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none transition-colors data-[highlighted]:bg-accent data-[disabled]:cursor-not-allowed data-[disabled]:text-muted-foreground'

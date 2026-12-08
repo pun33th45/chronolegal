@@ -23,7 +23,7 @@ export function SearchResultCard({ result, rank, className }: SearchResultCardPr
   return (
     <div className={cn('legal-card rounded-xl p-4 transition-shadow hover:shadow-lg', className)}>
       <div className="flex gap-3">
-        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-bold text-foreground ring-1 ring-border">
           {rank}
         </span>
 
@@ -117,7 +117,7 @@ export function SearchResultCard({ result, rank, className }: SearchResultCardPr
               )}
             </Button>
             <a href={`/cases/${result.case_id}`}>
-              <Button variant="ghost" size="xs" className="text-primary gap-1">
+              <Button variant="ghost" size="xs" className="text-interactive-ink gap-1">
                 <BookOpen className="h-3.5 w-3.5" /> Open case
               </Button>
             </a>

@@ -85,7 +85,7 @@ export default function AdminPage() {
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: 'Total Cases', value: stats.total_cases.toLocaleString(), icon: Database, color: 'text-primary' },
+              { label: 'Total Cases', value: stats.total_cases.toLocaleString(), icon: Database, color: 'text-interactive-ink' },
               { label: 'Embedded Cases', value: stats.embedded_cases.toLocaleString(), icon: Zap, color: 'text-green-400' },
               { label: 'Pending Embedding', value: stats.pending_embedding.toLocaleString(), icon: Loader2, color: 'text-yellow-400' },
               { label: 'Total Chunks', value: stats.total_chunks.toLocaleString(), icon: Server, color: 'text-blue-400' },

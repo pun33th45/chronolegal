@@ -52,6 +52,24 @@ const config: Config = {
         surface: {
           DEFAULT: 'hsl(var(--card))',
           hover: 'hsl(var(--accent))',
+          sunken: 'hsl(var(--surface-sunken) / <alpha-value>)',
+        },
+        // Secondary accent (teal): links, focus, selection, info, interactive chips.
+        interactive: {
+          DEFAULT: 'hsl(var(--interactive) / <alpha-value>)',
+          foreground: 'hsl(var(--interactive-foreground) / <alpha-value>)',
+          ink: 'hsl(var(--interactive-ink) / <alpha-value>)',
+        },
+        // Structure (navy): sidebar, brand panels, hero bands.
+        structure: {
+          DEFAULT: 'hsl(var(--structure) / <alpha-value>)',
+          raised: 'hsl(var(--structure-raised) / <alpha-value>)',
+          foreground: 'hsl(var(--structure-foreground) / <alpha-value>)',
+          muted: 'hsl(var(--structure-muted) / <alpha-value>)',
+          border: 'hsl(var(--structure-border) / <alpha-value>)',
+          accent: 'hsl(var(--structure-accent) / <alpha-value>)',
+          indicator: 'hsl(var(--structure-indicator) / <alpha-value>)',
+          ring: 'hsl(var(--structure-ring) / <alpha-value>)',
         },
         verify: {
           supported: 'hsl(var(--verify-supported) / <alpha-value>)',
@@ -67,21 +85,32 @@ const config: Config = {
           judgment: 'hsl(var(--event-judgment) / <alpha-value>)',
           other: 'hsl(var(--event-other) / <alpha-value>)',
         },
-        // Legal theme colors
+        // Legacy names, now theme tokens (no fixed hex): gold = brass primary,
+        // navy = structure, teal = interactive, slate = muted text.
         legal: {
-          gold: '#C8A951',
-          'gold-light': '#E5C96A',
-          navy: '#0F1B3D',
-          'navy-light': '#1A2D5A',
-          teal: '#0E7C7B',
-          slate: '#334155',
+          gold: 'hsl(var(--primary) / <alpha-value>)',
+          'gold-light': 'hsl(var(--primary) / <alpha-value>)',
+          navy: 'hsl(var(--structure) / <alpha-value>)',
+          'navy-light': 'hsl(var(--structure-raised) / <alpha-value>)',
+          teal: 'hsl(var(--interactive) / <alpha-value>)',
+          slate: 'hsl(var(--muted-foreground) / <alpha-value>)',
         },
       },
-      // Gold as text needs a darker ink than gold as a fill (AA contrast).
+      // Gold as text needs a darker ink than gold as a fill (AA contrast);
+      // legacy navy text is the ink (foreground) in both themes.
       textColor: {
         primary: {
           DEFAULT: 'hsl(var(--primary-ink) / <alpha-value>)',
           foreground: 'hsl(var(--primary-foreground) / <alpha-value>)',
+        },
+        legal: {
+          gold: 'hsl(var(--primary-ink) / <alpha-value>)',
+          navy: 'hsl(var(--foreground) / <alpha-value>)',
+        },
+      },
+      borderColor: {
+        legal: {
+          navy: 'hsl(var(--foreground) / <alpha-value>)',
         },
       },
       zIndex: {
@@ -141,10 +170,6 @@ const config: Config = {
         'slide-in-right': 'slide-in-right 0.3s ease-out',
         shimmer: 'shimmer 2s infinite',
         pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-      },
-      backgroundImage: {
-        'legal-gradient': 'linear-gradient(135deg, #0F1B3D 0%, #1A2D5A 50%, #0E7C7B 100%)',
-        'gold-gradient': 'linear-gradient(135deg, #C8A951 0%, #E5C96A 100%)',
       },
     },
   },

@@ -153,7 +153,7 @@ export function ActionBar({
         </Link>
       )}
       <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
-      <button type="button" onClick={() => submitFeedback('up')} aria-label="Helpful answer" aria-pressed={feedback === 'up'} title="Helpful" className={cn(btn, feedback === 'up' && 'text-primary')}>
+      <button type="button" onClick={() => submitFeedback('up')} aria-label="Helpful answer" aria-pressed={feedback === 'up'} title="Helpful" className={cn(btn, feedback === 'up' && 'text-interactive-ink')}>
         <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       <button type="button" onClick={() => submitFeedback('down')} aria-label="Unhelpful answer" aria-pressed={feedback === 'down'} title="Not helpful" className={cn(btn, feedback === 'down' && 'text-destructive')}>

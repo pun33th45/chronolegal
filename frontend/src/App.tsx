@@ -37,6 +37,10 @@ const AdminPage = lazy(() => import('@/pages/AdminPage'))
 const SourceViewerPage = lazy(() => import('@/pages/SourceViewerPage'))
 const IndexInspectorPage = lazy(() => import('@/pages/IndexInspectorPage'))
 
+// Dev only: palette preview. `import.meta.env.DEV` is false in `vite build`,
+// so the import (and the route) is dropped from production bundles.
+const ThemePreviewPage = import.meta.env.DEV ? lazy(() => import('@/dev/ThemePreviewPage')) : null
+
 function PageFallback() {
   return (
     <div className="flex items-center justify-center h-full py-24">
@@ -59,6 +63,10 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // Rendered outside the app router: each preview panel has its own MemoryRouter.
+  if (ThemePreviewPage && window.location.pathname === '/dev/themes') {
+    return <Suspense fallback={<PageFallback />}><ThemePreviewPage /></Suspense>
+  }
   return (
     <ErrorBoundary>
       <BrowserRouter>

@@ -30,11 +30,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'w-full rounded-lg border bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground',
-              'border-border transition-colors',
-              'focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/60',
+              'w-full rounded-lg border bg-card px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground',
+              'border-input/70 transition-[border-color,box-shadow]',
+              'focus:outline-none focus:ring-[3px] focus:ring-ring/25 focus:border-ring',
               'disabled:opacity-40 disabled:cursor-not-allowed',
-              error && 'border-red-500/60 focus:ring-red-500/40',
+              error && 'border-destructive focus:border-destructive focus:ring-destructive/25',
               leftIcon && 'pl-9',
               rightIcon && 'pr-9',
               className,
@@ -47,7 +47,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             </span>
           )}
         </div>
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
         {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>
     )

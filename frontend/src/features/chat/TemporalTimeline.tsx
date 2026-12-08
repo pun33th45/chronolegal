@@ -1,7 +1,7 @@
 import { AlertTriangle, HelpCircle } from 'lucide-react'
 import type { TemporalAnswer, TemporalEventSummary } from '@/types'
 import { cn } from '@/utils/cn'
-import { CATEGORY_BG, CATEGORY_TEXT, categoryOf, formatDateLabel, formatGap, parseEventDate, PRECISION_LABEL, shortLabel } from '@/features/temporal/eventModel'
+import { CATEGORY_BG, categoryOf, formatDateLabel, formatGap, parseEventDate, PRECISION_LABEL, shortLabel } from '@/features/temporal/eventModel'
 import { CitationChip } from './AnswerBody'
 
 /**
@@ -83,7 +83,7 @@ function TimelineRow({ e, n, last }: { e: TemporalEventSummary; n?: number; last
       </div>
       <div className={cn('mb-2 rounded-lg border bg-card px-3 py-2', dated ? 'border-border' : 'border-dashed border-border')}>
         <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium text-foreground">
-          <span className={cn('text-[10px] font-semibold uppercase tracking-wide', CATEGORY_TEXT[cat])}>{shortLabel(e.event_label)}</span>
+          <span className={'text-[10px] font-semibold uppercase tracking-wide text-muted-foreground'}>{shortLabel(e.event_label)}</span>
           {n !== undefined && <CitationChip n={n} />}
         </p>
         <p className="mt-1 text-[13px] leading-relaxed text-foreground/85">{e.sentence ?? e.event_description}</p>

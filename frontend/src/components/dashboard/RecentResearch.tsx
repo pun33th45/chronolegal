@@ -28,7 +28,7 @@ export function RecentResearch({ conversations, loading, failed, onRetry }: Prop
         title="Recent research"
         action={
           items.length > 0 ? (
-            <Link to="/chat" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
+            <Link to="/chat" className={`text-xs font-medium text-muted-foreground transition-colors hover:text-interactive-ink ${LINK_FOCUS}`}>
               View all
             </Link>
           ) : undefined
@@ -43,7 +43,7 @@ export function RecentResearch({ conversations, loading, failed, onRetry }: Prop
           <p className="font-medium text-foreground">No research yet</p>
           <p className="mt-1 text-muted-foreground">
             Ask a question about your judgments and the conversation is saved here.{' '}
-            <Link to="/chat" className={`font-medium text-foreground hover:text-primary ${LINK_FOCUS}`}>
+            <Link to="/chat" className={`link ${LINK_FOCUS}`}>
               Start research →
             </Link>
           </p>
@@ -54,11 +54,11 @@ export function RecentResearch({ conversations, loading, failed, onRetry }: Prop
             <li key={c.id}>
               <Link
                 to={`/chat/${c.id}`}
-                className="group -mx-2 flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group -mx-2 flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block line-clamp-2 text-sm leading-snug text-foreground transition-colors group-hover:text-primary">
+                  <span className="block line-clamp-2 text-sm leading-snug text-foreground transition-colors group-hover:text-interactive-ink">
                     {c.title}
                   </span>
                   <time dateTime={c.updated_at} className="mt-0.5 block text-[11px] text-muted-foreground">

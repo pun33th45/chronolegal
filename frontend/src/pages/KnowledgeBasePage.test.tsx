@@ -42,9 +42,18 @@ function renderCards(cards: LegalCaseSummary[], onDelete = vi.fn()) {
   return onDelete
 }
 
-function deleteButton(caseId: string) {
-  return within(screen.getByTestId(caseId)).getByRole('button', { name: /^Delete judgment/ }) as HTMLButtonElement
+/** Compare, Passages and Delete live in each card's "More actions" menu (opened by keyboard). */
+function openMenu(caseId: string) {
+  fireEvent.keyDown(within(screen.getByTestId(caseId)).getByRole('button', { name: /^More actions for/ }), { key: 'Enter' })
+  return screen.getByRole('menu')
 }
+function closeMenu() {
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+}
+function deleteItem(caseId: string) {
+  return within(openMenu(caseId)).getByRole('menuitem', { name: /^Delete judgment/ })
+}
+const isDisabled = (el: HTMLElement) => el.getAttribute('aria-disabled') === 'true'
 
 describe('Delete on library cards', () => {
   it.each([
@@ -55,19 +64,20 @@ describe('Delete on library cards', () => {
   ])('every card shows Delete, enabled exactly where %s may delete', (_who, cards, allowed) => {
     const onDelete = renderCards(cards)
     cards.forEach((c, i) => {
-      const btn = deleteButton(c.case_id)
-      expect(btn.disabled).toBe(!allowed[i])
-      fireEvent.click(btn)
+      const item = deleteItem(c.case_id)
+      expect(isDisabled(item)).toBe(!allowed[i])
+      fireEvent.click(item)
+      if (screen.queryByRole('menu')) closeMenu() // a disabled item leaves the menu open
     })
     expect(onDelete.mock.calls.map((x) => x[0])).toEqual(cards.filter((_, i) => allowed[i]).map((c) => c.case_id))
   })
 
-  it('a disallowed Delete explains why', () => {
+  it('a disallowed Delete explains why, visibly, inside the menu', () => {
     renderCards(asSeenBy(DEMO))
-    const btn = deleteButton(LIBRARY[0].case_id)
-    expect(btn.getAttribute('aria-label')).toMatch(/not allowed/)
-    expect(btn.parentElement?.getAttribute('title')).toBe(DELETE_POLICY)
-    expect(document.getElementById(btn.getAttribute('aria-describedby')!)?.textContent).toBe(DELETE_POLICY)
+    const item = deleteItem(LIBRARY[0].case_id)
+    expect(item.getAttribute('aria-label')).toMatch(/not allowed/)
+    expect(item.textContent).toContain(DELETE_POLICY)
+    expect(document.getElementById(item.getAttribute('aria-describedby')!)?.textContent).toBe(DELETE_POLICY)
   })
 
   it('missing optional metadata never changes the decision', () => {
@@ -78,13 +88,18 @@ describe('Delete on library cards', () => {
       judgment('seeded-case', 'Flag missing entirely', bare), // no can_delete at all
     ]
     renderCards(cards)
-    expect(deleteButton(cards[0].case_id).disabled).toBe(false)
-    expect(deleteButton(cards[1].case_id).disabled).toBe(true)
-    expect(deleteButton(cards[2].case_id).disabled).toBe(true) // absent flag = not allowed
-    // The other actions are unchanged on every card.
+    const expected = [false, true, true] // absent flag = not allowed
+    cards.forEach((c, i) => {
+      expect(isDisabled(deleteItem(c.case_id))).toBe(expected[i])
+      closeMenu()
+    })
+    // The other actions are unchanged on every card: two visible, two in the menu.
     for (const c of cards) {
       const card = within(screen.getByTestId(c.case_id))
-      for (const name of [/^Open$/, /Research/, /^Compare/, /passages/i]) expect(card.getByRole('button', { name })).toBeTruthy()
+      for (const name of [/^Open$/, /Research/]) expect(card.getByRole('button', { name })).toBeTruthy()
+      const menu = within(openMenu(c.case_id))
+      for (const name of [/^Compare/, /passages/i]) expect(menu.getByRole('menuitem', { name })).toBeTruthy()
+      closeMenu()
     }
   })
 

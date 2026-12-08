@@ -12,7 +12,7 @@ import { courtLabel, displayCaseName, formatCount, yearOf } from '@/lib/caseMeta
 const LIST_LIMIT = 100
 
 const QUIET_LINK =
-  'inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-legal-navy underline decoration-[#C8A951] decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60'
+  'inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-interactive-ink underline decoration-interactive/40 hover:decoration-interactive decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 function Section({
   title,
@@ -64,7 +64,7 @@ function Avatar({ name, url }: { name: string; url: string | null }) {
   return (
     <div
       aria-hidden="true"
-      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-legal-gold/40 bg-accent font-serif text-2xl font-semibold text-primary sm:h-20 sm:w-20 sm:text-3xl"
+      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-interactive/40 bg-accent font-serif text-2xl font-semibold text-interactive-ink sm:h-20 sm:w-20 sm:text-3xl"
     >
       {initials || '?'}
     </div>
@@ -125,7 +125,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-[1080px] space-y-8 px-4 py-6 sm:px-6 md:px-8 md:py-8">
       {/* Profile header */}
       <header className="space-y-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Profile · Your research identity</p>
+        <p className="eyebrow">Profile · Your research identity</p>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <Avatar name={name} url={user.avatar_url} />
           <div className="min-w-0 flex-1">
@@ -171,7 +171,7 @@ export default function ProfilePage() {
                   uploads.refetch()
                   conversations.refetch()
                 }}
-                className="font-medium text-primary hover:underline"
+                className="link-inline"
               >
                 Try again
               </button>
@@ -198,14 +198,14 @@ export default function ProfilePage() {
               <li key={to}>
                 <Link
                   to={to}
-                  className="group flex items-start gap-3 rounded-md py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60"
+                  className="group flex items-start gap-3 rounded-md py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-interactive-ink" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground group-hover:text-primary">{title}</span>
+                    <span className="block text-sm font-medium text-foreground group-hover:text-interactive-ink">{title}</span>
                     <span className="block text-xs text-muted-foreground">{text}</span>
                   </span>
-                  <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
+                  <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-interactive-ink" aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -294,15 +294,15 @@ export default function ProfilePage() {
               <li key={conv.id}>
                 <Link
                   to={`/chat/${conv.id}`}
-                  className="group flex flex-col gap-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60 sm:flex-row sm:items-center sm:gap-6"
+                  className="group flex flex-col gap-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-6"
                 >
-                  <span className="min-w-0 flex-1 text-sm text-foreground group-hover:text-primary line-clamp-2">
+                  <span className="min-w-0 flex-1 text-sm text-foreground group-hover:text-interactive-ink line-clamp-2">
                     {conv.title || 'Untitled research'}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {formatDistanceToNow(new Date(conv.updated_at), { addSuffix: true })}
                   </span>
-                  <span className="hidden shrink-0 items-center gap-1 text-xs font-medium text-legal-navy sm:inline-flex">
+                  <span className="hidden shrink-0 items-center gap-1 text-xs font-medium text-foreground sm:inline-flex">
                     Open research <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </span>
                 </Link>

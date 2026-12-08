@@ -3,19 +3,22 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 select-none',
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 select-none',
   {
     variants: {
       variant: {
         primary:
-          'bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95',
+          'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow active:scale-[0.97] active:shadow-none',
+        // Secondary accent (teal): the main action where brass is already used on the screen.
+        accent:
+          'bg-interactive text-interactive-foreground shadow-sm hover:bg-interactive/90 active:scale-[0.97]',
         secondary:
-          'bg-surface border border-border text-foreground hover:bg-surface-hover active:scale-95',
+          'bg-card border border-input/50 text-foreground shadow-sm hover:bg-accent hover:border-input/70 active:scale-[0.97]',
         ghost:
-          'text-foreground/80 hover:bg-surface hover:text-foreground active:scale-95',
+          'text-foreground/80 hover:bg-accent hover:text-foreground active:scale-[0.97]',
         destructive:
-          'bg-red-500/10 text-red-700 border border-red-500/30 hover:bg-red-500/20 active:scale-95',
-        link: 'underline-offset-4 hover:underline text-primary p-0 h-auto',
+          'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 active:scale-[0.97]',
+        link: 'underline-offset-4 hover:underline text-interactive-ink p-0 h-auto',
       },
       size: {
         xs: 'h-7 px-2.5 text-xs',

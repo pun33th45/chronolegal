@@ -29,7 +29,7 @@ export function Drawer({ open, onClose, title, description, side = 'right', moda
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()} modal={modal}>
       <Dialog.Portal>
-        {modal && <Dialog.Overlay className="fixed inset-0 z-overlay bg-black/40 backdrop-blur-[1px] animate-fade-in" />}
+        {modal && <Dialog.Overlay className="fixed inset-0 z-overlay bg-structure/40 backdrop-blur-[1px] animate-fade-in" />}
         <Dialog.Content
           ref={contentRef}
           onCloseAutoFocus={returnFocus}
