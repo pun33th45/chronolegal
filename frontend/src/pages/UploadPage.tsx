@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { ArrowRight, CheckCircle2, FileText, FileUp, Loader2, X, XCircle } from 'lucide-react'
+import { ArrowRight, CalendarClock, CheckCircle2, FileText, FileUp, Loader2, X, XCircle } from 'lucide-react'
 import { casesApi, documentsApi, type UploadStatus } from '@/services/api'
 import { insertNewCase, recordUploadCompleted } from '@/lib/caseCache'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { displayCaseName, courtLabel, formatCount, yearOf } from '@/lib/caseMeta'
+import { displayCaseName, courtLabel, formatCount, relativeTime, yearOf } from '@/lib/caseMeta'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/utils/cn'
 
 // The real backend processing stages, in order (document_processor.py).
@@ -33,11 +34,20 @@ const MAX_UPLOAD_MB = 50
 const ACCEPTED_EXTENSIONS = ['pdf', 'docx', 'txt']
 const ACCEPT = ACCEPTED_EXTENSIONS.map((e) => `.${e}`).join(',')
 
-const WHAT_HAPPENS = [
-  { title: 'Extract', text: 'The text of the judgment is read from your file.' },
-  { title: 'Understand', text: 'It is split along its legal structure, and the court, judges, statutes and dates are identified.' },
-  { title: 'Index', text: 'Each passage is embedded with LegalBERT and added to the search index.' },
-  { title: 'Research', text: 'The judgment becomes available for grounded, cited legal research.' },
+/**
+ * "What happens to your judgment": the real backend stages grouped into the
+ * steps a reader cares about. Events are not built during upload (the
+ * timeline is extracted the first time the Events tab is opened), so that
+ * step is described, never shown as running.
+ */
+const STEPS: { title: string; text: string; stages: UploadStatus['status'][] }[] = [
+  { title: 'Extract', text: 'The text of the judgment is read from your file.', stages: ['extracting'] },
+  {
+    title: 'Understand',
+    text: 'It is split along its legal structure, and the court, judges, statutes and dates are identified.',
+    stages: ['chunking', 'extracting_entities'],
+  },
+  { title: 'Index', text: 'Each passage is embedded with LegalBERT and added to the search index.', stages: ['embedding', 'indexing'] },
 ]
 
 function fileKind(name: string): string {
@@ -73,6 +83,19 @@ function stageState(stageKey: UploadStatus['status'], status: UploadStatus): Sta
 function completedStages(status: UploadStatus): number {
   if (status.status === 'done') return STAGES.length
   return STAGES.filter((s) => stageState(s.key, status) === 'done').length
+}
+
+type StepState = StageState | 'idle'
+
+/** One grouped step's state from its real stages; 'idle' before any upload. */
+export function stepState(stages: UploadStatus['status'][], status: UploadStatus | null): StepState {
+  if (!status) return 'idle'
+  if (isQueued(status.status)) return 'pending'
+  const states = stages.map((k) => stageState(k, status))
+  if (states.includes('failed')) return 'failed'
+  if (states.every((x) => x === 'done')) return 'done'
+  if (states.includes('active') || (states.includes('done') && states.includes('pending'))) return 'active'
+  return 'pending'
 }
 
 /** Human, deliberately approximate wording for a backend time estimate. */
@@ -303,317 +326,405 @@ export default function UploadPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-2xl mx-auto space-y-6">
+    <div className="mx-auto max-w-6xl space-y-8 p-4 sm:p-6 md:p-8">
       <PageHeader
         eyebrow="Documents"
         title="Add a Judgment"
         description="Add a judgment to your ChronoLegal knowledge base. ChronoLegal extracts its legal structure, identifies entities, creates semantic embeddings and makes it searchable for research."
       />
 
-      {!status && (
-        <div className="space-y-4">
-          <div className="legal-card space-y-4">
-            {!file ? (
-              <label
-                htmlFor="judgment-file"
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setDragOver(true)
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setDragOver(false)
-                  selectFile(e.dataTransfer.files?.[0] ?? null)
-                }}
-                className={cn(
-                  'flex flex-col items-center justify-center text-center gap-2 rounded-xl border px-6 py-12 sm:py-14 cursor-pointer transition-colors',
-                  'focus-within:ring-2 focus-within:ring-ring',
-                  dragOver
-                    ? 'border-interactive bg-accent'
-                    : 'border-dashed border-interactive/40 bg-accent/40 hover:bg-accent/70 hover:border-interactive/70',
-                )}
-              >
-                <span className="w-11 h-11 rounded-full bg-card border border-interactive/30 flex items-center justify-center mb-1">
-                  <FileUp className="w-5 h-5 text-interactive-ink" />
-                </span>
-                <span className="font-serif text-base font-semibold text-foreground">
-                  {dragOver ? 'Drop to add this judgment' : 'Upload your judgment'}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Drag &amp; drop your file here, or <span className="font-medium text-interactive-ink underline-offset-2 hover:underline">browse files</span>
-                </span>
-                <span className="text-xs text-muted-foreground mt-1">
-                  PDF, DOCX or TXT · up to {MAX_UPLOAD_MB} MB
-                </span>
-                <input
-                  id="judgment-file"
-                  ref={fileInputRef}
-                  type="file"
-                  accept={ACCEPT}
-                  className="sr-only"
-                  onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-            ) : (
-              <div className="rounded-xl border border-interactive/40 bg-accent/40 p-4 sm:p-5">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-card border border-border flex items-center justify-center shrink-0">
-                    <FileText className="w-5 h-5 text-interactive-ink" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground break-all">{file.name}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {fileKind(file.name)} · {formatBytes(file.size)}
-                    </p>
-                    <p className="text-xs text-interactive-ink font-medium mt-2 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Ready to process
-                    </p>
-                    {preEstimate && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Estimated processing time: {formatRemaining(Math.max(preEstimate.estimated_seconds, 1))}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="min-w-0">
+          {!status && (
+            <div className="legal-card space-y-4">
+              {!file ? (
+                <label
+                  htmlFor="judgment-file"
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setDragOver(true)
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    setDragOver(false)
+                    selectFile(e.dataTransfer.files?.[0] ?? null)
+                  }}
+                  className={cn(
+                    'flex flex-col items-center justify-center text-center gap-2 rounded-xl border px-6 py-12 sm:py-14 cursor-pointer transition-colors',
+                    'focus-within:ring-2 focus-within:ring-ring',
+                    dragOver
+                      ? 'border-interactive bg-accent'
+                      : 'border-dashed border-interactive/40 bg-accent/40 hover:bg-accent/70 hover:border-interactive/70',
+                  )}
+                >
+                  <span className="w-11 h-11 rounded-full bg-card border border-interactive/30 flex items-center justify-center mb-1">
+                    <FileUp className="w-5 h-5 text-interactive-ink" />
+                  </span>
+                  <span className="font-serif text-base font-semibold text-foreground">
+                    {dragOver ? 'Drop to add this judgment' : 'Upload your judgment'}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    Drag &amp; drop your file here, or <span className="font-medium text-interactive-ink underline-offset-2 hover:underline">browse files</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    PDF, DOCX or TXT · up to {MAX_UPLOAD_MB} MB
+                  </span>
+                  <input
+                    id="judgment-file"
+                    ref={fileInputRef}
+                    type="file"
+                    accept={ACCEPT}
+                    className="sr-only"
+                    onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+              ) : (
+                <div className="rounded-xl border border-interactive/40 bg-accent/40 p-4 sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-card border border-border flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5 text-interactive-ink" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-foreground break-all">{file.name}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {fileKind(file.name)} · {formatBytes(file.size)}
                       </p>
-                    )}
+                      <p className="text-xs text-interactive-ink font-medium mt-2 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Ready to process
+                      </p>
+                      {preEstimate && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Estimated processing time: {formatRemaining(Math.max(preEstimate.estimated_seconds, 1))}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={clearFile}
+                      aria-label="Remove file"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
                   <button
                     type="button"
-                    onClick={clearFile}
-                    aria-label="Remove file"
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <X className="w-4 h-4" />
+                    Change file
                   </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={ACCEPT}
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="mt-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Change file
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept={ACCEPT}
-                  className="sr-only"
-                  tabIndex={-1}
-                  onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
-                />
-              </div>
-            )}
+              )}
 
-            {error && (
-              <p role="alert" className="text-sm text-destructive flex items-start gap-2">
-                <XCircle className="w-4 h-4 mt-0.5 shrink-0" /> {error}
-              </p>
-            )}
+              {error && (
+                <p role="alert" className="text-sm text-destructive flex items-start gap-2">
+                  <XCircle className="w-4 h-4 mt-0.5 shrink-0" /> {error}
+                </p>
+              )}
 
-            <Button
-              onClick={handleUpload}
-              disabled={!file || uploading}
-              loading={uploading}
-              size="lg"
-              className="w-full gap-2"
+              <Button
+                onClick={handleUpload}
+                disabled={!file || uploading}
+                loading={uploading}
+                size="lg"
+                className="w-full gap-2"
+              >
+                {uploading ? 'Processing…' : 'Process Judgment'}
+                {!uploading && file && <ArrowRight className="w-4 h-4" />}
+              </Button>
+            </div>
+
+          )}
+
+          {status && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="legal-card space-y-5"
+              aria-live="polite"
             >
-              {uploading ? 'Processing…' : 'Process Judgment'}
-              {!uploading && file && <ArrowRight className="w-4 h-4" />}
-            </Button>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card/60 p-4 sm:p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-              What happens to your judgment
-            </p>
-            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-              {WHAT_HAPPENS.map((step, i) => (
-                <li key={step.title} className="flex gap-3">
-                  <span className="font-serif text-sm font-semibold text-muted-foreground tabular-nums pt-px">
-                    {String(i + 1).padStart(2, '0')}
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-interactive/10 flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4 text-interactive-ink" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {isDone ? 'Judgment added' : status.status === 'failed' ? 'Processing stopped' : 'Adding judgment'}
+                  </p>
+                  <p className="text-sm font-medium text-foreground truncate">{status.filename}</p>
+                </div>
+                {!isDone && status.status !== 'failed' && !error && (
+                  <span className="text-xs text-muted-foreground tabular-nums shrink-0 pt-0.5">
+                    {isQueued(status.status)
+                      ? 'Uploading…'
+                      : `Step ${Math.min(completedStages(status) + 1, STAGES.length)} of ${STAGES.length}`}
                   </span>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{step.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      )}
+                )}
+              </div>
 
-      {status && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="legal-card space-y-5"
-          aria-live="polite"
-        >
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-interactive/10 flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-interactive-ink" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                {isDone ? 'Judgment added' : status.status === 'failed' ? 'Processing stopped' : 'Adding judgment'}
-              </p>
-              <p className="text-sm font-medium text-foreground truncate">{status.filename}</p>
-            </div>
-            {!isDone && status.status !== 'failed' && !error && (
-              <span className="text-xs text-muted-foreground tabular-nums shrink-0 pt-0.5">
-                {isQueued(status.status)
-                  ? 'Uploading…'
-                  : `Step ${Math.min(completedStages(status) + 1, STAGES.length)} of ${STAGES.length}`}
+              {/* Stage-based progress: one segment per real backend stage. */}
+              <div className="flex gap-1" aria-hidden="true">
+                {STAGES.map((stage) => {
+                  const state = stageState(stage.key, status)
+                  return (
+                    <div
+                      key={stage.key}
+                      className={cn(
+                        'h-1.5 flex-1 rounded-full transition-colors duration-300',
+                        state === 'done' && 'bg-primary',
+                        state === 'active' && 'bg-interactive/40 animate-pulse',
+                        state === 'failed' && 'bg-destructive',
+                        state === 'pending' && 'bg-muted',
+                      )}
+                    />
+                  )
+                })}
+              </div>
+
+              {!isDone && status.status !== 'failed' && !error && <ProcessingEstimate status={status} />}
+
+              {(status.status === 'failed' || error) && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <XCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Something went wrong</p>
+                      <p className="text-sm text-foreground/90">We couldn&apos;t process this judgment.</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        {error || status.error || 'Please try again in a moment.'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {file && (
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          stopPolling()
+                          handleUpload()
+                        }}
+                      >
+                        Try again
+                      </Button>
+                    )}
+                    <Button size="sm" variant="secondary" onClick={reset}>
+                      Choose another file
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {isDone && (
+                <div className="rounded-lg border border-verify-supported/25 bg-verify-supported/[0.06] p-4 space-y-4">
+                  <div>
+                    <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-verify-supported" />
+                      Judgment added successfully
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      It has been added to your ChronoLegal knowledge base and is ready for research.
+                    </p>
+                  </div>
+
+                  {isLoadingCase ? (
+                    <p className="text-sm text-muted-foreground flex items-center gap-2">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Finalizing case details…
+                    </p>
+                  ) : (
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                      <div className="sm:col-span-2">
+                        <dt className="text-xs text-muted-foreground">Case</dt>
+                        <dd className="text-foreground font-medium break-words">
+                          {displayCaseName(newCase?.case_name ?? status.filename)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Court</dt>
+                        <dd className="text-foreground">{courtLabel(newCase?.court) ?? 'Not recorded'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Year</dt>
+                        <dd className="text-foreground">{yearOf(newCase?.judgment_date) ?? 'Not recorded'}</dd>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <dt className="text-xs text-muted-foreground">Indexed</dt>
+                        <dd className="text-foreground">
+                          {formatCount(status.chunk_count ?? status.chunks)} chunks ready for research
+                        </dd>
+                      </div>
+                    </dl>
+                  )}
+
+                  {status.case_id && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link to={`/cases/${status.case_id}`}>
+                        <Button variant="secondary" size="sm">View Judgment</Button>
+                      </Link>
+                      <Link
+                        to={`/chat?case=${status.case_id}&name=${encodeURIComponent(displayCaseName(newCase?.case_name ?? status.filename))}`}
+                      >
+                        <Button size="sm" className="gap-1.5">
+                          Start Research
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Button>
+                      </Link>
+                      <button
+                        onClick={reset}
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2"
+                      >
+                        Upload another
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </div>
+
+        <PipelineStepper status={status} caseId={isDone ? status?.case_id : undefined} />
+      </div>
+
+      <RecentUploads />
+    </div>
+  )
+}
+
+const STEP_ICON: Record<StepState, string> = {
+  idle: 'border-border bg-card text-muted-foreground',
+  pending: 'border-border bg-card text-muted-foreground',
+  active: 'border-interactive bg-interactive/10 text-interactive-ink',
+  done: 'border-verify-supported bg-verify-supported text-white',
+  failed: 'border-destructive bg-destructive text-white',
+}
+const STEP_SR: Record<StepState, string> = { idle: '', pending: 'not started', active: 'in progress', done: 'done', failed: 'failed' }
+
+/** The steps as a vertical stepper; live from the backend's stage while a judgment is processed. */
+function PipelineStepper({ status, caseId }: { status: UploadStatus | null; caseId?: string }) {
+  const live = !!status
+  return (
+    <section aria-labelledby="pipeline-heading" className="legal-card">
+      <h2 id="pipeline-heading" className="eyebrow mb-4">What happens to your judgment</h2>
+      <ol className="relative">
+        {STEPS.map((step, i) => {
+          const state = stepState(step.stages, status)
+          const current = state === 'active' ? STAGES.find((s) => status && stageState(s.key, status) === 'active') : undefined
+          return (
+            <li key={step.title} className="relative flex gap-3 pb-5">
+              {/* connector */}
+              <span className={cn('absolute left-[13px] top-7 bottom-0 w-px', state === 'done' ? 'bg-verify-supported/60' : 'bg-border')} aria-hidden="true" />
+              <span
+                className={cn(
+                  'relative z-[1] flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors',
+                  STEP_ICON[state],
+                )}
+                aria-hidden="true"
+              >
+                {state === 'done' ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : state === 'failed' ? (
+                  <XCircle className="h-4 w-4" />
+                ) : state === 'active' ? (
+                  <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                ) : (
+                  i + 1
+                )}
               </span>
+              <div className="min-w-0 pt-0.5">
+                <p className={cn('text-sm font-medium', state === 'pending' ? 'text-muted-foreground' : 'text-foreground')}>
+                  {step.title}
+                  {STEP_SR[state] && <span className="sr-only"> ({STEP_SR[state]})</span>}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {current ? `${current.label}: ${current.detail.toLowerCase()}` : step.text}
+                </p>
+              </div>
+            </li>
+          )
+        })}
+        <li className="relative flex gap-3">
+          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-dashed border-border text-muted-foreground" aria-hidden="true">
+            <CalendarClock className="h-3.5 w-3.5" />
+          </span>
+          <div className="min-w-0 pt-0.5">
+            <p className="text-sm font-medium text-foreground">Events</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              The timeline of dated events is extracted the first time you open the judgment’s Events tab, not during upload.
+            </p>
+            {caseId && (
+              <Link to={`/cases/${caseId}?tab=events`} className="link mt-1.5 inline-block text-xs font-medium">
+                Build its timeline
+              </Link>
             )}
           </div>
+        </li>
+      </ol>
+      {!live && <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">While a judgment is processed, these steps follow the server’s progress.</p>}
+    </section>
+  )
+}
 
-          {/* Stage-based progress: one segment per real backend stage. */}
-          <div className="flex gap-1" aria-hidden="true">
-            {STAGES.map((stage) => {
-              const state = stageState(stage.key, status)
-              return (
-                <div
-                  key={stage.key}
-                  className={cn(
-                    'h-1.5 flex-1 rounded-full transition-colors duration-300',
-                    state === 'done' && 'bg-primary',
-                    state === 'active' && 'bg-interactive/40 animate-pulse',
-                    state === 'failed' && 'bg-destructive',
-                    state === 'pending' && 'bg-muted',
-                  )}
-                />
-              )
-            })}
-          </div>
-
-          <ol className="space-y-2.5">
-            {STAGES.map((stage) => {
-              const state = stageState(stage.key, status)
-              return (
-                <li key={stage.key} className="flex items-start gap-3 text-sm">
-                  <span className="mt-0.5 shrink-0">
-                    {state === 'done' && <CheckCircle2 className="w-4 h-4 text-verify-supported" />}
-                    {state === 'active' && <Loader2 className="w-4 h-4 text-interactive-ink animate-spin" />}
-                    {state === 'failed' && <XCircle className="w-4 h-4 text-destructive" />}
-                    {state === 'pending' && <span className="block w-4 h-4 rounded-full border border-border" />}
-                  </span>
-                  <div className="min-w-0">
-                    <p
-                      className={cn(
-                        state === 'pending' ? 'text-muted-foreground' : 'text-foreground',
-                        state === 'active' && 'font-medium',
-                      )}
-                    >
-                      {stage.label}
-                    </p>
-                    {state === 'active' && <p className="text-xs text-muted-foreground mt-0.5">{stage.detail}</p>}
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-
-          {!isDone && status.status !== 'failed' && !error && <ProcessingEstimate status={status} />}
-
-          {(status.status === 'failed' || error) && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-3">
-              <div className="flex items-start gap-2.5">
-                <XCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-sm font-medium text-foreground">Something went wrong</p>
-                  <p className="text-sm text-foreground/90">We couldn&apos;t process this judgment.</p>
-                  <p className="text-sm text-muted-foreground mt-0.5">
-                    {error || status.error || 'Please try again in a moment.'}
-                  </p>
-                </div>
+/** This account's latest uploads (same list and cache as the Profile page). */
+function RecentUploads() {
+  const uploads = useQuery({
+    queryKey: ['cases', 'mine'],
+    queryFn: () => casesApi.list({ mine: true, page_size: 100, sort_by: 'recent' }),
+  })
+  const recent = (uploads.data ?? []).slice(0, 5)
+  return (
+    <section aria-labelledby="recent-uploads-heading" className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="recent-uploads-heading" className="text-base font-semibold text-foreground">Your recent uploads</h2>
+        {recent.length > 0 && (
+          <Link to="/knowledge-base" className="link text-xs font-medium">Open library</Link>
+        )}
+      </div>
+      {uploads.isLoading ? (
+        <Skeleton className="h-[200px] rounded-xl" aria-label="Loading your recent uploads" />
+      ) : uploads.isError ? (
+        <p role="alert" className="legal-card text-sm text-muted-foreground">
+          Your uploads couldn’t be loaded.{' '}
+          <button type="button" onClick={() => uploads.refetch()} className="link font-medium">Try again</button>
+        </p>
+      ) : recent.length === 0 ? (
+        <p className="legal-card text-sm text-muted-foreground">Nothing uploaded from this account yet. Judgments you add appear here.</p>
+      ) : (
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          {recent.map((c) => (
+            <li key={c.case_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <Link to={`/cases/${c.case_id}`} className="block truncate text-sm font-medium text-foreground hover:text-interactive-ink">
+                  {displayCaseName(c.case_name)}
+                </Link>
+                <p className="truncate text-xs text-muted-foreground">
+                  {[courtLabel(c.court), yearOf(c.judgment_date), `${formatCount(c.chunk_count)} passages`].filter(Boolean).join(' · ')}
+                </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {file && (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      stopPolling()
-                      handleUpload()
-                    }}
-                  >
-                    Try again
-                  </Button>
+              <span className="text-xs text-muted-foreground tabular-nums">{relativeTime(c.created_at)}</span>
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium',
+                  c.is_embedded ? 'bg-verify-supported/10 text-foreground' : 'bg-muted text-muted-foreground',
                 )}
-                <Button size="sm" variant="secondary" onClick={reset}>
-                  Choose another file
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {isDone && (
-            <div className="rounded-lg border border-verify-supported/25 bg-verify-supported/[0.06] p-4 space-y-4">
-              <div>
-                <p className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-verify-supported" />
-                  Judgment added successfully
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  It has been added to your ChronoLegal knowledge base and is ready for research.
-                </p>
-              </div>
-
-              {isLoadingCase ? (
-                <p className="text-sm text-muted-foreground flex items-center gap-2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Finalizing case details…
-                </p>
-              ) : (
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs text-muted-foreground">Case</dt>
-                    <dd className="text-foreground font-medium break-words">
-                      {displayCaseName(newCase?.case_name ?? status.filename)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Court</dt>
-                    <dd className="text-foreground">{courtLabel(newCase?.court) ?? 'Not recorded'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Year</dt>
-                    <dd className="text-foreground">{yearOf(newCase?.judgment_date) ?? 'Not recorded'}</dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs text-muted-foreground">Indexed</dt>
-                    <dd className="text-foreground">
-                      {formatCount(status.chunk_count ?? status.chunks)} chunks ready for research
-                    </dd>
-                  </div>
-                </dl>
-              )}
-
-              {status.case_id && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link to={`/cases/${status.case_id}`}>
-                    <Button variant="secondary" size="sm">View Judgment</Button>
-                  </Link>
-                  <Link
-                    to={`/chat?case=${status.case_id}&name=${encodeURIComponent(displayCaseName(newCase?.case_name ?? status.filename))}`}
-                  >
-                    <Button size="sm" className="gap-1.5">
-                      Start Research
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Button>
-                  </Link>
-                  <button
-                    onClick={reset}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2"
-                  >
-                    Upload another
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </motion.div>
+              >
+                <span className={cn('h-1.5 w-1.5 rounded-full', c.is_embedded ? 'bg-verify-supported' : 'bg-muted-foreground')} aria-hidden="true" />
+                {c.is_embedded ? 'Indexed' : 'Not indexed'}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
-
-    </div>
+    </section>
   )
 }
