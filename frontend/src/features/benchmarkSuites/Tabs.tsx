@@ -63,7 +63,8 @@ export function BenchmarkTabs({ value, onChange }: { value: BenchmarkTab; onChan
           role="tab"
           id={`tab-${t.id}`}
           aria-selected={value === t.id}
-          aria-controls={`panel-${t.id}`}
+          // Only the selected tab's panel is rendered.
+          aria-controls={value === t.id ? `panel-${t.id}` : undefined}
           tabIndex={value === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}
           onKeyDown={(e) => {

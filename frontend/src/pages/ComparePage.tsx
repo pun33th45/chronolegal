@@ -152,7 +152,7 @@ export default function ComparePage() {
                 type="button"
                 onClick={swap}
                 disabled={!caseA && !caseB}
-                aria-label="Swap cases"
+                aria-label="VS: swap cases"
                 title="Swap cases"
                 className="group flex h-12 w-12 flex-col items-center justify-center rounded-full border-2 border-primary/60 bg-card text-foreground shadow-md transition-[transform,background-color] hover:bg-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none"
               >
