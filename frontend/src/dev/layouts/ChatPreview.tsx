@@ -138,7 +138,7 @@ export default function ChatPreview() {
   const showPane = desktop && !!evidence
 
   return (
-    <div className="flex min-h-0 flex-1" style={{ height: 'calc(100dvh - 3.5rem - var(--shell-bottom, 0px))' }}>
+    <div className="flex h-full min-h-0 flex-1">
       {/* History */}
       {desktop && historyOpen && (
         <aside aria-label="Conversation history" className="flex w-64 flex-shrink-0 flex-col border-r border-border bg-surface-sunken/40">
