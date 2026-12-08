@@ -312,7 +312,7 @@ export default function IndexInspectorPage() {
   if (summary.isError) {
     return (
       <div className="mx-auto max-w-[1100px] p-8 text-sm text-muted-foreground">
-        This judgment could not be found. <Link to="/knowledge-base" className="text-interactive-ink hover:underline">Back to Knowledge Base</Link>
+        This judgment could not be found. <Link to="/knowledge-base" className="link-inline">Back to Knowledge Base</Link>
       </div>
     )
   }

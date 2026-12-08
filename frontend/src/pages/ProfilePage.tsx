@@ -171,7 +171,7 @@ export default function ProfilePage() {
                   uploads.refetch()
                   conversations.refetch()
                 }}
-                className="font-medium text-interactive-ink hover:underline"
+                className="link-inline"
               >
                 Try again
               </button>
