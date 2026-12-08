@@ -7,6 +7,7 @@ import { RobustnessView } from './RobustnessView'
 import { ACTIVE, suitesApi, type AblationResults, type AnswerResults, type RobustnessResults, type SuiteId, type SuiteRun } from './api'
 import { Downloads, SuitePanel, WinsSummary } from './common'
 import { useSelectedRun } from './Tabs'
+import { SelectMenu } from '@/components/ui/SelectMenu'
 
 const INTRO: Record<SuiteId, string> = {
   ablation: 'Four configurations built from the production retrieval components — BM25 only, dense LegalBERT only, hybrid candidates with fusion but no rerank, and full ChronoLegal — on the same questions, corpus and labels.',
@@ -42,27 +43,19 @@ export function SuiteSection({ suite }: { suite: SuiteId }) {
         options={(set, value) => (
           <>
             {suite !== 'answer_quality' && (
-              <label className="text-xs text-muted-foreground">
-                Trials
-                <select value={String(value.trials ?? 3)} onChange={(e) => set({ trials: Number(e.target.value) })}
-                  className="mt-1 block rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                  {Array.from({ length: config.data?.max_trials ?? 5 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
+              <div className="w-24 text-xs text-muted-foreground">
+                <span aria-hidden="true">Trials</span>
+                <SelectMenu label="Trials" className="mt-1 h-9" value={String(value.trials ?? 3)} onChange={(v) => set({ trials: Number(v) })}
+                  options={Array.from({ length: config.data?.max_trials ?? 5 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />
+              </div>
             )}
             {suite === 'answer_quality' && (
-              <label className="text-xs text-muted-foreground">
-                Automated judge
-                <select value={value.judge === 'llm' ? `llm:${value.judge_model}` : 'none'}
-                  onChange={(e) => {
-                    const v = e.target.value
-                    set(v === 'none' ? { judge: 'none', judge_model: undefined } : { judge: 'llm', judge_model: v.slice(4) })
-                  }}
-                  className="mt-1 block rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                  <option value="none">None (human review only)</option>
-                  {(config.data?.judge_models ?? []).map((m) => <option key={m} value={`llm:${m}`}>LLM judge: {m}</option>)}
-                </select>
-              </label>
+              <div className="w-full text-xs text-muted-foreground sm:w-72">
+                <span aria-hidden="true">Automated judge</span>
+                <SelectMenu label="Automated judge" className="mt-1 h-9" value={value.judge === 'llm' ? `llm:${value.judge_model}` : 'none'}
+                  onChange={(v) => set(v === 'none' ? { judge: 'none', judge_model: undefined } : { judge: 'llm', judge_model: v.slice(4) })}
+                  options={[{ value: 'none', label: 'None (human review only)' }, ...(config.data?.judge_models ?? []).map((m) => ({ value: `llm:${m}`, label: `LLM judge: ${m}` }))]} />
+              </div>
             )}
           </>
         )}

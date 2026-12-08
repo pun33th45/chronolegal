@@ -23,7 +23,7 @@ import SettingsPage from '@/pages/SettingsPage'
 import ProfilePage from '@/pages/ProfilePage'
 
 // Layout
-import AppLayout from '@/components/layout/AppLayout'
+import { AppShell } from '@/components/shell/AppShell'
 
 // Lazy-loaded: pull in the ~400KB recharts bundle (Analytics) or are rarely
 // visited (Admin) — deferring them keeps that weight out of everyone else's
@@ -95,7 +95,7 @@ export default function App() {
           {/* Protected routes with layout */}
           <Route
             path="/"
-            element={<ProtectedRoute><AppLayout /></ProtectedRoute>}
+            element={<ProtectedRoute><AppShell /></ProtectedRoute>}
           >
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="knowledge-base" element={<KnowledgeBasePage />} />

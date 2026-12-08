@@ -210,7 +210,7 @@
   }
   /* Hover lift for clickable cards (transform is dropped under reduced motion). */
   .card-lift {
-    @apply transition-[box-shadow,transform,border-color] duration-200 ease-out hover:-translate-y-px hover:shadow-md hover:border-input/40;
+    @apply transition-[box-shadow,transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-input/40 motion-reduce:hover:translate-y-0;
   }
 
   /* The one brand treatment (hero band, login panel, landing hero):

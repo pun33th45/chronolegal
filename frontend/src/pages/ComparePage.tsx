@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
 import { normalizeCitationMarkers } from '@/lib/citations'
-import { AlertTriangle, ArrowLeftRight, GitCompareArrows, Loader2, Upload } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, GitCompareArrows, Loader2, ShieldQuestion, Upload } from 'lucide-react'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { cn } from '@/lib/utils'
 import { casesApi, compareApi } from '@/services/api'
@@ -14,30 +14,20 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { CitationCard } from '@/components/chat/CitationCard'
 import { courtLabel, displayCaseName, judgeNames, yearOf } from '@/lib/caseMeta'
-import type { Citation, LegalCase, LegalCaseSummary } from '@/types'
+import { CaseCombobox, CaseMiniSummary } from '@/components/compare/CaseCombobox'
+import type { Citation, LegalCase } from '@/types'
 
 function errorMessage(err: unknown): string {
   const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
   return typeof detail === 'string' ? detail : 'The comparison could not be completed. Please try again.'
 }
 
-// Several uploads can share a title; add the date they were added so the
-// two options stay distinguishable without exposing internal ids.
-function optionLabels(cases: LegalCaseSummary[]): Map<string, string> {
-  const counts = new Map<string, number>()
-  cases.forEach((c) => counts.set(c.case_name, (counts.get(c.case_name) ?? 0) + 1))
-  return new Map(
-    cases.map((c) => {
-      const extra = [courtLabel(c.court), yearOf(c.judgment_date)].filter(Boolean).join(', ')
-      const name = displayCaseName(c.case_name)
-      let label = extra ? `${name} (${extra})` : name
-      if ((counts.get(c.case_name) ?? 0) > 1) {
-        label += ` — added ${new Date(c.created_at).toLocaleDateString('en-IN')}`
-      }
-      return [c.case_id, label]
-    }),
-  )
-}
+// Starting points for the optional question; picking one only fills the field.
+const SUGGESTED_QUESTIONS = [
+  'How do the two courts reason differently about the main issue?',
+  'Which statutes or constitutional provisions does each rely on?',
+  'Do the outcomes or remedies granted differ, and why?',
+]
 
 export default function ComparePage() {
   const [params, setParams] = useSearchParams()
@@ -50,7 +40,6 @@ export default function ComparePage() {
     queryFn: () => casesApi.list({ page_size: 100, sort_by: 'name' }),
   })
   const indexed = useMemo(() => (cases ?? []).filter((c) => c.is_embedded), [cases])
-  const labels = useMemo(() => optionLabels(indexed), [indexed])
 
   const detailAQuery = useQuery({
     queryKey: ['case', caseA],
@@ -95,6 +84,29 @@ export default function ComparePage() {
     setParams(next, { replace: true })
   }
 
+  function pickerCard(side: 'a' | 'b', label: string, value: string, other: string) {
+    const chosen = indexed.find((c) => c.case_id === value)
+    return (
+      <div className="legal-card min-w-0">
+        <p className="eyebrow mb-2" aria-hidden="true">{label}</p>
+        <CaseCombobox
+          label={label}
+          value={value}
+          onChange={(v) => select(side, v)}
+          cases={indexed}
+          exclude={other || undefined}
+        />
+        {chosen ? (
+          <CaseMiniSummary c={chosen} />
+        ) : (
+          <p className="mt-3 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+            Choose a judgment to see its court, year and bench here.
+          </p>
+        )}
+      </div>
+    )
+  }
+
   // Citations belong to the pair that was compared, even if the selects
   // have changed since (the result is reset on change, but stay exact).
   const compared = comparison.data
@@ -131,47 +143,72 @@ export default function ComparePage() {
           }
         />
       ) : (
-        <div className="legal-card space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 md:items-end">
-            <CaseSelect label="Case A" value={caseA} onChange={(v) => select('a', v)} cases={indexed} labels={labels} />
-            <button
-              type="button"
-              onClick={swap}
-              disabled={!caseA && !caseB}
-              aria-label="Swap cases"
-              className="mx-auto md:mb-1 flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
-            >
-              <ArrowLeftRight className="w-4 h-4" />
-            </button>
-            <CaseSelect label="Case B" value={caseB} onChange={(v) => select('b', v)} cases={indexed} labels={labels} />
+        <div className="space-y-4">
+          <div className="relative grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6">
+            {pickerCard('a', 'Case A', caseA, caseB)}
+            {/* The VS badge sits between the cards (between them, overlapping both edges, on phones). */}
+            <div className="relative z-[1] -my-6 flex justify-center md:my-0 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:z-[1]">
+              <button
+                type="button"
+                onClick={swap}
+                disabled={!caseA && !caseB}
+                aria-label="VS: swap cases"
+                title="Swap cases"
+                className="group flex h-12 w-12 flex-col items-center justify-center rounded-full border-2 border-primary/60 bg-card text-foreground shadow-md transition-[transform,background-color] hover:bg-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none"
+              >
+                <span className="font-serif text-xs font-bold leading-none" aria-hidden="true">VS</span>
+                <ArrowLeftRight className="mt-0.5 h-3 w-3 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
+              </button>
+            </div>
+            {pickerCard('b', 'Case B', caseB, caseA)}
           </div>
 
-          <div>
-            <label htmlFor="compare-question" className="block text-xs font-medium text-muted-foreground mb-1.5">
-              Comparison question <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              id="compare-question"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              maxLength={500}
-              placeholder="e.g. How do these judgments treat Parliament's power to amend the Constitution?"
-              className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
-            />
-          </div>
+          <div className="legal-card space-y-3">
+            <div>
+              <label htmlFor="compare-question" className="block text-xs font-medium text-muted-foreground mb-1.5">
+                Comparison question <span className="font-normal">(optional)</span>
+              </label>
+              <input
+                id="compare-question"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                maxLength={500}
+                placeholder="e.g. How do these judgments treat Parliament's power to amend the Constitution?"
+                className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
+              />
+            </div>
+            <div role="group" aria-label="Suggested questions" className="flex flex-wrap gap-2">
+              {SUGGESTED_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => setQuestion(q)}
+                  aria-pressed={question === q}
+                  className={cn(
+                    'rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    question === q
+                      ? 'border-interactive bg-interactive/10 text-interactive-ink'
+                      : 'border-border text-muted-foreground hover:border-ring/60 hover:text-foreground',
+                  )}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
-            <p className="text-xs text-muted-foreground">
-              {sameCase
-                ? 'Select two different judgments to compare.'
-                : !caseA || !caseB
-                  ? 'Select two judgments to compare.'
-                  : 'Leave the question blank for a full comparison, or ask about something specific.'}
-            </p>
-            <Button onClick={() => comparison.mutate()} disabled={!canCompare} loading={comparison.isPending} className="gap-2 shrink-0">
-              <GitCompareArrows className="w-4 h-4" aria-hidden />
-              Compare
-            </Button>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between pt-1">
+              <p className="text-xs text-muted-foreground">
+                {sameCase
+                  ? 'Select two different judgments to compare.'
+                  : !caseA || !caseB
+                    ? 'Select two judgments to compare.'
+                    : 'Leave the question blank for a full comparison, or ask about something specific.'}
+              </p>
+              <Button onClick={() => comparison.mutate()} disabled={!canCompare} loading={comparison.isPending} className="gap-2 shrink-0">
+                <GitCompareArrows className="w-4 h-4" aria-hidden />
+                Compare
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -216,9 +253,25 @@ export default function ComparePage() {
       {comparison.data && (
         <div className="space-y-4">
           <div className="legal-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-              How are these judgments related?
-            </p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                How are these judgments related?
+              </h2>
+              {comparison.data.sufficient_context && (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full border border-verify-partial/40 bg-verify-partial/10 px-2.5 py-0.5 text-xs font-medium text-foreground"
+                  title="Comparisons are not yet checked claim by claim. Confirm each point against the cited passages."
+                >
+                  <ShieldQuestion className="h-3.5 w-3.5 text-verify-partial" aria-hidden="true" />
+                  Not verified
+                </span>
+              )}
+            </div>
+            {comparison.data.sufficient_context && (
+              <p className="mb-3 text-xs text-muted-foreground">
+                This written comparison has not been checked claim by claim. Confirm each point against the passages below.
+              </p>
+            )}
             {comparison.data.sufficient_context ? (
               <div className="prose prose-sm max-w-none prose-headings:font-sans prose-headings:font-semibold prose-headings:text-foreground prose-h3:text-base prose-h3:mt-5 first:prose-h3:mt-0 prose-p:text-foreground/90 prose-li:text-foreground/90">
                 <ReactMarkdown {...SAFE_MARKDOWN}>{normalizeCitationMarkers(comparison.data.answer)}</ReactMarkdown>
@@ -241,42 +294,6 @@ export default function ComparePage() {
           )}
         </div>
       )}
-    </div>
-  )
-}
-
-function CaseSelect({
-  label,
-  value,
-  onChange,
-  cases,
-  labels,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  cases: LegalCaseSummary[]
-  labels: Map<string, string>
-}) {
-  const id = `compare-${label.replace(' ', '-').toLowerCase()}`
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="block text-xs font-medium text-muted-foreground mb-1.5">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full h-10 px-3 bg-card border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors truncate"
-      >
-        <option value="">Select a judgment…</option>
-        {cases.map((c) => (
-          <option key={c.case_id} value={c.case_id}>
-            {labels.get(c.case_id) ?? displayCaseName(c.case_name)}
-          </option>
-        ))}
-      </select>
     </div>
   )
 }
