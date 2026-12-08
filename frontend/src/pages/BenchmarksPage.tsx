@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { FlaskConical, MonitorPlay, Sparkles } from 'lucide-react'
+import { ArrowRight, FlaskConical, Lock, MonitorPlay, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { benchmarksApi, describeLoadError, isActive, type BenchmarkRun } from '@/features/benchmarks/api'
 import { DownloadButtons, RunHistory } from '@/features/benchmarks/History'
-import { latestCompleted } from '@/features/benchmarks/math'
+import { experimentLabel, formatScore, latestCompleted, pairOf } from '@/features/benchmarks/math'
 import { ComparisonOverview, HeadlineStats, PlainConclusionCard, RunBenchmarkButton, TechnicalDetails } from '@/features/benchmarks/Overview'
 import { QuestionTable } from '@/features/benchmarks/QuestionEvidence'
 import { ActiveRun, IntegrityNote, RunOutcome, StartBenchmark } from '@/features/benchmarks/RunPanel'
@@ -86,6 +86,9 @@ export default function BenchmarksPage() {
 
   const loading = config.isLoading || runs.isLoading
   const failed = config.isError || runs.isError
+  // Benchmarks read the whole index, so the API is for administrators only.
+  const status = (e: unknown) => (e as { response?: { status?: number } } | null)?.response?.status
+  const forbidden = status(config.error) === 403 || status(runs.error) === 403
   const ended = !active && outcome && !selectedId ? outcome : undefined
   const canRun = !!config.data?.can_run
   const [tab, setTab] = useBenchmarkTab()
@@ -120,6 +123,10 @@ export default function BenchmarksPage() {
         <div className="space-y-4" role="status" aria-label="Loading benchmarks">
           <Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-56 rounded-2xl" />
         </div>
+      ) : forbidden ? (
+        <EmptyState className="rounded-2xl border border-border bg-card py-12" icon={<Lock className="h-5 w-5" />}
+          title="Benchmarks are for administrators"
+          description="They evaluate the whole index, so only administrators can view or run them. Ask an administrator for the latest results." />
       ) : failed ? (
         <ErrorState title="Couldn't load benchmarks" description={describeLoadError(config.error ?? runs.error)}
           onRetry={() => { config.refetch(); runs.refetch() }} />
@@ -136,6 +143,8 @@ export default function BenchmarksPage() {
               <HeadlineStats run={run!} />
             ) : selectedId && !detail.isError && run?.state !== 'completed' && !(run && !run.summary) ? (
               <Skeleton className="h-20" />
+            ) : latest && !selectedId ? (
+              <LatestRunCard run={latest} onOpen={() => setSelectedId(latest.id)} />
             ) : !latest ? (
               <EmptyState className="py-8" icon={<FlaskConical className="h-5 w-5" />} title="No benchmark results yet"
                 description={canRun ? 'Press Run benchmark. Results appear only after a run has actually completed.'
@@ -233,6 +242,50 @@ export default function BenchmarksPage() {
           {done && <PlainConclusionCard run={run!} questions={questions.data} />}
         </>
       )}
+    </div>
+  )
+}
+
+/**
+ * The latest completed run, from the stored run list: its metadata and the
+ * headline figure. Its full results open only when chosen, as before.
+ */
+function LatestRunCard({ run, onOpen }: { run: BenchmarkRun; onOpen: () => void }) {
+  const ds = run.dataset ?? run.config?.dataset
+  const corpus = run.corpus ?? run.config?.corpus
+  const { baseline, candidate } = pairOf(run.summary?.systems ?? [])
+  const facts: [string, string][] = [
+    ['Run', when(run.created_at)],
+    ['Experiment', experimentLabel(run)],
+    ['Dataset', ds ? `${ds.name} · ${ds.questions} questions` : run.request?.dataset_id ?? '—'],
+    ['Corpus', corpus ? `${corpus.passages.toLocaleString('en-IN')} passages` : '—'],
+    ['Trials per question', String(run.request?.trials ?? 1)],
+  ]
+  return (
+    <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
+      <div>
+        <p className="eyebrow mb-2">Latest completed run</p>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          {facts.map(([k, v]) => (
+            <div key={k} className="min-w-0">
+              <dt className="text-xs text-muted-foreground">{k}</dt>
+              <dd className="truncate text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="rounded-xl border border-border bg-surface-sunken/60 p-4 text-center md:min-w-[15rem]">
+        <p className="text-xs text-muted-foreground">Recall@10</p>
+        <p className="mt-1 font-serif text-2xl font-semibold tabular-nums text-foreground">
+          {formatScore(candidate?.['recall@10'])}
+          <span className="ml-1.5 text-sm font-normal text-muted-foreground">ChronoLegal</span>
+        </p>
+        <p className="text-sm tabular-nums text-muted-foreground">{formatScore(baseline?.['recall@10'])} BM25</p>
+        <button type="button" onClick={onOpen}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          View full results <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )
 }
