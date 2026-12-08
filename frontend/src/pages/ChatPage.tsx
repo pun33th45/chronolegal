@@ -921,7 +921,7 @@ function ScopeBar({
   return (
     <div role="status" aria-label="Research scope" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 border-b border-interactive/20 bg-interactive/[0.06] text-xs">
       <span className="flex items-center gap-2 text-interactive-ink min-w-0">
-        <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-interactive/15 flex-shrink-0">
+        <span className="uppercase tracking-wider font-semibold text-[10px] px-1.5 py-0.5 rounded bg-interactive/10 flex-shrink-0">
           Case-scoped research
         </span>
         {status === 'loading' ? (
