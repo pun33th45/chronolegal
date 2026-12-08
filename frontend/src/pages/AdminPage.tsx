@@ -1,13 +1,54 @@
+import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Database, Loader2, RefreshCw, Search, Server, Users, Zap } from 'lucide-react'
+import { Database, Gauge, Layers, RefreshCw, Search, Timer, Users, Zap } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { adminApi } from '@/services/api'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorState } from '@/components/ui/ErrorState'
-import toast from 'react-hot-toast'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
+import { formatCount } from '@/lib/caseMeta'
+import { cn } from '@/utils/cn'
+
+type Tile = { label: string; value: string; hint?: string; icon: typeof Database }
+
+/**
+ * Neutral stat tiles in groups. Only figures the API really computes are
+ * shown: active users today, cache hit rate and storage are returned as fixed
+ * zeros, so they are left out (TODO_BACKEND B17).
+ */
+function StatGroup({ title, tiles, offset, cols }: { title: string; tiles: Tile[]; offset: number; cols: string }) {
+  return (
+    <section aria-labelledby={`admin-${title}`} className="space-y-3">
+      <h2 id={`admin-${title}`} className="eyebrow">{title}</h2>
+      <dl className={cn('grid gap-3', cols)}>
+        {tiles.map((t, i) => (
+          <motion.div
+            key={t.label}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: (offset + i) * 0.03, duration: 0.18 }}
+            className="rounded-xl border border-border bg-card p-4 shadow-sm"
+          >
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-sunken text-foreground/70" aria-hidden="true">
+                <t.icon className="h-3.5 w-3.5" />
+              </span>
+              {t.label}
+            </dt>
+            <dd className="mt-3 font-serif text-2xl font-semibold tabular-nums lining-nums text-foreground">{t.value}</dd>
+            {t.hint && <dd className="mt-0.5 text-[11px] text-muted-foreground">{t.hint}</dd>}
+          </motion.div>
+        ))}
+      </dl>
+    </section>
+  )
+}
 
 export default function AdminPage() {
-  const { data: stats, isLoading, isError, error, refetch } = useQuery({
+  const { data: stats, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['admin', 'stats'],
     queryFn: adminApi.stats,
     refetchInterval: (query) => (query.state.status === 'error' ? false : 30_000),
@@ -15,20 +56,34 @@ export default function AdminPage() {
     retry: (failures, err) => (err as { response?: { status?: number } })?.response?.status !== 403 && failures < 2,
   })
   const forbidden = (error as { response?: { status?: number } } | null)?.response?.status === 403
+  const [confirming, setConfirming] = useState(false)
 
   const reindexMutation = useMutation({
     mutationFn: adminApi.reindex,
-    onSuccess: (data) => {
-      toast.success(`Reindexing started: ${data.task_id}`)
+    onSuccess: () => {
+      setConfirming(false)
+      toast.success('Indexing started on the server. Refresh the figures to follow it.')
     },
-    onError: () => toast.error('Reindex failed'),
+    onError: () => toast.error('Indexing could not be started.'),
   })
+
+  const header = (actions?: ReactNode) => (
+    <PageHeader
+      eyebrow="Administration"
+      title="Admin Panel"
+      description="The state of the judgment index, usage and search performance, from the server’s own records."
+      actions={actions}
+    />
+  )
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {Array(8).fill(0).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
+        {header()}
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" aria-busy="true" aria-label="Loading admin statistics">
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className="h-[108px] rounded-xl" />
+          ))}
         </div>
       </div>
     )
@@ -37,8 +92,10 @@ export default function AdminPage() {
   if (isError && !stats) {
     // Without this the page rendered only its header and live controls.
     return (
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
+        {header()}
         <ErrorState
+          className="legal-card"
           title={forbidden ? 'Administrator access required' : 'Could not load admin statistics'}
           description={
             forbidden
@@ -51,88 +108,114 @@ export default function AdminPage() {
     )
   }
 
+  const pending = stats?.pending_embedding ?? 0
+  const embeddedPct = stats ? Math.round((stats.embedded_cases / Math.max(stats.total_cases, 1)) * 100) : 0
+
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">Admin Dashboard</h2>
-          <p className="text-sm text-muted-foreground">System overview and controls</p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => refetch()}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
+    <div className="mx-auto max-w-6xl space-y-8 p-4 sm:p-6 md:p-8">
+      {header(
+        <>
+          <Button variant="ghost" onClick={() => refetch()} loading={isFetching} className="gap-2">
+            {!isFetching && <RefreshCw className="h-4 w-4" aria-hidden="true" />}
             Refresh
-          </button>
-          <button
-            onClick={() => reindexMutation.mutate()}
-            disabled={reindexMutation.isPending}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
-          >
-            {reindexMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Zap className="w-4 h-4" />
-            )}
+          </Button>
+          <Button variant="secondary" onClick={() => setConfirming(true)} className="gap-2">
+            <Zap className="h-4 w-4" aria-hidden="true" />
             Re-index All
-          </button>
-        </div>
-      </div>
+          </Button>
+        </>,
+      )}
 
       {stats && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { label: 'Total Cases', value: stats.total_cases.toLocaleString(), icon: Database, color: 'text-interactive-ink' },
-              { label: 'Embedded Cases', value: stats.embedded_cases.toLocaleString(), icon: Zap, color: 'text-green-400' },
-              { label: 'Pending Embedding', value: stats.pending_embedding.toLocaleString(), icon: Loader2, color: 'text-yellow-400' },
-              { label: 'Total Chunks', value: stats.total_chunks.toLocaleString(), icon: Server, color: 'text-blue-400' },
-              { label: 'ChromaDB Vectors', value: stats.chroma_collection_count.toLocaleString(), icon: Database, color: 'text-purple-400' },
-              { label: 'Total Users', value: stats.total_users.toLocaleString(), icon: Users, color: 'text-pink-400' },
-              { label: 'Searches Today', value: stats.total_searches_today.toLocaleString(), icon: Search, color: 'text-teal-400' },
-              { label: 'Avg Latency', value: `${Math.round(stats.avg_latency_ms)}ms`, icon: Zap, color: 'text-orange-400' },
-            ].map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className="glass rounded-xl p-4"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                  <stat.icon className={`w-4 h-4 ${stat.color}`} />
-                </div>
-                <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
-              </motion.div>
-            ))}
+          <StatGroup
+            title="Corpus"
+            offset={0}
+            cols="grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
+            tiles={[
+              { label: 'Judgments', value: formatCount(stats.total_cases), icon: Database },
+              { label: 'Indexed', value: formatCount(stats.embedded_cases), hint: `${embeddedPct}% of judgments`, icon: Layers },
+              { label: 'Pending indexing', value: formatCount(stats.pending_embedding), icon: Timer },
+              { label: 'Passages', value: formatCount(stats.total_chunks), icon: Layers },
+              { label: 'Vectors', value: formatCount(stats.chroma_collection_count), hint: 'In the vector index', icon: Database },
+            ]}
+          />
+
+          <div className="grid gap-8 md:grid-cols-[3fr_2fr]">
+            <StatGroup
+              title="Usage"
+              offset={5}
+              cols="grid-cols-2"
+              tiles={[
+                { label: 'Users', value: formatCount(stats.total_users), icon: Users },
+                { label: 'Searches', value: formatCount(stats.total_searches_today), hint: 'All time (no daily count yet)', icon: Search },
+              ]}
+            />
+            <StatGroup
+              title="Performance"
+              offset={7}
+              cols="grid-cols-1"
+              tiles={[
+                {
+                  label: 'Avg search latency',
+                  value: stats.total_searches_today > 0 ? `${formatCount(Math.round(stats.avg_latency_ms))} ms` : '—',
+                  hint: 'Across all logged searches',
+                  icon: Gauge,
+                },
+              ]}
+            />
           </div>
 
-          {/* Embedding progress */}
-          <div className="glass rounded-xl p-6">
-            <h3 className="text-sm font-semibold text-foreground mb-4">Embedding Progress</h3>
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{stats.embedded_cases.toLocaleString()} embedded</span>
-                <span>{Math.round(stats.embedded_cases / Math.max(stats.total_cases, 1) * 100)}%</span>
-              </div>
-              <div className="h-2 bg-muted rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.round(stats.embedded_cases / Math.max(stats.total_cases, 1) * 100)}%`
-                  }}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {stats.pending_embedding} cases pending embedding
-              </p>
+          <section aria-labelledby="admin-index-progress" className="legal-card space-y-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="admin-index-progress" className="text-sm font-semibold text-foreground">Index coverage</h2>
+              <span className="text-sm tabular-nums text-foreground">{embeddedPct}%</span>
             </div>
-          </div>
+            <div
+              className="h-2 overflow-hidden rounded-full bg-muted"
+              role="progressbar"
+              aria-label="Judgments indexed"
+              aria-valuemin={0}
+              aria-valuemax={stats.total_cases}
+              aria-valuenow={stats.embedded_cases}
+            >
+              <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${embeddedPct}%` }} />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {formatCount(stats.embedded_cases)} of {formatCount(stats.total_cases)} judgments indexed
+              {pending > 0 ? ` · ${formatCount(pending)} pending` : ' · nothing pending'}
+            </p>
+          </section>
         </>
       )}
+
+      <Modal
+        open={confirming}
+        onClose={() => !reindexMutation.isPending && setConfirming(false)}
+        title="Index pending judgments?"
+        description="Re-index All embeds every judgment that is not yet indexed, in the background on the server. Judgments that are already indexed are not changed."
+        size="sm"
+      >
+        <div className="space-y-4">
+          <ul className="list-disc space-y-1 rounded-lg border border-border bg-muted/30 py-3 pl-8 pr-3 text-sm text-foreground">
+            <li>
+              {pending > 0
+                ? `${formatCount(pending)} judgment${pending === 1 ? '' : 's'} will be embedded with LegalBERT and added to the search index.`
+                : 'No judgments are pending, so there is nothing to index right now.'}
+            </li>
+            <li>It uses server CPU and can take several minutes for large judgments.</li>
+            <li>Progress is not shown here; refresh the figures to follow it.</li>
+          </ul>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setConfirming(false)} disabled={reindexMutation.isPending}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => reindexMutation.mutate()} loading={reindexMutation.isPending} disabled={pending === 0}>
+              Start indexing
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -12,10 +12,11 @@ const api = vi.hoisted(() => ({
   count: vi.fn(),
   dashboard: vi.fn(),
   filters: vi.fn(),
+  del: vi.fn(),
 }))
 
 vi.mock('@/services/api', () => ({
-  casesApi: { list: api.list, count: api.count, delete: vi.fn() },
+  casesApi: { list: api.list, count: api.count, delete: api.del },
   analyticsApi: { dashboard: api.dashboard },
   searchApi: { filters: api.filters },
 }))
@@ -42,6 +43,7 @@ beforeEach(() => {
   api.list.mockReset().mockResolvedValue(TWO)
   api.count.mockReset().mockResolvedValue(2)
   api.dashboard.mockReset().mockResolvedValue(STATS)
+  api.del.mockReset().mockResolvedValue({})
   api.filters.mockReset().mockResolvedValue({ courts: ['Supreme Court of India'], judges: [], acts: [], decision_types: [] })
 })
 afterEach(cleanup)
@@ -76,7 +78,7 @@ describe('Library states', () => {
     await renderPage()
     expect(await screen.findByText('Your library is empty')).toBeTruthy()
     const links = screen.getAllByRole('link').filter((a) => a.getAttribute('href') === '/upload')
-    expect(links.length).toBeGreaterThanOrEqual(2) // header action + empty-state action
+    expect(links.length).toBe(1) // the empty state's action (the page's Upload lives in the app top bar)
   })
 
   it('no matches for a search offers to clear the filters, which restores the list', async () => {
@@ -112,20 +114,40 @@ describe('Library states', () => {
     expect(await screen.findByText('1983–1996')).toBeTruthy()
   })
 
-  it('grid/list toggle is a keyboard radio group and is remembered', async () => {
+  it('grid is the default; the toggle is a keyboard radio group and is remembered', async () => {
     await renderPage()
     await screen.findByRole('link', { name: 'D.K. Basu v. State of West Bengal' })
     const group = screen.getByRole('radiogroup', { name: 'Layout' })
-    const list = within(group).getByRole('radio', { name: 'List view' })
-    expect(list.getAttribute('aria-checked')).toBe('true')
-    fireEvent.keyDown(list, { key: 'ArrowRight' })
-    expect(within(group).getByRole('radio', { name: 'Grid view' }).getAttribute('aria-checked')).toBe('true')
-    expect(localStorage.getItem('chronolegal-library-view')).toBe('grid')
+    const grid = within(group).getByRole('radio', { name: 'Grid view' })
+    expect(grid.getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(grid, { key: 'ArrowRight' })
+    expect(within(group).getByRole('radio', { name: 'List view' }).getAttribute('aria-checked')).toBe('true')
+    expect(localStorage.getItem('chronolegal-library-view')).toBe('list')
+    // List view is a table; its sortable columns re-query the server's sort.
+    const table = screen.getByRole('table', { name: 'Judgments' })
+    expect(within(table).getByRole('columnheader', { name: /Added/ }).getAttribute('aria-sort')).toBe('descending')
+    fireEvent.click(within(table).getByRole('button', { name: /^Judgment/ }))
+    expect(within(table).getByRole('columnheader', { name: /Judgment/ }).getAttribute('aria-sort')).toBe('ascending')
+    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ sort_by: 'name' }))
+    fireEvent.keyDown(within(group).getByRole('radio', { name: 'List view' }), { key: 'ArrowLeft' })
     // Grid cards keep every action reachable by name (menu actions included).
     const card = screen.getByRole('article', { name: 'D.K. Basu v. State of West Bengal' })
     fireEvent.keyDown(within(card).getByRole('button', { name: 'More actions for D.K. Basu v. State of West Bengal' }), { key: 'Enter' })
     const menu = within(screen.getByRole('menu'))
     expect(menu.getByRole('menuitem', { name: 'Compare D.K. Basu v. State of West Bengal' })).toBeTruthy()
     expect(menu.getByRole('menuitem', { name: 'Indexed passages of D.K. Basu v. State of West Bengal' })).toBeTruthy()
+  })
+
+  it('Delete sits in the overflow menu and asks for confirmation first', async () => {
+    api.list.mockResolvedValue(TWO.map((c) => ({ ...c, can_delete: true })))
+    await renderPage()
+    const card = await screen.findByRole('article', { name: 'D.K. Basu v. State of West Bengal' })
+    expect(within(card).queryByRole('button', { name: /Delete/ })).toBeNull() // never a visible row button
+    fireEvent.keyDown(within(card).getByRole('button', { name: 'More actions for D.K. Basu v. State of West Bengal' }), { key: 'Enter' })
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /^Delete judgment/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Delete judgment?' })
+    expect(api.del).not.toHaveBeenCalled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete Judgment' }))
+    await vi.waitFor(() => expect(api.del).toHaveBeenCalledWith(TWO.find((c) => c.case_name.startsWith('D.K.'))!.case_id))
   })
 })

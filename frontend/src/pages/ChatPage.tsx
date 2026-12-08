@@ -5,17 +5,23 @@ import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import {
   AlertTriangle,
+  ArrowUp,
+  BookOpen,
   Bot,
   CalendarClock,
   CheckCircle2,
-  ChevronRight,
+  Columns2,
   FileText,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRightOpen,
+  Pin,
+  PinOff,
   Globe,
   History,
   Loader2,
   Plus,
-  Send,
+  Scale,
   Trash2,
   User,
   X,
@@ -29,6 +35,7 @@ import { AssistantMessage } from '@/features/chat/AssistantMessage'
 import { EvidencePanel } from '@/features/chat/EvidencePanel'
 import type { EvidenceSelection } from '@/features/chat/AnswerContext'
 import { Drawer } from '@/components/ui/Drawer'
+import { TopBarActions } from '@/components/shell/TopBar'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -37,6 +44,23 @@ import type { Citation, LegalCaseSummary, TemporalAnswer, VerificationRecord } f
 import { displayCaseName } from '@/lib/caseMeta'
 import { createSseParser } from '@/lib/sse'
 import { CASE_STARTERS, chatHref, parseCaseScope, type CaseScope } from '@/lib/chatScope'
+
+const HISTORY_HIDDEN_KEY = 'chronolegal-chat-history-hidden'
+const EVIDENCE_PINNED_KEY = 'chronolegal-evidence-pinned'
+function readFlag(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
+  }
+}
+function writeFlag(key: string, on: boolean) {
+  try {
+    localStorage.setItem(key, on ? '1' : '0')
+  } catch {
+    /* not remembered on this browser */
+  }
+}
 
 const SUGGESTED = [
   'Explain Article 21 of the Indian Constitution.',
@@ -94,14 +118,15 @@ export default function ChatPage() {
   // (it previously had no responsive behavior at all, squeezing the whole
   // chat into a cramped column) — below md it becomes a drawer instead.
   const [historyOpen, setHistoryOpen] = useState(false)
-  // Evidence panel: which source of which answer is open. Desktop shows it as
-  // a collapsible right pane; below lg it is a bottom sheet.
+  // md+: the history column can be hidden to give the thread the full width.
+  const [historyHidden, setHistoryHidden] = useState(() => readFlag(HISTORY_HIDDEN_KEY))
+  // Evidence panel: which source of which answer is open. Closed until a
+  // citation or claim is chosen; on desktop it slides over the thread's right
+  // edge, or sits in a column of its own when pinned. Below lg: bottom sheet.
   const [evidence, setEvidence] = useState<EvidenceSelection | null>(null)
   const [evidencePaneOpen, setEvidencePaneOpen] = useState(true)
+  const [evidencePinned, setEvidencePinned] = useState(() => readFlag(EVIDENCE_PINNED_KEY))
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  // An empty evidence pane would take 40% of the width before anything is
-  // selected; it appears on selection, or always where there is room.
-  const roomForPane = useMediaQuery('(min-width: 1600px)')
   // The chip or claim marker that opened the evidence, to return focus to when the
   // desktop pane closes (the mobile sheet is a Drawer and does this itself).
   const evidenceTrigger = useRef<HTMLElement | null>(null)
@@ -126,6 +151,14 @@ export default function ChatPage() {
     const el = evidenceTrigger.current
     if (el?.isConnected) requestAnimationFrame(() => el.focus({ preventScroll: true }))
   }, [])
+  const showEvidencePane = evidencePaneOpen && !!evidence
+  function togglePinned() {
+    const next = !evidencePinned
+    setEvidencePinned(next)
+    writeFlag(EVIDENCE_PINNED_KEY, next)
+    // The pane remounts in its new place; keep focus inside it.
+    setPaneFocusRequest((n) => n + 1)
+  }
   const onEvidencePaneKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return
     // Handled here only: no outer handler (a dialog, the palette, the app shell) sees it.
@@ -180,6 +213,34 @@ export default function ChatPage() {
     queryFn: () => chatApi.getConversations(),
   })
 
+  // Real indexed judgments for the starter cards (same cache entry as the dashboard).
+  const recentCases = useQuery({
+    queryKey: ['cases', 'recent'],
+    queryFn: () => casesApi.list({ page_size: 5, sort_by: 'recent' }),
+    staleTime: 30_000,
+    retry: false,
+    enabled: !parsedScope,
+  })
+  const starters = useMemo(() => {
+    if (scope) {
+      return [
+        { icon: FileText, kind: 'Summary', text: CASE_STARTERS[0] },
+        { icon: Scale, kind: 'Principles', text: CASE_STARTERS[1] },
+        { icon: BookOpen, kind: 'Reasoning', text: CASE_STARTERS[2] },
+        { icon: CalendarClock, kind: 'Temporal', text: TEMPORAL_EXAMPLES[0] },
+      ]
+    }
+    const ready = (Array.isArray(recentCases.data) ? recentCases.data : []).filter((c) => c.is_embedded && c.chunk_count > 0)
+    const [a, b] = ready
+    const name = (c: LegalCaseSummary) => displayCaseName(c.case_name)
+    return [
+      { icon: BookOpen, kind: 'Factual', text: SUGGESTED[0] },
+      { icon: CalendarClock, kind: 'Temporal', text: a ? `What is the chronological sequence of events in ${name(a)}?` : TEMPORAL_EXAMPLES[0] },
+      { icon: Columns2, kind: 'Compare', text: a && b ? `How do ${name(a)} and ${name(b)} differ on compensation?` : SUGGESTED[2] },
+      { icon: Scale, kind: 'Case-specific', text: b ? `Summarize the court’s decision in ${name(b)}.` : SUGGESTED[1] },
+    ]
+  }, [scope, recentCases.data])
+
   // Messages for active conversation
   const { data: activeConv, refetch: refetchConv } = useQuery({
     queryKey: ['conversation', activeConvId],
@@ -192,6 +253,7 @@ export default function ChatPage() {
   // Follow new content only while the reader is already at the bottom, so
   // reading the top of a long answer is never yanked away mid-stream.
   useEffect(() => {
+    if (!messages.length && !streamingText && !pendingUserMessage) return
     if (atBottomRef.current) bottomRef.current?.scrollIntoView?.({ block: 'end' })
   }, [messages, streamingText, pendingUserMessage])
   // A different conversation starts with nothing selected in the evidence panel.
@@ -434,18 +496,29 @@ export default function ChatPage() {
         className={cn(
           'w-72 border-r border-border flex flex-col bg-card',
           'fixed inset-y-0 left-0 z-40 transition-transform duration-200 ease-out',
-          'md:static md:z-auto md:w-64 md:translate-x-0',
+          'md:static md:z-auto md:w-64 md:translate-x-0 md:bg-surface-sunken/40',
           historyOpen ? 'translate-x-0' : '-translate-x-full',
+          historyHidden && 'md:hidden',
         )}
+        aria-label="Conversation history"
       >
         <div className="p-3 border-b border-border flex items-center gap-2">
           <button
             onClick={() => { setActiveConvId(null); navigate(chatHref(null, scope)); setHistoryOpen(false) }}
             title={scope ? 'New conversation about this judgment' : 'New conversation across all judgments'}
-            className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border bg-card text-foreground text-sm font-medium shadow-sm hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             New Research
+          </button>
+          <button
+            type="button"
+            onClick={() => { setHistoryHidden(true); writeFlag(HISTORY_HIDDEN_KEY, true) }}
+            aria-label="Hide conversation history"
+            title="Hide history"
+            className="hidden md:flex w-9 h-9 flex-shrink-0 rounded-lg items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             onClick={() => setHistoryOpen(false)}
@@ -527,37 +600,48 @@ export default function ChatPage() {
 
       {/* Chat main */}
       <div className="relative flex-1 flex flex-col min-w-0">
-        {/* Mobile-only: open the conversation-history drawer */}
-        <div className="md:hidden flex items-center gap-2 px-3 py-2 border-b border-border">
+        {/* Phones: the conversation-history drawer opens from the top bar. */}
+        <TopBarActions>
           <button
+            type="button"
             onClick={() => setHistoryOpen(true)}
             aria-label="Open conversation history"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-accent"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
-            <History className="w-4 h-4" />
+            <History className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
-          <span className="text-sm font-medium text-foreground truncate">
-            {activeConv?.title || 'Legal AI Chat'}
-          </span>
-        </div>
+        </TopBarActions>
 
-        {isDesktop && !evidencePaneOpen && (evidence || roomForPane) && (
+        {historyHidden && (
+          <button
+            type="button"
+            onClick={() => { setHistoryHidden(false); writeFlag(HISTORY_HIDDEN_KEY, false) }}
+            aria-label="Show conversation history"
+            title="Show history"
+            className="absolute left-3 top-2 z-sticky hidden h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
+          >
+            <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+        {isDesktop && !evidencePaneOpen && evidence && (
           <button
             type="button"
             onClick={() => setEvidencePaneOpen(true)}
-            className="absolute right-3 top-2 z-sticky hidden items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground shadow-sm transition-colors hover:text-foreground lg:inline-flex"
+            className="absolute right-3 top-2 z-sticky hidden items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
           >
             <PanelRightOpen className="h-3.5 w-3.5" aria-hidden="true" /> Evidence
           </button>
         )}
-        <ScopeBar
-          status={scopeStatus}
-          caseId={scope?.id ?? null}
-          name={scopeName}
-          error={scopeError}
-          onRetry={() => scopeCase.refetch()}
-          onExit={() => navigate(chatHref(activeConvId, null), { replace: true })}
-        />
+        <div className={cn(historyHidden && 'md:pl-12', isDesktop && !evidencePaneOpen && evidence && 'lg:pr-28')}>
+          <ScopeBar
+            status={scopeStatus}
+            caseId={scope?.id ?? null}
+            name={scopeName}
+            error={scopeError}
+            onRetry={() => scopeCase.refetch()}
+            onExit={() => navigate(chatHref(activeConvId, null), { replace: true })}
+          />
+        </div>
 
         {/* Messages */}
         <div
@@ -570,41 +654,35 @@ export default function ChatPage() {
         >
           <div className="mx-auto max-w-3xl space-y-8">
           {!activeConvId && messages.length === 0 && !isStreaming && scopeStatus !== 'error' && (
-            <div className="flex flex-col items-center justify-center h-full text-center">
-              <div className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center mb-5">
-                <Bot className="w-6 h-6 text-foreground" />
-              </div>
-              <p className="eyebrow mb-2">
-                Legal AI Research
-              </p>
-              <h2 className="font-serif text-xl font-bold text-foreground mb-2 max-w-md text-balance">
+            <div className="pt-2 text-center md:pt-8">
+              <p className="eyebrow mb-2">Legal AI Research</p>
+              <h2 className="mx-auto mb-2 max-w-lg text-balance font-serif text-2xl font-bold text-foreground md:text-3xl">
                 {scope
                   ? scopeName ? `Research ${displayCaseName(scopeName)}` : 'Loading the selected judgment…'
-                  : 'Search across your indexed judgments'}
+                  : 'Ask about your case law'}
               </h2>
-              <p className="text-muted-foreground mb-8 max-w-sm text-[15px] leading-relaxed">
+              <p className="mx-auto mb-8 max-w-md text-[15px] leading-relaxed text-muted-foreground">
                 {scope
                   ? "I'll search only this judgment's indexed passages and give you a grounded, cited answer."
-                  : 'Receive answers grounded in retrieved evidence from your legal knowledge base, with citations to the source judgments.'}
+                  : 'Answers cite the judgment passages they rest on. Pick a starting point or write your own question.'}
               </p>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                Research Starters
-              </p>
-              <div className="flex max-w-xl flex-wrap justify-center gap-2" role="list">
-                {[...(scope ? CASE_STARTERS : SUGGESTED), ...(scope ? TEMPORAL_EXAMPLES.slice(0, 3) : [])].map((p) => (
-                  <button
-                    key={p}
-                    role="listitem"
-                    disabled={!canAsk}
-                    onClick={() => { setInput(p); inputRef.current?.focus() }}
-                    className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[13px] text-foreground/90 transition-colors duration-150 hover:border-interactive/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                  >
-                    {TEMPORAL_EXAMPLES.includes(p) && <CalendarClock className="h-3.5 w-3.5 text-interactive-ink" aria-hidden="true" />}
-                    {p}
-                    <ChevronRight className="h-3 w-3 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-interactive-ink" aria-hidden="true" />
-                  </button>
+              <ul className="grid grid-cols-1 gap-3 text-left sm:grid-cols-2" aria-label="Research starters">
+                {starters.map((s) => (
+                  <li key={s.kind}>
+                    <button
+                      type="button"
+                      disabled={!canAsk}
+                      onClick={() => { setInput(s.text); inputRef.current?.focus() }}
+                      className="card-lift flex h-full w-full flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    >
+                      <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-interactive-ink">
+                        <s.icon className="h-3.5 w-3.5" aria-hidden="true" /> {s.kind}
+                      </span>
+                      <span className="text-sm leading-snug text-foreground">{s.text}</span>
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
 
@@ -699,16 +777,12 @@ export default function ChatPage() {
         )}
 
         {/* Input */}
-        <div className="border-t border-border p-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="flex items-center gap-1.5 mb-1.5 px-1 text-[11px] text-muted-foreground">
-              <span className="font-medium">Knowledge scope:</span>
-              <span className={cn(scope && 'text-interactive-ink font-medium')}>
-                {scope ? `Case — ${scopeName ? displayCaseName(scopeName) : 'loading…'}` : 'All indexed judgments'}
-              </span>
-            </div>
-            <div className="flex gap-3 items-end rounded-xl border border-input bg-card p-3 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring transition-colors">
+        <div className="px-4 pb-3 pt-2 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <div className="rounded-2xl border border-border bg-card p-2 shadow-md transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20">
+              <label htmlFor="chat-composer" className="sr-only">Your question</label>
               <textarea
+                id="chat-composer"
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -723,46 +797,73 @@ export default function ChatPage() {
                         ? 'Case-scoped research is unavailable — see the message above'
                         : 'Ask about a judgment, legal principle, statute, or reasoning...'
                 }
-                rows={1}
-                className="flex-1 bg-transparent resize-none outline-none text-sm text-foreground placeholder:text-muted-foreground max-h-40 overflow-y-auto"
-                style={{ minHeight: '24px' }}
+                rows={2}
+                className="block w-full resize-none bg-transparent px-2 py-1.5 text-[15px] text-foreground outline-none placeholder:text-muted-foreground max-h-40 overflow-y-auto"
+                style={{ minHeight: '48px' }}
                 onInput={(e) => {
                   const el = e.currentTarget
                   el.style.height = 'auto'
                   el.style.height = Math.min(el.scrollHeight, 160) + 'px'
                 }}
               />
-              <button
-                onClick={() => sendMessage()}
-                disabled={!input.trim() || isStreaming || !canAsk}
-                aria-label="Send question"
-                className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
-              >
-                {isStreaming ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </button>
+              <div className="flex items-center gap-2 px-1 pt-1">
+                <span
+                  className="inline-flex min-w-0 max-w-[65%] items-center gap-1.5 rounded-full border border-border bg-surface-sunken px-2.5 py-1 text-xs text-foreground"
+                  title="Knowledge scope"
+                >
+                  {scope ? <FileText className="h-3.5 w-3.5 flex-shrink-0 text-interactive-ink" aria-hidden="true" /> : <Globe className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />}
+                  <span className="sr-only">Knowledge scope: </span>
+                  <span className="truncate">{scope ? (scopeName ? displayCaseName(scopeName) : 'Loading…') : 'All indexed judgments'}</span>
+                </span>
+                <span className={cn('ml-auto hidden text-[11px] text-muted-foreground', !(isDesktop && showEvidencePane && evidencePinned) && 'sm:inline')}>Enter to send · Shift+Enter for a new line</span>
+                <button
+                  type="button"
+                  onClick={() => sendMessage()}
+                  disabled={!input.trim() || isStreaming || !canAsk}
+                  aria-label="Send question"
+                  className="ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40 sm:ml-0"
+                >
+                  {isStreaming ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowUp className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground text-center mt-2">
-              Enter to send, Shift+Enter for a new line. Answers grounded in the ChronoLegal corpus — always verify with official sources.
+            <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
+              Answers are grounded in your indexed judgments. Check the cited passages before relying on them.
             </p>
           </div>
         </div>
+
+        {/* Evidence, unpinned: slides over the thread's right edge. */}
+        {isDesktop && showEvidencePane && !evidencePinned && (
+            <motion.aside
+              key="evidence-float"
+              ref={evidencePaneRef}
+              aria-label="Evidence panel"
+              tabIndex={-1}
+              onKeyDown={onEvidencePaneKeyDown}
+              initial={{ x: 24, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="absolute inset-y-0 right-0 z-overlay flex w-[min(30rem,92%)] flex-col border-l border-border bg-card shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              <EvidencePanel target={evidenceTarget} onClose={closeEvidencePane} />
+              <PinButton pinned={false} onClick={togglePinned} />
+            </motion.aside>
+          )}
       </div>
 
-      {/* Evidence: right pane (lg+), bottom sheet below */}
+      {/* Evidence, pinned: a column of its own (lg+). Unpinned it floats (above); below lg it is a bottom sheet. */}
       {isDesktop ? (
-        evidencePaneOpen && (evidence || roomForPane) && (
+        showEvidencePane && evidencePinned && (
           <aside
             ref={evidencePaneRef}
             aria-label="Evidence panel"
             tabIndex={-1}
             onKeyDown={onEvidencePaneKeyDown}
-            className="hidden w-[40%] min-w-[22rem] max-w-[34rem] flex-shrink-0 border-l border-border bg-card/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:flex lg:flex-col"
+            className="relative hidden w-[38%] min-w-[22rem] max-w-[30rem] flex-shrink-0 border-l border-border bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:flex lg:flex-col"
           >
             <EvidencePanel target={evidenceTarget} onClose={closeEvidencePane} />
+            <PinButton pinned onClick={togglePinned} />
           </aside>
         )
       ) : (
@@ -771,6 +872,22 @@ export default function ChatPage() {
         </Drawer>
       )}
     </div>
+  )
+}
+
+/** Keeps the evidence pane open as a column (pinned) or lets it float over the thread. */
+function PinButton({ pinned, onClick }: { pinned: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pinned}
+      aria-label={pinned ? 'Unpin evidence panel' : 'Pin evidence panel open'}
+      title={pinned ? 'Unpin' : 'Pin open'}
+      className="absolute right-12 top-2.5 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {pinned ? <PinOff className="h-4 w-4" aria-hidden="true" /> : <Pin className="h-4 w-4" aria-hidden="true" />}
+    </button>
   )
 }
 

@@ -9,10 +9,12 @@ import {
   ArrowRight,
   BotMessageSquare,
   Calendar,
+  ChevronDown,
   Clock,
   FileText,
   Gavel,
   GitBranch,
+  GitCompareArrows,
   List,
   Loader2,
   Quote,
@@ -110,6 +112,7 @@ function CaseViewer() {
   const passageIndex = passageParam !== null && /^\d+$/.test(passageParam) ? Number(passageParam) : null
   // ?tab=events — set by links from a chat answer's temporal analysis.
   const tabParam = searchParams.get('tab') as ViewerTab | null
+  const [railOpen, setRailOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<ViewerTab>(
     tabParam && VIEWER_TABS.includes(tabParam) && passageIndex === null ? tabParam : 'judgment',
   )
@@ -237,27 +240,34 @@ function CaseViewer() {
 
   const formattedDate = formatDate(caseData.judgment_date)
 
+  const judges = judgeNames(caseData.judges)
+  // One string ("3-judge bench (A, B +1)") so each name appears on its own only in the rail.
+  const bench = judges.length
+    ? `${judges.length}-judge bench (${judges.slice(0, 2).join(', ')}${judges.length > 2 ? ` +${judges.length - 2}` : ''})`
+    : null
+
   return (
-    <div className="flex flex-col lg:flex-row gap-6 p-6 max-w-7xl mx-auto">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-6 sm:px-6 lg:flex-row">
       {/* Main content */}
-      <div className="flex-1 min-w-0 space-y-4">
-        {/* Header */}
-        <motion.header
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-border bg-card p-5 sm:p-6"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0 flex-1 space-y-4">
+        {/* Case header: name, court · date, bench, actions, then the tabs. Sticky
+            from md up; on phones it would cover most of the screen. */}
+        <div className="-mx-4 md:sticky md:top-14 md:z-[9] border-b border-border/70 bg-background/90 px-4 pt-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mr-0 lg:pr-0">
+          <motion.header
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+            className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+          >
             <div className="min-w-0 flex-1">
-              <h1 className="font-serif text-xl font-bold leading-snug text-foreground sm:text-2xl">
+              <p className="eyebrow mb-1">Judgment</p>
+              <h1 className="font-serif text-xl font-bold leading-snug text-foreground line-clamp-2 sm:text-2xl">
                 {displayCaseName(caseData.case_name)}
               </h1>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 {[
                   caseData.court,
                   formattedDate,
-                  judgeNames(caseData.judges).length > 0 ? `${judgeNames(caseData.judges).length}-judge bench` : null,
-                  caseData.decision_type,
                   citationCounts ? `Cites ${citationCounts.cites} · Cited by ${citationCounts.citedBy}` : null,
                 ]
                   .filter(Boolean)
@@ -268,28 +278,26 @@ function CaseViewer() {
                     </span>
                   ))}
               </p>
-              {caseData.core_issue && (
-                <p className="mt-2 max-w-[72ch] text-sm text-foreground/85">
-                  <span className="font-medium text-foreground">Issue: </span>{caseData.core_issue}
-                </p>
-              )}
+              {bench && <p className="mt-0.5 text-sm text-muted-foreground">{bench}</p>}
             </div>
-            <Link
-              to={chatHref(null, { id: caseData.case_id, name: displayCaseName(caseData.case_name) })}
-              className="flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <BotMessageSquare className="h-4 w-4" aria-hidden="true" />
-              Research in Chat
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-          {caseData.source_file && (
-            <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <ScanSearch className="h-3 w-3" aria-hidden="true" />
-              Uploaded document · metadata read automatically from the text
-            </span>
-          )}
-        </motion.header>
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+              <Link
+                to={`/compare?a=${encodeURIComponent(caseData.case_id)}`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
+                Compare
+              </Link>
+              <Link
+                to={chatHref(null, { id: caseData.case_id, name: displayCaseName(caseData.case_name) })}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <BotMessageSquare className="h-4 w-4" aria-hidden="true" />
+                Research in Chat
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </motion.header>
 
         {/* Tabs — scroll sideways on narrow screens so every tab stays reachable. */}
         <CaseTabs
@@ -307,6 +315,24 @@ function CaseViewer() {
               : null,
           }}
         />
+        </div>
+
+        {(caseData.core_issue || caseData.source_file) && (
+          <div className="space-y-1.5">
+            {caseData.core_issue && (
+              <p className="max-w-[72ch] text-sm text-foreground/85">
+                <span className="font-medium text-foreground">Issue: </span>
+                {caseData.core_issue}
+              </p>
+            )}
+            {caseData.source_file && (
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <ScanSearch className="h-3 w-3" aria-hidden="true" />
+                Uploaded document · metadata read automatically from the text
+              </span>
+            )}
+          </div>
+        )}
 
         <div role="tabpanel" id="case-tabpanel" aria-labelledby={`case-tab-${activeTab}`} className="space-y-4">
         {/* Tab Content */}
@@ -572,8 +598,19 @@ function CaseViewer() {
         </div>
       </div>
 
-      {/* Sidebar — case dossier */}
-      <div className="w-full lg:w-72 space-y-4 flex-shrink-0">
+      {/* Right rail — case dossier. Below lg it folds behind a "Case details" toggle. */}
+      <aside aria-label="Case details" className="w-full flex-shrink-0 lg:sticky lg:top-20 lg:mt-4 lg:max-h-[calc(100dvh-6rem)] lg:w-72 lg:self-start lg:overflow-y-auto">
+        <button
+          type="button"
+          onClick={() => setRailOpen((o) => !o)}
+          aria-expanded={railOpen}
+          aria-controls="case-rail"
+          className="flex w-full items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+        >
+          Case details: parties, panel, document, similar cases
+          <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform', railOpen && 'rotate-180')} aria-hidden="true" />
+        </button>
+        <div id="case-rail" className={cn('space-y-4 lg:block', railOpen ? 'mt-4 lg:mt-0' : 'hidden')}>
         <SidebarSection title="Case Information">
           <Field label="Court" value={caseData.court} icon={Scale} />
           <Field label="Date" value={formattedDate} icon={Calendar} />
@@ -668,7 +705,8 @@ function CaseViewer() {
             ))}
           </SidebarSection>
         )}
-      </div>
+        </div>
+      </aside>
     </div>
   )
 }

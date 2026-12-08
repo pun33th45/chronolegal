@@ -129,7 +129,11 @@ describe('benchmark suites', () => {
     expect(await screen.findByText(/No results shown yet/)).toBeTruthy()
     expect(screen.queryByRole('table')).toBeNull()
     expect(http.get.mock.calls.some(([u]) => u === '/benchmark-suites/ablation/runs/run-a')).toBe(false)
-    fireEvent.change(screen.getByRole('combobox', { name: /Run/ }), { target: { value: 'run-a' } })
+    // The run picker is a styled (Radix) select: open it, then choose the run by keyboard.
+    Element.prototype.hasPointerCapture ??= () => false
+    Element.prototype.scrollIntoView ??= () => {}
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /Run/ }), { key: 'Enter' })
+    fireEvent.keyDown(await screen.findByRole('option', { name: /run-a/ }), { key: 'Enter' })
     expect(await screen.findByRole('list', { name: 'Clear wins' })).toBeTruthy()
   }, 20_000)
 

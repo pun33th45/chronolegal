@@ -125,4 +125,32 @@ describe('Compare states', () => {
     expect(rows.map((r) => r.getAttribute('data-topic'))).toEqual(['facts', 'directions'])
     expect(within(rows[1] as HTMLElement).getByText(/No directions passage selected from Rudul Sah/)).toBeTruthy()
   })
+
+  it('labels the written comparison as not verified (no claim check exists for it yet)', async () => {
+    api.compare.mockResolvedValue({
+      case_a: 'a', case_b: 'b', question: '', answer: 'Both concern detention.', sufficient_context: true,
+      citations: [cite('a', 1, 'facts')], latency_ms: 10,
+    })
+    await renderAt()
+    await screen.findByRole('table', { name: 'Recorded details of both judgments' })
+    fireEvent.click(screen.getByRole('button', { name: 'Compare' }))
+    expect(await screen.findByText('Not verified')).toBeTruthy()
+    expect(screen.getByText(/has not been checked claim by claim/)).toBeTruthy()
+  })
+
+  it('shows both picks, swaps them, and a suggested question fills the field', async () => {
+    await renderAt()
+    const a = (await screen.findByRole('combobox', { name: 'Case A' })) as HTMLInputElement
+    const b = screen.getByRole('combobox', { name: 'Case B' }) as HTMLInputElement
+    expect(a.value).toBe('Rudul Sah v. State of Bihar')
+    expect(b.value).toBe('D.K. Basu v. State of West Bengal')
+    fireEvent.click(screen.getByRole('button', { name: /swap cases/i }))
+    expect(a.value).toBe('D.K. Basu v. State of West Bengal')
+    expect(b.value).toBe('Rudul Sah v. State of Bihar')
+    const chips = within(screen.getByRole('group', { name: 'Suggested questions' })).getAllByRole('button')
+    expect(chips).toHaveLength(3)
+    fireEvent.click(chips[1])
+    expect((screen.getByLabelText(/Comparison question/) as HTMLInputElement).value).toBe(chips[1].textContent)
+    expect(chips[1].getAttribute('aria-pressed')).toBe('true')
+  })
 })
