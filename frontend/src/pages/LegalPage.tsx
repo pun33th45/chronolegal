@@ -106,7 +106,7 @@ export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
             <h2 className="font-serif text-xl font-semibold text-foreground mb-3">Contact</h2>
             <p className="text-[15px] leading-relaxed text-foreground/85">
               Questions or requests:{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link-inline">
                 {CONTACT_EMAIL}
               </a>
             </p>

@@ -231,17 +231,15 @@ export default function SettingsPage() {
       <Section title="Research preferences" description="How ChronoLegal behaves when you research.">
         <dl>
           <div className="grid gap-2 py-1 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
-            <div>
-              <dt>
-                <label htmlFor="pref-results" className="font-medium text-foreground">
-                  Results per search
-                </label>
-              </dt>
+            <dt>
+              <label htmlFor="pref-results" className="font-medium text-foreground">
+                Results per search
+              </label>
               <p id="pref-results-help" className="mt-0.5 text-muted-foreground leading-relaxed">
                 How many passages Search returns by default. You can still change it for a single search.
                 Saved on this browser.
               </p>
-            </div>
+            </dt>
             <dd className="flex items-center gap-3">
               <select
                 id="pref-results"
@@ -272,7 +270,7 @@ export default function SettingsPage() {
         {analytics.isError ? (
           <p className="text-sm text-muted-foreground">
             Workspace figures are unavailable right now.{' '}
-            <button type="button" onClick={() => analytics.refetch()} className="font-medium text-interactive-ink hover:underline">
+            <button type="button" onClick={() => analytics.refetch()} className="link-inline">
               Try again
             </button>
           </p>

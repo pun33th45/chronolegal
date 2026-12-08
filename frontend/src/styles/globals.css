@@ -253,6 +253,12 @@
     @apply font-medium text-interactive-ink underline-offset-4 transition-colors hover:underline;
   }
 
+  /* A link inside a sentence: always underlined (colour alone does not set it
+     apart from the surrounding text, WCAG 1.4.1); the underline firms on hover. */
+  .link-inline {
+    @apply font-medium text-interactive-ink underline decoration-interactive/40 underline-offset-[3px] transition-colors hover:decoration-interactive;
+  }
+
   .citation-badge {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium
            bg-interactive/10 text-interactive-ink border border-interactive/25 cursor-pointer
