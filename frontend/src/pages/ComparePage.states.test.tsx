@@ -144,7 +144,7 @@ describe('Compare states', () => {
     const b = screen.getByRole('combobox', { name: 'Case B' }) as HTMLInputElement
     expect(a.value).toBe('Rudul Sah v. State of Bihar')
     expect(b.value).toBe('D.K. Basu v. State of West Bengal')
-    fireEvent.click(screen.getByRole('button', { name: 'Swap cases' }))
+    fireEvent.click(screen.getByRole('button', { name: /swap cases/i }))
     expect(a.value).toBe('D.K. Basu v. State of West Bengal')
     expect(b.value).toBe('Rudul Sah v. State of Bihar')
     const chips = within(screen.getByRole('group', { name: 'Suggested questions' })).getAllByRole('button')

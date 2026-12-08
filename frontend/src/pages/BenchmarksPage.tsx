@@ -115,10 +115,9 @@ export default function BenchmarksPage() {
 
       <BenchmarkTabs value={tab} onChange={setTab} />
 
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-6">
       {tab !== 'main' ? (
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          <SuiteSection key={tab} suite={tab} />
-        </div>
+        <SuiteSection key={tab} suite={tab} />
       ) : loading ? (
         <div className="space-y-4" role="status" aria-label="Loading benchmarks">
           <Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-56 rounded-2xl" />
@@ -242,6 +241,7 @@ export default function BenchmarksPage() {
           {done && <PlainConclusionCard run={run!} questions={questions.data} />}
         </>
       )}
+      </div>
     </div>
   )
 }
