@@ -296,17 +296,30 @@ describe('BenchmarksPage judge-facing sections', () => {
 })
 
 describe('BenchmarksPage initial state', () => {
-  it('opens clean: no historical results, even when completed and failed runs exist', async () => {
+  it('opens clean: only the latest run’s stored metadata, no results until chosen', async () => {
     api.runs.mockResolvedValue([{ ...RUNNING, id: 'run-9', state: 'failed', error: 'old failure' }, COMPLETED])
     api.run.mockResolvedValue(COMPLETED)
     renderPage()
-    expect(await screen.findByText('No results shown yet')).toBeTruthy()
+    expect(await screen.findByText('Latest completed run')).toBeTruthy()
     expect(screen.queryByText('Side-by-side results')).toBeNull()
     expect(screen.queryByText('Questions tested')).toBeNull()
     expect(screen.queryByText(/The latest run failed/)).toBeNull() // an old failure is not shown as current
     expect(screen.queryByText('old failure')).toBeNull()
     expect(api.run).not.toHaveBeenCalled() // no run's results were even requested
     expect(screen.getByRole('button', { name: /Run benchmark/ })).toBeTruthy()
+    // Choosing it opens the full results.
+    fireEvent.click(screen.getByRole('button', { name: /View full results/ }))
+    expect(await screen.findByText('Side-by-side results')).toBeTruthy()
+    expect(api.run).toHaveBeenCalledWith('run-1')
+  }, 20_000)
+
+  it('tells a non-administrator plainly, without a retry', async () => {
+    const denied = { response: { status: 403, data: { detail: 'Admin access required' } } }
+    api.config.mockRejectedValue(denied)
+    api.runs.mockRejectedValue(denied)
+    renderPage()
+    expect(await screen.findByText('Benchmarks are for administrators')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Try Again' })).toBeNull()
   }, 20_000)
 
   it('a previous run is shown only when explicitly opened', async () => {

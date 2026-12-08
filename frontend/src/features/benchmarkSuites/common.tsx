@@ -4,6 +4,7 @@ import { CheckCircle2, Download, Loader2, Play, Square, Trophy } from 'lucide-re
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
 import { ACTIVE, describeError, suitesApi, SYSTEM_LABEL, type Comparison, type SuiteId, type SuiteRun } from './api'
+import { SelectMenu } from '@/components/ui/SelectMenu'
 
 export const pct = (v: number | null | undefined, d = 0) => (v == null ? '—' : `${(v * 100).toFixed(d)}%`)
 export const score = (v: number | null | undefined) => (v == null ? '—' : v.toFixed(3))
@@ -158,25 +159,18 @@ export function SuitePanel({
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-xs text-muted-foreground">
-          Run
-          <select value={selected?.id ?? ''} onChange={(e) => onSelect(e.target.value || undefined)}
-            className="mt-1 block rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-            <option value="">{runs.length ? 'Choose a previous run…' : 'No runs yet'}</option>
-            {runs.map((r) => (
-              <option key={r.id} value={r.id}>{r.id} · {r.state}</option>
-            ))}
-          </select>
-        </label>
+        <div className="w-full text-xs text-muted-foreground sm:w-72">
+          <span aria-hidden="true">Run</span>
+          <SelectMenu label="Run" className="mt-1 h-9" value={selected?.id ?? ''} onChange={(v) => onSelect(v || undefined)}
+            options={[{ value: '', label: runs.length ? 'Choose a previous run…' : 'No runs yet' }, ...runs.map((r) => ({ value: r.id, label: `${r.id} · ${r.state}` }))]} />
+        </div>
         {canRun && (
           <>
-            <label className="text-xs text-muted-foreground">
-              Dataset
-              <select value={datasetId ?? ''} onChange={(e) => setOpts((o) => ({ ...o, dataset_id: e.target.value }))}
-                className="mt-1 block rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                {valid.map((d) => <option key={d.id} value={d.id}>{d.name ?? d.id} ({d.questions} questions)</option>)}
-              </select>
-            </label>
+            <div className="w-full text-xs text-muted-foreground sm:w-80">
+              <span aria-hidden="true">Dataset</span>
+              <SelectMenu label="Dataset" className="mt-1 h-9" value={datasetId ?? ''} onChange={(v) => setOpts((o) => ({ ...o, dataset_id: v }))}
+                options={valid.map((d) => ({ value: d.id, label: `${d.name ?? d.id} (${d.questions} questions)` }))} />
+            </div>
             {options?.((o) => setOpts((prev) => ({ ...prev, ...o })), opts)}
             <button type="button" onClick={() => start.mutate()} disabled={!!busy || start.isPending || !datasetId}
               className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
