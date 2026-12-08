@@ -165,7 +165,7 @@ describe('citation chip → evidence panel', () => {
     // The full stored passage replaces the 120-character preview.
     await waitFor(() => expect(panel.textContent).toContain('more than 14 years after he was acquitted'))
     expect(within(panel).getByRole('link', { name: /Open in judgment/ }).getAttribute('href')).toContain('/source?passage=9')
-    expect(chip.className).toContain('bg-primary') // selected state
+    expect(chip.className).toContain('bg-interactive') // selected state
   })
 
   it('a claim marker opens the passage that best supports it, with that sentence highlighted', async () => {

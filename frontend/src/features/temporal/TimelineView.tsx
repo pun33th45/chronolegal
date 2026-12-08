@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { Maximize2, ZoomIn, ZoomOut, X } from 'lucide-react'
 import type { TemporalRelation } from '@/types'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -49,6 +49,9 @@ export function TimelineView({
 }: TimelineViewProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
+  // Per-instance SVG ids (clip path, arrowheads): chat renders one timeline per
+  // temporal answer, and fixed ids would make them resolve each other's defs.
+  const uid = 'tl' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const width = useElementWidth(wrapRef)
   const narrow = width < 640
   const gutter = narrow ? 84 : 184
@@ -292,22 +295,28 @@ export function TimelineView({
           onPointerCancel={() => { drag.current = null }}
         >
           <defs>
-            <clipPath id="tl-plot"><rect x={plotLeft} y={0} width={plotW} height={height} /></clipPath>
-            <marker id="tl-arrow-cue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--primary))' }} />
+            <clipPath id={`${uid}-plot`}><rect x={plotLeft} y={0} width={plotW} height={height} /></clipPath>
+            <marker id={`${uid}-arrow-cue`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--ring))' }} />
             </marker>
-            <marker id="tl-arrow-date" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <marker id={`${uid}-arrow-date`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0 0 L10 5 L0 10 z" style={{ fill: 'hsl(var(--muted-foreground))' }} />
             </marker>
           </defs>
 
-          {/* Lane bands */}
+          {/* Lane bands: a faint alternate fill plus a neutral hairline between lanes. */}
           {model.lanes.map((lane, i) => (
-            <rect key={lane} x={0} y={AXIS_H + GAP_H + i * LANE_H} width={width} height={LANE_H}
-              style={{ fill: i % 2 ? 'hsl(var(--muted) / 0.45)' : 'transparent' }} />
+            <g key={lane}>
+              <rect x={0} y={AXIS_H + GAP_H + i * LANE_H} width={width} height={LANE_H}
+                style={{ fill: i % 2 ? 'hsl(var(--surface-sunken) / 0.7)' : 'transparent' }} />
+              {i > 0 && (
+                <line x1={0} x2={width} y1={AXIS_H + GAP_H + i * LANE_H} y2={AXIS_H + GAP_H + i * LANE_H}
+                  style={{ stroke: 'hsl(var(--border))' }} />
+              )}
+            </g>
           ))}
 
-          <g clipPath="url(#tl-plot)">
+          <g clipPath={`url(#${uid}-plot)`}>
             {/* Grid + tick labels */}
             {ticks.map((tk) => (
               <g key={`${tk.t}`}>
@@ -367,9 +376,9 @@ export function TimelineView({
               const directed = r.relation !== 'SIMULTANEOUS' && r.relation !== 'OVERLAP'
               return (
                 <path key={i} d={d} fill="none"
-                  markerEnd={directed ? `url(#tl-arrow-${stated ? 'cue' : 'date'})` : undefined}
+                  markerEnd={directed ? `url(#${uid}-arrow-${stated ? 'cue' : 'date'})` : undefined}
                   style={{
-                    stroke: stated ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                    stroke: stated ? 'hsl(var(--ring))' : 'hsl(var(--muted-foreground))',
                     strokeWidth: stated ? 1.8 : 1.2,
                     strokeDasharray: stated ? undefined : '4 3',
                     opacity: showAllRelations && focusId && r.source !== focusId && r.target !== focusId ? 0.25 : 0.9,
@@ -429,7 +438,7 @@ export function TimelineView({
                   {chars >= 7 && <rect x={-8} y={-14} width={room + 16} height={30} fill="transparent" />}
                   <circle className="focus-ring" r={16} fill="none" opacity={0} style={{ stroke: 'hsl(var(--ring))', strokeWidth: 2 }} />
                   {conflict && <circle r={single ? 11 : 16} fill="none" style={{ stroke: 'hsl(var(--destructive))', strokeWidth: 2.2 }} />}
-                  {isHl && !conflict && <circle r={single ? 10.5 : 15.5} fill="none" style={{ stroke: 'hsl(var(--primary))', strokeWidth: 2 }} />}
+                  {isHl && !conflict && <circle r={single ? 10.5 : 15.5} fill="none" style={{ stroke: 'hsl(var(--interactive))', strokeWidth: 2 }} />}
                   {isSel && <circle r={single ? 13.5 : 18} fill="none" style={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1.6 }} />}
                   {single ? (
                     <circle
@@ -588,7 +597,7 @@ function Minimap({
       ))}
       {view.k > 1 && (
         <rect x={vx} y={1} width={Math.max(vw, 6)} height={H - 2} rx={4}
-          style={{ fill: 'hsl(var(--primary) / 0.12)', stroke: 'hsl(var(--primary))', strokeWidth: 1.5 }} />
+          style={{ fill: 'hsl(var(--interactive) / 0.12)', stroke: 'hsl(var(--interactive))', strokeWidth: 1.5 }} />
       )}
     </svg>
   )

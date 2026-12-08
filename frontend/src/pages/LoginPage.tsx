@@ -5,7 +5,7 @@ import { authApi } from '@/services/api'
 import { Button } from '@/components/ui/Button'
 import { AuthDivider, GoogleSignInButton, googleErrorMessage, useGoogleAvailable } from '@/components/auth/GoogleSignIn'
 import {
-  AUTH_SECONDARY_BUTTON,
+  AUTH_SUBMIT_BUTTON,
   AUTH_SWITCH_LINK,
   AuthField,
   AuthHeading,
@@ -118,8 +118,8 @@ export default function LoginPage() {
       />
 
       {googleLink && (
-        <div className="mb-6 rounded-md border border-[#E0D7C6] border-l-[3px] border-l-[#C8A951] bg-[#FBF8F1] px-4 py-3 text-sm leading-relaxed text-[#4A5468]">
-          An account with <span className="font-medium text-legal-navy">{googleLink.email}</span> already
+        <div className="mb-6 rounded-md border border-interactive/25 border-l-[3px] border-l-interactive bg-interactive/[0.06] px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+          An account with <span className="font-medium text-foreground">{googleLink.email}</span> already
           exists. Enter its password once to link your Google account — afterwards you can sign in
           either way.
         </div>
@@ -163,7 +163,7 @@ export default function LoginPage() {
         />
 
         <div className="pt-1">
-          <Button type="submit" loading={loading} disabled={loading} className={AUTH_SECONDARY_BUTTON}>
+          <Button type="submit" loading={loading} disabled={loading} className={AUTH_SUBMIT_BUTTON}>
             {loading ? (googleLink ? 'Linking account…' : 'Signing in…') : googleLink ? 'Link Google & Sign In' : 'Sign In'}
           </Button>
         </div>
@@ -178,13 +178,13 @@ export default function LoginPage() {
             setFieldErrors({})
             setFormError(null)
           }}
-          className="mt-4 w-full rounded-md py-2 text-center text-sm text-muted-foreground transition-colors hover:text-legal-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60"
+          className="mt-4 w-full rounded-md py-2 text-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Cancel linking
         </button>
       )}
 
-      <p className="mt-8 border-t border-[#ECE6DA] pt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-8 border-t border-border pt-6 text-center text-sm text-muted-foreground">
         New to ChronoLegal?{' '}
         <Link to={registerHref} className={AUTH_SWITCH_LINK}>
           Create an account

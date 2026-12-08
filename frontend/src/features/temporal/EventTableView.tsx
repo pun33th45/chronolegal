@@ -74,7 +74,7 @@ export function EventTableView({
                 onClick={() => onSelect(e.event_id)}
                 className={cn(
                   'cursor-pointer transition-colors hover:bg-accent/60',
-                  sel && '!bg-primary/10',
+                  sel && '!bg-interactive/10',
                   isDimmed(e.event_id) && 'opacity-45',
                 )}
                 aria-selected={sel}
@@ -93,7 +93,7 @@ export function EventTableView({
                   >
                     {eventTitle(e)}
                   </button>
-                  {highlighted?.has(e.event_id) && <span className="ml-1.5 rounded bg-primary/10 px-1 text-[10px] font-medium text-primary">in answer</span>}
+                  {highlighted?.has(e.event_id) && <span className="ml-1.5 rounded bg-interactive/10 px-1 text-[10px] font-medium text-interactive-ink">in answer</span>}
                   {conflictIds.has(e.event_id) && <span className="ml-1.5 rounded bg-destructive/10 px-1 text-[10px] font-medium text-destructive">inconsistent</span>}
                   {e.narrative_scope === 'cited_case' && <span className="ml-1.5 text-[10px] text-muted-foreground">cited case</span>}
                   <span className="mt-0.5 block line-clamp-2 text-xs text-muted-foreground">{e.event_description}</span>

@@ -23,7 +23,7 @@ export function DownloadButtons({ run, compact = false }: { run: BenchmarkRun; c
           key={f}
           type="button"
           onClick={() => benchmarksApi.download(run.id, f)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Download ${f} for run ${run.id}`}
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -73,7 +73,7 @@ export function RunHistory({ runs, selectedId, onSelect }: { runs: BenchmarkRun[
                   {r.state === 'completed' && (
                     <div className="flex flex-col items-start gap-1.5">
                       <button type="button" onClick={() => onSelect(r.id)} aria-pressed={r.id === selectedId}
-                        className="text-xs font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                        className="text-xs font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                         {r.id === selectedId ? 'Showing' : 'View'}
                       </button>
                       <Link to={`/benchmarks/${encodeURIComponent(r.id)}/present`} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">

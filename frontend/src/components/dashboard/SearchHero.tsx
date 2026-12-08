@@ -45,14 +45,14 @@ export function SearchHero({ scopeHint, courts }: Props) {
   const courtOptions = courts.map((c) => ({ value: c, label: courtLabel(c) })).filter((c) => c.label)
 
   return (
-    <section aria-labelledby="search-heading" className="rounded-2xl border border-border bg-card px-5 py-6 shadow-sm sm:px-8 sm:py-7">
+    <section aria-labelledby="search-heading" className="rounded-2xl border border-border bg-card px-5 py-6 shadow-md sm:px-8 sm:py-8">
       <form
         onSubmit={(e) => {
           e.preventDefault()
           run(query)
         }}
       >
-        <label htmlFor="dashboard-research" id="search-heading" className="text-xl font-semibold text-foreground sm:text-2xl">
+        <label htmlFor="dashboard-research" id="search-heading" className="text-xl font-semibold tracking-tight text-foreground sm:text-[1.6rem]">
           What are you researching?
         </label>
         {scopeHint && <p className="mt-1.5 text-sm text-muted-foreground">{scopeHint}</p>}
@@ -70,7 +70,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
               placeholder="e.g. basic structure doctrine"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-12 w-full rounded-xl border border-input/70 bg-surface-sunken pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow,background-color] hover:border-input focus:border-ring focus:bg-card focus:outline-none focus:ring-[3px] focus:ring-ring/25"
             />
           </div>
           <Button type="submit" size="lg" className="h-12 shrink-0 gap-2 px-6">
@@ -85,7 +85,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
               key={s}
               type="button"
               onClick={() => run(s)}
-              className="rounded-full border border-border bg-background px-3 py-1 text-xs text-foreground transition-colors hover:border-primary/60 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-full border border-border bg-card px-3 py-1 text-xs text-foreground transition-colors hover:border-interactive/50 hover:bg-interactive/5 hover:text-interactive-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {s}
             </button>
@@ -95,7 +95,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
             onClick={() => setShowFilters((v) => !v)}
             aria-expanded={showFilters}
             aria-controls="dashboard-filters"
-            className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             Filters{court ? ' (1)' : ''}
@@ -127,7 +127,7 @@ export function SearchHero({ scopeHint, courts }: Props) {
       <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           Prefer to ask a question?{' '}
-          <Link to="/chat" className={`whitespace-nowrap font-medium text-foreground transition-colors hover:text-primary ${LINK_FOCUS}`}>
+          <Link to="/chat" className={`link whitespace-nowrap ${LINK_FOCUS}`}>
             Open Legal AI Chat →
           </Link>
         </p>

@@ -91,7 +91,7 @@ export function MessageInput({
             <Paperclip className="h-4 w-4" />
           </Button>
           {nearLimit && (
-            <span className={cn('text-xs', remaining <= 50 ? 'text-red-400' : 'text-yellow-400')}>
+            <span className={cn('text-xs tabular-nums', remaining <= 50 ? 'text-destructive' : 'text-verify-partial')}>
               {remaining} left
             </span>
           )}
@@ -100,7 +100,7 @@ export function MessageInput({
         {isStreaming ? (
           <Button
             type="button"
-            variant="destructive"
+            variant="secondary"
             size="sm"
             onClick={onAbort}
             className="gap-1.5"

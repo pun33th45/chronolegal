@@ -365,7 +365,7 @@ function CaseViewer() {
                       className={cn(
                         'text-foreground/90 leading-[1.8] text-[15px]',
                         i === highlightedParagraph &&
-                          'rounded-md bg-legal-gold/10 ring-1 ring-legal-gold/40 -mx-3 px-3 py-2 scroll-mt-24',
+                          'rounded-md bg-interactive/10 ring-1 ring-interactive/40 -mx-3 px-3 py-2 scroll-mt-24',
                       )}
                     >
                       {para}
@@ -430,7 +430,7 @@ function CaseViewer() {
             {!nerMutation.data && !nerMutation.isPending && !nerMutation.isError && (
               <button
                 onClick={() => nerMutation.mutate()}
-                className="px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20 transition-colors"
+                className="px-4 py-2 border border-input/60 bg-card text-foreground rounded-lg text-sm shadow-sm hover:bg-accent transition-colors"
               >
                 Extract Entities
               </button>
@@ -482,13 +482,13 @@ function CaseViewer() {
                     className="flex gap-4"
                   >
                     <div className="flex flex-col items-center">
-                      <div className="w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary/15 mt-1.5 flex-shrink-0" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-interactive ring-4 ring-interactive/15 mt-1.5 flex-shrink-0" />
                       {i < timeline.length - 1 && (
                         <div className="w-px flex-1 bg-border my-1" />
                       )}
                     </div>
                     <div className="pb-6">
-                      <p className="text-xs text-primary font-semibold mb-1">{event.date}</p>
+                      <p className="text-xs text-interactive-ink font-semibold mb-1">{event.date}</p>
                       <p className="font-serif text-sm font-medium text-foreground">{event.event}</p>
                       {event.description && (
                         <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -520,7 +520,7 @@ function CaseViewer() {
                   className={cn(
                     'px-3 py-1.5 rounded-lg text-sm transition-colors',
                     summaryType === t.value
-                      ? 'bg-primary/15 text-primary font-medium'
+                      ? 'bg-interactive/15 text-interactive-ink font-medium'
                       : 'text-muted-foreground hover:text-foreground bg-muted',
                   )}
                 >
@@ -660,7 +660,7 @@ function CaseViewer() {
               <Link
                 key={c.case_id}
                 to={`/cases/${c.case_id}`}
-                className="block text-xs hover:text-primary transition-colors"
+                className="block text-xs hover:text-interactive-ink transition-colors"
               >
                 <p className="font-medium text-foreground">{displayCaseName(c.case_name)}</p>
                 {c.court && <p className="text-muted-foreground">{c.court}</p>}
@@ -708,10 +708,10 @@ function ReferencedPassage({
   onClose: () => void
 }) {
   return (
-    <div className="mb-4 rounded-xl border border-legal-gold/40 bg-legal-gold/5 p-4 sm:p-5">
+    <div className="mb-4 rounded-xl border border-interactive/40 bg-interactive/5 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3 mb-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-legal-gold">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-interactive-ink">
             Referenced Passage
           </p>
           {passage && (
@@ -742,14 +742,14 @@ function ReferencedPassage({
         <p className="text-sm text-muted-foreground">Source information unavailable for this citation.</p>
       ) : (
         <>
-          <blockquote className="text-sm text-foreground/90 leading-relaxed border-l-2 border-legal-gold/60 pl-3 whitespace-pre-line max-h-64 overflow-y-auto">
+          <blockquote className="text-sm text-foreground/90 leading-relaxed border-l-2 border-interactive/60 pl-3 whitespace-pre-line max-h-64 overflow-y-auto">
             {passage.content}
           </blockquote>
           {locatedInJudgment && (
             <button
               type="button"
               onClick={onJump}
-              className="mt-3 text-xs font-medium text-primary hover:underline"
+              className="mt-3 text-xs font-medium text-interactive-ink hover:underline"
             >
               Show in full judgment ↓
             </button>
@@ -848,18 +848,18 @@ function CaseTabs({
             }}
             className={cn(
               'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md px-4 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-              on ? 'font-medium text-primary' : 'text-muted-foreground hover:text-foreground',
+              on ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             <tab.icon className="h-3.5 w-3.5" aria-hidden="true" />
             {tab.label}
             {typeof count === 'number' && (
-              <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', on ? 'bg-primary/10' : 'bg-muted')}>{count}</span>
+              <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', on ? 'bg-interactive/10' : 'bg-muted')}>{count}</span>
             )}
             {on && (
               <motion.div
                 layoutId="case-viewer-tab"
-                className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-primary"
+                className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-interactive"
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               />
             )}

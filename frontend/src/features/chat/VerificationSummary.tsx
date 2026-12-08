@@ -39,7 +39,7 @@ export function VerificationSummary({
   return (
     <section aria-label="Claim verification" className="rounded-xl border border-border bg-card px-3.5 py-3" data-testid="verification-summary">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+        <ShieldCheck className="h-4 w-4 text-interactive-ink" aria-hidden="true" />
         <p className="text-sm text-foreground">
           <strong className="font-semibold">{s.supported} of {total}</strong> claims supported
           <span className="text-muted-foreground"> · {s.partially_supported} partially · {s.unsupported} unsupported</span>
@@ -50,7 +50,7 @@ export function VerificationSummary({
             checked={show}
             onCheckedChange={onShow}
             aria-label="Show verification marks in the answer"
-            className="relative h-5 w-9 rounded-full bg-muted-foreground/30 transition-colors data-[state=checked]:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative h-5 w-9 rounded-full bg-muted-foreground/30 transition-colors data-[state=checked]:bg-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-card shadow-sm transition-transform duration-150 data-[state=checked]:translate-x-[18px]" />
           </Switch.Root>

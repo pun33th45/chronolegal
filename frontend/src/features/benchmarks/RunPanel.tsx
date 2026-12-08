@@ -8,7 +8,7 @@ import { BM25_COLOR, HYBRID_COLOR } from './Charts'
 import { EXPERIMENT_LABELS, elapsedSeconds, experimentLabel, formatDuration, systemLabel } from './math'
 import { SystemColumns } from './Summary'
 
-const FIELD = 'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary disabled:opacity-60'
+const FIELD = 'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring disabled:opacity-60'
 
 const MODE_LABELS: Record<string, string> = {
   end_to_end: 'End-to-end — each system as configured',

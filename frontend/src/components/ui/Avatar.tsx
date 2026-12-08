@@ -14,7 +14,7 @@ export function Avatar({ name, size = 'sm', className }: AvatarProps) {
   return (
     <RadixAvatar.Root
       className={cn(
-        'inline-flex select-none items-center justify-center rounded-full bg-primary/20 text-primary font-semibold flex-shrink-0',
+        'inline-flex select-none items-center justify-center rounded-full bg-primary/20 text-foreground font-semibold flex-shrink-0',
         sizeMap[size],
         className,
       )}

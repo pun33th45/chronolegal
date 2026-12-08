@@ -29,7 +29,15 @@ export function applyTheme(choice: ThemeChoice = readThemeChoice()) {
   root.style.colorScheme = resolved
 }
 
+let transitionTimer: ReturnType<typeof setTimeout> | undefined
+
 export function setThemeChoice(choice: ThemeChoice) {
+  // Colours ease over 200ms on a user switch (globals.css .theme-transition;
+  // zeroed under prefers-reduced-motion). Never on first paint.
+  const root = document.documentElement
+  root.classList.add('theme-transition')
+  clearTimeout(transitionTimer)
+  transitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 260)
   try {
     if (choice === 'system') localStorage.removeItem(THEME_KEY)
     else localStorage.setItem(THEME_KEY, choice)

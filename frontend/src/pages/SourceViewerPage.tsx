@@ -268,14 +268,14 @@ export default function SourceViewerPage() {
 
       {status === 'ready' && range && !onPassage && (
         <button type="button" onClick={() => { rendered.current.clear(); setShown(range) }}
-          className="text-xs font-medium text-primary hover:underline">
+          className="text-xs font-medium text-interactive-ink hover:underline">
           Jump back to the cited passage (page {range[0]})
         </button>
       )}
       {status === 'ready' && !range && (
         <p className="text-sm text-muted-foreground">
           The passage could not be located in this PDF&apos;s text layer, so it isn&apos;t highlighted.
-          {' '}<Link to={fallback} className="text-primary hover:underline">View it in the judgment text</Link>
+          {' '}<Link to={fallback} className="link-inline">View it in the judgment text</Link>
         </p>
       )}
 
@@ -288,7 +288,7 @@ export default function SourceViewerPage() {
         {status === 'error' && (
           <div className="flex flex-col items-center gap-2 py-20 text-sm text-muted-foreground">
             <FileText className="w-5 h-5" /> The original file couldn&apos;t be opened.
-            <Link to={fallback} className="text-primary hover:underline">View the passage in the judgment text</Link>
+            <Link to={fallback} className="link-inline">View the passage in the judgment text</Link>
           </div>
         )}
         {status === 'ready' && doc && (

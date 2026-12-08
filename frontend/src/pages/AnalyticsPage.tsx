@@ -76,6 +76,7 @@ function Kpis({ data: all, status, retry }: { data?: AnalyticsInsights; status: 
       <KpiCard
         loading={loading}
         icon={BookOpen}
+        tint="brass"
         label="Judgments"
         value={data?.total_cases != null ? fmt(data.total_cases) : '—'}
         context="In the knowledge base"
@@ -83,6 +84,7 @@ function Kpis({ data: all, status, retry }: { data?: AnalyticsInsights; status: 
       <KpiCard
         loading={loading}
         icon={Landmark}
+        tint="teal"
         label="Courts"
         value={data?.courts_count != null ? fmt(data.courts_count) : '—'}
         context={withoutCourt > 0 ? `${fmt(withoutCourt)} without a recorded court` : 'Distinct courts'}
@@ -90,6 +92,7 @@ function Kpis({ data: all, status, retry }: { data?: AnalyticsInsights; status: 
       <KpiCard
         loading={loading}
         icon={CalendarRange}
+        tint="navy"
         label="Years covered"
         value={years}
         context={
@@ -196,7 +199,7 @@ function Corpus({ data, statusOf, retry }: { data?: AnalyticsInsights; statusOf:
         table={graphTable}
         action={
           graph && graph.shared.length > 0 ? (
-            <span className="hidden sm:inline-flex shrink-0 items-center rounded-full border border-legal-gold/50 bg-accent px-2.5 py-1 text-xs font-medium text-foreground">
+            <span className="hidden sm:inline-flex shrink-0 items-center rounded-full border border-border bg-surface-sunken px-2.5 py-1 text-xs font-medium text-foreground">
               {plural(graph.shared.length, 'shared provision')}
             </span>
           ) : undefined
@@ -348,7 +351,7 @@ function ConceptChips({
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-foreground transition-colors',
                 'hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                top ? 'border-legal-gold/60 bg-accent text-[13px] font-medium' : 'border-border bg-card text-xs',
+                top ? 'border-interactive/40 bg-interactive/[0.06] text-[13px] font-medium' : 'border-border bg-card text-xs',
               )}
             >
               {c.name}
@@ -457,7 +460,7 @@ function Metric({ icon: Icon, label, value, hint }: { icon: React.ElementType; l
   return (
     <div className="flex items-start gap-3">
       <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
+        <Icon className="w-4 h-4 text-interactive-ink" aria-hidden="true" />
       </div>
       <div className="min-w-0">
         {/* Plain text, not dt/dd: the icon column made the definition list invalid (axe). */}

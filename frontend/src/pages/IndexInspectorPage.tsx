@@ -112,7 +112,7 @@ function VectorView({ caseId, chunkIndex, info }: { caseId: string; chunkIndex: 
             const h = Math.max(2, (Math.abs(val) / scale) * 48)
             return (
               <div key={start + i} className="relative flex h-full flex-1 items-center" title={`Dimension ${start + i + 1}: ${val.toFixed(6)}`}>
-                <div className={`absolute left-0 right-0 rounded-sm ${val >= 0 ? 'bg-primary/80' : 'bg-legal-navy/60'}`}
+                <div className={`absolute left-0 right-0 rounded-sm ${val >= 0 ? 'bg-interactive/80' : 'bg-primary/70'}`}
                   style={val >= 0 ? { bottom: '50%', height: h } : { top: '50%', height: h }} />
               </div>
             )
@@ -175,7 +175,7 @@ function PassageDetail({ caseId, chunk, total, info, onClose, onNavigate }: {
   if (!chunk) return null
   const chars = chunk.end_char != null && chunk.start_char != null && chunk.end_char > 0 ? chunk.end_char - chunk.start_char : chunk.content.length
   const section = passage.data?.section_header || (passage.isLoading ? '…' : null)
-  const navButton = 'inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+  const navButton = 'inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
     <Modal
@@ -196,7 +196,7 @@ function PassageDetail({ caseId, chunk, total, info, onClose, onNavigate }: {
             <span className="hidden text-[11px] text-muted-foreground sm:inline">or use ← →</span>
           </div>
           <Link to={`/cases/${caseId}/source?passage=${index}`} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4">
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-interactive-ink underline decoration-interactive/40 hover:decoration-interactive underline-offset-4">
             View in source judgment <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -236,7 +236,7 @@ function PassageDetail({ caseId, chunk, total, info, onClose, onNavigate }: {
             <h3 id="passage-vec-h" className={LABEL}>Embedding vector</h3>
             {!showVector && (
               <button type="button" onClick={() => setShowVector(true)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Binary className="h-3.5 w-3.5" aria-hidden="true" /> View vector
               </button>
             )}
@@ -312,7 +312,7 @@ export default function IndexInspectorPage() {
   if (summary.isError) {
     return (
       <div className="mx-auto max-w-[1100px] p-8 text-sm text-muted-foreground">
-        This judgment could not be found. <Link to="/knowledge-base" className="text-primary hover:underline">Back to Knowledge Base</Link>
+        This judgment could not be found. <Link to="/knowledge-base" className="link-inline">Back to Knowledge Base</Link>
       </div>
     )
   }
@@ -330,7 +330,7 @@ export default function IndexInspectorPage() {
       {/* Header */}
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Knowledge base / Index inspector</p>
+          <p className="eyebrow">Knowledge base / Index inspector</p>
           {summary.isLoading ? <Skeleton className="mt-2 h-9 w-80 max-w-full" /> : (
             <h1 className="mt-1 font-serif text-2xl font-bold text-foreground text-balance break-words sm:text-3xl">{displayCaseName(summary.data?.case_name)}</h1>
           )}
@@ -343,7 +343,7 @@ export default function IndexInspectorPage() {
           <Link to="/knowledge-base" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Knowledge Base
           </Link>
-          <Link to={`/cases/${caseId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4">
+          <Link to={`/cases/${caseId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-interactive-ink underline decoration-interactive/40 hover:decoration-interactive underline-offset-4">
             View judgment <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -363,16 +363,16 @@ export default function IndexInspectorPage() {
         <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {PIPELINE.map((s, i) => (
             <li key={s.title} className="relative flex gap-3 rounded-md border border-border bg-card px-3.5 py-3">
-              <span className="font-mono text-[11px] text-[#8A6A1F] pt-0.5">{String(i + 1).padStart(2, '0')}</span>
+              <span className="font-mono text-[11px] text-muted-foreground pt-0.5">{String(i + 1).padStart(2, '0')}</span>
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-sm font-medium text-foreground"><s.icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />{s.title}</p>
+                <p className="flex items-center gap-1.5 text-sm font-medium text-foreground"><s.icon className="h-3.5 w-3.5 text-interactive-ink" aria-hidden="true" />{s.title}</p>
                 <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{s.text}</p>
               </div>
-              {i < PIPELINE.length - 1 && <ArrowRight className="absolute -right-2.5 top-1/2 hidden h-3.5 w-3.5 -translate-y-1/2 text-[#C8A951] lg:block" aria-hidden="true" />}
+              {i < PIPELINE.length - 1 && <ArrowRight className="absolute -right-2.5 top-1/2 hidden h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground lg:block" aria-hidden="true" />}
             </li>
           ))}
         </ol>
-        <p className="mt-4 max-w-3xl border-l-2 border-[#C8A951] pl-4 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-4 max-w-3xl border-l-2 border-interactive/50 pl-4 text-sm leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground">Why these passages matter. </span>
           ChronoLegal does not send an entire judgment to the language model. The judgment is divided into searchable passages,
           each represented as a vector, and only the passages most relevant to a question are retrieved and used to answer it.
@@ -402,7 +402,7 @@ export default function IndexInspectorPage() {
             <ol className="mt-2 divide-y divide-border/70 border-y border-border/70">
               {retrieval.data.results.map((r, i) => (
                 <li key={r.chunk_index} className="flex flex-col gap-2 py-3 sm:flex-row sm:gap-5">
-                  <span className="font-mono text-xs text-[#8A6A1F] sm:w-6 sm:pt-0.5">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-mono text-xs text-muted-foreground sm:w-6 sm:pt-0.5">{String(i + 1).padStart(2, '0')}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-foreground">
                       Passage {pad(r.chunk_index + 1)}{r.page_number ? ` · Page ${r.page_number}` : ''}
@@ -411,10 +411,10 @@ export default function IndexInspectorPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-4 sm:flex-col sm:items-end sm:gap-1">
                     <span className="font-mono text-sm text-foreground">{r.relevance.toFixed(2)}</span>
-                    <span className={`text-[11px] ${r.relevance >= retrieval.data!.threshold ? 'text-primary' : 'text-muted-foreground'}`}>
+                    <span className={`text-[11px] ${r.relevance >= retrieval.data!.threshold ? 'text-interactive-ink' : 'text-muted-foreground'}`}>
                       {r.relevance >= retrieval.data!.threshold ? 'Above threshold' : 'Below threshold'}
                     </span>
-                    <button type="button" onClick={() => openByIndex(r.chunk_index)} className="text-xs font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4">Inspect</button>
+                    <button type="button" onClick={() => openByIndex(r.chunk_index)} className="text-xs font-medium text-interactive-ink underline decoration-interactive/40 hover:decoration-interactive underline-offset-4">Inspect</button>
                   </div>
                 </li>
               ))}
@@ -448,16 +448,16 @@ export default function IndexInspectorPage() {
             {(chunks.data ?? []).map((c) => (
               <li key={c.id}>
                 <button type="button" onClick={() => setOpen(c)}
-                  className="group flex w-full flex-col gap-2 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A951]/60 sm:flex-row sm:gap-6">
+                  className="group flex w-full flex-col gap-2 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:gap-6">
                   <span className="shrink-0 sm:w-36">
                     <span className="block font-mono text-xs font-semibold text-foreground">PASSAGE {pad(c.chunk_index + 1)}</span>
                     <span className="mt-0.5 block text-[11px] text-muted-foreground">
                       {c.page_number ? `Page ${c.page_number} · ` : ''}Chunk {c.chunk_index + 1}/{formatCount(caseTotal)}
                     </span>
-                    {c.chroma_id && <span className="mt-1 inline-block rounded border border-[#C8A951]/40 bg-accent/50 px-1.5 text-[10px] font-medium uppercase tracking-wide text-[#8A6A1F]">Indexed</span>}
+                    {c.chroma_id && <span className="mt-1 inline-block rounded border border-border bg-surface-sunken px-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Indexed</span>}
                   </span>
                   <span className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3 group-hover:text-foreground">{c.content}</span>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-legal-navy sm:pt-0.5">Inspect <ArrowRight className="h-3 w-3" /></span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground sm:pt-0.5">Inspect <ArrowRight className="h-3 w-3" /></span>
                 </button>
               </li>
             ))}
@@ -471,7 +471,7 @@ export default function IndexInspectorPage() {
               <span key={p} className="flex items-center gap-1.5">
                 {i > 0 && p - pageNumbers[i - 1] > 1 && <span className="px-1 text-muted-foreground">…</span>}
                 <button type="button" onClick={() => setPage(p)} aria-current={p === page ? 'page' : undefined}
-                  className={`h-9 min-w-9 rounded-md border px-2.5 text-sm tabular-nums ${p === page ? 'border-primary bg-accent font-medium text-foreground' : 'border-border hover:bg-muted'}`}>{p}</button>
+                  className={`h-9 min-w-9 rounded-md border px-2.5 text-sm tabular-nums ${p === page ? 'border-interactive bg-interactive/10 font-medium text-foreground' : 'border-border hover:bg-muted'}`}>{p}</button>
               </span>
             ))}
             <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className="h-9 rounded-md border border-border px-3 text-sm disabled:opacity-40 hover:bg-muted">Next</button>
