@@ -184,9 +184,9 @@ export function StartBenchmark({ config, datasets, runs, corpus, activeRun }: St
       </section>
 
       {invalid.length > 0 && (
-        <details className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs">
+        <details className="rounded-lg border border-verify-partial/30 bg-verify-partial/10 px-3 py-2 text-xs">
           <summary className="cursor-pointer font-medium text-foreground">
-            <AlertTriangle className="mr-1 inline h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            <AlertTriangle className="mr-1 inline h-3.5 w-3.5 text-verify-partial" aria-hidden="true" />
             {invalid.length} dataset{invalid.length === 1 ? '' : 's'} cannot be run (placeholder or unknown passage IDs, or no questions)
           </summary>
           <ul className="mt-2 space-y-2">
@@ -209,7 +209,7 @@ export function StartBenchmark({ config, datasets, runs, corpus, activeRun }: St
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="lg" disabled={!canStart} loading={start.isPending}
-          className="gap-2 bg-legal-navy px-6 text-base text-white hover:bg-legal-navy-light">
+          className="gap-2 px-6 text-base">
           {confirming ? <Check className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
           {activeRun ? 'A benchmark is running…' : confirming ? 'Confirm and start' : 'Start Benchmark'}
         </Button>
@@ -235,7 +235,7 @@ function Steps({ state }: { state: BenchmarkRun['state'] }) {
       {STEPS.map((s, i) => (
         <li key={s.state} className="flex items-center gap-2" aria-current={i === at ? 'step' : undefined}>
           <span className={`inline-flex h-6 items-center gap-1 rounded-full border px-2.5 ${
-            i < at ? 'border-legal-navy/30 bg-legal-navy/10 text-foreground' : i === at ? 'border-legal-gold bg-legal-gold/15 font-semibold text-foreground' : 'border-border text-muted-foreground'}`}>
+            i < at ? 'border-foreground/20 bg-foreground/[0.06] text-foreground' : i === at ? 'border-legal-gold bg-legal-gold/15 font-semibold text-foreground' : 'border-border text-muted-foreground'}`}>
             {i < at && <Check className="h-3 w-3" aria-hidden="true" />}
             {i === at && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
             {s.label}
@@ -363,7 +363,7 @@ export function IntegrityNote({ run }: { run: BenchmarkRun }) {
   if (!i || i.unchanged === null) return null
   return (
     <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+      <ShieldCheck className="h-3.5 w-3.5 text-verify-supported" aria-hidden="true" />
       {i.unchanged ? 'Corpus unchanged during the run' : 'Corpus changed during the run'} — fingerprint <span className="font-mono">{short(i.before, 16)}</span>
     </p>
   )

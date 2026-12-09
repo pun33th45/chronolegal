@@ -1048,7 +1048,7 @@ function ScopeBar({
           </span>
         ) : (
           <span className="flex items-center gap-1.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" aria-hidden="true" />
+            <span className="w-2 h-2 rounded-full bg-verify-supported flex-shrink-0" aria-hidden="true" />
             <span className="sr-only">Active:</span>
             <span className="text-sm font-medium text-foreground break-words">{name ? displayCaseName(name) : caseId}</span>
           </span>

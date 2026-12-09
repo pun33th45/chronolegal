@@ -29,7 +29,7 @@ const VERDICT_TEXT: Record<Comparison['verdict'], string> = {
 export function VerdictBadge({ verdict }: { verdict: Comparison['verdict'] }) {
   return (
     <span className={cn('inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium',
-      verdict === 'better' && 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+      verdict === 'better' && 'bg-verify-supported/15 text-foreground',
       verdict === 'worse' && 'bg-destructive/10 text-destructive',
       (verdict === 'inconclusive' || verdict === 'insufficient_data') && 'bg-muted text-muted-foreground')}>
       {VERDICT_TEXT[verdict]}

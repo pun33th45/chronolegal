@@ -478,9 +478,9 @@ function CaseViewer() {
               </div>
             )}
             {timeline && timelinePartial && !timelineFetching && (
-              <div role="status" className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+              <div role="status" className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-verify-partial/30 bg-verify-partial/10 p-3">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
+                  <AlertTriangle className="w-4 h-4 mt-0.5 text-verify-partial shrink-0" />
                   <p className="text-sm text-foreground">
                     <span className="font-medium">Partial timeline.</span>{' '}
                     {timelinePartial.failed} of {timelinePartial.total} sections of this judgment could not be
@@ -491,7 +491,7 @@ function CaseViewer() {
                 <button
                   type="button"
                   onClick={() => refetchTimeline()}
-                  className="shrink-0 text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
+                  className="shrink-0 text-xs font-medium text-foreground underline underline-offset-2 hover:no-underline"
                 >
                   Try Again
                 </button>

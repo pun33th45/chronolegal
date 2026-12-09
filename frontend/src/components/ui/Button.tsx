@@ -8,16 +8,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow active:scale-[0.97] active:shadow-none',
+          // Dark: a dimmed gold reads as muddy brown, so a disabled primary goes neutral.
+          'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow active:shadow-none dark:disabled:bg-muted dark:disabled:text-muted-foreground dark:disabled:shadow-none dark:disabled:opacity-70',
         // Secondary accent (teal): the main action where brass is already used on the screen.
         accent:
-          'bg-interactive text-interactive-foreground shadow-sm hover:bg-interactive/90 active:scale-[0.97]',
+          'bg-interactive text-interactive-foreground shadow-sm hover:bg-interactive/90',
         secondary:
-          'bg-card border border-input/50 text-foreground shadow-sm hover:bg-accent hover:border-input/70 active:scale-[0.97]',
+          'bg-card border border-input/50 text-foreground shadow-sm hover:bg-accent hover:border-input/70',
         ghost:
-          'text-foreground/80 hover:bg-accent hover:text-foreground active:scale-[0.97]',
+          'text-foreground/80 hover:bg-accent hover:text-foreground',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 active:scale-[0.97]',
+          'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
         link: 'underline-offset-4 hover:underline text-interactive-ink p-0 h-auto',
       },
       size: {

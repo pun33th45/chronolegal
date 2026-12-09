@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, FlaskConical, Lock, MonitorPlay, Sparkles } from 'lucide-react'
+import { ArrowRight, ChevronRight, FlaskConical, Lock, MonitorPlay, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -169,8 +169,11 @@ export default function BenchmarksPage() {
 
           {/* Previous runs: viewing one is always an explicit choice. */}
           {!done && !active && (runs.data ?? []).length > 0 && (
-            <details className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-              <summary className="cursor-pointer font-serif text-lg font-semibold text-foreground">Previous runs</summary>
+            <details className="group/runs rounded-xl border border-border bg-card p-5 shadow-sm">
+              <summary className="flex cursor-pointer list-none items-center gap-2 font-serif text-lg font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-open/runs:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+                Previous runs
+              </summary>
               <div className="mt-4">
                 <RunHistory runs={runs.data ?? []} selectedId={selectedId} onSelect={setSelectedId} />
               </div>
@@ -282,7 +285,7 @@ function LatestRunCard({ run, onOpen }: { run: BenchmarkRun; onOpen: () => void 
         </p>
         <p className="text-sm tabular-nums text-muted-foreground">{formatScore(baseline?.['recall@10'])} BM25</p>
         <button type="button" onClick={onOpen}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-input/50 bg-card px-3 py-2 text-sm font-medium text-foreground shadow-sm hover:border-input/70 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           View full results <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

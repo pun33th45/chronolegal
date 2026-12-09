@@ -93,51 +93,56 @@
 
   /* Dark: navy surfaces (not black), lighter surface = higher elevation,
      accents slightly desaturated. Same checks as light. */
+  /* Dark: graphite + champagne. Neutral graphite surfaces stepped by
+     elevation (background < sidebar < card < popover); champagne gold is kept
+     for the one primary action and the active-nav indicator. Contrast (WCAG):
+     text >= 6.5:1 on every surface, muted text >= 6.5:1, input border >= 3:1. */
   .dark {
-    --background: 220 48.8% 8.4%;   /* #0B1220 */
-    --card: 216 41% 12%;            /* #121C2B */
-    --popover: 217 38.3% 15.9%;     /* #192538 */
-    --surface-sunken: 216 39.1% 13.5%;
-    --muted: 216 39.1% 13.5%;       /* #152030 */
-    --secondary: 216 36.6% 16.1%;   /* #1A2638 */
-    --accent: 215 37.1% 17.5%;      /* #1C2A3D */
-    --border: 217 33.3% 21.2%;      /* #243248 */
-    --input: 217 18% 47.8%;         /* #647590 */
-    --foreground: 216 25% 92.2%;    /* #E6EAF0 */
-    --muted-foreground: 216 19.5% 67.8%; /* #9DAABD */
-    --primary: 44 59.3% 56.7%;      /* #D2B04F */
-    --primary-foreground: 216 50% 11.8%;
-    --primary-ink: 45 63.5% 62.4%;  /* #DCBD62 */
-    --interactive: 178 58.2% 39.4%; /* #2A9F9C */
-    --interactive-foreground: 176 58.6% 5.7%;
-    --interactive-ink: 178 48.2% 55.3%; /* #56C4C0 */
-    --ring: 178 48.2% 55.3%;
-    --destructive: 4 82% 67.3%;     /* #F07167 */
-    --destructive-foreground: 220 48.8% 8.4%;
-    --structure: 216 55.6% 7.1%;    /* #08101C */
-    --structure-raised: 216 48.3% 11.4%;
-    --structure-foreground: 216 25% 92.2%;
-    --structure-muted: 217 17.7% 62.4%;
-    --structure-border: 217 39.5% 16.9%;
-    --structure-accent: 217 46.8% 15.5%;
-    --structure-indicator: 44 59.3% 56.7%;
-    --structure-ring: 178 48.2% 55.3%;
+    --background: 216 27.8% 7.1%;   /* #0D1117 */
+    --card: 214 32.3% 12.7%;        /* #161F2B */
+    --popover: 214 30.9% 15.9%;     /* #1C2735 elevated */
+    --surface-sunken: 215 32.1% 10.4%; /* #121923 */
+    --muted: 215 28.6% 16.5%;       /* #1E2836, a step above card: table heads, chips */
+    --secondary: 214 30.7% 14.7%;   /* #1A2431 */
+    --accent: 214 28.1% 17.5%;      /* #202B39 hover */
+    --border: 212 25.5% 20%;        /* #263240 */
+    --input: 214 14.9% 46.1%;       /* #647387, 3.4:1 on card */
+    --foreground: 210 16.7% 95.3%;  /* #F1F3F5 */
+    --muted-foreground: 215 16.9% 69.8%; /* #A5B0BF */
+    --primary: 41 48.4% 56.7%;      /* #C6A45B champagne */
+    --primary-foreground: 42 33.3% 5.9%; /* #14110A */
+    --primary-ink: 41 52.2% 64.7%;  /* #D4B776 */
+    --interactive: 177 43.1% 42.7%; /* #3E9C97 */
+    --interactive-foreground: 175 46.2% 5.1%;
+    --interactive-ink: 176 42% 59.4%; /* #6CC3BD */
+    --ring: 176 42% 59.4%;
+    --destructive: 357 56.6% 62.9%; /* #D66B70 */
+    --destructive-foreground: 216 27.8% 7.1%;
+    --structure: 214 33.3% 9.4%;    /* #101720 sidebar */
+    --structure-raised: 215 32.2% 11.6%; /* #141C27 */
+    --structure-foreground: 213 22% 92%; /* #E6EAEF */
+    --structure-muted: 214 14.3% 61.6%;  /* #8F9BAB */
+    --structure-border: 213 26.8% 16.1%; /* #1E2834 */
+    --structure-accent: 213 29.7% 14.5%; /* #1A2430 active item */
+    --structure-indicator: 41 48.4% 56.7%;
+    --structure-ring: 176 42% 59.4%;
 
-    --verify-supported: 145 50.2% 57.5%;   /* #5CC98A */
-    --verify-partial: 35 79.9% 64.9%;      /* #EDB25E */
-    --verify-unsupported: 0 84.3% 75.1%;   /* #F58A8A */
-    --verify-unknown: 217 17.5% 65.3%;     /* #97A3B6 */
+    --verify-supported: 160 41.5% 46.3%;   /* #45A787 */
+    --verify-partial: 38 61.6% 57.1%;      /* #D5A34E */
+    --verify-unsupported: 357 59.5% 70%;   /* #E08589 */
+    --verify-unknown: 214 15.1% 63.5%;     /* #94A0B0 */
     --event-filing: 213 70.5% 56.1%;   /* #4087DE */
     --event-court: 261 95.2% 83.5%;    /* #C9ADFD */
     --event-judgment: 323 46.2% 56.3%; /* #C35C9B */
     --event-record: 73 65.4% 63.7%;    /* #C5DF66 */
     --event-custody: 19 91% 65.1%;     /* #F78955 */
     --event-other: 217 16.1% 62.2%;    /* #8F9BAE */
-    --shadow-color: 220 69.2% 2.5%;
-    --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.40);
-    --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.40), 0 6px 16px -4px hsl(var(--shadow-color) / 0.50);
-    --shadow-lg: 0 2px 6px hsl(var(--shadow-color) / 0.45), 0 20px 44px -8px hsl(var(--shadow-color) / 0.65);
-    /* Charts: validated on the dark card (#121C2B): all ≥ 3:1; worst CVD pair
+    --shadow-color: 216 40% 3%;
+    /* Restrained: elevation reads from the surface steps; shadows only separate. */
+    --shadow-sm: 0 1px 0 hsl(0 0% 100% / 0.02) inset, 0 1px 2px hsl(var(--shadow-color) / 0.35);
+    --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.35), 0 4px 12px -4px hsl(var(--shadow-color) / 0.45);
+    --shadow-lg: 0 2px 6px hsl(var(--shadow-color) / 0.40), 0 16px 36px -8px hsl(var(--shadow-color) / 0.55);
+    /* Charts: validated on the dark card (#121C2B; now #161F2B, same lightness band): all ≥ 3:1; worst CVD pair
        ΔE 6.2 (rose/teal), legal with the legends, gaps and table view. */
     --chart-1: #6A8BE0;
     --chart-2: #BE9438;
@@ -234,6 +239,14 @@
       linear-gradient(hsl(var(--foreground) / 0.03) 1px, transparent 1px),
       linear-gradient(90deg, hsl(var(--foreground) / 0.03) 1px, transparent 1px);
     background-size: auto, auto, 28px 28px, 28px 28px;
+  }
+  /* Dark: no coloured glow; a faint champagne wash and a quieter grid. */
+  .dark .hero-band {
+    background-image:
+      radial-gradient(48rem 20rem at 100% 0%, hsl(var(--primary) / 0.05), transparent 60%),
+      linear-gradient(hsl(var(--foreground) / 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--foreground) / 0.022) 1px, transparent 1px);
+    background-size: auto, 28px 28px, 28px 28px;
   }
   /* Graph / timeline canvas: faint neutral grid. */
   .graph-canvas {

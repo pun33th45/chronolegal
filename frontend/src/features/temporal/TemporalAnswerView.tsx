@@ -81,7 +81,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
               <span className="text-muted-foreground"> ({answer.relation.reason})</span>
             </>
           ) : (
-            <span className="inline-flex items-center gap-1 text-amber-600">
+            <span className="inline-flex items-center gap-1 text-verify-partial">
               <HelpCircle className="w-3.5 h-3.5" /> Cannot be determined: {answer.relation.reason}
             </span>
           )}
@@ -103,7 +103,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
               </>
             )
           ) : (
-            <span className="text-amber-600">Not computable: {answer.gap.reason}</span>
+            <span className="text-verify-partial">Not computable: {answer.gap.reason}</span>
           )}
           {answer.gap.notes?.map((n) => (
             <span key={n} className="block text-xs text-muted-foreground">Note: {n}</span>
@@ -125,7 +125,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
                 <span className="font-medium">{e.event_label}</span>
                 {n && <span className="ml-1 text-interactive-ink">[{n}]</span>}
                 <span className="block text-muted-foreground">“{e.event_description}”</span>
-                {e.inference_note && <span className="block italic text-amber-600">{e.inference_note}</span>}
+                {e.inference_note && <span className="block italic text-verify-partial">{e.inference_note}</span>}
                 {href && !compact && (
                   <Link to={href} className="text-interactive-ink hover:underline">
                     View source passage
@@ -153,8 +153,8 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
       )}
 
       {answer.contradictions.map((c, i) => (
-        <div key={i} className="flex gap-2 rounded-md border border-red-500/30 bg-red-500/5 p-2 text-xs">
-          <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+        <div key={i} className="flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-2 text-xs">
+          <AlertTriangle className="w-3.5 h-3.5 text-destructive shrink-0 mt-0.5" />
           <div>
             <strong>{c.type.replace('_', ' ')}</strong>: {c.detail}
           </div>

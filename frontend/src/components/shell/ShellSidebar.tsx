@@ -150,7 +150,7 @@ export function ShellSidebar({ mobile, open, onClose, collapsed: collapsedPref, 
               onClick={onClose}
               aria-label={collapsed ? 'New research' : undefined}
               className={cn(
-                'flex h-10 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-md',
+                'flex h-10 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm',
                 'transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.98] motion-reduce:transition-none',
                 FOCUS,
               )}
@@ -286,12 +286,12 @@ function NavItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-sm transition-colors duration-150',
+        'group/nav relative flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-sm transition-colors duration-150',
         FOCUS,
         collapsed ? 'h-10 justify-center px-0' : 'px-3',
-        // Active: brass bar, lighter navy, white text. Hover: soft highlight. No outlines.
+        // Active: gold bar and gold icon, a lighter surface, bright text. Hover: soft highlight. No outlines.
         active
-          ? 'bg-structure-accent font-semibold text-structure-foreground'
+          ? 'bg-structure-accent font-medium text-structure-foreground'
           : 'text-structure-muted hover:bg-structure-accent/60 hover:text-structure-foreground',
       )}
     >
@@ -303,7 +303,13 @@ function NavItem({
           transition={{ duration: 0.18, ease: 'easeOut' }}
         />
       )}
-      <Icon className="h-[18px] w-[18px] flex-shrink-0" aria-hidden="true" />
+      <Icon
+        className={cn(
+          'h-[18px] w-[18px] flex-shrink-0 transition-colors duration-150',
+          active ? 'text-structure-indicator' : 'opacity-80 group-hover/nav:opacity-100',
+        )}
+        aria-hidden="true"
+      />
       <span className={cn('flex-1 truncate', collapsed && 'sr-only')}>{item.label}</span>
       {badge !== undefined && !collapsed && (
         <span className="rounded-full bg-structure-raised px-1.5 py-px text-[11px] font-medium tabular-nums text-structure-muted">
@@ -410,7 +416,7 @@ function AccountMenu({
         )}
       >
         <span aria-hidden="true">
-          <Avatar name={name || undefined} className="bg-structure-indicator/20 text-structure-foreground ring-1 ring-structure-indicator/40" />
+          <Avatar name={name || undefined} className="bg-structure-raised text-structure-foreground ring-1 ring-structure-border" />
         </span>
         <span className="sr-only">Account menu: </span>
         <span className={cn('min-w-0 flex-1', collapsed && 'sr-only')}>
