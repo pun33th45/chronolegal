@@ -6,8 +6,8 @@ import { answerMeasures, answerStatus, STATUS_TEXT, type AnswerQuality, type Eva
 import { pairOf } from './math'
 
 const BADGE: Record<EvalStatus, string> = {
-  evaluated: 'border-emerald-600/30 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300',
-  insufficient_data: 'border-amber-600/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  evaluated: 'border-verify-supported/30 bg-verify-supported/10 text-foreground',
+  insufficient_data: 'border-verify-partial/30 bg-verify-partial/10 text-foreground',
   failed: 'border-destructive/30 bg-destructive/10 text-destructive',
   pending: 'border-border bg-muted text-muted-foreground',
 }
@@ -163,7 +163,7 @@ export function CodeVersionNote({ run }: { run: BenchmarkRun }) {
   }
   if (code.code_matches_disk === false) {
     return (
-      <p role="note" className="flex gap-2 rounded-lg border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+      <p role="note" className="flex gap-2 rounded-lg border border-verify-partial/30 bg-verify-partial/10 px-3 py-2 text-xs text-foreground">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>The server that ran this benchmark started before these files changed: {(code.modified_after_process_start ?? []).join(', ')}. The results reflect the older code it had loaded, not the files on disk now.</span>
       </p>

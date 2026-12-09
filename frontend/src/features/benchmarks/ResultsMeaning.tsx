@@ -5,7 +5,7 @@ import { meaningStatements, missingMetrics } from './advantageMetrics'
 
 const ICON = {
   chronolegal: <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-legal-gold" aria-hidden="true" />,
-  bm25: <MinusCircle className="mt-0.5 h-4 w-4 shrink-0 text-legal-navy dark:text-blue-300" aria-hidden="true" />,
+  bm25: <MinusCircle className="mt-0.5 h-4 w-4 shrink-0 text-legal-navy dark:text-muted-foreground" aria-hidden="true" />,
   tie: <Equal className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />,
   missing: null,
 }

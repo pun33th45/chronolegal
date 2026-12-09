@@ -90,7 +90,7 @@ export default function BenchmarkPresentationPage() {
           <>
             <header className="border-b-2 border-legal-gold pb-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A6A1F]">ChronoLegal · Retrieval evaluation</p>
-              <h1 className="mt-2 font-serif text-3xl font-bold text-legal-navy sm:text-4xl">BM25 keyword search vs ChronoLegal hybrid retrieval</h1>
+              <h1 className="mt-2 font-serif text-3xl font-bold text-foreground sm:text-4xl">BM25 keyword search vs ChronoLegal hybrid retrieval</h1>
               <p className="mt-3 text-muted-foreground">
                 {experimentLabel(r)} · {r.config?.dataset?.name ?? dataset?.name ?? r.request?.dataset_id} · {r.config?.dataset?.questions ?? '—'} questions ·{' '}
                 {judgments ?? '—'} judgment{judgments === 1 ? '' : 's'} ({r.config?.corpus?.passages ?? '—'} passages) · measured{' '}

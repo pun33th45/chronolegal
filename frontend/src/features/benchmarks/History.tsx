@@ -73,7 +73,7 @@ export function RunHistory({ runs, selectedId, onSelect }: { runs: BenchmarkRun[
                   {r.state === 'completed' && (
                     <div className="flex flex-col items-start gap-1.5">
                       <button type="button" onClick={() => onSelect(r.id)} aria-pressed={r.id === selectedId}
-                        className="text-xs font-medium text-legal-navy underline decoration-[#C8A951] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+                        className="text-xs font-medium text-foreground underline decoration-primary underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                         {r.id === selectedId ? 'Showing' : 'View'}
                       </button>
                       <Link to={`/benchmarks/${encodeURIComponent(r.id)}/present`} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">

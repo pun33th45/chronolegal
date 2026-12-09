@@ -30,16 +30,14 @@ function StatGroup({ title, tiles, offset, cols }: { title: string; tiles: Tile[
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: (offset + i) * 0.03, duration: 0.18 }}
-            className="rounded-xl border border-border bg-card p-4 shadow-sm"
+            className="rounded-lg border border-border/70 bg-card px-4 py-3.5"
           >
-            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-sunken text-foreground/70" aria-hidden="true">
-                <t.icon className="h-3.5 w-3.5" />
-              </span>
+            <dt className="flex items-center justify-between gap-2 text-[13px] font-medium text-muted-foreground">
               {t.label}
+              <t.icon className="h-4 w-4 flex-shrink-0 text-muted-foreground/70" aria-hidden="true" />
             </dt>
-            <dd className="mt-3 font-serif text-2xl font-semibold tabular-nums lining-nums text-foreground">{t.value}</dd>
-            {t.hint && <dd className="mt-0.5 text-[11px] text-muted-foreground">{t.hint}</dd>}
+            <dd className="mt-2 text-[26px] font-semibold leading-none tracking-tight tabular-nums text-foreground">{t.value}</dd>
+            <dd className="mt-1.5 min-h-[16px] text-xs text-muted-foreground">{t.hint ?? ''}</dd>
           </motion.div>
         ))}
       </dl>
@@ -115,11 +113,11 @@ export default function AdminPage() {
     <div className="mx-auto max-w-6xl space-y-8 p-4 sm:p-6 md:p-8">
       {header(
         <>
-          <Button variant="ghost" onClick={() => refetch()} loading={isFetching} className="gap-2">
+          <Button variant="secondary" size="sm" onClick={() => refetch()} loading={isFetching} className="h-9 gap-2">
             {!isFetching && <RefreshCw className="h-4 w-4" aria-hidden="true" />}
             Refresh
           </Button>
-          <Button variant="secondary" onClick={() => setConfirming(true)} className="gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setConfirming(true)} className="h-9 gap-2">
             <Zap className="h-4 w-4" aria-hidden="true" />
             Re-index All
           </Button>
@@ -166,13 +164,13 @@ export default function AdminPage() {
             />
           </div>
 
-          <section aria-labelledby="admin-index-progress" className="legal-card space-y-3">
+          <section aria-labelledby="admin-index-progress" className="space-y-3 rounded-lg border border-border/70 bg-card px-5 py-4">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="admin-index-progress" className="text-sm font-semibold text-foreground">Index coverage</h2>
-              <span className="text-sm tabular-nums text-foreground">{embeddedPct}%</span>
+              <span className="text-sm font-semibold tabular-nums text-foreground">{embeddedPct}%</span>
             </div>
             <div
-              className="h-2 overflow-hidden rounded-full bg-muted"
+              className="h-1.5 overflow-hidden rounded-full bg-foreground/10"
               role="progressbar"
               aria-label="Judgments indexed"
               aria-valuemin={0}

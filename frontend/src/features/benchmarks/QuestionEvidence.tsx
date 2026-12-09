@@ -70,7 +70,7 @@ export function QuestionTable({ questions }: { questions: Q[] }) {
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
               className={`rounded-full border px-3 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                filter === f ? 'border-legal-navy bg-legal-navy text-white' : 'border-border bg-card text-foreground hover:bg-muted'
+                filter === f ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:bg-muted'
               }`}
             >
               {f === 'all' ? 'All' : OUTCOME_TEXT[f]} <span className="tabular-nums opacity-75">({counts[f]})</span>
@@ -190,17 +190,17 @@ function SystemColumn({ s }: { s: QuestionSystemResult }) {
         {s.rewritten_query && (<><dt className="text-muted-foreground">Rewritten query</dt><dd className="break-words">{s.rewritten_query}</dd></>)}
       </dl>
       <p className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${found ? 'text-foreground' : 'text-muted-foreground'}`}>
-        {found ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <XCircle className="h-3.5 w-3.5" aria-hidden="true" />}
+        {found ? <CheckCircle2 className="h-3.5 w-3.5 text-verify-supported" aria-hidden="true" /> : <XCircle className="h-3.5 w-3.5" aria-hidden="true" />}
         {found ? 'A labelled relevant passage is in the top 10' : 'No labelled relevant passage in the top 10'}
       </p>
       <ol className="mt-2 space-y-2">
         {s.ranked.map((p: RankedPassage) => (
-          <li key={p.passage_id} className={`rounded-lg border px-3 py-2 ${p.relevant ? 'border-emerald-600/40 bg-emerald-600/[0.06]' : 'border-border bg-card'}`}>
+          <li key={p.passage_id} className={`rounded-lg border px-3 py-2 ${p.relevant ? 'border-verify-supported/40 bg-verify-supported/[0.06]' : 'border-border bg-card'}`}>
             <div className="flex flex-wrap items-baseline gap-x-2 text-[11px]">
               <span className="font-semibold tabular-nums text-foreground">#{p.rank}</span>
               <span className="text-muted-foreground">{where(p)}</span>
               {p.rerank_score !== null && <span className="tabular-nums text-muted-foreground">reranker {p.rerank_score.toFixed(3)}</span>}
-              <span className={`ml-auto font-medium ${p.relevant ? 'text-emerald-700' : 'text-muted-foreground'}`}>
+              <span className={`ml-auto font-medium ${p.relevant ? 'text-verify-supported' : 'text-muted-foreground'}`}>
                 {p.relevant ? 'Relevant (labelled)' : 'Not labelled relevant'}
               </span>
             </div>

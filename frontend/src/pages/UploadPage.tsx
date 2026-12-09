@@ -605,8 +605,9 @@ const STEP_ICON: Record<StepState, string> = {
   idle: 'border-border bg-card text-muted-foreground',
   pending: 'border-border bg-card text-muted-foreground',
   active: 'border-interactive bg-interactive/10 text-interactive-ink',
-  done: 'border-verify-supported bg-verify-supported text-white',
-  failed: 'border-destructive bg-destructive text-white',
+  // text-card: dark on the lighter dark-mode fills, white on the light-mode ones.
+  done: 'border-verify-supported bg-verify-supported text-card',
+  failed: 'border-destructive bg-destructive text-card',
 }
 const STEP_SR: Record<StepState, string> = { idle: '', pending: 'not started', active: 'in progress', done: 'done', failed: 'failed' }
 

@@ -31,8 +31,8 @@ export function AnswerQualityView({ results, runId, humanReview, canRun }: { res
         settings and number of evidence passages; only retrieval differs. This is a research evaluation, not legal advice.
       </p>
       {results.judge ? (
-        <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-foreground">
-          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" aria-hidden="true" />
+        <p className="flex items-start gap-2 rounded-lg border border-verify-partial/30 bg-verify-partial/10 p-3 text-xs text-foreground">
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-verify-partial" aria-hidden="true" />
           “Judge” rows come from an automated LLM judge ({results.judge.model}, rubric v{results.judge.rubric_version}) that did not know
           which system wrote each answer. They are not ground truth; the blinded human review below is the primary measure once graded.
         </p>
