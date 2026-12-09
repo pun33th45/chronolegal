@@ -72,7 +72,7 @@ def build_from_chunks(case_id: str, chunks: list[tuple[str, dict]]) -> dict[str,
     """Extract events and build the graph document (CPU only, no I/O)."""
     events = extract_events(case_id, chunks)
     case_name = next((m.get("case_name") for _, m in chunks if m and m.get("case_name")), case_id)
-    return build_graph_document(case_id, case_name, events)
+    return build_graph_document(case_id, case_name, events, chunks=chunks)
 
 
 async def get_or_build(

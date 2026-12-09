@@ -3,8 +3,9 @@
 GET  /temporal/{case_id}/graph   — events, relations, contradictions, graph
 GET  /temporal/{case_id}/events  — events only (+ contradictions)
 POST /temporal/{case_id}/extract — rebuild the graph from the indexed passages
-POST /temporal/{case_id}/query   — answer a temporal question from the graph
-                                   (deterministic; no language model)
+POST /temporal/{case_id}/query   — answer a temporal question from the graph: chronology
+                                   (reasoning.py), or which court / which cited cases
+                                   (graph_questions.py); deterministic, no language model
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -17,7 +18,7 @@ from app.schemas.chat import TemporalQueryRequest
 from app.services.legal.case_service import CaseService
 from app.services.legal.access import readable_case
 from app.services.temporal import store as temporal_store
-from app.services.temporal.reasoning import answer_temporal_question, classify_intent
+from app.services.temporal.graph_questions import answer_question
 
 router = APIRouter()
 
@@ -68,5 +69,6 @@ async def query(
     db: AsyncSession = Depends(get_db),
 ):
     doc = await _graph(case_id, db, current_user)
-    intent = classify_intent(payload.question)
-    return answer_temporal_question(payload.question, doc, intent)
+    # Chronology questions go to the reasoning engine unchanged; "which court"
+    # and "which cases are cited" questions are answered from the same graph.
+    return answer_question(payload.question, doc)

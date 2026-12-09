@@ -306,16 +306,41 @@ def summarize(rows: list[dict]) -> dict:
     return {"systems": systems, "comparisons": comparisons}
 
 
+# Completed runs never change, so their list entries are cached, keyed by the
+# files they are read from (any change to them, or to the answer evaluations,
+# rebuilds the entry). The Benchmarks page polls the list every 1.5 s while a
+# run is active; on a bind-mounted results folder reading every run's files
+# took ~2.4 s per call, which also delayed the run being measured.
+_list_cache: dict[str, tuple[tuple, dict]] = {}
+
+
+def _mtime(path: Path) -> int | None:
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return None
+
+
 def list_runs() -> list[dict]:
     runs = []
+    evals = _answer_eval_candidates()
+    eval_key = tuple((str(linked), data.get("created_at"), data.get("status")) for linked, data in evals)
     for run_id, path in _all_run_dirs():
+        files_key = (_mtime(path / "status.json"), _mtime(path / "aggregate_metrics.csv"), _mtime(path / "run_config.json"))
+        cached = _list_cache.get(run_id)
+        if cached and cached[0] == (files_key, eval_key) and run_id not in _active:
+            runs.append(cached[1])
+            continue
         st = _status(run_id, path)
         summary = summarize(_read_csv(path / "aggregate_metrics.csv")) if st["state"] == "completed" else None
         cfg = st.pop("config") or {}
-        runs.append({**st, "summary": summary, "dataset": cfg.get("dataset"), "corpus": cfg.get("corpus"),
-                     "experiment_description": cfg.get("experiment"),
-                     # So the page can point from an unevaluated run to one that has answer-quality results.
-                     "answer_quality_status": answer_quality(path)["status"] if st["state"] == "completed" else None})
+        entry = {**st, "summary": summary, "dataset": cfg.get("dataset"), "corpus": cfg.get("corpus"),
+                 "experiment_description": cfg.get("experiment"),
+                 # So the page can point from an unevaluated run to one that has answer-quality results.
+                 "answer_quality_status": answer_quality(path, evals)["status"] if st["state"] == "completed" else None}
+        if st["state"] not in ACTIVE_STATES:  # finished runs only; an active run is always re-read
+            _list_cache[run_id] = ((files_key, eval_key), entry)
+        runs.append(entry)
     runs.sort(key=lambda r: r.get("created_at") or "", reverse=True)
     return runs
 
@@ -348,26 +373,38 @@ def _same_evidence(data: dict, run_path: Path) -> bool:
     return True
 
 
-def answer_quality(run_path: Path) -> dict:
+def _answer_eval_candidates() -> list[tuple[Path, dict]]:
+    """(linked retrieval run, summary) for every <dataset folder>/answer_eval*/summary.json.
+    An unreadable summary is returned as (None-path, {"_unreadable": name})."""
+    root = results_root()
+    out: list[tuple[Path, dict]] = []
+    for summary_path in sorted(root.glob("*/answer_eval*/summary.json")):
+        summary_path = _inside(root, summary_path)
+        data = _read_json(summary_path)
+        if data is None:
+            out.append((Path("/nonexistent"), {"_unreadable": summary_path.parent.name}))
+            continue
+        try:
+            linked = Path(str(data.get("retrieval_run", ""))).resolve()
+        except (OSError, ValueError):
+            continue
+        out.append((linked, data))
+    return out
+
+
+def answer_quality(run_path: Path, candidates: list[tuple[Path, dict]] | None = None) -> dict:
     """The answer/citation-quality evaluation for this retrieval run, if one
     exists (<dataset folder>/answer_eval*/summary.json): either evaluated on
     this run itself, or on another run whose dataset, corpus and retrieved
     top passages for every evaluated question are identical to this run's
     (then "applies_via" names that run). Otherwise status "pending" — never a
     score. An unreadable summary is reported as "failed"."""
-    root = results_root()
     target = run_path.resolve()
-    candidates = []
-    for summary_path in sorted(root.glob("*/answer_eval*/summary.json")):
-        summary_path = _inside(root, summary_path)
-        data = _read_json(summary_path)
-        if data is None:
-            return {"status": "failed", "reason": f"{summary_path.parent.name}/summary.json could not be read"}
-        try:
-            linked = Path(str(data.get("retrieval_run", ""))).resolve()
-        except (OSError, ValueError):
-            continue
-        candidates.append((linked, data))
+    if candidates is None:
+        candidates = _answer_eval_candidates()
+    for _, data in candidates:
+        if "_unreadable" in data:
+            return {"status": "failed", "reason": f"{data['_unreadable']}/summary.json could not be read"}
 
     def shaped(data: dict, via: dict | None) -> dict:
         out = {k: data.get(k) for k in ANSWER_EVAL_FIELDS}
@@ -565,17 +602,66 @@ def build_report(run_id: str) -> str:
 DEFAULT_TRIALS = 3
 MAX_TRIALS = 5
 
+# ─── Three-way presets (BM25 vs dense vs ChronoLegal) ──────────────────────
+#
+# Both presets read the SAME dataset file and relevance labels as the full
+# 30-question benchmark; "quick" only keeps six of its questions. The presets
+# are fixed here (the client cannot change their questions, systems or
+# trials), so every Quick run is the same comparison.
+#
+# The six questions were chosen by question type and judgment, before any
+# three-way run, one per kind of question in the set:
+#   ak02  statistics lookup            (Arnesh Kumar)
+#   ak07  procedural duty               (Arnesh Kumar, 5 labelled passages)
+#   ak12  outcome of the case           (Arnesh Kumar; both earlier systems missed it)
+#   x01   question spanning both judgments (6 labelled passages)
+#   dk02  constitutional doctrine       (D.K. Basu, Article 21)
+#   dk11  specific custodial requirement (D.K. Basu)
+# dk16 / dk17 (compensation, sovereign immunity) were left out: Rudul Sah,
+# added to the library after the labels were made, covers the same ground and
+# its passages are unlabelled. On the last full BM25-vs-hybrid run these six
+# gave BM25 R@10 0.55 / MRR 0.64 and hybrid 0.62 / 0.83 (all 30: 0.53 / 0.62
+# and 0.67 / 0.84) — the subset narrows ChronoLegal's recall lead rather than
+# widening it. Six questions are a demonstration sample, not an evaluation.
+THREE_WAY_SYSTEMS = ("bm25", "dense", "hybrid")
+QUICK_QUESTION_IDS = ("ak02", "ak07", "ak12", "x01", "dk02", "dk11")
+PRESETS: dict[str, dict] = {
+    "quick": {"dataset_id": "retrieval_2026-10-12", "question_ids": QUICK_QUESTION_IDS,
+              "systems": THREE_WAY_SYSTEMS, "trials": 1, "rewrite": "off",
+              "label": "Quick benchmark (demonstration sample)"},
+    "extended": {"dataset_id": "retrieval_2026-10-12", "question_ids": None,
+                 "systems": THREE_WAY_SYSTEMS, "trials": 1, "rewrite": "off",
+                 "label": "Extended benchmark (all 30 questions)"},
+}
+
+
+def presets_info() -> list[dict]:
+    return [{"id": k, "label": v["label"], "dataset_id": v["dataset_id"],
+             "question_ids": list(v["question_ids"]) if v["question_ids"] else None,
+             "systems": list(v["systems"]), "trials": v["trials"], "rewrite": v["rewrite"]} for k, v in PRESETS.items()]
+
 
 def validate_request(req: dict, corpus) -> dict:
-    from benchmarks.retrieval.systems import END_TO_END_SYSTEMS, EXPERIMENTS
+    from dataclasses import replace
 
+    from benchmarks.retrieval.systems import APP_SYSTEMS, END_TO_END_SYSTEMS, EXPERIMENTS
+
+    preset_id = req.get("preset")
+    preset = None
+    if preset_id:
+        if preset_id not in PRESETS:
+            raise BenchmarkError(f"preset must be one of {sorted(PRESETS)}")
+        preset = PRESETS[preset_id]
+        # A preset fixes everything that affects the comparison.
+        req = {**req, "dataset_id": preset["dataset_id"], "experiment": "end_to_end", "systems": list(preset["systems"]),
+               "trials": preset["trials"], "rewrite": preset["rewrite"], "replay_run_id": None}
     experiment = req.get("experiment") or "end_to_end"
     if experiment not in EXPERIMENTS:
         raise BenchmarkError(f"experiment must be one of {sorted(EXPERIMENTS)}")
     systems = tuple(req.get("systems") or END_TO_END_SYSTEMS)
     if experiment == "end_to_end":
-        if not systems or len(set(systems)) != len(systems) or any(s not in END_TO_END_SYSTEMS for s in systems):
-            raise BenchmarkError("systems must be bm25, hybrid or both")
+        if not systems or len(set(systems)) != len(systems) or any(s not in APP_SYSTEMS for s in systems):
+            raise BenchmarkError("systems must be one or more of bm25, dense and hybrid")
     else:
         systems = ("bm25", "hybrid")  # matched experiments always compare both rankers
     rewrite = req.get("rewrite") or "off"
@@ -584,6 +670,16 @@ def validate_request(req: dict, corpus) -> dict:
     if rewrite != "off" and experiment == "end_to_end" and "hybrid" not in systems:
         rewrite = "off"  # BM25 never uses the rewrite
     dataset = get_dataset(req.get("dataset_id") or "", corpus)
+    question_ids = None
+    if preset and preset["question_ids"]:
+        wanted = set(preset["question_ids"])
+        found = {q.id for q in dataset.questions}
+        if not wanted <= found:
+            raise BenchmarkError(f"The {preset_id} preset's questions are missing from the dataset: "
+                                 f"{sorted(wanted - found)}", 422)
+        # Same labels, same order as the dataset file; only the other questions are left out.
+        dataset = replace(dataset, questions=tuple(q for q in dataset.questions if q.id in wanted))
+        question_ids = [q.id for q in dataset.questions]
     replay = None
     replay_from = req.get("replay_run_id")
     if rewrite == "replay":
@@ -600,7 +696,7 @@ def validate_request(req: dict, corpus) -> dict:
         raise BenchmarkError(f"trials must be a whole number from 1 to {MAX_TRIALS}")
     return {"dataset": dataset, "dataset_id": req["dataset_id"], "experiment": experiment, "systems": list(systems),
             "rewrite": rewrite, "replay": replay, "replay_run_id": replay_from if rewrite == "replay" else None,
-            "trials": trials}
+            "trials": trials, "preset": preset_id or None, "question_ids": question_ids}
 
 
 def active_run_id() -> str | None:
@@ -629,6 +725,25 @@ def cancel_run(run_id: str) -> dict:
     return {**_status(run_id, path), "cancel_requested": True}
 
 
+class _Guarded:
+    """A system whose failed retrieval becomes an empty, flagged result."""
+
+    def __init__(self, system) -> None:
+        self.system, self.name = system, system.name
+
+    async def retrieve(self, question, depth: int):
+        from benchmarks.retrieval.systems import Retrieval
+
+        t0 = time.perf_counter()
+        try:
+            return await self.system.retrieve(question, depth)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            logger.warning(f"Benchmark retrieval failed ({self.name}, {getattr(question, 'id', '?')}): {e!r}")
+            return Retrieval([], (time.perf_counter() - t0) * 1000, {"error": f"{type(e).__name__}: {e}"[:300]})
+
+
 def start_run(req: dict, user_id: str, loaded=None) -> dict:
     """`loaded`: (corpus, collection) already read by the caller (the API
     reads it in a worker thread); otherwise it is read here."""
@@ -649,7 +764,8 @@ def start_run(req: dict, user_id: str, loaded=None) -> dict:
         "integrity": {"before": _fingerprint_sha(corpus), "after": None, "unchanged": None},
         "request": {"dataset_id": v["dataset_id"], "experiment": v["experiment"], "systems": v["systems"],
                     "rewrite": v["rewrite"], "replay_run_id": v["replay_run_id"], "cutoffs": [5, 10], "mrr_cutoff": 10,
-                    "trials": v.get("trials", 1)},
+                    "trials": v.get("trials", 1), "preset": v.get("preset"), "question_ids": v.get("question_ids")},
+        "retrievals": {s: {"ok": 0, "failed": 0} for s in v["systems"]},
         "requested_by": str(user_id), "error": None,
     }
     _write_json(path / "status.json", status)
@@ -661,7 +777,7 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
     from app.services.ai.embedding_service import EmbeddingService
     from app.services.ai.rag_pipeline import RAGPipeline, rewrite_query
     from benchmarks.retrieval.runner import CUTOFFS, MRR_CUTOFF, aggregate, build_config, run_benchmark, write_outputs
-    from benchmarks.retrieval.systems import (EXPERIMENTS, build_systems, load_corpus, make_rewriter,
+    from benchmarks.retrieval.systems import (APP_SYSTEMS, EXPERIMENTS, build_systems, load_corpus, make_rewriter,
                                               measurement_conditions, warm_up)
 
     status = _read_json(path / "status.json") or {}
@@ -679,15 +795,19 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
         # a repeated run or trial never times a cache hit.
         rag._embedder.query_cache = False
         rewrite, mode = make_rewriter(v["rewrite"], rewrite_query=rewrite_query, replay=v["replay"])
-        systems = build_systems(rag, corpus, v["experiment"], rewrite, tuple(v["systems"]))
+        systems = build_systems(rag, corpus, v["experiment"], rewrite, tuple(v["systems"]), allowed=APP_SYSTEMS)
         n_systems = len(systems)
         progress = dict(status["progress"], systems=[s.name for s in systems])
         partial: list = []
         last = [0.0]
         question_finished = [False]
 
+        counts = status.setdefault("retrievals", {})
+
         def on_result(result):
             partial.append(result)
+            c = counts.setdefault(result.system, {"ok": 0, "failed": 0})
+            c["failed" if result.details.get("error") else "ok"] += 1
             if len(partial) % n_systems == 0:
                 # A question is finished by every system: refresh the live
                 # aggregates over exactly the finished questions.
@@ -710,8 +830,10 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
         warm = await warm_up(rag, systems, v["dataset"])
         save(phase="measuring")
         trials = v.get("trials", 1)
-        results = await run_benchmark(v["dataset"], systems, on_progress=on_progress, on_result=on_result,
-                                      trials=trials)
+        # A retrieval that raises is recorded as failed (empty ranking, counted in
+        # "retrievals") instead of ending the whole run.
+        results = await run_benchmark(v["dataset"], [_Guarded(s) for s in systems], on_progress=on_progress,
+                                      on_result=on_result, trials=trials)
 
         save(state="finalizing", progress=dict(progress))
         reread = await asyncio.to_thread(load_corpus, collection)
@@ -724,6 +846,11 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
                               measurement=measurement_conditions(rag, trials=trials, warmup=warm))
         config["experiment"] = EXPERIMENTS[v["experiment"]]
         config["systems_run"] = [s.name for s in systems]
+        if v.get("preset"):
+            config["preset"] = {"id": v["preset"], "label": PRESETS[v["preset"]]["label"],
+                                "question_ids": v.get("question_ids"),
+                                "note": "Same dataset file and relevance labels as the full benchmark"
+                                        + ("; only these questions were run." if v.get("question_ids") else ".")}
         config["source"] = "chronolegal-app"
         config["integrity"] = integrity
         write_outputs(path, results, aggregate(results), config)
@@ -733,7 +860,7 @@ async def _execute(run_id: str, path: Path, v: dict, corpus, collection) -> None
                        "so these results are not comparable. Run it again.")
             logger.warning(f"Benchmark run {run_id}: corpus changed during the run")
         else:
-            save(state="completed", integrity=integrity, finished_at=datetime.now(timezone.utc).isoformat())
+            save(state="completed", integrity=integrity, retrievals=counts, finished_at=datetime.now(timezone.utc).isoformat())
             logger.info(f"Benchmark run {run_id} completed ({len(results)} results)")
     except asyncio.CancelledError:
         save(state="cancelled", finished_at=datetime.now(timezone.utc).isoformat(),

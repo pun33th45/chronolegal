@@ -154,7 +154,7 @@ const RECORD: VerificationRecord = {
 
 const summary = () => (
   <MemoryRouter>
-    <VerificationSummary record={RECORD} filter={null} onFilter={() => {}} show onShow={() => {}} hasMarkers />
+    <VerificationSummary record={RECORD} filter={null} onFilter={() => {}} hasMarkers />
   </MemoryRouter>
 )
 
@@ -162,7 +162,8 @@ describe('VerificationSummary', () => {
   it('summarises statuses and reveals per-claim evidence', () => {
     render(summary())
     expect(screen.getByTestId('verification-summary').textContent).toMatch(/1 of 2\s*claims supported/)
-    fireEvent.click(screen.getByRole('button', { name: /Claim-by-claim details/ }))
+    // Claim-by-claim details are open as soon as the report is shown.
+    expect(screen.getByRole('button', { name: /Claim-by-claim details/ }).getAttribute('aria-expanded')).toBe('true')
     const rows = document.querySelectorAll('li[data-status]')
     expect(Array.from(rows).map((r) => r.getAttribute('data-status'))).toEqual(['SUPPORTED', 'UNSUPPORTED'])
     expect(screen.getByText(/the cited source does not support it/)).toBeTruthy()
@@ -171,7 +172,6 @@ describe('VerificationSummary', () => {
 
   it('lets the user see the original draft', () => {
     render(summary())
-    fireEvent.click(screen.getByRole('button', { name: /Claim-by-claim details/ }))
     fireEvent.click(screen.getByText('Show original draft'))
     expect(screen.getByText('Draft before verification').parentElement!.textContent).toMatch(/released on October 16, 1985/)
   })

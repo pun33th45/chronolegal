@@ -44,13 +44,18 @@ FROM base AS production
 # backend/.model_cache/legalbert copy used to build the existing vectors.
 ARG LEGALBERT_MODEL=nlpaueb/legal-bert-base-uncased
 ARG RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
+# Claim-verification NLI model (VERIFIER_NLI_MODEL default, ~550MB). Without
+# it, startup warm-up downloads it before the port is bound, and a stalled
+# download leaves the container in "health: starting" indefinitely.
+ARG NLI_MODEL=cross-encoder/nli-deberta-v3-small
 ENV HF_HOME=/opt/hf-cache
 RUN python -c "\
 from transformers import AutoModel, AutoTokenizer; \
 from sentence_transformers import CrossEncoder; \
 AutoTokenizer.from_pretrained('${LEGALBERT_MODEL}'); \
 AutoModel.from_pretrained('${LEGALBERT_MODEL}'); \
-CrossEncoder('${RERANKER_MODEL}')"
+CrossEncoder('${RERANKER_MODEL}'); \
+CrossEncoder('${NLI_MODEL}')"
 
 COPY . .
 

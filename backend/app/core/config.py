@@ -114,6 +114,7 @@ class Settings(BaseSettings):
         # Same reserved-character hazard as build_database_url above.
         return URL.create(
             drivername="redis",
+            username="",
             password=data.get("REDIS_PASSWORD"),
             host=data.get("REDIS_HOST"),
             port=data.get("REDIS_PORT"),

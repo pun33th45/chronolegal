@@ -5,7 +5,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as Switch from '@radix-ui/react-switch'
 import toast from 'react-hot-toast'
 import {
-  AlertTriangle, CalendarClock, CalendarX2, ChevronDown, Download, GitBranch, Loader2, MoreHorizontal, RefreshCw, Search,
+  AlertTriangle, CalendarClock, CalendarX2, ChevronDown, Download, GitBranch, Info, Loader2, MoreHorizontal, Network, RefreshCw, Search,
   Sparkles, Table2, X,
 } from 'lucide-react'
 import { temporalApi } from '@/services/api'
@@ -16,7 +16,9 @@ import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { cn } from '@/utils/cn'
-import { CATEGORIES, CATEGORY_BG, categoryOf, eventTitle, spanSummary, type EventCategory } from './eventModel'
+import { CATEGORIES, CATEGORY_BG, categoryOf, collectEntities, ENTITY_TYPES, eventTitle, spanSummary, type EventCategory } from './eventModel'
+import { GraphDetails } from './GraphDetails'
+import { relationKey } from './graphKeys'
 import { EventDrawer } from './EventDrawer'
 import { EventTableView } from './EventTableView'
 import { exportJson, exportPng, exportSvg, fileSlug } from './exportImage'
@@ -27,8 +29,27 @@ import { buildTimeline, compareEvents } from './timelineModel'
 // The graph view (and dagre, its layout engine) loads only when it is opened: it is the
 // largest part of the events explorer and most visits stay on the timeline.
 const GraphView = lazy(() => import('./GraphView').then((m) => ({ default: m.GraphView })))
+// The case knowledge graph (courts, judges, parties, orders, provisions, related cases) also uses dagre.
+const KnowledgeGraphView = lazy(() => import('./KnowledgeGraphView'))
 
-type View = 'timeline' | 'graph' | 'table'
+type View = 'timeline' | 'graph' | 'table' | 'casegraph'
+
+/** Entity nodes drawn at most, most-connected first, so the graph stays readable. */
+const MAX_ENTITY_NODES = 12
+
+/** Events-tab questions: chronology plus which court / which cited cases. */
+export const EVENTS_QA_EXAMPLES = [
+  'What happened before the final judgment?',
+  'What happened after the acquittal?',
+  'Which court issued the order?',
+  'What was the sequence of proceedings?',
+  'Which earlier cases were cited?',
+  'What changed between the two decisions?',
+  ...TEMPORAL_EXAMPLES,
+  'Which court acquitted the petitioner?',
+]
+
+const yearOf = (d: string | null | undefined) => (d ? Number(d.slice(0, 4)) : null)
 
 function errorMessage(error: unknown, fallback: string): string {
   const detail = (error as { response?: { data?: { detail?: unknown } } } | null)?.response?.data?.detail
@@ -44,7 +65,7 @@ function errorMessage(error: unknown, fallback: string): string {
 export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: string }) {
   const qc = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [view, setView] = useState<View>(() => (['timeline', 'graph', 'table'].includes(searchParams.get('view') ?? '') ? (searchParams.get('view') as View) : 'timeline'))
+  const [view, setView] = useState<View>(() => (['timeline', 'graph', 'table', 'casegraph'].includes(searchParams.get('view') ?? '') ? (searchParams.get('view') as View) : 'timeline'))
   // ?event=E004 (from the command palette) opens that event's details.
   const eventParam = searchParams.get('event')
   const [selectedId, setSelectedId] = useState<string | null>(eventParam)
@@ -69,6 +90,14 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
   const [query, setQuery] = useState('')
   const [showAllRelations, setShowAllRelations] = useState(false)
   const [confirmRebuild, setConfirmRebuild] = useState(false)
+  // Time range (years, inclusive) and whether undated events stay visible.
+  const [yearFrom, setYearFrom] = useState('')
+  const [yearTo, setYearTo] = useState('')
+  const [includeUndated, setIncludeUndated] = useState(true)
+  // Entity types drawn as extra nodes in the graph (none by default).
+  const [entityTypes, setEntityTypes] = useState<Set<string>>(new Set())
+  const [selectedRelation, setSelectedRelation] = useState<string | null>(null)
+  const [selectedEntity, setSelectedEntity] = useState<string | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
   const { data: graph, isLoading, isError, error, refetch } = useQuery({
@@ -93,12 +122,33 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
     for (const e of scoped) c.set(categoryOf(e.event_type), (c.get(categoryOf(e.event_type)) ?? 0) + 1)
     return c
   }, [scoped])
-  const visible = useMemo(() => scoped.filter((e) => !cats.size || cats.has(categoryOf(e.event_type))), [scoped, cats])
+  const years = useMemo(() => {
+    const ys = scoped.flatMap((e) => [yearOf(e.event_date), yearOf(e.event_date_end)]).filter((y): y is number => y != null)
+    return ys.length ? { min: Math.min(...ys), max: Math.max(...ys) } : null
+  }, [scoped])
+  const from = /^\d{4}$/.test(yearFrom) ? Number(yearFrom) : null
+  const to = /^\d{4}$/.test(yearTo) ? Number(yearTo) : null
+  const timeFiltered = from != null || to != null || !includeUndated
+  const visible = useMemo(() => scoped.filter((e) => {
+    if (cats.size && !cats.has(categoryOf(e.event_type))) return false
+    const y0 = yearOf(e.event_date)
+    if (y0 == null) return includeUndated
+    // An event is in range when any part of it (start to end) falls inside.
+    const y1 = yearOf(e.event_date_end) ?? y0
+    return (from == null || y1 >= from) && (to == null || y0 <= to)
+  }), [scoped, cats, from, to, includeUndated])
   const visibleIds = useMemo(() => new Set(visible.map((e) => e.event_id)), [visible])
   const relations = useMemo(
     () => (graph?.relations ?? []).filter((r) => visibleIds.has(r.source) && visibleIds.has(r.target)),
     [graph, visibleIds],
   )
+  const entities = useMemo(
+    () => (entityTypes.size ? collectEntities(visible, [...entityTypes]).slice(0, MAX_ENTITY_NODES) : []),
+    [visible, entityTypes],
+  )
+  const entityTotal = useMemo(() => (entityTypes.size ? collectEntities(visible, [...entityTypes]).length : 0), [visible, entityTypes])
+  const pickedRelation = relations.find((r) => relationKey(r) === selectedRelation) ?? null
+  const pickedEntity = entities.find((e) => e.key === selectedEntity) ?? null
   const model = useMemo(() => buildTimeline(visible), [visible])
   const ordered = useMemo(() => [...visible].sort(compareEvents).map((e) => e.event_id), [visible])
   const conflictIds = useMemo(() => new Set((graph?.contradictions ?? []).flatMap((c) => c.events)), [graph])
@@ -180,10 +230,10 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
                 <DropdownMenu.Content align="end" sideOffset={4} className="z-dropdown min-w-[12rem] rounded-lg border border-border bg-popover p-1 text-sm shadow-lg">
-                  <MenuItem disabled={view === 'table'} onSelect={() => svgRef.current && exportPng(svgRef.current, name).catch((e) => toast.error(String(e.message ?? e)))}>
-                    Image (PNG){view === 'table' && ' — switch to a chart'}
+                  <MenuItem disabled={view === 'table' || view === 'casegraph'} onSelect={() => svgRef.current && exportPng(svgRef.current, name).catch((e) => toast.error(String(e.message ?? e)))}>
+                    Image (PNG){(view === 'table' || view === 'casegraph') && ' — switch to the timeline or event graph'}
                   </MenuItem>
-                  <MenuItem disabled={view === 'table'} onSelect={() => svgRef.current && exportSvg(svgRef.current, name)}>Vector (SVG)</MenuItem>
+                  <MenuItem disabled={view === 'table' || view === 'casegraph'} onSelect={() => svgRef.current && exportSvg(svgRef.current, name)}>Vector (SVG)</MenuItem>
                   <MenuItem onSelect={() => exportJson(graph, `${fileSlug(caseName)}-events`)}>Events and relations (JSON)</MenuItem>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -203,6 +253,15 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
             </DropdownMenu.Root>
           </div>
         </div>
+
+        <p role="note" className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground" data-testid="reliability-note">
+          <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+          <span>
+            Events, dates and relations are extracted by rules, not validated. On a small held-out check, relation accuracy was 1 of 6
+            and event F1 was 0.308, so check every event against its source sentence. Separate and dissenting opinions are not told
+            apart from the court’s opinion.
+          </span>
+        </p>
 
         {/* Banners */}
         {highlighted && (
@@ -227,9 +286,10 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
                 { value: 'timeline', label: 'Timeline', icon: <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> },
                 { value: 'graph', label: 'Graph', icon: <GitBranch className="h-3.5 w-3.5" aria-hidden="true" /> },
                 { value: 'table', label: 'Table', icon: <Table2 className="h-3.5 w-3.5" aria-hidden="true" /> },
+                { value: 'casegraph', label: 'Case graph', icon: <Network className="h-3.5 w-3.5" aria-hidden="true" /> },
               ]}
             />
-            <label className="relative min-w-[12rem] flex-1 sm:max-w-xs">
+            {view !== 'casegraph' && <label className="relative min-w-[12rem] flex-1 sm:max-w-xs">
               <span className="sr-only">Search events</span>
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
@@ -239,7 +299,7 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
                 placeholder="Search events, people, courts…"
                 className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-            </label>
+            </label>}
             {matches && <span className="text-xs text-muted-foreground" aria-live="polite">{matches.size} match{matches.size === 1 ? '' : 'es'}</span>}
             <div className="ml-auto flex flex-wrap items-center gap-4">
               {view === 'timeline' && (
@@ -250,6 +310,7 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
               )}
             </div>
           </div>
+          {view !== 'casegraph' && <>
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
             {CATEGORIES.filter((c) => counts.get(c.key)).map((c) => {
               const on = cats.has(c.key)
@@ -277,6 +338,52 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
               </button>
             )}
           </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2" role="group" aria-label="Filter by time">
+            <span className="text-xs text-muted-foreground">Years</span>
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              From
+              <input type="number" inputMode="numeric" value={yearFrom} onChange={(e) => setYearFrom(e.target.value)}
+                placeholder={years ? String(years.min) : 'year'} min={1800} max={2100} aria-label="From year"
+                className="h-8 w-20 rounded-lg border border-border bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            </label>
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              to
+              <input type="number" inputMode="numeric" value={yearTo} onChange={(e) => setYearTo(e.target.value)}
+                placeholder={years ? String(years.max) : 'year'} min={1800} max={2100} aria-label="To year"
+                className="h-8 w-20 rounded-lg border border-border bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            </label>
+            <ToggleSwitch checked={includeUndated} onChange={setIncludeUndated} label="Include undated events" />
+            {timeFiltered && (
+              <button type="button" onClick={() => { setYearFrom(''); setYearTo(''); setIncludeUndated(true) }}
+                className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                Clear time filter
+              </button>
+            )}
+            {timeFiltered && <span className="text-xs text-muted-foreground" aria-live="polite">{visible.length} of {scoped.length} events shown</span>}
+          </div>
+          </>}
+          {view === 'graph' && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show entities in the graph">
+              <span className="mr-1 text-xs text-muted-foreground">Show in graph</span>
+              {ENTITY_TYPES.map((t) => {
+                const on = entityTypes.has(t.key)
+                const n = collectEntities(visible, [t.key]).length
+                return (
+                  <button key={t.key} type="button" aria-pressed={on} disabled={!n}
+                    onClick={() => { setSelectedEntity(null); setEntityTypes((s) => { const x = new Set(s); if (x.has(t.key)) x.delete(t.key); else x.add(t.key); return x }) }}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40',
+                      on ? 'border-foreground/40 bg-accent font-medium text-foreground' : 'border-border text-muted-foreground hover:text-foreground',
+                    )}>
+                    {t.label} <span className="tabular-nums text-muted-foreground">{n}</span>
+                  </button>
+                )
+              })}
+              {entityTotal > entities.length && (
+                <span className="text-[11px] text-muted-foreground">Showing the {entities.length} most-mentioned of {entityTotal}.</span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* View */}
@@ -293,15 +400,35 @@ export function EventsPanel({ caseId, caseName }: { caseId: string; caseName: st
               showAllRelations={showAllRelations}
               svgRef={svgRef}
               focusSpan={focusSpan}
+              passageHref={(e) => e.source_passage?.chunk_index != null
+                ? `/cases/${encodeURIComponent(caseId)}/source?passage=${e.source_passage.chunk_index}&name=${encodeURIComponent(caseName)}`
+                : null}
             />
             <TimelineKey model={model} />
             {model.undated.length > 0 && <UndatedTray events={model.undated} selectedId={selectedId} onSelect={setSelectedId} isDimmed={isDimmed} />}
           </>
         )}
-        {view === 'graph' && (
+        {view === 'graph' && visible.length === 0 && (
+          <p role="status" className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No events match these filters.</p>
+        )}
+        {view === 'graph' && visible.length > 0 && (
+          <>
           <Suspense fallback={<div role="status" className="flex h-64 items-center justify-center rounded-xl border border-border text-sm text-muted-foreground">Loading graph…</div>}>
             <GraphView events={visible} relations={relations} selectedId={selectedId} onSelect={setSelectedId}
-              isDimmed={isDimmed} highlighted={highlighted} conflictIds={conflictIds} svgRef={svgRef} />
+              isDimmed={isDimmed} highlighted={highlighted} conflictIds={conflictIds} svgRef={svgRef}
+              entities={entities}
+              selectedRelation={pickedRelation ? selectedRelation : null}
+              onSelectRelation={(r) => { setSelectedEntity(null); setSelectedRelation(relationKey(r)) }}
+              selectedEntity={pickedEntity ? selectedEntity : null}
+              onSelectEntity={(ent) => { setSelectedRelation(null); setSelectedEntity((k) => (k === ent.key ? null : ent.key)) }} />
+          </Suspense>
+          <GraphDetails relation={pickedRelation} entity={pickedEntity} events={graph.events} caseId={caseId} caseName={caseName}
+            onSelectEvent={setSelectedId} onClose={() => { setSelectedRelation(null); setSelectedEntity(null) }} />
+          </>
+        )}
+        {view === 'casegraph' && (
+          <Suspense fallback={<div role="status" className="flex h-64 items-center justify-center rounded-xl border border-border text-sm text-muted-foreground">Loading case graph…</div>}>
+            <KnowledgeGraphView graph={graph.case_graph} caseId={caseId} caseName={caseName} onOpenEvent={setSelectedId} />
           </Suspense>
         )}
         {view === 'table' && (
@@ -369,7 +496,8 @@ function TimelineKey({ model }: { model: ReturnType<typeof buildTimeline> }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground" aria-label="Timeline key">
       <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" aria-hidden="true" /> Stated date</span>
-      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-5 rounded-full bg-muted-foreground/30" aria-hidden="true" /> Month or year only</span>
+      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-5 rounded-full bg-muted-foreground/30" aria-hidden="true" /> Month, year or date range</span>
+      <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border border-dotted border-muted-foreground" aria-hidden="true" /> Approximate date</span>
       {cuePlaced > 0 && (
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-muted-foreground" aria-hidden="true" />
@@ -457,10 +585,11 @@ function TemporalQA({ caseId }: { caseId: string }) {
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="tqa-h">
       <div>
-        <h3 id="tqa-h" className="font-serif font-semibold">Ask about order and durations</h3>
+        <h3 id="tqa-h" className="font-serif font-semibold">Ask about order, durations, courts and cited cases</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Answered from the events above by rules, without a language model: order and time gaps come from the stated dates and the
-          judgment’s own ordering words. For a written answer, ask in Research Chat.
+          judgment’s own ordering words; a court is reported only when the event’s own sentence names it as acting. Every answer
+          links to its sentences. For a written answer, ask in Research Chat.
         </p>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); submit(question) }} className="flex gap-2">
@@ -476,7 +605,7 @@ function TemporalQA({ caseId }: { caseId: string }) {
         </Button>
       </form>
       <div className="flex flex-wrap gap-1.5">
-        {TEMPORAL_EXAMPLES.map((ex) => (
+        {EVENTS_QA_EXAMPLES.map((ex) => (
           <button key={ex} type="button" onClick={() => submit(ex)} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground">
             {ex}
           </button>

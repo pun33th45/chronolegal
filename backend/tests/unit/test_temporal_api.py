@@ -71,6 +71,18 @@ def test_events_extract_and_query(client):
             "evidence_chunk_ids"} <= set(body)
 
 
+def test_query_answers_court_and_cited_case_questions_from_the_graph(client):
+    r = client.post(f"/api/v1/temporal/{CASE}/query", json={"question": "Which court passed the order?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["intent"]["kind"] == "COURT"
+    # Same answer shape as chronology answers; no court is stated in these passages, so none is invented.
+    assert {"intent", "anchors", "events", "undetermined", "explanation", "evidence_chunk_ids"} <= set(body)
+    assert body["events"] == []
+    r = client.post(f"/api/v1/temporal/{CASE}/query", json={"question": "Which cases are referred to in this judgment?"})
+    assert r.json()["intent"]["kind"] == "CITED" and r.json()["status"] == "answered_empty"
+
+
 def test_errors(client):
     assert client.get("/api/v1/temporal/unknown/graph").status_code == 404
     assert client.get("/api/v1/temporal/no-passages/graph").status_code == 409

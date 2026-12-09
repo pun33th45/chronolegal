@@ -4,31 +4,48 @@ import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { LegalEvent, TemporalRelation } from '@/types'
 import { useElementWidth } from '@/hooks/useElementSize'
 import { cn } from '@/utils/cn'
-import { categoryColor, categoryOf, eventTitle, formatDateLabel } from './eventModel'
+import { relationKey } from './graphKeys'
+import { categoryColor, categoryOf, entityTypeLabel, eventTitle, formatDateLabel, type GraphEntity } from './eventModel'
 import { compareEvents } from './timelineModel'
 
 const NODE_W = 200
 const NODE_H = 52
+const ENT_W = 168
+const ENT_H = 34
 const VIEW_H = 520
 
 interface Laid {
   nodes: { e: LegalEvent; x: number; y: number }[]
   edges: { r: TemporalRelation; points: { x: number; y: number }[] }[]
+  /** Entity nodes (courts, people, …) and their undirected "named in" links to events. */
+  entities: { ent: GraphEntity; x: number; y: number }[]
+  links: { key: string; entKey: string; eventId: string; points: { x: number; y: number }[] }[]
   w: number
   h: number
 }
+
+export { relationKey }
+
+// Stable default: a fresh [] per render would re-run the layout (and its fit-to-view) forever.
+const NO_ENTITIES: GraphEntity[] = []
 
 /**
  * Directed layout (dagre, left to right = earlier to later) of the events and
  * the temporal relations between them. Layout edges always point forward in
  * time; "same time" / "overlap" relations are drawn but do not shape the layout.
  */
-export function layoutRelations(events: LegalEvent[], relations: TemporalRelation[]): Laid {
+export function layoutRelations(events: LegalEvent[], relations: TemporalRelation[], entities: GraphEntity[] = []): Laid {
   const g = new Graph({ multigraph: true })
   g.setGraph({ rankdir: 'LR', nodesep: 18, ranksep: 64, marginx: 16, marginy: 16 })
   g.setDefaultEdgeLabel(() => ({}))
   const ids = new Set(events.map((e) => e.event_id))
   for (const e of events) g.setNode(e.event_id, { width: NODE_W, height: NODE_H })
+  // Entities sit just before the first event that names them (layout only; the
+  // link has no direction in time).
+  for (const ent of entities) {
+    g.setNode(ent.key, { width: ENT_W, height: ENT_H })
+    ent.eventIds.forEach((id, j) => { if (ids.has(id)) g.setEdge(ent.key, id, {}, `e${j}`) })
+  }
   relations.forEach((r, i) => {
     if (!ids.has(r.source) || !ids.has(r.target)) return
     if (r.relation === 'SIMULTANEOUS' || r.relation === 'OVERLAP') return
@@ -50,8 +67,22 @@ export function layoutRelations(events: LegalEvent[], relations: TemporalRelatio
     const laid = g.edge({ v: r.relation === 'AFTER' || r.relation === 'DURING' ? r.target : r.source, w: r.relation === 'AFTER' || r.relation === 'DURING' ? r.source : r.target, name: `r${i}` }) as { points?: { x: number; y: number }[] } | undefined
     edges.push({ r, points: laid?.points?.length ? laid.points : [a, b] })
   })
+  const entNodes = entities.map((ent) => {
+    const n = g.node(ent.key) as { x: number; y: number }
+    return { ent, x: n.x, y: n.y }
+  })
+  const links: Laid['links'] = []
+  for (const ent of entities) {
+    ent.eventIds.forEach((id, j) => {
+      if (!ids.has(id)) return
+      const laid = g.edge({ v: ent.key, w: id, name: `e${j}` }) as { points?: { x: number; y: number }[] } | undefined
+      const n = g.node(ent.key) as { x: number; y: number }
+      const b = pos.get(id)!
+      links.push({ key: `${ent.key}~${id}`, entKey: ent.key, eventId: id, points: laid?.points?.length ? laid.points : [n, b] })
+    })
+  }
   const gl = g.graph() as { width?: number; height?: number }
-  return { nodes, edges, w: gl.width ?? 0, h: gl.height ?? 0 }
+  return { nodes, edges, entities: entNodes, links, w: gl.width ?? 0, h: gl.height ?? 0 }
 }
 
 const DASH: Record<string, string | undefined> = {
@@ -63,6 +94,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 export function GraphView({
   events, relations, selectedId, onSelect, isDimmed, highlighted, conflictIds, svgRef,
+  entities = NO_ENTITIES, selectedRelation = null, onSelectRelation, selectedEntity = null, onSelectEntity,
 }: {
   events: LegalEvent[]
   relations: TemporalRelation[]
@@ -72,8 +104,15 @@ export function GraphView({
   highlighted: Set<string> | null
   conflictIds: Set<string>
   svgRef: RefObject<SVGSVGElement | null>
+  /** Entity nodes to draw (already filtered and capped by the caller). */
+  entities?: GraphEntity[]
+  selectedRelation?: string | null
+  /** Click on a relation edge: open its evidence. */
+  onSelectRelation?: (r: TemporalRelation) => void
+  selectedEntity?: string | null
+  onSelectEntity?: (ent: GraphEntity) => void
 }) {
-  const laid = useMemo(() => layoutRelations(events, relations), [events, relations])
+  const laid = useMemo(() => layoutRelations(events, relations, entities), [events, relations, entities])
   const wrapRef = useRef<HTMLDivElement>(null)
   const width = useElementWidth(wrapRef)
   const height = Math.min(VIEW_H, Math.max(240, laid.h + 32))
@@ -176,7 +215,7 @@ export function GraphView({
           aria-label={`Relation graph of ${events.length} events, earliest on the left. Use the arrow keys to move between events.`}
           className="block cursor-grab select-none active:cursor-grabbing"
           onPointerDown={(e) => {
-            if ((e.target as Element).closest('[data-node]')) return
+            if ((e.target as Element).closest('[data-node],[data-edge]')) return
             drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }
             e.currentTarget.setPointerCapture?.(e.pointerId)
           }}
@@ -195,6 +234,13 @@ export function GraphView({
             </marker>
           </defs>
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+            {laid.links.map((l) => (
+              <path key={l.key} d={pathOf(l.points)} fill="none" aria-hidden="true"
+                style={{
+                  stroke: 'hsl(var(--muted-foreground))', strokeWidth: l.entKey === selectedEntity ? 1.6 : 0.9,
+                  strokeDasharray: '2 3', opacity: selectedEntity && l.entKey !== selectedEntity ? 0.1 : 0.55,
+                }} />
+            ))}
             {laid.edges.map(({ r, points }, i) => {
               const stated = r.basis === 'textual_cue'
               const on = !neighbours || (neighbours.has(r.source) && neighbours.has(r.target) && (r.source === focusId || r.target === focusId))
@@ -210,19 +256,32 @@ export function GraphView({
                 const len = Math.hypot(dx, dy) || 1
                 pts[pts.length - 1] = { x: end.x - (dx / len) * 3, y: end.y - (dy / len) * 3 }
               }
+              const key = relationKey(r)
+              const picked = key === selectedRelation
               return (
-                <path key={i} d={pathOf(pts)} fill="none"
-                  markerEnd={directed ? `url(#${markerId}-${stated ? 'cue' : 'date'})` : undefined}
-                  style={{
-                    // --ring is the teal focus colour, 3:1-safe on card in both modes
-                    stroke: stated ? 'hsl(var(--ring))' : 'hsl(var(--muted-foreground))',
-                    strokeWidth: on && neighbours ? 2.2 : stated ? 1.7 : 1.2,
-                    strokeDasharray: dash,
-                    opacity: on ? 0.9 : 0.12,
-                    transition: 'opacity 150ms',
-                  }}>
-                  <title>{stated ? `Stated in the judgment: “${r.cue}”` : `From the dates: ${r.evidence}`}</title>
-                </path>
+                <g key={i}>
+                  <path d={pathOf(pts)} fill="none"
+                    markerEnd={directed ? `url(#${markerId}-${stated ? 'cue' : 'date'})` : undefined}
+                    style={{
+                      // --ring is the teal focus colour, 3:1-safe on card in both modes
+                      stroke: picked ? 'hsl(var(--interactive))' : stated ? 'hsl(var(--ring))' : 'hsl(var(--muted-foreground))',
+                      strokeWidth: picked ? 3 : on && neighbours ? 2.2 : stated ? 1.7 : 1.2,
+                      strokeDasharray: dash,
+                      opacity: on || picked ? 0.9 : 0.12,
+                      transition: 'opacity 150ms',
+                    }} />
+                  {onSelectRelation && (
+                    // Wide transparent hit area: thin lines are hard to click, especially on touch.
+                    <path d={pathOf(pts)} fill="none" data-edge data-relation={key}
+                      role="button" tabIndex={-1}
+                      aria-label={`${r.relation.toLowerCase()} relation, ${stated ? 'stated in the judgment' : 'computed from dates'}. Show evidence.`}
+                      className="cursor-pointer"
+                      style={{ stroke: 'transparent', strokeWidth: 14, pointerEvents: 'stroke' }}
+                      onClick={() => onSelectRelation(r)}>
+                      <title>{stated ? `Stated in the judgment: “${r.cue}” — click for the evidence` : `Computed from the dates: ${r.evidence} — click for details`}</title>
+                    </path>
+                  )}
+                </g>
               )
             })}
             {laid.nodes.map(({ e, x, y }) => {
@@ -278,12 +337,40 @@ export function GraphView({
                 </g>
               )
             })}
+            {laid.entities.map(({ ent, x, y }) => {
+              const sel = ent.key === selectedEntity
+              const faded = !!selectedEntity && !sel
+              return (
+                <g key={ent.key} transform={`translate(${x - ENT_W / 2} ${y - ENT_H / 2})`} style={{ opacity: faded ? 0.35 : 1 }}>
+                  <g data-node data-entity={ent.type} role="button" tabIndex={0} aria-pressed={sel}
+                    aria-label={`${entityTypeLabel(ent.type)}: ${ent.name}, named in ${ent.eventIds.length} event${ent.eventIds.length === 1 ? '' : 's'}. Show details.`}
+                    className="cursor-pointer outline-none [&:focus-visible_.focus-ring]:opacity-100"
+                    onClick={() => onSelectEntity?.(ent)}
+                    onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onSelectEntity?.(ent) } }}>
+                    <rect className="focus-ring" x={-3} y={-3} width={ENT_W + 6} height={ENT_H + 6} rx={ENT_H / 2 + 3} fill="none" opacity={0}
+                      style={{ stroke: 'hsl(var(--ring))', strokeWidth: 2 }} />
+                    <rect width={ENT_W} height={ENT_H} rx={ENT_H / 2}
+                      style={{ fill: 'hsl(var(--muted))', stroke: sel ? 'hsl(var(--interactive))' : 'hsl(var(--input))', strokeWidth: sel ? 2 : 1 }} />
+                  </g>
+                  <g aria-hidden="true" pointerEvents="none">
+                    <text x={12} y={14} style={{ fontSize: 9, fontWeight: 600, letterSpacing: 0.4, fill: 'hsl(var(--muted-foreground))' }}>
+                      {entityTypeLabel(ent.type).toUpperCase()}
+                    </text>
+                    <text x={12} y={27} style={{ fontSize: 11, fill: 'hsl(var(--foreground))' }}>{truncate(ent.name, 24)}</text>
+                  </g>
+                </g>
+              )
+            })}
           </g>
         </svg>
         <GraphMinimap laid={laid} view={view} width={width} height={height} posOf={posOf}
           onCenter={(gx, gy) => setView((v) => ({ ...v, x: width / 2 - gx * v.k, y: height / 2 - gy * v.k }))} />
       </div>
-      <p className="text-[11px] text-muted-foreground">Earlier events on the left. Drag to pan, Ctrl + scroll to zoom, hover an event to see only its relations.</p>
+      <p className="text-[11px] text-muted-foreground">
+        Earlier events on the left. Drag to pan, Ctrl + scroll to zoom, hover an event to see only its relations.
+        {onSelectRelation && ' Click an arrow to see the sentence or dates behind it.'}
+        {laid.entities.length > 0 && ' Dotted lines join an entity to the events whose sentence names it.'}
+      </p>
     </div>
   )
 }

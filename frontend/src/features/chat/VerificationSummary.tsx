@@ -1,32 +1,31 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { ChevronDown, ShieldCheck } from 'lucide-react'
-import * as Switch from '@radix-ui/react-switch'
 import type { ClaimVerification, VerificationRecord, VerificationStatus } from '@/types'
 import { cn } from '@/utils/cn'
 import ReactMarkdown from 'react-markdown'
 import { SAFE_MARKDOWN } from '@/lib/markdown'
 import { normalizeCitationMarkers } from '@/lib/citations'
 import { STATUS_ORDER } from './answerModel'
+import { AnswerContext } from './AnswerContext'
+import { CitationChip } from './AnswerBody'
 import { VERIFY } from './verificationStyle'
 
 /**
- * "9 of 11 claims supported · 2 partially supported · 0 unsupported" with a
- * segmented bar. Clicking a segment filters the answer to those claims;
- * the switch hides all verification marks for clean reading.
+ * The verification report behind one answer: "9 of 11 claims supported ·
+ * 2 partially supported · 0 unsupported", a segmented bar (clicking a
+ * segment filters the answer's inline claim marks to that status) and the
+ * claim-by-claim evidence. Shown only after "Show verification" (it is
+ * collapsed by default; see VerificationToggle in AssistantMessage).
  */
 export function VerificationSummary({
   record,
   filter,
   onFilter,
-  show,
-  onShow,
   hasMarkers,
 }: {
   record: VerificationRecord
   filter: VerificationStatus | null
   onFilter: (f: VerificationStatus | null) => void
-  show: boolean
-  onShow: (v: boolean) => void
   hasMarkers: boolean
 }) {
   const s = record.summary
@@ -44,17 +43,7 @@ export function VerificationSummary({
           <strong className="font-semibold">{s.supported} of {total}</strong> claims supported
           <span className="text-muted-foreground"> · {s.partially_supported} partially · {s.unsupported} unsupported</span>
         </p>
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-          Show verification
-          <Switch.Root
-            checked={show}
-            onCheckedChange={onShow}
-            aria-label="Show verification marks in the answer"
-            className="relative h-5 w-9 rounded-full bg-muted-foreground/30 transition-colors data-[state=checked]:bg-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-card shadow-sm transition-transform duration-150 data-[state=checked]:translate-x-[18px]" />
-          </Switch.Root>
-        </label>
+        <p className="w-full text-[11px] text-muted-foreground sm:ml-auto sm:w-auto">{total} claim{total === 1 ? '' : 's'} checked</p>
       </div>
 
       {total > 0 && (
@@ -67,14 +56,14 @@ export function VerificationSummary({
                 aria-pressed={filter === st}
                 aria-label={`${counts[st]} ${VERIFY[st].short} — ${filter === st ? 'show all claims' : 'highlight only these'}`}
                 title={`${counts[st]} ${VERIFY[st].short}`}
-                disabled={!hasMarkers || !show}
+                disabled={!hasMarkers}
                 onClick={() => onFilter(filter === st ? null : st)}
                 style={{ width: `${(counts[st] / total) * 100}%` }}
                 className={cn(
                   'h-full transition-opacity duration-150 first:rounded-l-full last:rounded-r-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   VERIFY[st].bar,
                   filter && filter !== st && 'opacity-25',
-                  hasMarkers && show && 'cursor-pointer hover:opacity-80',
+                  hasMarkers && 'cursor-pointer hover:opacity-80',
                 )}
               />
             ) : null,
@@ -89,7 +78,7 @@ export function VerificationSummary({
             <button
               key={st}
               type="button"
-              disabled={!hasMarkers || !show || counts[st] === 0}
+              disabled={!hasMarkers || counts[st] === 0}
               aria-pressed={filter === st}
               onClick={() => onFilter(filter === st ? null : st)}
               className={cn(
@@ -120,9 +109,9 @@ export function VerificationSummary({
   )
 }
 
-/** Full list (claim, status, why) — the audit trail behind the marks. */
+/** Full list (claim, status, why, evidence) — the audit trail behind the marks. Open by default. */
 function ClaimDetails({ record }: { record: VerificationRecord }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const [draft, setDraft] = useState(false)
   const s = record.summary
   return (
@@ -175,16 +164,34 @@ function ClaimDetails({ record }: { record: VerificationRecord }) {
   )
 }
 
+/** A source number: an interactive chip inside an answer, plain "[n]" elsewhere. */
+function SourceRef({ n, claimIndex }: { n: number; claimIndex: number }) {
+  const ctx = useContext(AnswerContext)
+  return ctx ? <CitationChip n={n} claimIndex={claimIndex} /> : <span className="font-mono">[{n}]</span>
+}
+
+const EXCERPT = 220
+
 function ClaimLine({ claim, n }: { claim: ClaimVerification; n: number }) {
   const V = VERIFY[claim.verification_status]
+  const evidence = claim.supporting_passage || claim.closest_passage
+  const best = claim.document_reference?.doc_number
   return (
     <li className="flex gap-2 text-xs" data-status={claim.verification_status}>
       <V.icon className={cn('mt-0.5 h-3.5 w-3.5 flex-shrink-0', V.text)} aria-hidden="true" />
       <div className="min-w-0">
         <p className="text-foreground"><span className="font-mono text-[10px] text-muted-foreground">C{n}</span> {claim.claim}</p>
+        {evidence && (
+          <p className="mt-0.5 border-l-2 border-border pl-2 text-[11px] italic text-muted-foreground" data-testid="claim-evidence">
+            {claim.supporting_passage ? 'Evidence' : 'Closest passage'}
+            {best !== undefined && <> from <SourceRef n={best} claimIndex={n - 1} /></>}: “{evidence.length > EXCERPT ? `${evidence.slice(0, EXCERPT).trimEnd()}…` : evidence}”
+          </p>
+        )}
         <p className="text-[11px] text-muted-foreground">
           <span className={cn('font-medium', V.text)}>{V.label}</span>
-          {claim.cited_documents.length > 0 ? ` · cites [${claim.cited_documents.join(', ')}]` : ' · no citation'}
+          {claim.cited_documents.length > 0
+            ? <> · cites {claim.cited_documents.map((d) => <SourceRef key={d} n={d} claimIndex={n - 1} />)}</>
+            : ' · no citation'}
           {claim.citation_correct === false && ' · the cited source does not support it'}
           {claim.contradicted && ' · contradicted by a passage'}
           {claim.derivation && ` · computed duration ${claim.derivation.status === 'SUPPORTED' ? 'matches' : 'does not match'} the evidence dates`}

@@ -10,8 +10,21 @@ export const isActive = (r?: Pick<BenchmarkRun, 'state'> | null) => !!r && ACTIV
 export type Experiment = 'end_to_end' | 'matched_all' | 'matched_dense'
 export type RewriteMode = 'off' | 'llm' | 'replay'
 
+/** Server-defined three-way benchmark (BM25 vs dense vs ChronoLegal); the server fixes its questions. */
+export interface BenchmarkPreset {
+  id: 'quick' | 'extended'
+  label: string
+  dataset_id: string
+  /** null = every question of the dataset */
+  question_ids: string[] | null
+  systems: string[]
+  trials: number
+  rewrite: string
+}
+
 export interface BenchmarkConfig {
   can_run: boolean
+  presets?: BenchmarkPreset[]
   experiments: { id: Experiment; description: string }[]
   systems: string[]
   rewrite_options: RewriteMode[]
@@ -79,6 +92,9 @@ export interface RunRequestInfo {
   replay_run_id?: string | null
   /** Retrievals per question per system (latency statistics cover all of them); absent on older runs (= 1). */
   trials?: number | null
+  /** Three-way presets: which one, and the questions it ran (null = all). */
+  preset?: BenchmarkPreset['id'] | null
+  question_ids?: string[] | null
 }
 
 /** One pipeline stage's timing over every timed query (questions × trials), in ms. */
@@ -150,6 +166,10 @@ export interface BenchmarkRun {
   answer_quality_status?: AnswerQuality['status'] | null
   /** Per-stage latency (completed runs; recomputed from per-question timings for older runs). */
   latency_breakdown?: LatencyBreakdown | null
+  /** While running: 'warming_up' (untimed index build and warm-up queries) or 'measuring'. */
+  phase?: 'warming_up' | 'measuring' | null
+  /** Retrievals per system that returned a ranking vs raised an error (runs started in the app). */
+  retrievals?: Record<string, { ok: number; failed: number }> | null
 }
 
 export interface RankedPassage {
@@ -184,13 +204,10 @@ export interface QuestionEvidence {
   systems: QuestionSystemResult[]
 }
 
-export interface StartRunRequest {
-  dataset_id: string
-  experiment: Experiment
-  systems: string[]
-  rewrite: RewriteMode
-  replay_run_id?: string | null
-}
+export type StartRunRequest =
+  | { dataset_id: string; experiment: Experiment; systems: string[]; rewrite: RewriteMode; replay_run_id?: string | null; preset?: undefined }
+  /** A preset: the server fixes dataset, questions, systems, trials and rewrite. */
+  | { preset: BenchmarkPreset['id'] }
 
 export const benchmarksApi = {
   config: () => api.get<BenchmarkConfig>('/benchmarks/config').then((r) => r.data),

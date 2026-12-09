@@ -1,0 +1,64 @@
+{
+  "intent": {
+    "kind": "COURT",
+    "anchors": [
+      "ordered the release"
+    ],
+    "asserted_relation": null
+  },
+  "question": "Which court ordered the release?",
+  "status": "answered_empty",
+  "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15",
+  "case_name": "Rudul Sah v. State of Bihar and Another",
+  "anchors": [
+    {
+      "phrase": "ordered the release",
+      "event_id": "E005",
+      "score": 0.55,
+      "event_label": "Release",
+      "event_date": "1982-10-16",
+      "candidates": [
+        {
+          "event_id": "E005",
+          "score": 0.55
+        },
+        {
+          "event_id": "E007",
+          "score": 0.225
+        },
+        {
+          "event_id": "E009",
+          "score": 0.225
+        }
+      ]
+    }
+  ],
+  "events": [],
+  "undetermined": [
+    {
+      "event_id": "E005",
+      "event_label": "Release",
+      "event_type": "RELEASE",
+      "event_date": "1982-10-16",
+      "date_precision": "day",
+      "temporal_expression": "October 16, 1982",
+      "event_description": "by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he",
+      "confidence": 0.9,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9",
+      "chunk_index": 9,
+      "sentence": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he was acquitted.",
+      "courts": [],
+      "courts_mentioned": [
+        "Court of Sessions"
+      ],
+      "narrative_scope": "this_case",
+      "reason": "the sentence mentions Court of Sessions but does not say it issued this event"
+    }
+  ],
+  "relation": null,
+  "gap": null,
+  "excluded_cited_events": 0,
+  "contradictions": [],
+  "explanation": "No source sentence of the matching event(s) names the court that issued it, so the court is not stated in the extracted evidence. Courts merely mentioned nearby are listed below, not attributed.",
+  "evidence_chunk_ids": []
+}

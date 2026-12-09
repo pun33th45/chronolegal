@@ -165,7 +165,8 @@ def test_benchmarks_are_admin_only(root, method, path):
 def test_config_reports_only_supported_options(root):
     cfg = _client().get("/api/v1/benchmarks/config").json()
     assert [e["id"] for e in cfg["experiments"]] == ["end_to_end", "matched_all", "matched_dense"]
-    assert cfg["systems"] == ["bm25", "hybrid"] and cfg["rewrite_options"] == ["off", "llm", "replay"]
+    assert cfg["systems"] == ["bm25", "dense", "hybrid"] and cfg["rewrite_options"] == ["off", "llm", "replay"]
+    assert [p["id"] for p in cfg["presets"]] == ["quick", "extended"]
     assert cfg["cutoffs"] == [5, 10] and cfg["mrr_cutoff"] == 10 and cfg["can_run"] is True
 
 
@@ -174,7 +175,7 @@ def test_config_reports_only_supported_options(root):
 @pytest.mark.parametrize("req, message", [
     ({"dataset_id": "demo_set", "experiment": "nope"}, "experiment"),
     ({"dataset_id": "demo_set", "systems": ["bm25", "bm25"]}, "systems"),
-    ({"dataset_id": "demo_set", "systems": ["dense"]}, "systems"),
+    ({"dataset_id": "demo_set", "systems": ["vector"]}, "systems"),  # dense is a supported system; unknown names are not
     ({"dataset_id": "demo_set", "rewrite": "magic"}, "rewrite"),
     ({"dataset_id": "demo_set", "rewrite": "replay"}, "replay_run_id"),
     ({"dataset_id": "missing"}, "Unknown dataset"),
@@ -332,7 +333,7 @@ def real_execute(root, monkeypatch):
     monkeypatch.setattr(rag_pipeline, "RAGPipeline", lambda: SimpleNamespace())
     monkeypatch.setattr(embedding_service, "EmbeddingService", lambda: SimpleNamespace())
     monkeypatch.setattr(systems_mod, "load_corpus", lambda collection: after["corpus"])
-    monkeypatch.setattr(systems_mod, "build_systems", lambda rag, corpus, exp, rewrite, names: [
+    monkeypatch.setattr(systems_mod, "build_systems", lambda rag, corpus, exp, rewrite, names, **kw: [
         _FakeSystem("bm25", {"q1": [f"{C1}__chunk_1", f"{C1}__chunk_0"], "q2": [f"{C2}__chunk_1"]}, gate),
         _FakeSystem("hybrid", {"q1": [f"{C1}__chunk_2", f"{C1}__chunk_1"], "q2": [f"{C2}__chunk_0"]}, gate),
     ])

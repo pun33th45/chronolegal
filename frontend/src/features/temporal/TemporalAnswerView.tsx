@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, CalendarClock, HelpCircle } from 'lucide-react'
 import type { TemporalAnswer } from '@/types'
 import { Badge } from '@/components/ui/Badge'
-import { formatDateLabel, shortLabel } from './eventModel'
+import { DATE_ROLE_LABEL, dateRole, formatDateLabel, shortLabel } from './eventModel'
 
 const STATUS: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'secondary' }> = {
   answered: { label: 'Answered from the event graph', variant: 'success' },
@@ -13,6 +13,20 @@ const STATUS: Record<string, { label: string; variant: 'success' | 'warning' | '
   anchor_not_found: { label: 'Event not found in this judgment', variant: 'danger' },
   no_events: { label: 'No events extracted', variant: 'danger' },
   not_temporal: { label: 'Not a temporal question', variant: 'secondary' },
+}
+
+const KIND_LABEL: Record<string, string> = { COURT: 'Which court', CITED: 'Cited cases', PROCEEDINGS: 'Sequence of proceedings', CHANGE: 'What changed' }
+const EMPTY_LABEL: Record<string, string> = {
+  COURT: 'Court not stated in the evidence',
+  CITED: 'No case cited in the judgment text',
+  PROCEEDINGS: 'No dated proceedings found',
+  CHANGE: 'Fewer than two dated decisions',
+}
+
+function gapText(g: NonNullable<TemporalAnswer['segments']>[number]['gap']): string {
+  if (!g || !g.computable) return g?.reason ? `gap not computable: ${g.reason}` : 'gap not computable'
+  if (g.exact && g.days != null) return `${Math.abs(g.days)} days apart`
+  return `between ${g.min_days} and ${g.max_days} days apart`
 }
 
 export const TEMPORAL_EXAMPLES = [
@@ -37,8 +51,11 @@ function passageHref(caseId: string | null, chunkIndex: number | null, caseName?
  * and any contradictions or undeterminable cases — shown, not hidden.
  */
 export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer; compact?: boolean }) {
-  const status = STATUS[answer.status] ?? { label: answer.status, variant: 'secondary' as const }
   const kind = answer.intent.kind
+  const graphKind = kind === 'COURT' || kind === 'CITED' || kind === 'PROCEEDINGS' || kind === 'CHANGE'
+  const status = (answer.status === 'answered_empty' && kind && EMPTY_LABEL[kind])
+    ? { label: EMPTY_LABEL[kind], variant: 'secondary' as const }
+    : STATUS[answer.status] ?? { label: answer.status, variant: 'secondary' as const }
   // Readable names for event ids (anchors and listed events carry labels + dates).
   const names = new Map<string, string>()
   for (const a of answer.anchors) if (a.event_id && a.event_label) names.set(a.event_id, `${shortLabel(a.event_label)}${a.event_date ? ` (${formatDateLabel(a.event_date)})` : ''}`)
@@ -49,7 +66,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
       <div className="flex flex-wrap items-center gap-2">
         <CalendarClock className="w-4 h-4 text-interactive-ink" />
         <span className="font-medium">Temporal reasoning</span>
-        {kind && <Badge variant="navy">{kind}</Badge>}
+        {kind && <Badge variant="navy">{KIND_LABEL[kind] ?? kind}</Badge>}
         <Badge variant={status.variant}>{status.label}</Badge>
         {answer.case_name && !compact && <span className="text-xs text-muted-foreground">{answer.case_name}</span>}
       </div>
@@ -122,9 +139,16 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
                   {e.event_date ? formatDateLabel(e.event_date) : e.inferred_date ? `${formatDateLabel(e.inferred_date)} (inferred)` : 'date not stated'}
                   {e.event_date && e.date_precision !== 'day' && ` (${e.date_precision})`}
                 </span>{' '}
+                {e.event_date && <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{DATE_ROLE_LABEL[dateRole(e.event_type)]} · </span>}
                 <span className="font-medium">{e.event_label}</span>
+                {e.narrative_scope === 'cited_case' && <span className="ml-1.5 rounded bg-muted px-1 text-[10px] text-muted-foreground">cited precedent, not this case</span>}
                 {n && <span className="ml-1 text-interactive-ink">[{n}]</span>}
                 <span className="block text-muted-foreground">“{e.event_description}”</span>
+                {e.courts && e.courts.length > 0 && (
+                  <span className="block" data-testid="event-court">Court stated in the sentence as acting: <strong>{e.courts.join(', ')}</strong></span>
+                )}
+                {e.court_note && <span className="block text-muted-foreground" data-testid="court-note">{e.court_note}</span>}
+                {e.opinion && <span className="block text-verify-partial">In the {e.opinion.kind} opinion of {e.opinion.author}, not the judgment of the Court</span>}
                 {e.inference_note && <span className="block italic text-verify-partial">{e.inference_note}</span>}
                 {href && !compact && (
                   <Link to={href} className="text-interactive-ink hover:underline">
@@ -137,10 +161,75 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
         </ol>
       )}
 
+      {answer.segments && answer.segments.length > 0 && (
+        <ol className="space-y-2" data-testid="change-segments">
+          {answer.segments.map((s, i) => (
+            <li key={i} className="rounded-md border border-border p-2 text-xs">
+              <p>
+                <strong>{shortLabel(s.from.event_label)}</strong> ({s.from.event_date ? formatDateLabel(s.from.event_date) : 'undated'})
+                {' → '}
+                <strong>{shortLabel(s.to.event_label)}</strong> ({s.to.event_date ? formatDateLabel(s.to.event_date) : 'undated'})
+                <span className="text-muted-foreground"> · {gapText(s.gap)}</span>
+              </p>
+              {[s.from, s.to].some((x) => x.courts?.length) && (
+                <p className="text-muted-foreground">
+                  Courts stated: {s.from.courts?.join(', ') || 'not stated'} → {s.to.courts?.join(', ') || 'not stated'}
+                </p>
+              )}
+              {s.between.length > 0 ? (
+                <ul className="mt-1 list-disc pl-4">
+                  {s.between.map((b) => (
+                    <li key={b.event_id}>
+                      {b.event_date ? formatDateLabel(b.event_date) : 'undated'} · {shortLabel(b.event_label)}
+                      {(() => { const h = passageHref(answer.case_id, b.chunk_index, answer.case_name); return h && !compact ? <> · <Link to={h} className="text-interactive-ink hover:underline">source</Link></> : null })()}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground">No dated event recorded in between.</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {answer.references && answer.references.length > 0 && (
+        <div className="space-y-2 text-xs" data-testid="answer-references">
+          {(['cited_by_this_judgment', 'cites_this_judgment'] as const).map((dir) => {
+            const refs = answer.references!.filter((r) => r.direction === dir)
+            if (!refs.length) return null
+            return (
+              <div key={dir}>
+                <p className="font-medium">
+                  {dir === 'cited_by_this_judgment'
+                    ? 'Cases cited in this judgment'
+                    : 'Later cases citing this judgment — from the report’s citator note, not cited by this judgment'}
+                </p>
+                <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
+                  {refs.map((r, i) => {
+                    const h = passageHref(answer.case_id, r.chunk_index, answer.case_name)
+                    return (
+                      <li key={i}>
+                        <strong>{r.name ?? r.citation}</strong>
+                        {r.citation && r.name && r.citation !== r.name && <> ({r.citation})</>}
+                        {r.treatment && <span className="text-muted-foreground"> · {r.treatment}</span>}
+                        {h && !compact && <> · <Link to={h} className="text-interactive-ink hover:underline">source</Link></>}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
       {answer.undetermined.length > 0 && (
-        <details className="text-xs">
+        <details className="text-xs" open={kind === 'COURT' && answer.events.length === 0}>
           <summary className="cursor-pointer text-muted-foreground">
-            {answer.undetermined.length} event(s) could not be placed relative to the question
+            {kind === 'COURT'
+              ? `${answer.undetermined.length} event(s) whose court is not stated`
+              : `${answer.undetermined.length} event(s) could not be placed relative to the question`}
           </summary>
           <ul className="mt-1 space-y-1">
             {answer.undetermined.map((e) => (
@@ -161,7 +250,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
         </div>
       ))}
 
-      {(answer.status === 'anchor_not_found' || answer.status === 'no_events') && (
+      {(answer.status === 'anchor_not_found' || answer.status === 'no_events' || graphKind) && answer.explanation && (
         <p className="text-xs text-muted-foreground">{answer.explanation}</p>
       )}
       {answer.excluded_cited_events > 0 && (

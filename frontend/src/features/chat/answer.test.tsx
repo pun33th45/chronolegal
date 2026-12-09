@@ -87,6 +87,7 @@ describe('markdown tables in answers', () => {
     expect(d.removed.map((c) => c.claim_id)).toEqual(['C2'])
     expect(d.plain).not.toContain('compensation')
     render(<Harness message={msg('ignored', rec)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show verification' }))
     const table = screen.getByRole('table')
     expect(within(table).getAllByRole('row')).toHaveLength(2)
     expect(within(table).getByRole('button', { name: /Claim 1: Partially supported/ })).toBeTruthy()
@@ -110,6 +111,7 @@ describe('markdown tables in answers', () => {
       claims: [claim('C1', 'PARTIALLY_SUPPORTED', line(0)), claim('C2', 'SUPPORTED', line(2)), claim('C3', 'PARTIALLY_SUPPORTED', line(3))],
       summary: { ...record.summary, total_claims: 3, supported: 1, partially_supported: 2, unsupported: 0 } }
     render(<Harness message={msg('ignored', rec)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show verification' }))
     const table = screen.getByRole('table')
     expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Date', 'Event', 'Source'])
     const rows = within(table).getAllByRole('row')
@@ -131,26 +133,52 @@ describe('markdown tables in answers', () => {
 })
 
 describe('claim verification badges', () => {
+  it('hides the verification report and marks by default; Show/Hide verification toggles them', () => {
+    render(<Harness message={msg(record.verified_answer, record)} />)
+    const article = screen.getByRole('article', { name: 'Answer' })
+    expect(screen.queryByTestId('verification-summary')).toBeNull()
+    expect(article.textContent).not.toMatch(/claims supported/)
+    expect(within(article).queryAllByRole('button', { name: /^Claim \d+:/ })).toHaveLength(0)
+    expect(within(article).queryByTestId('removed-claims')).toBeNull()
+    // Citation chips belong to the answer and stay visible.
+    expect(within(article).getAllByRole('button', { name: /^Source 1:/ }).length).toBeGreaterThan(0)
+    const toggle = within(article).getByRole('button', { name: 'Show verification' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    const summary = screen.getByTestId('verification-summary')
+    expect(summary.textContent).toMatch(/claims supported/)
+    expect(summary.textContent).toMatch(/claims? checked/)
+    expect(within(summary).getAllByTestId('claim-evidence').length).toBeGreaterThan(0)
+    fireEvent.click(within(article).getByRole('button', { name: 'Hide verification' }))
+    expect(screen.queryByTestId('verification-summary')).toBeNull()
+    expect(within(article).queryAllByRole('button', { name: /^Claim \d+:/ })).toHaveLength(0)
+  })
+
   it('marks each kept claim with an icon + label, lists the removed one, and never writes status into the text', () => {
     render(<Harness message={msg(record.verified_answer, record)} />)
     const article = screen.getByRole('article', { name: 'Answer' })
+    // The removed claim is not in the answer itself (checked before the report,
+    // which lists every checked claim, is opened).
+    expect(within(article).queryByText(/compensation of Rs/)).toBeNull()
+    fireEvent.click(within(article).getByRole('button', { name: 'Show verification' }))
     const markers = within(article).getAllByRole('button', { name: /^Claim \d+: Supported/ })
     expect(markers).toHaveLength(3)
     expect(article.textContent).not.toMatch(/Evidence check|only partly/)
-    expect(within(article).queryByText(/compensation of Rs/)).toBeNull()
     const note = within(article).getByTestId('removed-claims')
     fireEvent.click(within(note).getByRole('button'))
     expect(note.textContent).toMatch(/compensation of Rs\. 5 lakhs/)
     expect(note.textContent).toMatch(/Why:/)
   })
 
-  it('the summary filter dims other claims, and the switch hides all marks', () => {
+  it('the summary filter dims other claims, and Hide verification removes all marks', () => {
     render(<Harness message={msg(record.verified_answer, record)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show verification' }))
     const summary = screen.getByTestId('verification-summary')
     const chip = within(summary).getAllByRole('button', { name: /3 supported/ }).find((b) => b.textContent?.includes('3 supported'))!
     fireEvent.click(chip)
     expect(chip.getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(within(summary).getByRole('switch', { name: /Show verification/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide verification' }))
     expect(screen.queryAllByRole('button', { name: /^Claim \d+:/ })).toHaveLength(0)
   })
 })
@@ -170,6 +198,7 @@ describe('citation chip → evidence panel', () => {
 
   it('a claim marker opens the passage that best supports it, with that sentence highlighted', async () => {
     render(<Harness message={msg(record.verified_answer, record)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show verification' }))
     // Claim 1 cites [1], but the verifier's best evidence for it is source [2].
     fireEvent.click(screen.getByRole('button', { name: /^Claim 1: Supported/ }))
     const panel = screen.getByTestId('evidence-panel')

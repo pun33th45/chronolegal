@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import type { LegalEvent } from '@/types'
 import { cn } from '@/utils/cn'
-import { CATEGORY_BG, categoryLabel, categoryOf, eventTitle, formatDateLabel, PRECISION_LABEL } from './eventModel'
+import { CATEGORY_BG, categoryLabel, categoryOf, DATE_ROLE_LABEL, dateRole, eventTitle, formatDateLabel, PRECISION_LABEL } from './eventModel'
 import { compareEvents } from './timelineModel'
 
 type Key = 'date' | 'event' | 'category' | 'confidence' | 'position'
@@ -81,8 +81,10 @@ export function EventTableView({
               >
                 <td className="whitespace-nowrap">
                   {e.event_date ? formatDateLabel(e.event_date) : <span className="text-muted-foreground">Not stated</span>}
-                  {e.event_date && e.date_precision !== 'day' && (
-                    <span className="block text-[11px] text-muted-foreground">{PRECISION_LABEL[e.date_precision]}</span>
+                  {e.event_date && (
+                    <span className="block text-[11px] text-muted-foreground">
+                      {DATE_ROLE_LABEL[dateRole(e.event_type)]}{e.date_precision !== 'day' && ` · ${PRECISION_LABEL[e.date_precision]}`}
+                    </span>
                   )}
                 </td>
                 <td className="min-w-[16rem]">

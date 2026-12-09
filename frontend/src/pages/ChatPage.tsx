@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Columns2,
   FileText,
+  GitBranch,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightOpen,
@@ -1054,11 +1055,17 @@ function ScopeBar({
           </span>
         )}
       </span>
-      <span className="flex items-center gap-3 flex-shrink-0">
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 flex-shrink-0">
         {caseId && (
           <Link to={`/cases/${encodeURIComponent(caseId)}`} className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             View judgment
+          </Link>
+        )}
+        {caseId && (
+          <Link to={`/cases/${encodeURIComponent(caseId)}?tab=events`} className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+            <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+            Timeline &amp; graph
           </Link>
         )}
         <button onClick={onExit} className="text-muted-foreground hover:text-foreground flex items-center gap-1" title="Ask across all indexed judgments instead">

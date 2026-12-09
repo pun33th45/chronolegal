@@ -141,12 +141,21 @@ class DenseSystem:
         self.rag, self.corpus = rag, corpus
 
     async def retrieve(self, question, depth: int) -> Retrieval:
+        """Stage timings in details (ms): embed (query vector) and vector_search (Chroma)."""
         where = {"case_id": {"$eq": question.case_id}} if question.case_id else None
+        embedder = self.rag.embedder
+        inner: dict[str, float] = {}
+        if hasattr(embedder, "stage_timings"):
+            embedder.stage_timings = inner
         t0 = time.perf_counter()
-        raw = await self.rag.embedder.similarity_search(query=question.question, n_results=depth, where=where)
+        try:
+            raw = await embedder.similarity_search(query=question.question, n_results=depth, where=where)
+        finally:
+            if hasattr(embedder, "stage_timings"):
+                embedder.stage_timings = None
         ms = (time.perf_counter() - t0) * 1000
         metas = (raw.get("metadatas") or [[]])[0]
-        return Retrieval([passage_id(m) for m in metas][:depth], ms, {"candidates": len(metas)})
+        return Retrieval([passage_id(m) for m in metas][:depth], ms, {**inner, "candidates": len(metas)})
 
 
 # (question, case name) -> rewritten query; the Question is passed so replays key by id.
@@ -299,8 +308,9 @@ EXPERIMENTS = {
     "matched_dense": "B2: BM25 ranking vs hybrid ranking over an identical pool = the production dense pool "
                      "(_retrieve_candidates); latency = ranking only",
 }
-END_TO_END_SYSTEMS = ("bm25", "hybrid")  # what the in-app benchmark API offers
+END_TO_END_SYSTEMS = ("bm25", "hybrid")  # the default pair (in-app "Run benchmark" and the CLI default)
 CLI_SYSTEMS = ("bm25", "dense", "hybrid")  # the CLI also runs the dense-only baseline
+APP_SYSTEMS = CLI_SYSTEMS  # the in-app API also offers it (three-way Quick / Extended benchmark)
 
 
 def make_rewriter(mode: str, rewrite_query=None, replay: dict | None = None) -> tuple[Rewriter, str]:

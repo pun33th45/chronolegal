@@ -24,7 +24,7 @@ import networkx as nx
 from app.services.temporal.event_extractor import EXTRACTOR_VERSION
 from app.services.temporal.relations import build_relations, detect_contradictions, relation_summary
 
-GRAPH_SCHEMA_VERSION = 1
+GRAPH_SCHEMA_VERSION = 2  # 2: adds the typed case graph (case_graph.py)
 _ENTITY_KINDS = ("persons", "courts", "organizations")
 
 
@@ -52,7 +52,10 @@ def build_networkx(events: list[dict], relations: list[dict]) -> nx.MultiDiGraph
     return g
 
 
-def build_graph_document(case_id: str, case_name: str, events: list[dict], method: str = "rule") -> dict[str, Any]:
+def build_graph_document(
+    case_id: str, case_name: str, events: list[dict], method: str = "rule",
+    chunks: list[tuple[str, dict]] | None = None,
+) -> dict[str, Any]:
     relations = build_relations(events)
     contradictions = detect_contradictions(events, relations)
     g = build_networkx(events, relations)
@@ -69,6 +72,8 @@ def build_graph_document(case_id: str, case_name: str, events: list[dict], metho
         "relations": relations,
         "contradictions": contradictions,
         "graph": {"nodes": link["nodes"], "edges": link["edges"]},
+        # Typed case graph (courts, judges, parties, orders, statutes, cited cases) — needs the passages.
+        "case_graph": _case_graph(case_id, case_name, chunks, events, relations),
         "stats": {
             "events": len(events),
             "dated_events": len(dated),
@@ -79,6 +84,14 @@ def build_graph_document(case_id: str, case_name: str, events: list[dict], metho
             "contradictions": len(contradictions),
         },
     }
+
+
+def _case_graph(case_id, case_name, chunks, events, relations):
+    if not chunks:
+        return None
+    from app.services.temporal.case_graph import build_case_graph
+
+    return build_case_graph(case_id, case_name, chunks, events, relations)
 
 
 def to_networkx(document: dict[str, Any]) -> nx.MultiDiGraph:
