@@ -125,6 +125,8 @@ export interface TemporalGraph {
   relations: TemporalRelation[]
   contradictions: TemporalContradiction[]
   graph: { nodes: Record<string, unknown>[]; edges: Record<string, unknown>[] }
+  /** Typed case graph (backend case_graph.py); null/absent for graphs built without the passages. */
+  case_graph?: CaseGraph | null
   stats: {
     events: number
     dated_events: number
@@ -134,6 +136,62 @@ export interface TemporalGraph {
     entities: number
     contradictions: number
   }
+}
+
+export type CaseNodeType = 'case' | 'court' | 'judge' | 'party' | 'order' | 'event' | 'statute'
+
+export interface CaseGraphEvidence {
+  text: string
+  chunk_id: string | null
+  chunk_index: number | null
+  page_number: number | null
+}
+
+export interface CaseGraphNode {
+  id: string
+  type: CaseNodeType
+  label: string
+  /** case: this_case | cited_case | later_case; party: petitioner | respondent … */
+  role?: string
+  citation?: string | null
+  event_type?: string
+  date?: string | null
+  date_end?: string | null
+  date_precision?: DatePrecision
+  date_qualifier?: string | null
+  narrative_scope?: 'this_case' | 'cited_case'
+  confidence?: number
+  description?: string
+  evidence?: CaseGraphEvidence
+  opinion?: { author: string; kind: string }
+}
+
+export interface CaseGraphEdge {
+  id: string
+  source: string
+  target: string
+  type: string
+  label: string
+  /** stated_in_text | computed_from_dates | document_header | editorial_citator */
+  basis: string
+  evidence: CaseGraphEvidence[]
+  cue?: string | null
+  confidence?: number | null
+  reasoning?: string | null
+  note?: string
+  opinion_kind?: string
+  mentions?: number
+}
+
+export interface CaseGraph {
+  version: number
+  nodes: CaseGraphNode[]
+  edges: CaseGraphEdge[]
+  opinions: { author: string; kind: string; start: number; evidence: CaseGraphEvidence }[]
+  event_opinion: Record<string, { author: string; kind: string }>
+  references: { cited_in_body: { name: string; citation: string | null; evidence: CaseGraphEvidence }[]; later_cases_from_citator: number }
+  notes: string[]
+  stats: { nodes: number; edges: number; edges_by_type: Record<string, number> }
 }
 
 export interface TemporalEventSummary {
@@ -151,6 +209,15 @@ export interface TemporalEventSummary {
   inferred_date?: string | null
   inference_note?: string
   reason?: string
+  /** "Which court" answers: courts the sentence names as acting in the event (rule-based). */
+  courts?: string[]
+  /** Courts the sentence mentions, whether or not they acted. */
+  courts_mentioned?: string[]
+  narrative_scope?: 'this_case' | 'cited_case'
+  /** How a court was attributed when it is not named as the actor directly ("the learned Judge"). */
+  court_note?: string
+  /** Set when the event is inside a separate / dissenting opinion. */
+  opinion?: { author: string; kind: string }
 }
 
 export interface TemporalAnswer {
@@ -178,6 +245,24 @@ export interface TemporalAnswer {
   explanation: string
   evidence_chunk_ids: string[]
   citation_map?: Record<string, number>
+  /** CHANGE answers: consecutive dated decisions and what happened between them. */
+  segments?: {
+    from: TemporalEventSummary
+    to: TemporalEventSummary
+    between: TemporalEventSummary[]
+    gap: { computable: boolean; exact?: boolean; days?: number; min_days?: number; max_days?: number; reason?: string } | null
+  }[]
+  /** CITED answers: cases this judgment cites, and later cases that cite it (citator note). */
+  references?: {
+    name: string | null
+    citation: string | null
+    direction: 'cited_by_this_judgment' | 'cites_this_judgment'
+    treatment: string | null
+    sentence: string | null
+    chunk_id: string | null
+    chunk_index: number | null
+    source: 'judgment' | 'citator_note'
+  }[]
   latency_ms?: number
 }
 

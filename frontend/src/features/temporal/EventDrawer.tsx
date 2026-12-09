@@ -8,7 +8,7 @@ import { Drawer } from '@/components/ui/Drawer'
 import { findLoose } from '@/features/chat/answerModel'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/utils/cn'
-import { CATEGORY_BG, categoryLabel, categoryOf, eventTitle, formatDateLabel, PRECISION_LABEL, shortLabel } from './eventModel'
+import { CATEGORY_BG, categoryLabel, categoryOf, DATE_ROLE_LABEL, dateRole, eventTitle, formatDateLabel, PRECISION_LABEL, shortLabel } from './eventModel'
 import { RELATION_WORDS, relationFrom, relationsOf } from './timelineModel'
 
 const ENTITY_LABEL: Record<string, string> = {
@@ -83,6 +83,7 @@ function DateLine({ event }: { event: LegalEvent }) {
   const cat = categoryOf(event.event_type)
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      {event.event_date && <span data-testid="date-role">{DATE_ROLE_LABEL[dateRole(event.event_type)]}:</span>}
       <span className="font-medium text-foreground">{event.event_date ? formatDateLabel(event.event_date) : 'Date not stated'}</span>
       {event.event_date && <span>· {PRECISION_LABEL[event.date_precision]}{event.date_qualifier === 'approximate' ? ', approximate' : ''}</span>}
       <span className="inline-flex items-center gap-1">

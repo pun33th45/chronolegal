@@ -85,14 +85,30 @@ export function buildTimeline(events: LegalEvent[]): TimelineModel {
   placed.sort((a, b) => a.t - b.t || a.event.doc_position - b.event.doc_position)
   const present = new Set(placed.map((p) => p.category))
   const anchors = Array.from(new Set(placed.map((p) => p.t))).sort((a, b) => a - b)
+  const [min, max] = paddedDomain(anchors[0] ?? 0, Math.max(anchors[anchors.length - 1] ?? 0, ...placed.map((p) => p.tEnd)))
   return {
     placed,
     undated: pending.sort((a, b) => a.doc_position - b.doc_position),
     lanes: CATEGORIES.map((c) => c.key).filter((k) => present.has(k)),
     anchors,
-    min: anchors[0] ?? 0,
-    max: Math.max(anchors[anchors.length - 1] ?? 0, ...placed.map((p) => p.tEnd)),
+    min,
+    max,
   }
+}
+
+/**
+ * The axis covers whole calendar periods around the case: from 1 January of
+ * the first event's year to the end of the last event's year (whole months
+ * for a case shorter than two years). Without this the axis started and ended
+ * exactly at the first and last event, so with year ticks every two years the
+ * first and last years (Rudul Sah: 1967 and 1983) had no label.
+ */
+export function paddedDomain(first: number, last: number): [number, number] {
+  if (!(last > first)) return [first, last]
+  const a = new Date(first)
+  const b = new Date(last)
+  if (last - first >= 2 * YEAR) return [Date.UTC(a.getUTCFullYear(), 0, 1), Date.UTC(b.getUTCFullYear() + 1, 0, 1) - 1]
+  return [Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), 1), Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + 1, 1) - 1]
 }
 
 // ─── Scales ─────────────────────────────────────────────────────────────────
@@ -152,8 +168,13 @@ export interface Tick {
   major: boolean
 }
 
-/** Calendar ticks for the visible time window, at least ~minPx apart. */
-export function timeTicks(t0: number, t1: number, pxPerMs: number, minPx = 72): Tick[] {
+/**
+ * Calendar ticks for the visible time window, at least ~minPx apart. Year
+ * ticks are counted from `originYear` (the first year of the case), so the
+ * first year is labelled and labels do not jump while panning; the last full
+ * year in the window is labelled too when there is room.
+ */
+export function timeTicks(t0: number, t1: number, pxPerMs: number, minPx = 72, originYear?: number): Tick[] {
   if (!(t1 > t0) || !(pxPerMs > 0)) return []
   const yearPx = YEAR * pxPerMs
   const out: Tick[] = []
@@ -173,11 +194,24 @@ export function timeTicks(t0: number, t1: number, pxPerMs: number, minPx = 72): 
     return out
   }
   const step = [1, 2, 5, 10, 20, 25, 50, 100].find((s) => s * yearPx >= minPx) ?? 100
-  const y0 = Math.ceil(new Date(t0).getUTCFullYear() / step) * step
+  const first = new Date(t0).getUTCFullYear()
+  const origin = originYear ?? 0
+  const y0 = origin + Math.ceil((first - origin) / step) * step
   for (let y = y0; ; y += step) {
     const t = Date.UTC(y, 0, 1)
     if (t > t1) break
-    if (t >= t0) out.push({ t, label: String(y), major: y % (step * 5) === 0 })
+    if (t >= t0) out.push({ t, label: String(y), major: (y - origin) % (step * 5) === 0 })
+  }
+  // The last year whose 1 January is inside the window, if the step skipped it and there is room.
+  const lastYear = new Date(t1).getUTCFullYear()
+  const lastT = Date.UTC(lastYear, 0, 1)
+  const prev = out[out.length - 1]
+  if (originYear !== undefined && lastT >= t0 && lastT <= t1 && prev?.t !== lastT) {
+    // Too close to the previous label: the case's last year matters more than an
+    // intermediate step, so it takes that label's place (never the first one's).
+    if (prev && (lastT - prev.t) * pxPerMs < minPx * 0.6 && out.length > 1) out.pop()
+    const before = out[out.length - 1]
+    if (!before || (lastT - before.t) * pxPerMs >= minPx * 0.6) out.push({ t: lastT, label: String(lastYear), major: false })
   }
   return out
 }

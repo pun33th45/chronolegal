@@ -1,0 +1,42 @@
+{
+  "intent": {
+    "kind": "CITED",
+    "anchors": [],
+    "asserted_relation": null
+  },
+  "question": "Which earlier cases were cited?",
+  "status": "answered_empty",
+  "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15",
+  "case_name": "Rudul Sah v. State of Bihar and Another",
+  "anchors": [],
+  "events": [],
+  "undetermined": [],
+  "relation": null,
+  "gap": null,
+  "excluded_cited_events": 0,
+  "contradictions": [],
+  "explanation": "No earlier case is cited in the judgment text by a case name (\"X v. Y\") or a law-report citation that the rules recognise. That does not prove no case is cited: a citation in another form would be missed. Separately, the law report's citator note lists 2 LATER case(s) that refer to this judgment — those cases discuss this one; they are not cited by it.",
+  "evidence_chunk_ids": [],
+  "references": [
+    {
+      "name": "1986 SC 494",
+      "citation": "1986 SC 494",
+      "direction": "cites_this_judgment",
+      "treatment": "followed",
+      "sentence": "F 1986 SC 494 (3) RF 1987 SC1086 (7)",
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_0",
+      "chunk_index": 0,
+      "source": "citator_note"
+    },
+    {
+      "name": "1987 SC1086",
+      "citation": "1987 SC1086",
+      "direction": "cites_this_judgment",
+      "treatment": "referred to",
+      "sentence": "F 1986 SC 494 (3) RF 1987 SC1086 (7)",
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_0",
+      "chunk_index": 0,
+      "source": "citator_note"
+    }
+  ]
+}

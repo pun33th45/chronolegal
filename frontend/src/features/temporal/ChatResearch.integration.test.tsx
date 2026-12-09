@@ -79,10 +79,14 @@ describe('Research Chat with temporal reasoning and claim verification', () => {
     fireEvent.change(box, { target: { value: temporal.question } })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send question' })) })
 
-    const summary = await screen.findByTestId('verification-summary')
+    // Verification is collapsed by default; open it from beneath the answer.
+    const toggle = await screen.findByRole('button', { name: 'Show verification' })
+    expect(screen.queryByTestId('verification-summary')).toBeNull()
     // The verified answer replaced the streamed draft: the fabricated claim is gone from the body.
     const article = screen.getByRole('article', { name: 'Answer' })
     expect(within(article).queryByText(/compensation of Rs\. 5 lakhs/)).toBeNull()
+    fireEvent.click(toggle)
+    const summary = screen.getByTestId('verification-summary')
     // "【1】" from the model becomes an interactive citation chip for source 1.
     expect(document.body.textContent).not.toContain('【1】')
     expect(within(article).getAllByRole('button', { name: /^Source 1:/ }).length).toBeGreaterThan(0)
@@ -90,7 +94,6 @@ describe('Research Chat with temporal reasoning and claim verification', () => {
     expect(article.textContent).not.toMatch(/only partly supported|Evidence check:/)
     expect(summary.textContent).toMatch(/3 of 4\s*claims supported/)
     expect(within(article).getByTestId('removed-claims').textContent).toMatch(/1 unsupported claim was removed/)
-    fireEvent.click(within(summary).getByRole('button', { name: /Claim-by-claim details/ }))
     expect(summary.textContent).toContain('computed duration matches the evidence dates')
     expect(within(article).getByText('Temporal')).toBeTruthy()
     release()
@@ -98,7 +101,8 @@ describe('Research Chat with temporal reasoning and claim verification', () => {
 
   it('shows both panels again after a reload, from the saved message', async () => {
     await renderChat('/chat/conv-1')
-    const summary = await screen.findByTestId('verification-summary', undefined, { timeout: 10_000 })
+    fireEvent.click(await screen.findByRole('button', { name: 'Show verification' }, { timeout: 10_000 }))
+    const summary = screen.getByTestId('verification-summary')
     expect(summary.textContent).toMatch(/3 of 4\s*claims supported/)
     expect(screen.getByText('Temporal')).toBeTruthy()
     const link = screen.getByRole('link', { name: /View in graph/ }) as HTMLAnchorElement
@@ -110,6 +114,7 @@ describe('Research Chat with temporal reasoning and claim verification', () => {
     await renderChat('/chat/conv-2')
     await screen.findByText(/That is a period of 5,248 days/, undefined, { timeout: 10_000 })
     expect(screen.queryByTestId('verification-summary')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Show verification' })).toBeNull()
     expect(screen.queryByRole('link', { name: /View in graph/ })).toBeNull()
   })
 })

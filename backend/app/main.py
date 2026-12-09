@@ -1,4 +1,5 @@
 import asyncio
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -73,10 +74,16 @@ async def _warmup_models() -> None:
         try:
             from app.services.verification.nli import get_nli
 
+            # Startup waits for this before the port is bound: if the model is
+            # not in HF_HOME it is downloaded here, so log before and after.
+            logger.info(f"Loading NLI claim verifier: {settings.VERIFIER_NLI_MODEL}")
+            started = time.perf_counter()
             nli = await loop.run_in_executor(None, get_nli)
             if nli is not None:
                 await loop.run_in_executor(None, lambda: nli.score([("warm up", "warm up")]))
-                logger.info("NLI claim verifier warmed up")
+                logger.info(f"NLI claim verifier warmed up ({time.perf_counter() - started:.1f} s)")
+            else:
+                logger.warning("NLI claim verifier unavailable; claim verification uses the lexical method")
         except Exception as exc:
             logger.warning(f"NLI verifier warmup failed (non-fatal): {exc}")
 

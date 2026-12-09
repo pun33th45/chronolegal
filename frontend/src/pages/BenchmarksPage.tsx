@@ -19,6 +19,8 @@ import { GraphicalAnalysis } from '@/features/benchmarks/GraphicalAnalysis'
 import { ResultsMeaning } from '@/features/benchmarks/ResultsMeaning'
 import { BenchmarkTabs, useBenchmarkTab, useSelectedRun } from '@/features/benchmarkSuites/Tabs'
 import { SuiteSection } from '@/features/benchmarkSuites/SuiteSection'
+import { MethodCards, ThreeWayProgress, ThreeWayResults, ThreeWayStart } from '@/features/benchmarks/ThreeWay'
+import { isThreeWay } from '@/features/benchmarks/threeWayModel'
 
 function Card({ title, children, actions, id }: { title: string; children: React.ReactNode; actions?: React.ReactNode; id: string }) {
   return (
@@ -44,13 +46,14 @@ export default function BenchmarksPage() {
     queryKey: ['benchmarks', 'runs'],
     queryFn: benchmarksApi.runs,
     // Poll only while a run is in progress (state, progress and live metrics come from the server).
-    refetchInterval: (q) => (q.state.data?.some(isActive) ? 1500 : false),
+    refetchInterval: (q) => (q.state.data?.some(isActive) ? 1000 : false),
   })
   const datasets = useQuery({ queryKey: ['benchmarks', 'datasets'], queryFn: benchmarksApi.datasets })
   const corpus = useQuery({ queryKey: ['benchmarks', 'corpus'], queryFn: benchmarksApi.corpus })
   const [showOptions, setShowOptions] = useState(false)
 
-  const latest = useMemo(() => latestCompleted(runs.data), [runs.data])
+  // The two-system card shows the latest two-system run; three-way runs have their own card.
+  const latest = useMemo(() => latestCompleted(runs.data?.filter((r) => !isThreeWay(r))), [runs.data])
   const active = runs.data?.find(isActive)
   // The page starts clean: no run is selected until the user starts one (its
   // results appear when it completes) or opens a previous one from the list.
@@ -83,6 +86,12 @@ export default function BenchmarksPage() {
   const questions = useQuery({ queryKey: ['benchmarks', 'questions', selectedId], queryFn: () => benchmarksApi.questions(selectedId!), enabled: !!selectedId && detail.data?.state === 'completed' })
   const run: BenchmarkRun | undefined = detail.data
   const done = run?.state === 'completed' && !!run.summary
+  // Three-way runs (BM25 / Semantic Search / ChronoLegal) have their own view; the
+  // two-system cards below would show only two of their three systems.
+  const threeWayDone = done && isThreeWay(run)
+  const twoWayDone = done && !threeWayDone
+  const activeThreeWay = !!active && isThreeWay(active)
+  const latestThreeWay = useMemo(() => (runs.data ?? []).find((r) => r.state === 'completed' && isThreeWay(r)), [runs.data])
 
   const loading = config.isLoading || runs.isLoading
   const failed = config.isError || runs.isError
@@ -98,8 +107,8 @@ export default function BenchmarksPage() {
       <PageHeader
         eyebrow="Evaluation"
         title="Retrieval benchmark"
-        description="BM25 keyword search against ChronoLegal on legal questions with labelled answers. Every number comes from an actual run."
-        actions={done ? (
+        description="BM25 keyword search and semantic search against ChronoLegal on legal questions with labelled answers. Every number comes from an actual run."
+        actions={twoWayDone ? (
           <>
             <Link to={`/benchmarks/${encodeURIComponent(run!.id)}/highlights`}
               className="inline-flex items-center gap-2 rounded-lg border border-legal-gold/60 bg-legal-gold/10 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -131,18 +140,44 @@ export default function BenchmarksPage() {
           onRetry={() => { config.refetch(); runs.refetch() }} />
       ) : (
         <>
+          {/* Three-way comparison: Quick (default, for demos) or Extended */}
+          <Card title="Three-way comparison: BM25 vs Semantic Search vs ChronoLegal" id="three-way-h">
+            <MethodCards highlight />
+            {canRun && !active && (
+              <div className="mt-5 border-t border-border pt-5">
+                <ThreeWayStart presets={config.data?.presets ?? []} datasets={datasets.data ?? []} disabled={datasets.isLoading} />
+              </div>
+            )}
+            {!canRun && <p className="mt-4 text-xs text-muted-foreground">Only administrators can start benchmark runs.</p>}
+            {activeThreeWay && <div className="mt-5 border-t border-border pt-5"><ThreeWayProgress run={active!} /></div>}
+            {threeWayDone && (
+              <div className="mt-5 border-t border-border pt-5">
+                <ThreeWayResults run={run!} questions={questions.data} questionsLoading={questions.isLoading} />
+                <div className="mt-4"><DownloadButtons run={run!} compact /></div>
+              </div>
+            )}
+            {!threeWayDone && !activeThreeWay && latestThreeWay && (
+              <button type="button" onClick={() => setSelectedId(latestThreeWay.id)}
+                className="mt-4 text-sm font-medium text-interactive-ink underline-offset-2 hover:underline">
+                Show the latest three-way result ({when(latestThreeWay.finished_at ?? latestThreeWay.created_at)})
+              </button>
+            )}
+          </Card>
+
           {/* A. Main comparison */}
           <Card title="Main comparison" id="main-h"
             actions={canRun && !active ? (
               <RunBenchmarkButton datasets={datasets.data ?? []} disabled={datasets.isLoading} onOptions={() => setShowOptions((s) => !s)} />
             ) : undefined}>
-            {active ? (
+            {active && !activeThreeWay ? (
               <ActiveRun run={active} canCancel={!!(config.data?.can_cancel ?? config.data?.can_run)} />
-            ) : done ? (
+            ) : active ? (
+              <p className="text-sm text-muted-foreground">A three-way benchmark is running above.</p>
+            ) : twoWayDone ? (
               <HeadlineStats run={run!} />
             ) : selectedId && !detail.isError && run?.state !== 'completed' && !(run && !run.summary) ? (
               <Skeleton className="h-20" />
-            ) : latest && !selectedId ? (
+            ) : latest && (!selectedId || threeWayDone) ? (
               <LatestRunCard run={latest} onOpen={() => setSelectedId(latest.id)} />
             ) : !latest ? (
               <EmptyState className="py-8" icon={<FlaskConical className="h-5 w-5" />} title="No benchmark results yet"
@@ -181,7 +216,7 @@ export default function BenchmarksPage() {
           )}
 
           {/* B. Side-by-side results */}
-          {done && (
+          {twoWayDone && (
             <Card title="Side-by-side results" id="results-h"
               actions={<span className="text-xs text-muted-foreground">Run {when(run!.created_at)}</span>}>
               <ComparisonOverview systems={run!.summary!.systems} />
@@ -208,12 +243,12 @@ export default function BenchmarksPage() {
           )}
 
           {/* Judge-facing summary: advantages, charts, plain meaning — all from the selected run */}
-          {done && (
+          {twoWayDone && (
             <Card title="Where ChronoLegal Outperforms BM25" id="advantages-h">
               <AdvantagesSection systems={run!.summary!.systems} />
             </Card>
           )}
-          {done && (
+          {twoWayDone && (
             <Card title="Graphical analysis" id="charts-h"
               actions={<span className="text-xs text-muted-foreground">Run {when(run!.created_at)}</span>}>
               <GraphicalAnalysis systems={run!.summary!.systems} questions={questions.data}
@@ -221,19 +256,19 @@ export default function BenchmarksPage() {
                 datasetName={(run!.dataset ?? run!.config?.dataset)?.name ?? run!.request?.dataset_id} />
             </Card>
           )}
-          {done && (
+          {twoWayDone && (
             <Card title="What these results mean" id="meaning-h">
               <ResultsMeaning run={run!} />
             </Card>
           )}
 
           {/* What was measured, and answer/citation quality */}
-          {done && (
+          {twoWayDone && (
             <Card title="What was measured" id="measured-h">
               <MeasurementStatus run={run!} />
             </Card>
           )}
-          {done && (
+          {twoWayDone && (
             <Card title="Answer and citation quality" id="answers-h">
               <AnswerQualityTable aq={run!.answer_quality} onSelectRun={setSelectedId}
                 evaluatedRuns={(runs.data ?? []).filter((r) => r.answer_quality_status === 'evaluated' && r.id !== run!.id)} />
@@ -241,7 +276,7 @@ export default function BenchmarksPage() {
           )}
 
           {/* C. Plain-English conclusion */}
-          {done && <PlainConclusionCard run={run!} questions={questions.data} />}
+          {twoWayDone && <PlainConclusionCard run={run!} questions={questions.data} />}
         </>
       )}
       </div>

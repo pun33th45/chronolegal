@@ -175,3 +175,97 @@ export function spanSummary(events: Pick<LegalEvent, 'event_date'>[]): { from: s
   const years = Math.round(((max.d.end - min.d.start) / (365.25 * 86_400_000)) * 10) / 10
   return { from: fmt(min.d.start, pointPrecision(min.raw)), to: fmt(max.d.end, pointPrecision(max.raw, 'end')), years }
 }
+
+// ── Date roles and entities (graph explorer) ──
+
+/**
+ * What an event's date IS, so a hearing date or an order date is never read
+ * as the judgment date: only JUDGMENT_DELIVERED carries the judgment date.
+ */
+export type DateRole = 'judgment' | 'order' | 'hearing' | 'filing' | 'event'
+const DATE_ROLE: Record<string, DateRole> = {
+  JUDGMENT_DELIVERED: 'judgment',
+  ORDER_PASSED: 'order', DECISION: 'order', ACQUITTAL: 'order', CONVICTION: 'order', NOTICE_ISSUED: 'order',
+  HEARING: 'hearing',
+  PETITION_FILED: 'filing', APPEAL_FILED: 'filing', COMPLAINT_REGISTERED: 'filing',
+}
+export const DATE_ROLE_LABEL: Record<DateRole, string> = {
+  judgment: 'Judgment date', order: 'Order / decision date', hearing: 'Hearing date', filing: 'Filing date', event: 'Event date',
+}
+export function dateRole(eventType: string): DateRole {
+  return DATE_ROLE[eventType] ?? 'event'
+}
+
+/** Entity types the extractor records per event (LegalEvent.entities keys). */
+export const ENTITY_TYPES: { key: string; label: string }[] = [
+  { key: 'courts', label: 'Courts' },
+  { key: 'persons', label: 'Judges & people' },
+  { key: 'parties', label: 'Parties' },
+  { key: 'organizations', label: 'Institutions' },
+  { key: 'legal_provisions', label: 'Statutes & provisions' },
+]
+export function entityTypeLabel(key: string): string {
+  return ENTITY_TYPES.find((t) => t.key === key)?.label ?? key
+}
+
+export interface GraphEntity {
+  key: string
+  type: string
+  name: string
+  /** Events whose source sentence names this entity. */
+  eventIds: string[]
+}
+
+/** Entities named in the given events' sentences, most-connected first. */
+export function collectEntities(events: { event_id: string; entities?: Record<string, string[]> }[], types: string[]): GraphEntity[] {
+  const map = new Map<string, GraphEntity>()
+  for (const e of events) {
+    for (const type of types) {
+      for (const raw of e.entities?.[type] ?? []) {
+        const name = raw.trim()
+        if (!name) continue
+        const key = `ENT|${type}|${name.toLowerCase()}`
+        const ent = map.get(key) ?? { key, type, name, eventIds: [] }
+        if (!ent.eventIds.includes(e.event_id)) ent.eventIds.push(e.event_id)
+        map.set(key, ent)
+      }
+    }
+  }
+  return [...map.values()].sort((a, b) => b.eventIds.length - a.eventIds.length || a.name.localeCompare(b.name))
+}
+
+/**
+ * What kind of date the judgment gives for an event, stated plainly:
+ * exact day, approximate ("first week of August 1983"), month or year only,
+ * a range, placed only by the judgment's wording, or none at all.
+ */
+export type DateKind = 'exact' | 'approximate' | 'month' | 'year' | 'range' | 'placed' | 'undated'
+
+export function dateKind(e: Pick<LegalEvent, 'event_date' | 'event_date_end' | 'date_precision' | 'date_qualifier'>, placedByText = false): DateKind {
+  if (!e.event_date) return placedByText ? 'placed' : 'undated'
+  if (e.date_qualifier === 'approximate') return 'approximate'
+  if (e.event_date_end || e.date_precision === 'range') return 'range'
+  if (e.date_precision === 'month') return 'month'
+  if (e.date_precision === 'year') return 'year'
+  return 'exact'
+}
+
+export const DATE_KIND_LABEL: Record<DateKind, string> = {
+  exact: 'Exact date',
+  approximate: 'Approximate date',
+  month: 'Month only',
+  year: 'Year only',
+  range: 'Date range',
+  placed: 'No date — placed by the judgment’s wording',
+  undated: 'No stated date',
+}
+
+/** One line on how certain the date is, including a two-digit year ("25.3.67") whose century is inferred. */
+export function dateCertainty(e: Pick<LegalEvent, 'event_date' | 'event_date_end' | 'date_precision' | 'date_qualifier' | 'temporal_expression'>, placedByText = false): string {
+  const kind = dateKind(e, placedByText)
+  const base = DATE_KIND_LABEL[kind]
+  const said = e.temporal_expression ? ` (the judgment says “${e.temporal_expression}”)` : ''
+  if (e.date_qualifier === 'two_digit_year') return `${base}; year written with two digits, century inferred${said}`
+  if (kind === 'approximate' || kind === 'month' || kind === 'year' || kind === 'range') return `${base}${said}`
+  return base
+}

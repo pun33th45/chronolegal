@@ -48,7 +48,7 @@ from app.services.temporal.temporal_expressions import (
     relative_cue_relation,
 )
 
-EXTRACTOR_VERSION = "rule-1.2"
+EXTRACTOR_VERSION = "rule-1.3"
 
 # (type, human label, trigger pattern). Earlier entries win ties.
 EVENT_TYPES: list[tuple[str, str, str]] = [
@@ -166,7 +166,15 @@ def _cue_for(cues: list, t_start: int, t_end: int, lo_bound: int) -> Any:
             return c
     return None
 
-_RESTATEMENT = re.compile(r"\balready\b|\bhad\s+(?:already\s+)?been\b|\bafter\s+(?:his|her|their)\b", re.I)
+# An undated mention that only refers back to an earlier action: "had
+# already been released", "after his acquittal", "more than 14 years after
+# he was acquitted" (Rudul Sah: the last one produced a second, undated
+# "Acquittal" next to the dated one).
+_RESTATEMENT = re.compile(
+    r"\balready\b|\bhad\s+(?:already\s+)?been\b|\bafter\s+(?:his|her|their)\b"
+    r"|\b(?:after|since)\s+(?:he|she|they|it|the\s+\w+)\s+(?:was|were|had\s+been|had)\b",
+    re.I,
+)
 
 _PERSON = re.compile(
     r"\b(?:Shri|Smt\.?|Sri|Mr\.?|Mrs\.?|Ms\.?|Dr\.?|Justice)\s+((?:[A-Z][A-Za-z.\-]*\s?){1,4})"

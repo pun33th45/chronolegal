@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarClock, HelpCircle, Scale } from 'lucide-react'
+import { CalendarClock, ChevronDown, HelpCircle, Scale, ShieldCheck } from 'lucide-react'
 import type { Citation, Message, VerificationStatus } from '@/types'
 import { cn } from '@/utils/cn'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -56,8 +56,14 @@ export function AssistantMessage({ message, question, streaming, evidencePending
   const hasTimeline = kind === 'temporal' && !!temporal && temporal.events.length >= 2
   const hasTable = /^\s*\|.*\|\s*$/m.test(display.markdown)
 
-  const [show, setShow] = useState(true)
+  // Verification is collapsed by default: the answer reads clean, and
+  // "Show verification" reveals the report and the inline claim marks.
+  // State is per answer (ChatPage keys each answer by message id).
+  const [show, setShow] = useState(false)
   const [filter, setFilter] = useState<VerificationStatus | null>(null)
+  const toggleVerification = () => { setShow((v) => !v); setFilter(null) }
+  const hasVerification = !!record && !streaming && record.summary.total_claims > 0
+  const panelId = `verification-${message.id}`
   const [hovered, setHovered] = useState<number | null>(null)
   // Timeline first for chronology questions (or when the model answered with a
   // table); the prose first for duration / order questions.
@@ -108,17 +114,6 @@ export function AssistantMessage({ message, question, streaming, evidencePending
           />
         ) : (
           <>
-            {record && !streaming && record.summary.total_claims > 0 && (
-              <VerificationSummary
-                record={record}
-                filter={filter}
-                onFilter={setFilter}
-                show={show}
-                onShow={(v) => { setShow(v); if (!v) setFilter(null) }}
-                hasMarkers={display.hasClaimMarkers}
-              />
-            )}
-
             {hasTimeline && !streaming && (
               <SegmentedControl
                 label="Answer view"
@@ -140,7 +135,35 @@ export function AssistantMessage({ message, question, streaming, evidencePending
               </div>
             )}
 
-            {!streaming && <RemovedClaimsNote removed={display.removed} />}
+            {hasVerification ? (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={toggleVerification}
+                  aria-expanded={show}
+                  aria-controls={panelId}
+                  data-testid="verification-toggle"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {show ? 'Hide verification' : 'Show verification'}
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-150', show && 'rotate-180')} aria-hidden="true" />
+                </button>
+                {show && (
+                  <div id={panelId} className="space-y-2">
+                    <VerificationSummary
+                      record={record!}
+                      filter={filter}
+                      onFilter={setFilter}
+                      hasMarkers={display.hasClaimMarkers}
+                    />
+                    <RemovedClaimsNote removed={display.removed} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              !streaming && <RemovedClaimsNote removed={display.removed} />
+            )}
           </>
         )}
 

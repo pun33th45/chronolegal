@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
-import { Maximize2, ZoomIn, ZoomOut, X } from 'lucide-react'
-import type { TemporalRelation } from '@/types'
+import { Link } from 'react-router-dom'
+import { FileText, Maximize2, ZoomIn, ZoomOut, X } from 'lucide-react'
+import type { LegalEvent, TemporalRelation } from '@/types'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useElementWidth } from '@/hooks/useElementSize'
 import { cn } from '@/utils/cn'
-import { categoryColor, categoryLabel, eventTitle, formatDateLabel, formatInstant, pointPrecision, PRECISION_LABEL, type EventCategory, type PointPrecision } from './eventModel'
+import { categoryColor, categoryLabel, dateCertainty, dateKind, eventTitle, formatDateLabel, formatInstant, pointPrecision, type EventCategory, type PointPrecision } from './eventModel'
 import { clusterLane, longGaps, makeScale, timeTicks, type Cluster, type PlacedEvent, type ScaleMode, type TimelineModel } from './timelineModel'
 
 const PAD_R = 20
@@ -36,6 +37,8 @@ export interface TimelineViewProps {
   svgRef: RefObject<SVGSVGElement | null>
   /** Zoom to this time window when it changes (e.g. the chat's highlighted events). */
   focusSpan?: [number, number] | null
+  /** Link to an event's supporting passage in the judgment (shown in the grouped-events list). */
+  passageHref?: (e: LegalEvent) => string | null
 }
 
 /**
@@ -45,7 +48,7 @@ export interface TimelineViewProps {
  * their length; relations appear for the hovered or selected event.
  */
 export function TimelineView({
-  model, relations, selectedId, onSelect, isDimmed, highlighted, conflictIds, showAllRelations, svgRef, focusSpan,
+  model, relations, selectedId, onSelect, isDimmed, highlighted, conflictIds, showAllRelations, svgRef, focusSpan, passageHref,
 }: TimelineViewProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
@@ -174,10 +177,9 @@ export function TimelineView({
       onSelect(mk.items[0].event.event_id)
       return
     }
-    const t0 = Math.min(...mk.items.map((i) => i.t))
-    const t1 = Math.max(...mk.items.map((i) => i.t))
-    if (t1 > t0 && view.k < kMax) frame(t0, t1)
-    else setPopover({ x: mk.x, y: laneY(model.lanes.indexOf(mk.lane)), items: mk.items })
+    // A group always opens as a list of its events (each with date, certainty, category,
+    // confidence and source); zooming in is offered there when they are on different dates.
+    setPopover({ x: mk.x, y: laneY(model.lanes.indexOf(mk.lane)), items: mk.items })
   }
 
   // Drag to pan.
@@ -215,10 +217,10 @@ export function TimelineView({
     const t0 = scale.t((plotLeft - gutter - INNER - view.tx) / view.k)
     const t1 = scale.t((plotRight - gutter - INNER - view.tx) / view.k)
     const pxPerMs = (innerW * view.k) / span
-    return timeTicks(t0, t1, pxPerMs, narrow ? 56 : 76)
+    return timeTicks(t0, t1, pxPerMs, narrow ? 56 : 76, new Date(model.min).getUTCFullYear())
       .map((tk) => ({ ...tk, x: sx(tk.t) }))
       .filter((tk) => tk.x > plotLeft + 16 && tk.x < plotRight - 16)
-  }, [mode, model.anchors, anchorPrecision, sx, plotLeft, plotRight, scale, gutter, view, innerW, span, narrow])
+  }, [mode, model.anchors, model.min, anchorPrecision, sx, plotLeft, plotRight, scale, gutter, view, innerW, span, narrow])
 
   const gaps = useMemo(() => longGaps(model.placed), [model.placed])
 
@@ -403,7 +405,7 @@ export function TimelineView({
               const dateText = single ? (single.date ? formatDateLabel(single.event.event_date) : 'placed by the text') : ''
               const label = single
                 ? `${title}, ${single.date ? formatDateLabel(single.event.event_date) : 'no stated date, placed by the judgment’s wording'}. Open details.`
-                : `${mk.items.length} events close together: ${mk.items.map((i) => eventTitle(i.event)).join('; ')}. ${mk.items.some((i) => i.t !== mk.items[0].t) ? 'Zoom in.' : 'List them.'}`
+                : `${mk.items.length} events close together: ${mk.items.map((i) => eventTitle(i.event)).join('; ')}. List them.`
               // The visible, shortened label is drawn beside the button, not inside it: inside,
               // its truncated text would not match the button's full accessible name (WCAG 2.5.3).
               // A transparent hit area keeps the label clickable.
@@ -440,6 +442,9 @@ export function TimelineView({
                   {conflict && <circle r={single ? 11 : 16} fill="none" style={{ stroke: 'hsl(var(--destructive))', strokeWidth: 2.2 }} />}
                   {isHl && !conflict && <circle r={single ? 10.5 : 15.5} fill="none" style={{ stroke: 'hsl(var(--interactive))', strokeWidth: 2 }} />}
                   {isSel && <circle r={single ? 13.5 : 18} fill="none" style={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1.6 }} />}
+                  {single && single.date && single.event.date_qualifier === 'approximate' && (
+                    <circle r={10} fill="none" data-approximate style={{ stroke: color, strokeWidth: 1.4, strokeDasharray: '1.5 2.5' }} />
+                  )}
                   {single ? (
                     <circle
                       r={6.5}
@@ -505,29 +510,65 @@ export function TimelineView({
             role="dialog"
             aria-label="Events on the same date"
             onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setPopover(null) } }}
-            className="absolute z-dropdown w-72 rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg"
-            style={{ left: clamp(popover.x - 144, 8, width - 296), top: popover.y + 18 }}
+            data-testid="cluster-list"
+            className="absolute z-dropdown w-[min(22rem,calc(100%-16px))] rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg"
+            style={{ left: clamp(popover.x - 176, 8, Math.max(8, width - 360)), top: popover.y + 18 }}
           >
-            <div className="mb-1 flex items-center justify-between px-1">
-              <p className="text-xs font-semibold">{popover.items.length} events · {formatDateLabel(popover.items[0].event.event_date) || 'same position'}</p>
-              <button type="button" aria-label="Close list" onClick={() => setPopover(null)} className="rounded p-0.5 text-muted-foreground hover:text-foreground">
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <ul className="max-h-64 space-y-0.5 overflow-auto">
-              {popover.items.map((p) => (
-                <li key={p.event.event_id}>
-                  <button
-                    type="button"
-                    autoFocus={p === popover.items[0]}
-                    onClick={() => { onSelect(p.event.event_id); setPopover(null) }}
-                    className="w-full rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-                  >
-                    <span className="font-medium">{eventTitle(p.event)}</span>
-                    <span className="block truncate text-muted-foreground">{p.event.event_description}</span>
+            <div className="mb-1 flex items-center justify-between gap-2 px-1">
+              <p className="text-xs font-semibold">
+                {popover.items.length} events
+                {popover.items.every((i) => i.t === popover.items[0].t)
+                  ? ` · ${formatDateLabel(popover.items[0].event.event_date) || 'same position'}`
+                  : ` · ${formatDateLabel(popover.items[0].event.event_date)} – ${formatDateLabel(popover.items[popover.items.length - 1].event.event_date)}`}
+              </p>
+              <div className="flex items-center gap-1">
+                {popover.items.some((i) => i.t !== popover.items[0].t) && view.k < kMax && (
+                  <button type="button" onClick={() => {
+                    frame(Math.min(...popover.items.map((i) => i.t)), Math.max(...popover.items.map((i) => i.t)))
+                    setPopover(null)
+                  }} className="rounded px-1.5 py-0.5 text-[11px] font-medium text-interactive-ink hover:bg-accent">
+                    Zoom to these
                   </button>
-                </li>
-              ))}
+                )}
+                <button type="button" aria-label="Close list" onClick={() => setPopover(null)} className="rounded p-0.5 text-muted-foreground hover:text-foreground">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+            <ul className="max-h-72 space-y-1 overflow-auto">
+              {popover.items.map((p) => {
+                const href = passageHref?.(p.event)
+                return (
+                  <li key={p.event.event_id} className="rounded-md border border-border/60 px-2 py-1.5 text-xs" data-testid="cluster-item" data-date-kind={dateKind(p.event, !!p.placedBy)}>
+                    <button
+                      type="button"
+                      autoFocus={p === popover.items[0]}
+                      onClick={() => { onSelect(p.event.event_id); setPopover(null) }}
+                      className="w-full text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="font-medium">{eventTitle(p.event)}</span>
+                    </button>
+                    <span className="block text-muted-foreground">
+                      <span className="font-medium text-foreground">{p.date ? formatDateLabel(p.event.event_date) : 'no stated date'}</span>
+                      {' · '}{dateCertainty(p.event, !!p.placedBy)}
+                    </span>
+                    <span className="block text-muted-foreground">
+                      {categoryLabel(p.category)} · confidence {Math.round(p.event.confidence * 100)}%
+                    </span>
+                    <span className="mt-0.5 block line-clamp-2 text-foreground/90">{p.event.event_description}</span>
+                    <span className="mt-1 flex gap-3">
+                      <button type="button" onClick={() => { onSelect(p.event.event_id); setPopover(null) }} className="font-medium text-interactive-ink hover:underline">
+                        Details
+                      </button>
+                      {href && (
+                        <Link to={href} className="inline-flex items-center gap-1 font-medium text-interactive-ink hover:underline">
+                          <FileText className="h-3 w-3" aria-hidden="true" /> Source passage
+                        </Link>
+                      )}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         )}
@@ -557,8 +598,9 @@ function HoverCard({ p, x, y, width }: { p: PlacedEvent; x: number; y: number; w
     >
       <p className="font-semibold">{eventTitle(p.event)}</p>
       <p className="text-muted-foreground">
-        {p.date ? `${formatDateLabel(p.event.event_date)} · ${PRECISION_LABEL[p.date.precision]}` : `No stated date: ${p.placedBy?.relation === 'SIMULTANEOUS' ? 'same time as' : 'ordered relative to'} ${eventTitle(p.placedBy!.antecedent)} (“${p.placedBy!.cue}”)`}
+        {p.date ? `${formatDateLabel(p.event.event_date)} · ${dateCertainty(p.event)}` : `No stated date: ${p.placedBy?.relation === 'SIMULTANEOUS' ? 'same time as' : 'ordered relative to'} ${eventTitle(p.placedBy!.antecedent)} (“${p.placedBy!.cue}”)`}
       </p>
+      <p className="text-muted-foreground">{categoryLabel(p.category)} · confidence {Math.round(p.event.confidence * 100)}%</p>
       <p className="mt-1 line-clamp-3 text-foreground/90">“{p.event.source_passage.sentence || p.event.event_description}”</p>
     </div>
   )

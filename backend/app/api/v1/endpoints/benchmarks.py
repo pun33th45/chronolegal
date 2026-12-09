@@ -1,4 +1,4 @@
-"""Retrieval benchmarks (BM25 vs the hybrid pipeline) — see
+"""Retrieval benchmarks (BM25, dense-only and the hybrid pipeline) — see
 app/services/benchmark_runs.py. Viewing needs a signed-in user; starting a
 run also needs an admin when BENCHMARK_RUNS_ADMIN_ONLY is set.
 
@@ -38,9 +38,12 @@ def can_run(user) -> bool:
 
 
 class RunRequest(BaseModel):
-    dataset_id: str = Field(min_length=1, max_length=100)
+    # With a preset ("quick" / "extended"), the server fixes dataset, questions,
+    # systems, trials and rewrite; the other fields are ignored.
+    preset: str | None = Field(default=None, max_length=20)
+    dataset_id: str = Field(default="", max_length=100)
     experiment: str = "end_to_end"
-    systems: list[str] = Field(default_factory=lambda: ["bm25", "hybrid"], max_length=2)
+    systems: list[str] = Field(default_factory=lambda: ["bm25", "hybrid"], max_length=3)
     rewrite: str = "off"
     replay_run_id: str | None = Field(default=None, max_length=200)
     # Retrievals per question per system; latency statistics cover all of them.
@@ -55,7 +58,8 @@ async def benchmark_config(current_user=Depends(get_current_admin)):
     return {
         "can_run": can_run(current_user),
         "experiments": [{"id": k, "description": v} for k, v in EXPERIMENTS.items()],
-        "systems": ["bm25", "hybrid"],
+        "systems": ["bm25", "dense", "hybrid"],
+        "presets": svc.presets_info(),
         "rewrite_options": list(svc.REWRITE_MODES),
         "cutoffs": [5, 10],
         "mrr_cutoff": 10,
@@ -80,7 +84,9 @@ async def list_datasets(current_user=Depends(get_current_admin)):
 
 @router.get("/runs")
 async def list_runs(current_user=Depends(get_current_admin)):
-    return svc.list_runs()
+    # File reads, polled every 1.5 s during a run: kept off the event loop so
+    # they never delay the run being measured.
+    return await asyncio.to_thread(svc.list_runs)
 
 
 @router.post("/runs", status_code=status.HTTP_202_ACCEPTED)
@@ -89,6 +95,8 @@ async def start_run(payload: RunRequest, current_user=Depends(get_current_admin)
         raise HTTPException(status_code=403, detail="Only administrators can start benchmark runs.")
     if svc.active_run_id():  # cheap check before reloading the corpus
         raise HTTPException(status_code=409, detail="A benchmark is already running. Wait for it to finish.")
+    if not payload.preset and not payload.dataset_id:
+        raise HTTPException(status_code=422, detail="Choose a preset or a dataset.")
     try:
         loaded = await _corpus(force=True)
         return _call(svc.start_run, payload.model_dump(), current_user.id, loaded=loaded)
@@ -115,13 +123,13 @@ async def cancel_run(run_id: str, current_user=Depends(get_current_admin)):
 
 @router.get("/runs/{run_id}")
 async def get_run(run_id: str, current_user=Depends(get_current_admin)):
-    return _call(svc.get_run, run_id)
+    return await asyncio.to_thread(_call, svc.get_run, run_id)
 
 
 @router.get("/runs/{run_id}/questions")
 async def run_questions(run_id: str, current_user=Depends(get_current_admin)):
     corpus, _ = await _corpus()
-    return _call(svc.run_questions, run_id, corpus)
+    return await asyncio.to_thread(_call, svc.run_questions, run_id, corpus)
 
 
 @router.get("/runs/{run_id}/files/{filename}")

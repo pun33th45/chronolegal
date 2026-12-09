@@ -1,0 +1,59 @@
+{
+  "intent": {
+    "kind": "COURT",
+    "anchors": [
+      "acquitted the petitioner"
+    ],
+    "asserted_relation": null
+  },
+  "question": "Which court acquitted the petitioner?",
+  "status": "answered",
+  "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15",
+  "case_name": "Rudul Sah v. State of Bihar and Another",
+  "anchors": [
+    {
+      "phrase": "acquitted the petitioner",
+      "event_id": "E004",
+      "score": 1.0,
+      "event_label": "Acquittal",
+      "event_date": "1968-06-03",
+      "candidates": [
+        {
+          "event_id": "E004",
+          "score": 1.0
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E004",
+      "event_label": "Acquittal",
+      "event_type": "ACQUITTAL",
+      "event_date": "1968-06-03",
+      "date_precision": "day",
+      "temporal_expression": "June 3, 1968",
+      "event_description": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he",
+      "confidence": 0.9,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9",
+      "chunk_index": 9,
+      "sentence": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he was acquitted.",
+      "courts": [
+        "Court of Sessions"
+      ],
+      "courts_mentioned": [
+        "Court of Sessions"
+      ],
+      "narrative_scope": "this_case"
+    }
+  ],
+  "undetermined": [],
+  "relation": null,
+  "gap": null,
+  "excluded_cited_events": 0,
+  "contradictions": [],
+  "explanation": "The source sentence names the court acting in 1 event(s): Court of Sessions. Rule-based attribution from one sentence each - check it against the linked passage.",
+  "evidence_chunk_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9"
+  ]
+}

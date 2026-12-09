@@ -1,0 +1,123 @@
+{
+  "intent": {
+    "kind": "COURT",
+    "anchors": [],
+    "asserted_relation": null
+  },
+  "question": "Which court issued the order?",
+  "status": "answered",
+  "case_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15",
+  "case_name": "Rudul Sah v. State of Bihar and Another",
+  "anchors": [],
+  "events": [
+    {
+      "event_id": "E004",
+      "event_label": "Acquittal",
+      "event_type": "ACQUITTAL",
+      "event_date": "1968-06-03",
+      "date_precision": "day",
+      "temporal_expression": "June 3, 1968",
+      "event_description": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he",
+      "confidence": 0.9,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9",
+      "chunk_index": 9,
+      "sentence": "Though the petitioner was acquitted by the Court of Sessions, Muzaffarpur, Bihar, on June 3, 1968 he was released from the jail on October 16, 1982, that is to say, more than 14 years after he was acquitted.",
+      "courts": [
+        "Court of Sessions"
+      ],
+      "courts_mentioned": [
+        "Court of Sessions"
+      ],
+      "narrative_scope": "this_case"
+    },
+    {
+      "event_id": "E012",
+      "event_label": "Order passed",
+      "event_type": "ORDER_PASSED",
+      "event_date": "1968-08-30",
+      "date_precision": "day",
+      "temporal_expression": "30.8.68",
+      "event_description": "25.3.67 from Hazaribagh Central Jail and was being produced regularly before the Additional Sessions Judge, Muzaffarpur and on 30.8.68 the learned Judge passed the following order: \"The accused is acquitted but he should http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 3 of 6 be detained in prison till further order of",
+      "confidence": 0.9,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_15",
+      "chunk_index": 15,
+      "sentence": "Shorn of its formal recitals, the affidavit reads thus: \"2. That the petitioner was received on 25.3.67 from Hazaribagh Central Jail and was being produced regularly before the Additional Sessions Judge, Muzaffarpur and on 30.8.68 the learned Judge passed the following order: \"The accused is acquitted but he should http://JUDIS.NIC.IN SUPREME COURT OF INDIA Page 3 of 6 be detained in prison till further order of the State Government and I.G. (Prisons), Bihar.\"",
+      "courts": [
+        "Additional Sessions Judge"
+      ],
+      "courts_mentioned": [
+        "Additional Sessions Judge"
+      ],
+      "narrative_scope": "this_case",
+      "court_note": "“the learned Judge” in this sentence refers back to Additional Sessions Judge, named earlier in the same sentence"
+    },
+    {
+      "event_id": "E007",
+      "event_label": "Order passed",
+      "event_type": "ORDER_PASSED",
+      "event_date": null,
+      "date_precision": "unknown",
+      "temporal_expression": null,
+      "event_description": "The relief sought by the petitioner for his release thus became infructuous but despite that, we directed that a Notice to show cause be issued to the State of Bihar regarding prayers 2, 3 and 4 of the petition.",
+      "confidence": 0.55,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_12",
+      "chunk_index": 12,
+      "sentence": "The relief sought by the petitioner for his release thus became infructuous but despite that, we directed that a Notice to show cause be issued to the State of Bihar regarding prayers 2, 3 and 4 of the petition.",
+      "courts": [
+        "Supreme Court of India (this bench)"
+      ],
+      "courts_mentioned": [],
+      "narrative_scope": "this_case",
+      "court_note": "“we” / “this Court” is the bench delivering this judgment; the judgment’s header names the court as Supreme Court of India"
+    },
+    {
+      "event_id": "E009",
+      "event_label": "Order passed",
+      "event_type": "ORDER_PASSED",
+      "event_date": null,
+      "date_precision": "unknown",
+      "temporal_expression": "on that date",
+      "event_description": "510 We passed a specific order on that date to the effect that the release of the petitioner cannot be the end of the matter and we called upon the Government of Bihar to submit a written ex",
+      "confidence": 0.55,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_14",
+      "chunk_index": 14,
+      "sentence": "510 We passed a specific order on that date to the effect that the release of the petitioner cannot be the end of the matter and we called upon the Government of Bihar to submit a written explanation supported by an affidavit as to why the petitioner was kept in the jail for over 14 years after his acquittal.",
+      "courts": [
+        "Supreme Court of India (this bench)"
+      ],
+      "courts_mentioned": [],
+      "narrative_scope": "this_case",
+      "court_note": "“we” / “this Court” is the bench delivering this judgment; the judgment’s header names the court as Supreme Court of India"
+    }
+  ],
+  "undetermined": [
+    {
+      "event_id": "E018",
+      "event_label": "Order passed",
+      "event_type": "ORDER_PASSED",
+      "event_date": "1982-10-14",
+      "date_precision": "day",
+      "temporal_expression": "october 14, 1982",
+      "event_description": "It was on october 14, 1982 that the Law 512 Department of the Government of Bihar directed that the petitioner should be released.",
+      "confidence": 0.9,
+      "chunk_id": "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_27",
+      "chunk_index": 27,
+      "sentence": "It was on october 14, 1982 that the Law 512 Department of the Government of Bihar directed that the petitioner should be released.",
+      "courts": [],
+      "courts_mentioned": [],
+      "narrative_scope": "this_case",
+      "reason": "the sentence names Government of Bihar, not a court"
+    }
+  ],
+  "relation": null,
+  "gap": null,
+  "excluded_cited_events": 0,
+  "contradictions": [],
+  "explanation": "The source sentence names the court acting in 4 event(s): Additional Sessions Judge, Court of Sessions, Supreme Court of India (this bench). Rule-based attribution from one sentence each - check it against the linked passage.",
+  "evidence_chunk_ids": [
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_9",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_15",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_12",
+    "upload_d3342a2c-a3b4-42c1-92e0-f5c90352da8e_054fdf15__chunk_14"
+  ]
+}

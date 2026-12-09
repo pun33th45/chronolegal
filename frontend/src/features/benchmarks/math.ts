@@ -59,6 +59,7 @@ export function formatMs(v: number | null | undefined): string {
 export function systemLabel(system: string): string {
   if (system.startsWith('bm25')) return 'BM25'
   if (system.startsWith('hybrid')) return 'ChronoLegal'
+  if (system === 'dense') return 'Semantic Search'
   return system
 }
 

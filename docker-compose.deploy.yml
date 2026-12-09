@@ -52,6 +52,12 @@ services:
       target: production
     image: chronolegal-backend:latest
     restart: unless-stopped
+    # Same command as the image's CMD, but with "exec" so uvicorn replaces the
+    # shell and receives SIGTERM on stop. With the image's shell-form CMD the
+    # shell is PID 1, ignores SIGTERM, and every stop ends in SIGKILL after
+    # the grace period (exit 137) - risky for the embedded Chroma index.
+    command: ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port $${PORT:-8000} --workers 1 --loop uvloop"]
+    stop_grace_period: 30s
     env_file: ./backend/.env
     # These override backend/.env, whose paths are for running on the host.
     environment:
@@ -108,6 +114,16 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+        # nginx resolves "backend" once at start; restart it whenever compose
+        # restarts or recreates the backend so it never keeps a stale address.
+        restart: true
+    # The static site itself (not the backend, which has its own check).
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
   redis_data:
