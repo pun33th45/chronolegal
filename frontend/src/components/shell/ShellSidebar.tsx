@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
-  ChevronDown,
   ChevronsUpDown,
   LogOut,
   Monitor,
@@ -18,7 +17,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAuthStore } from '@/store/authStore'
-import { authApi, casesApi, chatApi } from '@/services/api'
+import { authApi, casesApi } from '@/services/api'
 import { Avatar } from '@/components/ui/Avatar'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { titleCase } from '@/lib/caseMeta'
@@ -54,10 +53,8 @@ export function ShellSidebar({ mobile, open, onClose, collapsed: collapsedPref, 
   const displayName = titleCase(user?.full_name || user?.username || '')
   const drawerOpen = mobile && open
 
-  // Same queries (and cache keys) as the dashboard: no extra requests.
+  // Same query (and cache key) as the dashboard: no extra request.
   const stats = useQuery({ queryKey: ['cases', 'stats'], queryFn: casesApi.stats, staleTime: 60_000 })
-  const conversations = useQuery({ queryKey: ['conversations'], queryFn: () => chatApi.getConversations(), staleTime: 30_000 })
-  const recentChats = (conversations.data ?? []).slice(0, 3)
 
   function handleLogout() {
     if (refreshToken) authApi.logout(refreshToken).catch(() => {})
@@ -198,9 +195,6 @@ export function ShellSidebar({ mobile, open, onClose, collapsed: collapsedPref, 
                         ) : undefined
                       }
                     />
-                    {item.to === '/chat' && !collapsed && recentChats.length > 0 && (
-                      <RecentChats chats={recentChats} path={path} href={href} onNavigate={onClose} />
-                    )}
                   </li>
                 ))}
               </ul>
@@ -330,58 +324,6 @@ function NavItem({
         link
       )}
       {action}
-    </div>
-  )
-}
-
-function RecentChats({
-  chats,
-  path,
-  href,
-  onNavigate,
-}: {
-  chats: { id: string; title: string }[]
-  path: string
-  href: (to: string) => string
-  onNavigate: () => void
-}) {
-  const [open, setOpen] = useState(true)
-  return (
-    <div className="mb-1 ml-[22px] mt-0.5 border-l border-structure-border pl-2">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls="recent-chats"
-        className={cn('flex w-full items-center gap-1 rounded px-1.5 py-1 text-[11px] text-structure-muted hover:text-structure-foreground', FOCUS)}
-      >
-        <ChevronDown className={cn('h-3 w-3 transition-transform motion-reduce:transition-none', !open && '-rotate-90')} aria-hidden="true" />
-        Recent
-      </button>
-      {open && (
-        <ul id="recent-chats" className="space-y-px">
-          {chats.map((c) => {
-            const active = path === `/chat/${c.id}`
-            return (
-              <li key={c.id}>
-                <Link
-                  to={href(`/chat/${c.id}`)}
-                  onClick={onNavigate}
-                  aria-current={active ? 'page' : undefined}
-                  title={c.title}
-                  className={cn(
-                    'block truncate rounded-md px-1.5 py-1 text-[12.5px] transition-colors',
-                    FOCUS,
-                    active ? 'bg-structure-accent text-structure-foreground' : 'text-structure-muted hover:bg-structure-accent/60 hover:text-structure-foreground',
-                  )}
-                >
-                  {c.title || 'Untitled research'}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      )}
     </div>
   )
 }
