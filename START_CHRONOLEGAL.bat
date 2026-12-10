@@ -15,8 +15,11 @@ cd /d "%~dp0"
 
 set "SYS=%SystemRoot%\System32"
 set "COMPOSE=docker compose -p chronolegal -f docker-compose.deploy.yml"
-REM Publish the site on this computer only (also what Tailscale Funnel uses).
-if not defined APP_PORT set "APP_PORT=127.0.0.1:8080"
+REM Publish the site on this computer only. Tailscale Funnel must point at this
+REM same port ("tailscale funnel --bg <port>"). Default 8180: Windows reserves
+REM port ranges at boot (8044-8143 on this laptop, which made 8080 unusable),
+REM and the live Funnel targets http://127.0.0.1:8180. Override with APP_PORT.
+if not defined APP_PORT set "APP_PORT=127.0.0.1:8180"
 set "PORT=%APP_PORT:*:=%"
 REM Origins the backend accepts. The local site is same-origin; the public
 REM Vercel frontend calls this backend through Tailscale Funnel, so its exact
@@ -116,11 +119,13 @@ if "!PORTRC!"=="2" (
   echo         then run this file again. See DOCKER_SETUP.md, "Troubleshooting".
 )
 if "!PORTRC!"=="3" echo         Close that program, then run this file again.
-echo         Or use another port for now, from a terminal in this folder:
-echo             set APP_PORT=127.0.0.1:8180
+echo         Or use another free port, from a terminal in this folder ^(avoid 8044-8143,
+echo         often reserved by Windows; the demo default is 8180^):
+echo             set APP_PORT=127.0.0.1:^<other port^>
 echo             START_CHRONOLEGAL.bat
-echo         ^(The public Vercel site reaches this laptop through Tailscale Funnel on port
-echo         8080, so it only works again once port 8080 is free.^)
+echo         ^(The public Vercel site reaches this laptop through Tailscale Funnel, which must
+echo         point at the same port. After changing the port, run:  tailscale funnel --bg ^<other port^>
+echo         and check with:  tailscale funnel status^)
 goto :fail_nodiag
 :port_ok
 
@@ -165,6 +170,8 @@ if not "%NO_BROWSER%"=="1" start "" "%URL%"
 echo.
 echo  ===========================================================
 echo   READY: ChronoLegal is running at %URL%
+echo   Public site: Tailscale Funnel must point at http://127.0.0.1:%PORT%
+echo     check:  tailscale funnel status     set:  tailscale funnel --bg %PORT%
 echo   Stop it with STOP_CHRONOLEGAL.bat - your data is kept.
 echo  ===========================================================
 echo.
@@ -185,7 +192,8 @@ echo     and run this file again; nothing is lost.
 echo   - "database not reachable": check the internet connection - the database is hosted
 echo     (Neon), not on this laptop.
 echo   - "port is already allocated": another program uses port %PORT%. Close it, or set
-echo     APP_PORT=127.0.0.1:^<other port^> before running this file.
+echo     APP_PORT=127.0.0.1:^<other port^> before running this file ^(then point Tailscale
+echo     Funnel at that port too: tailscale funnel --bg ^<other port^>^).
 echo   - Full logs:  %COMPOSE% logs backend
 echo   - See DOCKER_SETUP.md, "Troubleshooting".
 :fail_nodiag
