@@ -136,6 +136,9 @@ def attributed_courts(e: dict) -> list[str]:
     for court in (e.get("entities") or {}).get("courts") or []:
         c = court.lower()
         for m in re.finditer(re.escape(c), low):
+            if t0 <= m.start() and m.end() <= t1:  # the trigger itself names the court ("High Court directed")
+                out.append(court)
+                break
             after = low[t1:m.start()] if m.start() >= t1 else None
             before = low[m.end():t0] if m.end() <= t0 else None
             if after is not None and len(after) <= 60 and not re.search(r"[.;]", after) \
@@ -225,11 +228,118 @@ def _with_courts(e: dict, doc: dict | None = None) -> dict:
     op = _separate_opinion(e, doc)
     if op:
         out["opinion"] = op
+    if not acting:
+        authority = acting_authority(e)
+        if authority:
+            out["authorities"] = [authority]
+    att = e.get("attribution")
+    if att:
+        out["attribution"] = att.get("label")
     return out
 
 
 def _date_key(e: dict) -> tuple:
     return (e["event_date"] is None, e["event_date"] or "", e["doc_position"])
+
+
+# ─── Who acted, when it was not a court ──────────────────────────────────────
+# "It was on October 14, 1982 that the Law Department of the Government of Bihar
+# directed that the petitioner should be released": an executive authority, not a court.
+_EXECUTIVE = re.compile(
+    r"\b(?:department|government|ministry|minister|secretary|police|superintendent|jail(?:or|er)?|collector"
+    r"|commissioner|inspector[- ]general|i\.\s?g\.|governor|administration|district\s+magistrate|union\s+of\s+india"
+    r"|state\s+of\s+[a-z]+)\b",
+    re.I,
+)
+_JUDICIAL = re.compile(r"\b(?:court|judge|bench|tribunal|justice|judicial)\b", re.I)
+
+
+def _clean_actor(s: str) -> str:
+    # A leading date phrase is not part of the actor ("On 3 June 1985 the Home Department …").
+    s = re.sub(r"^\s*(?:it\s+was\s+)?(?:on|in|dated|by)\s+.*?\b\d{4}\b\s*,?\s*", "", s, flags=re.I)
+    s = re.sub(r"\s\d{1,4}(?=\s)", " ", f" {s} ")  # page numbers the law report puts inside a line ("Law 512 Department")
+    s = re.sub(r"^\s*(?:the|a|an)\s+", "", " ".join(s.split()), flags=re.I)
+    return s.strip(" ,;:")
+
+
+def acting_authority(e: dict) -> str | None:
+    """A non-court body the event's OWN clause names as the actor: the subject right before
+    the trigger ("… that the Law Department of the Government of Bihar directed …") or the
+    agent after it ("directed by the State Government"). None when the clause names a court,
+    "we", or no executive body."""
+    s = e["source_passage"].get("sentence") or ""
+    low = s.lower()
+    trig = (e.get("trigger") or "").lower().strip()
+    t0 = low.find(trig) if trig else -1
+    if t0 < 0 or attributed_courts(e):
+        return None
+    before = s[:t0]
+    cut = max(before.rfind("."), before.rfind(";"), before.rfind(":"), before.rfind(","),
+              before.lower().rfind(" that ") + 5 if " that " in before.lower() else -1)
+    subject = before[cut + 1:] if cut >= 0 else before
+    if len(subject) <= 90 and _EXECUTIVE.search(subject) and not _JUDICIAL.search(subject):
+        return _clean_actor(subject)
+    after = s[t0 + len(trig):t0 + len(trig) + 90]
+    # "… passed by the District Magistrate on 3 June 1985 that …": the agent ends before a date,
+    # a clause ("that …") or a preposition.
+    m = re.match(r"[^.;]*?\bby\s+(?P<a>(?:the\s+)?[A-Z](?:(?!\s(?:on|in|at|dated|that|to|for|and|vide|under|whereby)\b)"
+                 r"[^.;,\d]){2,70})", after)
+    if m and _EXECUTIVE.search(m.group("a")) and not _JUDICIAL.search(m.group("a")):
+        return _clean_actor(m.group("a"))
+    return None
+
+
+# What an order directs: "directed that the petitioner should be released", "ordered his release".
+_DIRECTED_ACT = {
+    "RELEASE": r"releas\w*|set\s+at\s+liberty|set\s+free|freed",
+    "ARREST": r"arrest\w*|taken\s+into\s+custody",
+}
+
+
+def directs(e: dict, etype: str) -> bool:
+    """Does the order's own clause (after its trigger) direct ``etype``? A clause that only
+    mentions it ("…to the effect that the release of the petitioner cannot be the end of the
+    matter") does not."""
+    pat = _DIRECTED_ACT.get(etype)
+    s = e["source_passage"].get("sentence") or ""
+    trig = (e.get("trigger") or "").lower().strip()
+    t0 = s.lower().find(trig) if trig else -1
+    if not pat or t0 < 0:
+        return False
+    content = s[t0 + len(trig):t0 + len(trig) + 200].split(". ")[0]
+    return bool(
+        re.search(rf"\b(?:should|shall|must|be|to\s+be|is\s+to\s+be)\s+(?:be\s+)?(?:forthwith\s+|immediately\s+)?(?:{pat})",
+                  content, re.I)
+        or re.match(rf"\s*(?:that\s+)?(?:the\s+|his\s+|her\s+|their\s+)?(?:immediate\s+)?(?:{pat})\b", content, re.I)
+    )
+
+
+# "Which court decided the case?" — the case-level decision, not every decision in the story.
+_CASE_DECIDER = re.compile(
+    r"\b(?:decided|disposed\s+of|delivered|pronounced|gave|rendered)\s+(?:the|this)\s+"
+    r"(?:case|matter|petition|writ\s+petition|appeal|judg(?:e)?ment)\b",
+    re.I,
+)
+
+
+def _answer_case_decider(result: dict, own: list[dict], doc: dict, deciding: str) -> dict:
+    header = next((e for e in own if is_header_judgment(e)), None)
+    result["events"] = [_with_courts(header, doc)] if header else []
+    result["evidence_chunk_ids"] = [header["source_passage"].get("chunk_id")] if header else []
+    others = []
+    for e in sorted((x for x in own if x["event_type"] in ORDER_TYPES and x is not header), key=_date_key):
+        cs = [c for c in acting_courts(e, doc) if c != THIS_BENCH]
+        if cs:
+            others.append(f"{', '.join(cs)} ({e['event_label'].lower()}, {e['event_date'] or 'date not stated'}, "
+                          f"{e['event_id']})")
+    result["other_decisions"] = others
+    when = f" on {header['event_date']}" if header and header.get("event_date") else ""
+    result["explanation"] = (
+        f"{deciding} decided this case{when}: the judgment's header names the court and the date of judgment."
+        + (" Earlier steps in the story were taken by other courts and are not the decision of this case: "
+           + "; ".join(others) + "." if others else "")
+    )
+    return result
 
 
 def answer_court(question: str, doc: dict[str, Any]) -> dict[str, Any]:
@@ -239,11 +349,30 @@ def answer_court(question: str, doc: dict[str, Any]) -> dict[str, Any]:
         result["status"] = "no_events"
         result["explanation"] = "No events could be extracted from this judgment."
         return result
+    deciding = _deciding_court(doc)
+    if deciding and _CASE_DECIDER.search(question):
+        return _answer_case_decider(result, own, doc, deciding)
     pool = sorted((e for e in own if e["event_type"] in DECISION_TYPES), key=_date_key)
     m = _COURT_ANCHOR.search(question)
+    directed_types: set[str] = set()
     if m:
         phrase = m.group("a").strip(" ?.,")
         words = re.findall(r"[a-z]+", phrase.lower())[1:]  # after the verb
+        # "the order of release" / "directed the release" / "released the petitioner": who ordered
+        # the act. Only orders whose own clause DIRECTS it count, plus the act itself.
+        directed_types = anchor_types(phrase) & set(_DIRECTED_ACT)
+    if m and directed_types:
+        directing = [e for e in own if e["event_type"] in ORDER_TYPES and any(directs(e, t) for t in directed_types)]
+        acts = [e for e in own if e["event_type"] in directed_types]
+        pool = sorted(directing, key=_date_key) + sorted(acts, key=_date_key)
+        result["intent"]["anchors"] = [phrase]
+        result["anchors"] = [{"phrase": phrase, "event_id": (directing or acts or [{}])[0].get("event_id"),
+                              "score": 1.0 if directing or acts else 0.0,
+                              "event_label": (directing or acts or [{}])[0].get("event_label"),
+                              "event_date": (directing or acts or [{}])[0].get("event_date"),
+                              "candidates": [{"event_id": e["event_id"], "score": 1.0} for e in pool[:3]],
+                              "matched_by": "orders whose own wording directs the act, and the act itself"}]
+    elif m:
         if words and all(w in _GENERIC for w in words):
             # "issued the order" names no particular order: answer for every order, each traceable,
             # instead of picking one arbitrarily.
@@ -267,15 +396,21 @@ def answer_court(question: str, doc: dict[str, Any]) -> dict[str, Any]:
                 pool = [ev]
     summaries = {e["event_id"]: _with_courts(e, doc) for e in pool}
     named = [e for e in pool if summaries[e["event_id"]]["courts"]]
+    executive = [e for e in pool if e not in named and summaries[e["event_id"]].get("authorities")]
     result["events"] = [summaries[e["event_id"]] for e in named]
+    result["authority_events"] = [summaries[e["event_id"]] for e in executive]
     undetermined = []
     for e in pool:
-        if e in named:
+        if e in named or e in executive:
             continue
         mentioned = mentioned_courts(e)
         orgs = (e.get("entities") or {}).get("organizations") or []
         op = _separate_opinion(e, doc)
-        if op and THIS_BENCH in attributed_courts(e):
+        if e["event_type"] in directed_types:
+            reason = "this is the act itself; the sentence does not name who ordered or carried it out"
+            if mentioned:
+                reason += f" (it mentions {', '.join(mentioned)} but does not say it ordered this)"
+        elif op and THIS_BENCH in attributed_courts(e):
             reason = f"“we” here is in {op['author']}'s {op['kind']} opinion, not the judgment of the Court"
         elif mentioned:
             reason = f"the sentence mentions {', '.join(mentioned)} but does not say it issued this event"
@@ -285,15 +420,27 @@ def answer_court(question: str, doc: dict[str, Any]) -> dict[str, Any]:
             reason = "the source sentence does not name a court"
         undetermined.append({**summaries[e["event_id"]], "reason": reason})
     result["undetermined"] = undetermined
-    result["evidence_chunk_ids"] = [e["source_passage"].get("chunk_id") for e in named]
+    result["evidence_chunk_ids"] = [e["source_passage"].get("chunk_id") for e in named + executive]
     courts = sorted({c for e in named for c in summaries[e["event_id"]]["courts"]})
-    if named:
+    authority_note = ""
+    if executive:
+        parts = [f"{summaries[e['event_id']]['authorities'][0]} ({e['event_label'].lower()}, "
+                 f"{e['event_date'] or 'date not stated'}, {e['event_id']})" for e in executive]
+        authority_note = (" The judgment attributes " + ("this" if len(executive) == 1 else "these")
+                          + " to an executive authority, not a court: " + "; ".join(parts) + ".")
+    if executive and not named:
+        result["status"] = "answered_not_a_court"
+        result["explanation"] = (
+            "The judgment does not state that a court made this direction." + authority_note
+            + " Rule-based attribution from one sentence each - check it against the linked passage."
+        )
+    elif named:
         from_header = sum(1 for e in named if is_header_judgment(e) and not acting_courts(e, doc))
         header_note = (f" For {from_header} of them (this judgment itself) the court is taken from the report header."
                        if from_header else "")
         result["explanation"] = (
-            f"The source sentence names the court acting in {len(named)} event(s): {', '.join(courts)}.{header_note} "
-            "Rule-based attribution from one sentence each - check it against the linked passage."
+            f"The source sentence names the court acting in {len(named)} event(s): {', '.join(courts)}.{header_note}"
+            f"{authority_note} Rule-based attribution from one sentence each - check it against the linked passage."
         )
     else:
         result["status"] = "answered_empty"
@@ -441,10 +588,20 @@ def answer_change(question: str, doc: dict[str, Any]) -> dict[str, Any]:
     segments = []
     for a, b in zip(dated, dated[1:]):
         between = sorted((e for e in story if start(a) < start(e) < start(b) and e not in (a, b)), key=_date_key)
-        segments.append({"from": _with_courts(a, doc), "to": _with_courts(b, doc),
-                         "between": [_summary(e) for e in between], "gap": _gap(a, b, None, None)})
+        same_act = b["event_id"] in (a.get("possible_same_act") or ())
+        gap = ({"computable": False, "reason": "these may be the same act stated with two different dates; no interval "
+                "is computed between them"} if same_act else _gap(a, b, None, None))
+        seg = {"from": _with_courts(a, doc), "to": _with_courts(b, doc),
+               "between": [_summary(e) for e in between], "gap": gap}
+        if same_act:
+            seg["note"] = "possibly the same act stated with two dates (see the date conflict)"
+        segments.append(seg)
     result["events"] = [_with_courts(e, doc) for e in dated]
     result["segments"] = segments
+    involved = {e["event_id"] for e in dated}
+    result["contradictions"] = [c for c in doc.get("contradictions", []) if involved & set(c.get("events", []))]
+    if result["contradictions"]:
+        result["status"] = "answered_with_conflicts"
     result["undetermined"] = [{**_with_courts(e, doc), "reason": "no stated date, so it cannot be placed between "
                                "two decisions"} for e in undated]
     result["evidence_chunk_ids"] = [e["source_passage"].get("chunk_id") for e in dated]

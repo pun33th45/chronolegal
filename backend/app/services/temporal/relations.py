@@ -23,6 +23,7 @@ is reported (``detect_contradictions``) — never resolved by picking one.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any
 
@@ -120,7 +121,7 @@ def _date_relations(events: list[dict]) -> list[dict]:
         for a in dated:
             for b in dated:
                 if a is not b:
-                    rel[(a["event_id"], b["event_id"])] = date_relation(a, b)[0]
+                    rel[(a["event_id"], b["event_id"])] = None if _unordered(a, b) else date_relation(a, b)[0]
         for a in dated:
             after = [b for b in dated if rel.get((a["event_id"], b["event_id"])) == "BEFORE"]
             for b in after:
@@ -148,6 +149,11 @@ def _date_edge(a: dict, b: dict, relation: str) -> dict:
     }
 
 
+def _unordered(a: dict, b: dict) -> bool:
+    """Possibly one act stated with two dates (same_act_conflicts): their dates do not order them."""
+    return b["event_id"] in (a.get("possible_same_act") or ()) or a["event_id"] in (b.get("possible_same_act") or ())
+
+
 def build_relations(events: list[dict]) -> list[dict]:
     return _date_relations(events) + _cue_relations(events)
 
@@ -163,7 +169,7 @@ def order_graph(events: list[dict], relations: list[dict]) -> nx.DiGraph:
         dated = [e for e in events if e["narrative_scope"] == scope and event_interval(e)]
         for a in dated:
             for b in dated:
-                if a is not b and date_relation(a, b)[0] == "BEFORE":
+                if a is not b and not _unordered(a, b) and date_relation(a, b)[0] == "BEFORE":
                     g.add_edge(a["event_id"], b["event_id"], basis="date_comparison")
     for r in relations:
         if r["basis"] != "textual_cue":
@@ -181,6 +187,55 @@ def _similar(a: str, b: str) -> float:
     ta = {w for w in re.findall(r"[a-z]{4,}", a.lower())}
     tb = {w for w in re.findall(r"[a-z]{4,}", b.lower())}
     return len(ta & tb) / min(len(ta), len(tb)) if ta and tb else 0.0
+
+
+def same_act_conflicts(events: list[dict]) -> list[dict]:
+    """An order whose own text acquits / convicts, dated differently from the acquittal /
+    conviction the judgment states. Each such pair is reported as a possible DATE_CONFLICT
+    and marked on both events (``possible_same_act``) so no date order is asserted between them."""
+    found: list[dict] = []
+    # An order whose own text acquits / convicts, dated differently from the acquittal /
+    # conviction the judgment states: "acquitted … on June 3, 1968" (the Court's narrative) and
+    # "on 30.8.68 the learned Judge passed the following order: 'The accused is acquitted but …'"
+    # (an affidavit). They may be one act stated with two dates; neither is preferred.
+    for o in events:
+        if o["event_type"] not in ("ORDER_PASSED", "DECISION") or o["date_precision"] != "day":
+            continue
+        sent = o["source_passage"].get("sentence") or ""
+        trig = (o.get("trigger") or "").lower()
+        t0 = sent.lower().find(trig) if trig else -1
+        content = sent[t0 + len(trig):] if t0 >= 0 else ""
+        for verb, etype in ((r"\bacquit", "ACQUITTAL"), (r"\bconvict", "CONVICTION")):
+            if not re.search(verb, content, re.I):
+                continue
+            for a in events:
+                if (a["event_type"] == etype and a["narrative_scope"] == o["narrative_scope"] and a["event_date"]
+                        and a["event_date"] != o["event_date"] and a is not o):
+                    def who(e: dict) -> str:
+                        att = e.get("attribution") or {}
+                        return att.get("label") or "stated in the judgment's own narrative"
+                    found.append({
+                        "type": "DATE_CONFLICT", "severity": "possible", "subtype": "same_act_two_dates",
+                        "events": [a["event_id"], o["event_id"]],
+                        "detail": (
+                            f"{a['event_label']} is dated {a['event_date']} ({a['event_id']}, {who(a)}), but "
+                            f"{o['event_id']} records an order dated {o['event_date']} whose text also "
+                            f"{'acquits' if etype == 'ACQUITTAL' else 'convicts'} ({who(o)}). They may be the same act "
+                            "stated with two different dates; the judgment does not reconcile them, so neither date "
+                            "is preferred and no order between them is asserted."
+                        ),
+                        "evidence": [a["source_passage"]["sentence"][:300], sent[:300]],
+                    })
+
+    for c in found:
+        a, o = (next(e for e in events if e["event_id"] == i) for i in c["events"])
+        a.setdefault("possible_same_act", [])
+        o.setdefault("possible_same_act", [])
+        if o["event_id"] not in a["possible_same_act"]:
+            a["possible_same_act"].append(o["event_id"])
+        if a["event_id"] not in o["possible_same_act"]:
+            o["possible_same_act"].append(a["event_id"])
+    return found
 
 
 def detect_contradictions(events: list[dict], relations: list[dict]) -> list[dict]:
@@ -234,6 +289,9 @@ def detect_contradictions(events: list[dict], relations: list[dict]) -> list[dic
                     ),
                     "evidence": [a["source_passage"]["sentence"][:300], b["source_passage"]["sentence"][:300]],
                 })
+
+    # 2b. One act possibly stated with two dates (see same_act_conflicts).
+    found += same_act_conflicts(events)
 
     # 3. Cycles in the happens-before order.
     g = order_graph(events, relations)

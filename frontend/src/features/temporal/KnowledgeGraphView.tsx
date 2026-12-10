@@ -51,10 +51,12 @@ export const BASIS_LABEL: Record<string, string> = {
   computed_from_dates: 'Computed from the stated dates',
   document_header: 'From the judgment’s header (parties, bench, court)',
   editorial_citator: 'Editorial citator note in the report — not part of the judgment’s reasoning',
+  stated_in_quoted_document: 'Stated in a document the judgment quotes (e.g. an affidavit) — not the Court’s own finding',
 }
 
 const BASIS_DASH: Record<string, string | undefined> = {
   stated_in_text: undefined,
+  stated_in_quoted_document: '2 2',
   computed_from_dates: '5 3',
   document_header: '1.5 3',
   editorial_citator: '8 3 2 3',

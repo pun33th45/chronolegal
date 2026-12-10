@@ -115,8 +115,11 @@ def test_real_judgment_court_is_the_actor_not_any_court_in_the_sentence():
     acq = answer_question("Which court acquitted the petitioner?", doc)
     assert [e["courts"] for e in acq["events"]] == [["Court of Sessions"]]
     rel = answer_question("Which court ordered the release?", doc)
-    assert rel["events"] == [] and rel["status"] == "answered_empty"
-    assert "mentions Court of Sessions but does not say it issued" in rel["undetermined"][0]["reason"]
+    # No court ordered it: the judgment names the Law Department of the Government of Bihar (executive).
+    assert rel["events"] == [] and rel["status"] == "answered_not_a_court"
+    assert [a["authorities"] for a in rel["authority_events"]] == [["Law Department of the Government of Bihar"]]
+    assert "does not state that a court made this direction" in rel["explanation"]
+    assert "mentions Court of Sessions but does not say it ordered this" in rel["undetermined"][0]["reason"]
 
 
 def test_we_is_attributed_to_the_bench_writing_the_judgment():

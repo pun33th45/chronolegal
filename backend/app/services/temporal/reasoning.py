@@ -186,18 +186,44 @@ def resolve_anchor(phrase: str, events: list[dict]) -> tuple[dict | None, float,
         lex = len(toks & desc) / len(toks) if toks else 0.0
         score = 0.55 * type_score + 0.45 * lex
         iv = event_interval(e)
-        if phrase_spans and iv:
+        if phrase_spans:
             # "the order of 14.8.1987" / "decided in 2014": the date named in
             # the question must be compatible with the event's own date.
-            if any(lo <= iv[0] and iv[1] <= hi or iv[0] <= lo and hi <= iv[1] for lo, hi in phrase_spans):
+            if iv and any(lo <= iv[0] and iv[1] <= hi or iv[0] <= lo and hi <= iv[1] for lo, hi in phrase_spans):
                 score += 0.5
-            else:
+            elif iv:
                 score -= 0.5
-        scored.append((min(score, 1.0), e))
+            else:
+                # An undated event cannot be shown to be the one dated in the question.
+                score -= 0.3
+        scored.append((score, e))
+    # Rank on the uncapped score (capping first made "the order of 30.8.68" tie with an
+    # undated order and resolve by document position); report capped scores.
     scored.sort(key=lambda s: (-s[0], s[1]["doc_position"]))
+
+    def cand_list() -> list[dict]:
+        return [{"event_id": e["event_id"], "score": round(min(s, 1.0), 3)} for s, e in scored[:3]]
+
     best_score = scored[0][0]
     if best_score < 0.4:
-        return None, best_score, [{"event_id": e["event_id"], "score": round(s, 3)} for s, e in scored[:3]]
+        return None, round(min(best_score, 1.0), 3), cand_list()
+    tied = [e for s, e in scored if abs(s - best_score) < 1e-9]
+    if len(tied) > 1:
+        # "hearing of the appeal": the head noun (before "of") names the event; the rest qualifies it.
+        head = re.split(r"\s+(?:of|in|on|for|against|by|from)\s+", phrase.strip(), maxsplit=1, flags=re.I)[0]
+        head_types = anchor_types(head)
+        by_head = [e for e in tied if e["event_type"] in head_types]
+        if head_types and len(by_head) == 1:
+            tied = by_head
+            scored.sort(key=lambda s: (s[1] is not by_head[0], -s[0], s[1]["doc_position"]))
+    if (len(tied) > 1 and not _EARLIEST.search(phrase) and not _LATEST.search(phrase)
+            and len({(e.get("event_date"), e.get("event_type")) for e in tied}) > 1):
+        # Two different events match equally well: say so instead of picking one by position.
+        cands = [{"event_id": e["event_id"], "score": round(min(best_score, 1.0), 3), "tied": True,
+                  "event_label": e["event_label"], "event_date": e["event_date"]} for e in tied]
+        return None, round(min(best_score, 1.0), 3), cands
+    scored = [(min(s, 1.0), e) for s, e in scored]
+    best_score = scored[0][0]
     close = [e for s, e in scored if s >= best_score - 0.15 and s >= 0.4]
 
     def chrono_key(e: dict) -> tuple:
@@ -271,6 +297,9 @@ class _Order:
     def relation(self, a: str, b: str) -> tuple[str | None, str]:
         if a == b:
             return "SIMULTANEOUS", "same event"
+        if b in (self.events[a].get("possible_same_act") or ()) or a in (self.events[b].get("possible_same_act") or ()):
+            return None, ("these may be the same act stated with two different dates (see the date conflict); "
+                          "the judgment does not reconcile them, so no order between them is asserted")
         if b in self.same_time(a):
             return "SIMULTANEOUS", "the judgment states they happened at the same time"
         if b in self.after(a):
@@ -294,6 +323,8 @@ def _summary(e: dict, inferred: tuple[dict | None, str | None] | None = None) ->
         "chunk_id": e["source_passage"].get("chunk_id"), "chunk_index": e["source_passage"].get("chunk_index"),
         "sentence": e["source_passage"].get("sentence"),
     }
+    if (e.get("attribution") or {}).get("label"):
+        out["attribution"] = e["attribution"]["label"]  # not the Court's own narrative
     if inferred and inferred[1]:
         out["inferred_date"] = inferred[0]["event_date"] if inferred[0] else None
         out["inferred_precision"] = inferred[0]["date_precision"] if inferred[0] else None
@@ -370,6 +401,16 @@ def answer_temporal_question(question: str, graph_doc: dict[str, Any], intent: T
     result["anchors"] = anchors
     missing = [a["phrase"] for a in anchors if a["event_id"] is None]
     needs = {"BEFORE": 1, "AFTER": 1, "WHEN": 1, "BETWEEN": 2, "ORDER": 2, "GAP": 2}.get(intent.kind, 0)
+    ambiguous = [a for a in anchors if a["event_id"] is None and any(c.get("tied") for c in a["candidates"])]
+    if ambiguous:
+        # Never compute an order or an interval from a guessed event.
+        result["status"] = "anchor_ambiguous"
+        result["explanation"] = " ".join(
+            f"\"{a['phrase']}\" matches more than one event equally well: "
+            + "; ".join(f"{c['event_id']} {c['event_label']} ({c['event_date'] or 'date not stated'})"
+                        for c in a["candidates"])
+            + ". Name the event more precisely (for example with its date)." for a in ambiguous)
+        return result
     if missing or len(anchors) < needs:
         result["status"] = "anchor_not_found"
         result["explanation"] = (
@@ -437,8 +478,21 @@ def answer_temporal_question(question: str, graph_doc: dict[str, Any], intent: T
         if ea is None or eb is None:
             result["status"] = "insufficient_dates"
             result["gap"] = {"computable": False, "reason": "the judgment states no date for at least one of the two events"}
+        elif b in (by_id[a].get("possible_same_act") or ()) or a in (by_id[b].get("possible_same_act") or ()):
+            result["status"] = "undetermined"
+            result["gap"] = {"computable": False, "reason": "these may be the same act stated with two different "
+                             "dates; the judgment does not reconcile them, so no interval is computed"}
         else:
             result["gap"] = _gap(ea, eb, na, nb)
+            # An endpoint whose date conflicts with another statement of the same act: keep the
+            # interval (it is computed from the dates shown) but say which date it rests on.
+            for eid in (a, b):
+                for other in by_id[eid].get("possible_same_act") or ():
+                    o = by_id.get(other)
+                    if o and result["gap"].get("computable"):
+                        result["gap"].setdefault("notes", []).append(
+                            f"{eid} is dated {by_id[eid]['event_date']}, but the judgment may state the same act as "
+                            f"{other} on {o['event_date']}; this interval uses {by_id[eid]['event_date']} only")
     elif kind == "WHEN":
         a = anchors[0]["event_id"]
         src, note = order.effective_date(a)

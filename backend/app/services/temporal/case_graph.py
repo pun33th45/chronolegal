@@ -38,7 +38,7 @@ from app.services.temporal.graph_questions import (
 )
 from app.services.temporal.sentences import split_sentences
 
-CASE_GRAPH_VERSION = 1
+CASE_GRAPH_VERSION = 2  # 2: dash / "I"-opening dissent markers, heading words stripped, quoted-document basis
 
 # Orders and decisions (a hearing is not an order: "we adjourned it" is a hearing the court held).
 ORDER_TYPES = {"ORDER_PASSED", "DECISION", "ACQUITTAL", "CONVICTION", "NOTICE_ISSUED", "JUDGMENT_DELIVERED"}
@@ -143,19 +143,64 @@ _AUTHOR = re.compile(
 )
 # Separate opinions: explicit markers only. Names are matched case-sensitively (capitalised words),
 # so a lowercase run of the preceding sentence is never taken for a judge's name.
+_DASH = r"[\-\u2013\u2014]"  # hyphen, en dash, em dash
 _SEPARATE = [
-    re.compile(r"(?<![A-Za-z])(?P<n>[A-Z][A-Z.'\-]*(?:\s+[A-Z][A-Z.'\-]*){0,4}),\s*J\.\s*\(\s*"
-               r"(?P<k>(?i:dissenting|concurring|partly\s+dissenting))\s*\)"),
+    # "KHANNA, J. (dissenting)" / "KHANNA, J. — dissenting" / "Khanna J.–(Dissenting)"
+    re.compile(r"(?<![A-Za-z])(?P<n>[A-Z][A-Za-z.'\-]*(?:\s+[A-Z][A-Za-z.'\-]*){0,4}),?\s*J\.\s*"
+               rf"(?:\(\s*|{_DASH}+\s*\(?\s*)"
+               r"(?P<k>(?i:dissenting|concurring|partly\s+dissenting))\s*\)?"),
+    # "KHANNA, J.: I have had the advantage of reading …" / "KHANNA, J. — I am unable to agree …"
     re.compile(
-        r"(?P<n>[A-Z][A-Z.'\- ]{2,40}),\s*J\.\s*[:\-]?\s*I\s+(?:have\s+had\s+the\s+(?:advantage|benefit|privilege)\s+of\s+"
-        r"(?:reading|perusing)|regret(?:fully)?\s+(?:I\s+)?(?:am\s+unable|cannot)|respectfully\s+(?:dis)?agree)"
+        rf"(?P<n>[A-Z][A-Z.'\- ]{{0,40}}),\s*J\.\s*(?::|{_DASH})*\s*I\s+(?P<open>have\s+had\s+the\s+(?:advantage|benefit|privilege)\s+of\s+"
+        r"(?:reading|perusing)|regret(?:fully)?\s+(?:that\s+)?(?:I\s+)?(?:am\s+unable|cannot)|am\s+unable\s+to\s+(?:agree|concur)"
+        r"|(?:respectfully\s+)?(?:dissent|differ)\b|respectfully\s+(?:dis)?agree)"
     ),
     re.compile(r"(?<![A-Za-z])(?P<n>[A-Z][A-Za-z.'\-]*(?:\s+[A-Z][A-Za-z.'\-]*){0,4}),\s*J\.\s+(?i:delivered\s+(?:a|the\s+following))\s+"
                r"(?P<k>(?i:dissenting|separate|concurring))\s+(?i:judg(?:e)?ment|opinion)"),
 ]
+# Words of an opinion HEADING that are not part of the judge's name ("MAJORITY OPINION. ANAND, J.").
+_HEADING_WORDS = re.compile(
+    r"^(?:.*?\b(?:majority|minority|dissenting|concurring|separate|lead)\s+(?:opinion|judg(?:e)?ment|view)\b\.?\s*"
+    r"|(?:per|opinion|judg(?:e)?ment)\b\.?\s*)+",
+    re.I,
+)
+
+
+def _judge_name(raw: str) -> tuple[str, str | None]:
+    """The judge's name without heading words, and the opinion kind the heading states, if any."""
+    m = _HEADING_WORDS.match(raw.strip())
+    head = m.group(0) if m else ""
+    kind = None
+    if re.search(r"dissent", head, re.I):
+        kind = "dissenting"
+    elif re.search(r"concurr", head, re.I):
+        kind = "concurring"
+    elif re.search(r"majority|lead", head, re.I):
+        kind = "lead"
+    return _title(raw.strip()[len(head):]), kind
+
+
+def _same_judge(a: str, b: str) -> bool:
+    la = [w.lower() for w in re.findall(r"[A-Za-z]{2,}", a)]
+    lb = [w.lower() for w in re.findall(r"[A-Za-z]{2,}", b)]
+    if not la or not lb:
+        return a.strip(" .").lower() == b.strip(" .").lower()
+    return la[-1] == lb[-1]
+
+
+def _opening_kind(opening: str | None) -> str:
+    """'I am unable to agree' / 'I regret I cannot' / 'I respectfully dissent' open a dissent;
+    'I respectfully agree' a concurrence; 'I have had the advantage of reading' says neither."""
+    o = (opening or "").lower()
+    if re.search(r"unable|cannot|dissent|differ|disagree", o):
+        return "dissenting"
+    if re.search(r"\bagree", o):
+        return "concurring"
+    return "separate"
+
 
 _CAPS_AUTHOR = re.compile(
-    r"(?<![A-Za-z])(?:DR\.\s+|MR\.\s+)?(?P<n>[A-Z]{3,}(?:[ .]+[A-Z][A-Z.]*)*),\s*(?P<r>C\.\s?J\.|J\.)\s*:?\s+(?=[A-Z][a-z])"
+    r"(?<![A-Za-z])(?:DR\.\s+|MR\.\s+)?(?P<n>[A-Z]{3,}(?:[ .]+[A-Z][A-Z.]*)*),\s*(?P<r>C\.\s?J\.|J\.)\s*:?\s+(?=[A-Z][a-z]|I\s)"
 )
 
 # ─── Citations in the judgment body ───────────────────────────────────────────
@@ -316,20 +361,26 @@ def build_case_graph(case_id: str, case_name: str, chunks: list[tuple[str, dict]
                          "evidence": t.evidence(am.start(), am.end())})
     for pat in _SEPARATE:
         for sm in pat.finditer(text, body_start):
-            if any(abs(o["start"] - sm.start()) < 200 for o in opinions):
+            name, _ = _judge_name(sm.group("n"))
+            # The same heading matched by more than one pattern; a different judge nearby is a new opinion.
+            if any(abs(o["start"] - sm.start()) < 200 and _same_judge(o["author"], name) for o in opinions):
                 continue
-            kind = (sm.groupdict().get("k") or "separate").lower().replace("partly ", "partly_")
-            opinions.append({"author": _title(sm.group("n")), "kind": kind, "start": sm.start(),
+            k = sm.groupdict().get("k")
+            kind = (" ".join(k.split()) if k else _opening_kind(sm.groupdict().get("open"))).lower().replace(
+                "partly ", "partly_")
+            opinions.append({"author": name, "kind": kind, "start": sm.start(),
                              "evidence": t.evidence(sm.start(), sm.end())})
     # Opinion headings in capitals ("DR. ANAND, J." / "CHANDRACHUD, C.J.:" followed by the text): the
     # first is the lead opinion unless already found; a later heading by another judge starts a
     # separate opinion.
     for hm in _CAPS_AUTHOR.finditer(text, body_start):
-        name = _title(hm.group("n"))
-        last = name.split(",")[0].split()[-1].lower()
-        if any(abs(o["start"] - hm.start()) < 200 or last in o["author"].lower() for o in opinions):
+        name, stated = _judge_name(hm.group("n"))
+        if not name:
             continue
-        kind = "lead" if not opinions else "separate"
+        last = name.split(",")[0].split()[-1].lower()
+        if any(abs(o["start"] - hm.start()) < 20 or last in o["author"].lower() for o in opinions):
+            continue
+        kind = stated or ("lead" if not opinions else "separate")
         opinions.append({"author": name, "kind": kind, "start": hm.start(),
                          "evidence": t.evidence(hm.start(), hm.end())})
     opinions.sort(key=lambda o: o["start"])
@@ -389,8 +440,11 @@ def build_case_graph(case_id: str, case_name: str, chunks: list[tuple[str, dict]
                 label = None
                 if learned_judge_antecedent(e) == court:
                     label = f"{'heard' if hearing else 'issued'} (“the learned Judge”, named earlier in the same sentence)"
-            b.edge(cid, e["event_id"], "COURT_HELD_HEARING" if hearing else "COURT_ISSUED_ORDER", "stated_in_text",
-                   [_event_evidence(e)], label=label)
+            att = (e.get("attribution") or {}).get("label")
+            if att:  # e.g. an order the jailor's affidavit reports, not one the judgment itself narrates
+                label = f"{label or ('heard' if hearing else 'issued')} ({att})"
+            b.edge(cid, e["event_id"], "COURT_HELD_HEARING" if hearing else "COURT_ISSUED_ORDER",
+                   "stated_in_quoted_document" if att else "stated_in_text", [_event_evidence(e)], label=label)
         # The judgment itself, dated in the header ("DATE OF JUDGMENT"): the header's court delivered it.
         if deciding and is_header_judgment(e) and not attributed_courts(e):
             b.edge(deciding, e["event_id"], "COURT_ISSUED_ORDER", "document_header", [_event_evidence(e)],

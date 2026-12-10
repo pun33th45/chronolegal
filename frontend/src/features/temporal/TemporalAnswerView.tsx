@@ -7,6 +7,8 @@ import { DATE_ROLE_LABEL, dateRole, formatDateLabel, shortLabel } from './eventM
 const STATUS: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'secondary' }> = {
   answered: { label: 'Answered from the event graph', variant: 'success' },
   answered_with_conflicts: { label: 'Answered — source has conflicts', variant: 'warning' },
+  answered_not_a_court: { label: 'Not a court — executive authority', variant: 'warning' },
+  anchor_ambiguous: { label: 'More than one event matches', variant: 'warning' },
   answered_empty: { label: 'No events found in that range', variant: 'secondary' },
   undetermined: { label: 'Order cannot be determined', variant: 'warning' },
   insufficient_dates: { label: 'Dates not stated', variant: 'warning' },
@@ -149,6 +151,7 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
                 )}
                 {e.court_note && <span className="block text-muted-foreground" data-testid="court-note">{e.court_note}</span>}
                 {e.opinion && <span className="block text-verify-partial">In the {e.opinion.kind} opinion of {e.opinion.author}, not the judgment of the Court</span>}
+                {e.attribution && <span className="block text-verify-partial" data-testid="event-attribution">Source: {e.attribution}</span>}
                 {e.inference_note && <span className="block italic text-verify-partial">{e.inference_note}</span>}
                 {href && !compact && (
                   <Link to={href} className="text-interactive-ink hover:underline">
@@ -159,6 +162,30 @@ export function TemporalAnswerView({ answer, compact }: { answer: TemporalAnswer
             )
           })}
         </ol>
+      )}
+
+      {answer.authority_events && answer.authority_events.length > 0 && (
+        <ul className="space-y-1.5 rounded-md border border-verify-partial/40 p-2 text-xs" data-testid="authority-events">
+          {answer.authority_events.map((e) => {
+            const href = passageHref(answer.case_id, e.chunk_index, answer.case_name)
+            return (
+              <li key={e.event_id}>
+                <strong>{e.authorities?.join(', ')}</strong> — an executive authority, not a court
+                {' · '}{shortLabel(e.event_label)} ({e.event_date ? formatDateLabel(e.event_date) : 'undated'})
+                <span className="block text-muted-foreground">“{e.event_description}”</span>
+                {e.attribution && <span className="block text-verify-partial">Source: {e.attribution}</span>}
+                {href && !compact && <Link to={href} className="text-interactive-ink hover:underline">View source passage</Link>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      {answer.other_decisions && answer.other_decisions.length > 0 && (
+        <div className="text-xs" data-testid="other-decisions">
+          <p className="text-muted-foreground">Earlier steps by other courts (not the decision of this case):</p>
+          <ul className="list-disc pl-4">{answer.other_decisions.map((o) => <li key={o}>{o}</li>)}</ul>
+        </div>
       )}
 
       {answer.segments && answer.segments.length > 0 && (

@@ -127,6 +127,41 @@ describe('TemporalAnswerView', () => {
     expect(screen.getByText(/only bounds can be given/)).toBeTruthy()
     expect(screen.queryByText(/5248/)).toBeNull()
   })
+
+  it('reports an executive authority as not a court, and never lists it as a court', () => {
+    const law = {
+      event_id: 'E18', event_label: 'Order passed', event_type: 'ORDER_PASSED', event_date: '1982-10-14',
+      date_precision: 'day' as const, temporal_expression: 'October 14, 1982', confidence: 0.9,
+      event_description: 'the Law Department of the Government of Bihar directed that the petitioner should be released',
+      chunk_id: 'c__chunk_9', chunk_index: 9, sentence: 's', courts: [], courts_mentioned: [],
+      authorities: ['Law Department of the Government of Bihar'],
+    }
+    const a: TemporalAnswer = {
+      ...ANSWER, intent: { kind: 'COURT', anchors: ['issued the order of release'], asserted_relation: null },
+      status: 'answered_not_a_court', gap: null, anchors: [], authority_events: [law],
+      explanation: 'The judgment does not state that a court made this direction.',
+    }
+    render(<MemoryRouter><TemporalAnswerView answer={a} /></MemoryRouter>)
+    expect(screen.getByText('Not a court — executive authority')).toBeTruthy()
+    const box = screen.getByTestId('authority-events')
+    expect(within(box).getByText('Law Department of the Government of Bihar')).toBeTruthy()
+    expect(box.textContent).toMatch(/executive authority, not a court/)
+    expect(screen.queryByTestId('event-court')).toBeNull()
+  })
+
+  it('labels an event stated in a quoted affidavit', () => {
+    const a: TemporalAnswer = {
+      ...ANSWER, gap: null,
+      events: [{
+        event_id: 'E12', event_label: 'Order passed', event_type: 'ORDER_PASSED', event_date: '1968-08-30',
+        date_precision: 'day', temporal_expression: '30.8.68', confidence: 0.81, event_description: 'order of 30.8.68',
+        chunk_id: 'c__chunk_5', chunk_index: 5, sentence: 's',
+        attribution: 'stated in the affidavit of Shri Alakh Deo Singh, Jailor, quoted in the judgment',
+      }],
+    }
+    render(<MemoryRouter><TemporalAnswerView answer={a} /></MemoryRouter>)
+    expect(screen.getByTestId('event-attribution').textContent).toMatch(/affidavit .* quoted in the judgment/)
+  })
 })
 
 const RECORD: VerificationRecord = {
