@@ -46,12 +46,12 @@ class CaseService:
         """chunks: (text, metadata) pairs from LegalChunker.chunk_legal();
         chroma_ids: the matching Chroma document ids, same order/length,
         stored for bidirectional lookup between the two stores (ADR-002)."""
-        for (text, meta), chroma_id in zip(chunks, chroma_ids, strict=True):
+        for (chunk_text, meta), chroma_id in zip(chunks, chroma_ids, strict=True):
             self.db.add(
                 CaseChunk(
                     case_id=case_db_id,
                     chunk_index=meta["chunk_index"],
-                    content=text,
+                    content=chunk_text,
                     chroma_id=chroma_id,
                     page_number=meta.get("page_number"),
                     start_char=meta.get("start_char"),

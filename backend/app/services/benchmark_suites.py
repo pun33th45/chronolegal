@@ -583,7 +583,7 @@ async def _run_robustness(run_id, path, v, corpus, collection, save, status):
 
 
 async def _run_answer_quality(run_id, path, v, corpus, collection, save, status):
-    from benchmarks.retrieval.systems import BM25System, HybridSystem, _WarmupQuestion, passage_id, warm_up
+    from benchmarks.retrieval.systems import BM25System, HybridSystem, _WarmupQuestion, warm_up
     from benchmarks.suites import answers as aq
     from benchmarks.suites.categories import check_absent
 

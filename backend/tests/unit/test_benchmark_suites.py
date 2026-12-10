@@ -18,7 +18,7 @@ from app.services import benchmark_runs as runs
 from app.services import benchmark_suites as svc
 from benchmarks.retrieval.dataset import Dataset, Question
 from benchmarks.retrieval.runner import QuestionResult
-from benchmarks.retrieval.systems import Corpus, Retrieval
+from benchmarks.retrieval.systems import Corpus
 from benchmarks.suites import answers as aq
 from benchmarks.suites import categories as cat
 from benchmarks.suites import robustness as rb
