@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CalendarClock, ChevronDown, HelpCircle, Scale, ShieldCheck } from 'lucide-react'
 import type { Citation, Message, VerificationStatus } from '@/types'
 import { cn } from '@/utils/cn'
@@ -11,6 +11,7 @@ import { RemovedClaimsNote, RetrievedPassages, UnanswerableCard } from './Answer
 import { answerKind, buildDisplayAnswer, isTemporalAnswered, type AnswerKind } from './answerModel'
 import { TemporalTimeline } from './TemporalTimeline'
 import { VerificationSummary } from './VerificationSummary'
+import { setVerificationVisible } from './verificationVisibility'
 
 const KIND: Record<AnswerKind, { label: string; icon: typeof Scale; className: string }> = {
   factual: { label: 'Factual', icon: Scale, className: 'text-foreground bg-foreground/[0.06] ring-foreground/15' },
@@ -64,6 +65,13 @@ export function AssistantMessage({ message, question, streaming, evidencePending
   const toggleVerification = () => { setShow((v) => !v); setFilter(null) }
   const hasVerification = !!record && !streaming && record.summary.total_claims > 0
   const panelId = `verification-${message.id}`
+  // Mirror this answer's toggle for the page-level evidence panel, so a
+  // citation opened from this answer shows claim labels only while it is on.
+  const visible = show && hasVerification
+  useEffect(() => {
+    setVerificationVisible(message.id, record, visible)
+    return () => setVerificationVisible(message.id, record, false)
+  }, [message.id, record, visible])
   const [hovered, setHovered] = useState<number | null>(null)
   // Timeline first for chronology questions (or when the model answered with a
   // table); the prose first for duration / order questions.
