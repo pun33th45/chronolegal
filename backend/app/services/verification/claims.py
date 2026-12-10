@@ -40,6 +40,24 @@ _NOT_STATED = re.compile(
     re.I,
 )
 
+# "X does not state/provide ..." is about the sources only when X is the
+# sources (or the judgment/Court speaking in them). "Article 21 does not
+# provide a remedy" is a legal claim and must be verified (P1-7).
+_SOURCE_SUBJECT = re.compile(
+    r"\b(?:judgments?|passages?|sources?|documents?|context|record|excerpts?|materials?|text|extracts?"
+    r"|court|bench|judges?|opinion|order|affidavit|corpus|evidence)\b",
+    re.I,
+)
+
+
+def _is_absence(text: str) -> bool:
+    m = _NOT_STATED.search(text)
+    if m is None:
+        return False
+    if not re.match(r"do(?:es)?\s", m.group(0), re.I):
+        return True  # "is not stated", "not mentioned in the", "no information is given"
+    return bool(_SOURCE_SUBJECT.search(text[: m.start()]))
+
 
 # GFM table delimiter row: "|---|:---:|" / "--- | ---".
 _TABLE_DELIM = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
@@ -141,7 +159,7 @@ def extract_claims(answer: str) -> list[Claim]:
                 continue
             claims.append(Claim(
                 claim_id=f"C{len(claims) + 1}", text=text, start=start, end=end, cited_documents=cited,
-                kind="absence" if _NOT_STATED.search(text) else "factual", block="table_row",
+                kind="absence" if _is_absence(text) else "factual", block="table_row",
             ))
             continue
         if not stripped or _HEADING.match(stripped) or set(stripped) <= set("-*_|: "):
@@ -167,7 +185,7 @@ def extract_claims(answer: str) -> list[Claim]:
                     continue
                 if _META.match(text) and not cited:
                     continue
-                kind = "absence" if _NOT_STATED.search(text) else "factual"
+                kind = "absence" if _is_absence(text) else "factual"
                 claims.append(Claim(
                     claim_id=f"C{len(claims) + 1}", text=text,
                     start=line_start + s + ps, end=line_start + s + pe,
