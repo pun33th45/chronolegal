@@ -3,11 +3,16 @@
 #
 #   bash scripts/demo/healthcheck.sh            # all checks
 #   PUBLIC_BACKEND=https://<host> FRONTEND=https://<site> bash scripts/demo/healthcheck.sh
+#   APP_PORT=127.0.0.1:8180 bash scripts/demo/healthcheck.sh   # same form as START_CHRONOLEGAL.bat
+#
+# Port: ONE setting. APP_PORT (as given to START_CHRONOLEGAL.bat: "127.0.0.1:8180"
+# or "8180"), or CHRONOLEGAL_PORT (just the number). Default 8180, the port the
+# demo stack is published on. LOCAL and the Funnel-target check both derive from it.
 #
 # Checks, in the order a request travels:
 #   1. Docker: backend / redis / web containers running (backend healthy)
-#   2. Local:  nginx on 127.0.0.1:8080 -> backend /health
-#   3. Tunnel: Tailscale Funnel is on and points at 127.0.0.1:8080
+#   2. Local:  nginx on 127.0.0.1:<port> -> backend /health
+#   3. Tunnel: Tailscale Funnel is on and points at 127.0.0.1:<port>
 #   4. Public: the public backend URL answers /health
 #   5. CORS:   the public backend allows the frontend's origin
 #   6. Frontend: the deployed site loads and its bundle points at the public backend
@@ -15,7 +20,11 @@
 
 PUBLIC_BACKEND="${PUBLIC_BACKEND:-https://puneeth.tailf0ac95.ts.net}"
 FRONTEND="${FRONTEND:-https://chronolegal.vercel.app}"
-LOCAL="${LOCAL:-http://127.0.0.1:8080}"
+APP_PORT="${APP_PORT:-127.0.0.1:${CHRONOLEGAL_PORT:-8180}}"
+PORT="${APP_PORT##*:}"          # "127.0.0.1:8180" -> "8180"; "8180" -> "8180"
+case "$PORT" in ''|*[!0-9]*) echo "APP_PORT='$APP_PORT' has no valid port number" >&2; exit 99 ;; esac
+LOCAL="${LOCAL:-http://127.0.0.1:${PORT}}"
+PORT_NOTE="Windows (Hyper-V/WSL) can reserve port ranges after a reboot (on this laptop 8044-8143 was reserved, so 8080 could not be bound); check: netsh interface ipv4 show excludedportrange protocol=tcp"
 TAILSCALE="${TAILSCALE:-tailscale}"
 command -v "$TAILSCALE" >/dev/null 2>&1 || TAILSCALE="/c/Program Files/Tailscale/tailscale"
 
@@ -32,9 +41,9 @@ else
   for svc in backend redis web; do
     st=$(docker ps --filter "name=chronolegal-${svc}-1" --format '{{.Status}}' | head -1)
     if [ -z "$st" ]; then
-      bad "container chronolegal-${svc}-1 is not running" "docker compose -f docker-compose.deploy.yml up -d"
+      bad "container chronolegal-${svc}-1 is not running" "run START_CHRONOLEGAL.bat with APP_PORT=127.0.0.1:${PORT} (or, in Git Bash: APP_PORT=127.0.0.1:${PORT} docker compose -p chronolegal -f docker-compose.deploy.yml up -d)"
     elif [ "$svc" = backend ] && ! printf '%s' "$st" | grep -q "(healthy)"; then
-      bad "backend is '$st' (not healthy yet)" "wait ~60 s after start (models load), then re-run; else: docker compose -f docker-compose.deploy.yml logs --tail 50 backend"
+      bad "backend is '$st' (not healthy yet)" "wait ~60 s after start (models load), then re-run; else: docker compose -p chronolegal -f docker-compose.deploy.yml logs --tail 50 backend"
     else
       ok "chronolegal-${svc}-1: $st"
     fi
@@ -44,12 +53,13 @@ fi
 echo "2. Local backend through nginx ($LOCAL)"
 body=$(curl -s -m 5 "$LOCAL/health")
 if printf '%s' "$body" | grep -q '"status":"healthy"'; then ok "/health -> healthy"
-else bad "/health did not report healthy (got: ${body:-no response})" "check step 1; the web (nginx) container serves port 8080"; fi
+else body=$(printf "%s" "$body" | tr -s "\r\n\t " " " | cut -c1-120); bad "/health did not report healthy (got: ${body:-no response})" "check step 1; the web (nginx) container must be published on 127.0.0.1:${PORT} (run START_CHRONOLEGAL.bat with APP_PORT=127.0.0.1:${PORT}). $PORT_NOTE"; fi
 
 echo "3. Tailscale Funnel"
 fs=$("$TAILSCALE" funnel status 2>&1)
-if printf '%s' "$fs" | grep -q "Funnel on" && printf '%s' "$fs" | grep -q "127.0.0.1:8080"; then ok "Funnel on -> 127.0.0.1:8080"
-else bad "Funnel is off or not pointing at 127.0.0.1:8080" "tailscale funnel --bg 8080   (and keep the laptop awake: power plan 'never sleep' while plugged in)"; fi
+target=$(printf '%s' "$fs" | grep -o 'proxy http://[^ ]*' | head -1 | cut -d' ' -f2)
+if printf '%s' "$fs" | grep -q "Funnel on" && printf '%s' "$fs" | grep -Eq "http://(127\.0\.0\.1|localhost):${PORT}/?([^0-9]|\$)"; then ok "Funnel on -> 127.0.0.1:${PORT}"
+else bad "Funnel is off or not pointing at 127.0.0.1:${PORT} (currently: ${target:-none})" "first make sure step 2 passes on port ${PORT}, then: tailscale funnel --bg ${PORT}   (Funnel must target the port the stack is published on; never 8080 unless the stack really runs there. $PORT_NOTE. Keep the laptop awake: power plan 'never sleep' while plugged in)"; fi
 
 echo "4. Public backend ($PUBLIC_BACKEND)"
 code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$PUBLIC_BACKEND/health")
