@@ -9,6 +9,20 @@ text.
 > College research/major project. Not a substitute for professional legal
 > advice, and not intended for production legal use.
 
+**Submission documents** (`docs/submission/`): [project report](docs/submission/PROJECT_REPORT.md),
+[architecture](docs/submission/ARCHITECTURE.md), [setup guide](docs/submission/SETUP_GUIDE.md),
+[known limitations](docs/submission/KNOWN_LIMITATIONS.md), [demo script](docs/submission/DEMO_SCRIPT.md),
+[submission checklist](docs/submission/SUBMISSION_CHECKLIST.md) and the
+[presentation](docs/submission/ChronoLegal_Presentation.pptx).
+
+**Headline results** (frozen held-out set: 6 judgments, 78 retrieval questions, 45 answer
+questions; labels and grades by AI annotators, **not lawyer-validated**):
+- **Retrieval:** hybrid retrieval with reranking reaches Recall@10 **0.643**, against **0.562** for BM25 (+0.081, 95% CI +0.039 to +0.125).
+- **Answerable questions (33):** 16 correct, 6 partly correct, 1 incorrect, 10 refused.
+- **Unanswerable questions (12):** 11 declined.
+
+Sources: `benchmark_results/heldout_2026-12-08/results/`.
+
 ---
 
 ## Table of Contents
@@ -308,6 +322,20 @@ processing stages (polled by the frontend, not simulated):
 | `done` | The case is fully indexed and ready for research |
 
 ## Final Verification
+
+### Release verification (2026-12-10)
+
+Run on local `main`. Details: [`docs/research-readiness/P0_P1_REMEDIATION_REPORT.md`](docs/research-readiness/P0_P1_REMEDIATION_REPORT.md), section 9.
+
+| Check | Result |
+|---|---|
+| Backend unit tests | 1,263 passed, 18 skipped (need `bash`), 0 failed |
+| Backend API and integration tests | 40 not run locally (need a disposable test database) |
+| Frontend (`vitest`) | 397 passed; `tsc` and `eslint` clean; production build succeeds |
+| Docker stack on 8180, rebuilt | Healthy; `scripts/demo/healthcheck.sh` READY |
+| Temporal questions on Rudul Sah (live container) | 7/7 expected answers |
+| User isolation (live) | A non-uploader gets 404 on a private judgment; chat declines |
+| CI | Backend lint job still fails on the style backlog (formatting commit pending) |
 
 ### Demo-sprint verification (2026-12-04)
 
