@@ -12,7 +12,6 @@ from loguru import logger
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.router import api_router
-from app.api.websocket import router as ws_router
 from app.core.config import settings
 from app.core.database import keep_pool_warm, run_migrations, warm_pool
 from app.core.exceptions import AppException
@@ -281,7 +280,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 # --- Routes ---
 app.include_router(api_router, prefix="/api/v1")
-app.include_router(ws_router)
+# The WebSocket chat route (app/api/websocket.py) is deliberately not mounted:
+# unused by the frontend and without the REST chat's limits (see that module).
 
 
 @app.get("/health", tags=["Health"])

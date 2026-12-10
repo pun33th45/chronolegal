@@ -20,7 +20,14 @@ from app.core.security import (
     stamp_matches,
     verify_password,
 )
-from app.middleware.rate_limit import limiter
+from app.middleware.rate_limit import (
+    limiter,
+    login_account,
+    login_form_account,
+    login_limits,
+    refresh_account,
+    refresh_limits,
+)
 from app.models.user import User
 from app.schemas.user import (
     ChangePasswordRequest,
@@ -86,7 +93,7 @@ async def get_current_admin(
 
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-@limiter.limit("5/minute")
+@limiter.limit(lambda: settings.RATE_LIMIT_REGISTER_IP)
 async def register(
     request: Request, payload: UserCreate, db: AsyncSession = Depends(get_db)
 ):
@@ -107,8 +114,12 @@ async def register(
     return user
 
 
-@router.post("/login", response_model=TokenResponse)
-@limiter.limit("10/minute")
+# Per account (normalised email) plus a per-IP ceiling: many visitors can
+# share one apparent IP behind the proxy (app/middleware/rate_limit.py).
+@router.post(
+    "/login", response_model=TokenResponse, dependencies=[Depends(login_account)]
+)
+@login_limits()
 async def login(
     request: Request, payload: UserLogin, db: AsyncSession = Depends(get_db)
 ):
@@ -123,8 +134,12 @@ async def login(
     return _issue_tokens(user)
 
 
-@router.post("/login/form", response_model=TokenResponse)
-@limiter.limit("10/minute")
+@router.post(
+    "/login/form",
+    response_model=TokenResponse,
+    dependencies=[Depends(login_form_account)],
+)
+@login_limits()
 async def login_form(
     request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
@@ -141,8 +156,10 @@ async def login_form(
     return _issue_tokens(user)
 
 
-@router.post("/refresh", response_model=TokenResponse)
-@limiter.limit("20/minute")
+@router.post(
+    "/refresh", response_model=TokenResponse, dependencies=[Depends(refresh_account)]
+)
+@refresh_limits()
 async def refresh_token(
     request: Request,
     payload: RefreshTokenRequest,
@@ -259,7 +276,7 @@ async def auth_providers():
 
 
 @router.get("/google")
-@limiter.limit("20/minute")
+@limiter.limit(lambda: settings.RATE_LIMIT_GOOGLE_IP)
 async def google_login(request: Request, return_to: str | None = None, hop: int = 0):
     origin = _allowed_frontend_origin(return_to)
     if not settings.google_oauth_enabled:
@@ -294,7 +311,7 @@ async def google_login(request: Request, return_to: str | None = None, hop: int 
 
 
 @router.get("/google/callback")
-@limiter.limit("20/minute")
+@limiter.limit(lambda: settings.RATE_LIMIT_GOOGLE_IP)
 async def google_callback(
     request: Request,
     code: str | None = None,
@@ -347,7 +364,7 @@ async def google_callback(
 
 
 @router.post("/google/exchange", response_model=TokenResponse)
-@limiter.limit("20/minute")
+@limiter.limit(lambda: settings.RATE_LIMIT_GOOGLE_IP)
 async def google_exchange(
     request: Request, payload: GoogleExchangeRequest, db: AsyncSession = Depends(get_db)
 ):

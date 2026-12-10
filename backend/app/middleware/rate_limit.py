@@ -1,6 +1,8 @@
 """Request rate limits (slowapi).
 
-* Auth routes are limited per client IP (see endpoints/auth.py).
+* Sign-in routes are limited per account (normalised email, or refresh
+  token subject) with a coarse per-IP ceiling; registration and Google
+  sign-in per client IP (see endpoints/auth.py and "Sign-in limits" below).
 * Routes that call the LLM, run NLI verification or process uploads are
   limited per signed-in user (`user_or_ip`): one account cannot use up the
   shared LLM quota or the CPU for everyone else. FastAPI resolves
@@ -47,8 +49,10 @@ it would ping Redis synchronously on the event loop.
 
 import asyncio
 import functools
+import hashlib
 import inspect
 import ipaddress
+import unicodedata
 
 import anyio
 from limits.storage import MemoryStorage
@@ -189,3 +193,111 @@ def upload_limit():
 
 def verify_limit():
     return limiter.limit(lambda: settings.RATE_LIMIT_VERIFY, key_func=user_or_ip)
+
+
+# -- Sign-in limits keyed by account ------------------------------------------
+#
+# Behind nginx (and Tailscale Funnel, which reaches nginx through Docker's
+# port mapping) every visitor can appear to come from the same address, so a
+# per-IP login limit is shared by everyone: one person mistyping a password
+# could lock out a whole room. Brute force is therefore limited per ACCOUNT
+# (the normalised email, or the signed subject of a refresh token), and the
+# per-IP limits on these routes are only coarse abuse ceilings.
+#
+# slowapi key functions are synchronous and cannot read the request body, so
+# a route dependency (`login_account`, `login_form_account`,
+# `refresh_account`) reads the body FastAPI has already received and cached
+# on the Request, and stores the key in request.state. FastAPI resolves
+# dependencies before slowapi's wrapper checks the limits, so `account_key`
+# then finds it. The limit is applied by slowapi itself, so storage, the
+# Redis -> memory fallback and the 429 handler are exactly those of every
+# other limit. Requests whose body does not validate are rejected (422)
+# before the endpoint runs: they never check a password.
+
+ACCOUNT_STATE_ATTR = "rate_limit_account"
+
+
+def account_key_for(identifier) -> str:
+    """Rate-limit key for an account identifier (email). Case, surrounding
+    whitespace and Unicode compatibility forms are normalised, so variants
+    of one address share one bucket. The address is hashed: rate-limit keys
+    live in Redis and need not contain personal data."""
+    if not isinstance(identifier, str) or not identifier.strip():
+        return "acct:invalid"
+    norm = unicodedata.normalize("NFKC", identifier).strip().lower()
+    return "acct:" + hashlib.sha256(norm.encode("utf-8")).hexdigest()[:32]
+
+
+def account_key(request: Request) -> str:
+    # "acct:unknown" only if a route forgot its dependency: still limited.
+    return getattr(request.state, ACCOUNT_STATE_ATTR, None) or "acct:unknown"
+
+
+async def _json_body(request: Request):
+    try:
+        return await request.json()  # cached by Starlette; FastAPI read it already
+    except Exception:
+        return None
+
+
+async def login_account(request: Request) -> None:
+    """Dependency for JSON login: account key from the "email" field."""
+    body = await _json_body(request)
+    email = body.get("email") if isinstance(body, dict) else None
+    setattr(request.state, ACCOUNT_STATE_ATTR, account_key_for(email))
+
+
+async def login_form_account(request: Request) -> None:
+    """Dependency for the OAuth2 form login: account key from "username"."""
+    try:
+        username = (await request.form()).get("username")  # cached by Starlette
+    except Exception:
+        username = None
+    setattr(request.state, ACCOUNT_STATE_ATTR, account_key_for(username))
+
+
+async def refresh_account(request: Request) -> None:
+    """Dependency for /auth/refresh: the user id of a refresh token whose
+    signature and expiry are valid (so nobody can spend another user's
+    allowance). Tokens that do not verify share one bucket per client IP;
+    they are rejected with 401 anyway."""
+    from app.core.security import refresh_token_claims
+
+    body = await _json_body(request)
+    token = body.get("refresh_token") if isinstance(body, dict) else None
+    key = "refresh-invalid:" + client_ip(request)
+    if isinstance(token, str):
+        try:
+            key = "user:" + str(refresh_token_claims(token)["sub"])
+        except Exception:
+            pass
+    setattr(request.state, ACCOUNT_STATE_ATTR, key)
+
+
+def _account_and_ip_limits(account_setting: str, ip_setting: str, lim):
+    # Two slowapi limits on one route: both are evaluated together in one
+    # check (same endpoint scope, different keys). Limit strings are read
+    # from settings at request time.
+    lim = lim or limiter
+
+    def decorate(func):
+        func = lim.limit(
+            lambda: getattr(settings, account_setting), key_func=account_key
+        )(func)
+        return lim.limit(lambda: getattr(settings, ip_setting))(func)
+
+    return decorate
+
+
+def login_limits(lim: Limiter | None = None):
+    """Per-account limit plus the per-IP ceiling, for the login routes. The
+    route must also depend on `login_account` / `login_form_account`."""
+    return _account_and_ip_limits("RATE_LIMIT_LOGIN_ACCOUNT", "RATE_LIMIT_LOGIN_IP", lim)
+
+
+def refresh_limits(lim: Limiter | None = None):
+    """Per-user limit plus the per-IP ceiling for /auth/refresh (with the
+    `refresh_account` dependency)."""
+    return _account_and_ip_limits(
+        "RATE_LIMIT_REFRESH_ACCOUNT", "RATE_LIMIT_REFRESH_IP", lim
+    )

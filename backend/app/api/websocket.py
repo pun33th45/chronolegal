@@ -1,6 +1,13 @@
 """
 WebSocket endpoint for real-time bidirectional chat.
 Clients connect once, then send/receive JSON messages.
+
+NOT MOUNTED (app/main.py): the frontend chats over HTTP + SSE
+(/api/v1/chat/ and /api/v1/chat/stream) and nothing uses this route. It
+lacked the REST route's per-user LLM limit, top_k clamp and message-size cap,
+and took the access token in the query string (logged by proxies), so it is
+disabled rather than left exposed. The module stays because unit tests call
+ws_chat directly. Do not mount it again without adding those protections.
 """
 
 import json
