@@ -1,6 +1,6 @@
 # Three-way benchmark: BM25 vs Semantic Search vs ChronoLegal
 
-Date: 2026-12-09. Status: built and tested locally, then rebuilt into Docker on 127.0.0.1:8180. Nothing has been committed, pushed or deployed.
+Date: 2026-12-09. Status: built and tested locally, then rebuilt into Docker on 127.0.0.1:8180. **Update 2026-12-10:** committed and pushed to `main` in `1ee3bf1` (2026-12-09); not deployed beyond the laptop Docker stack. The Quick preset is a 6-question demonstration sample, not a statistical test.
 
 ## 1. Files changed
 

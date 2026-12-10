@@ -3,8 +3,22 @@
 **For:** the repository owner. **Nothing below has been applied.** Each fix
 needs approval, and the code ones a commit.
 
-**Source:** the last CI run on `main` (run 47876643960, 2026-12-07, the merge
-of PR #1). It had 5 jobs:
+**Status update (2026-12-10):** the figures in §1 below are from 2026-12-07
+and are now stale. As of CI run **48342018690** on `1ee3bf1` (2026-12-09),
+per `FINAL_PRE_RELEASE_AUDIT.md` (Tests table and P1-3):
+- **Backend:** still fails at its black step, so isort, flake8, mypy and
+  pytest never run in CI. Black would reformat **124** files; locally isort
+  would fail on **46** files and flake8 reports **1,523** errors.
+- **Compose production smoke test:** still fails at the frontend image build
+  ("VITE_API_URL is not set").
+- **Frontend, Docker build check, Docker runtime smoke test:** pass.
+
+CI is being repaired in the current remediation. Until a run on `main`
+passes, do not describe CI as green; the backend tests pass locally only
+(1,201 passed, 58 skipped, per the same audit).
+
+**Source (original analysis):** the last CI run on `main` at the time (run
+47876643960, 2026-12-07, the merge of PR #1). It had 5 jobs:
 
 | Job | Result |
 |---|---|
@@ -19,7 +33,7 @@ of PR #1). It had 5 jobs:
 (`black==24.10.0`, `isort==5.13.2`, `flake8==7.1.1`) on the current checkout,
 which includes the 3 uncommitted backend files.
 
-| Check (as configured in `ci.yml`) | Result now |
+| Check (as configured in `ci.yml`) | Result on 2026-12-07 (superseded; see the status update above) |
 |---|---|
 | `black --check app/ tests/` | 119 files would be reformatted (85 unchanged) |
 | `isort --check-only --profile black` | 42 files fail (never reached in CI: Black stops the job first) |

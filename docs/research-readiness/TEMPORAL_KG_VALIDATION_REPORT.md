@@ -15,7 +15,7 @@ This report covers the corrections made to the timeline data, the separate case 
 | Acquittal appears both dated and undated | **Real duplicate in the data.** Passages 9 and 10 overlap. Passage 10 repeats "…released … more than 14 years after he was acquitted", and the extractor read "after he was acquitted" as a second, undated acquittal. | The extractor (rule-1.3) treats "after/since he/she/they/it … was/had been …" as a back-reference to an event already stated, not a new event. The case now has 18 events and one acquittal (E004, 3 June 1968, passage 9). |
 | Other duplicates or inconsistencies | No other duplicates of the same type and day (tested). | — |
 
-### A discrepancy found in the source, kept as found
+### A discrepancy found in the source, kept in the data but not surfaced
 
 The judgment and a document it quotes give two different events for the acquittal:
 
@@ -28,10 +28,12 @@ These may be the same proceeding reported differently, or two orders. Nothing in
 
 Each event links to its own passage.
 
+**Correction (2026-12-10, pre-release audit P1-14):** the data keeps both dates, but the conflict is **not shown anywhere in the UI**: the graph reports no contradiction, it adds a computed edge "Acquittal → Order: precedes", and "What changed" reports the gap as "88 days" (§4). Since the order's own text reads "The accused is acquitted but …", the two may be one act, so presenting them as a sequence overstates what is known. Flagging this as a possible date conflict and suppressing the computed precedence edge is being done in the current remediation.
+
 ### Other date observations (not changed)
 
 - **E011 "received on 25.3.67"** and the other affidavit dates (10.5.74, 18.2.77, 21.2.77) are written with two-digit years. The century is inferred and the UI says so.
-- **These dates come from the jailor's affidavit, as the Court quotes it.** They are a party's statements, not findings of the Court. The graph does not yet mark them as "asserted by"; see Limitations.
+- **These dates come from the jailor's affidavit, as the Court quotes it.** They are a party's statements, not findings of the Court. The graph does not yet mark them as "asserted by", and the edge details label them "Stated in the judgment" at confidence 0.9, although the Court calls part of that account "an afterthought" (audit P1-15; being fixed in the current remediation). See Limitations.
 - **E017 "the first week of August 1983"** is the date the Court adjourned the hearing to ("we adjourned it to the first week of August 1983"). It overlaps the judgment date (1 Aug 1983), so their order cannot be determined. Chronology and proceedings answers now say this instead of listing E017 after the judgment without comment.
 - **E003 "petition … of 1982"** has only a year, so its order against 14 Oct, 16 Oct and 22 Nov 1982 is likewise marked as undeterminable.
 - **E018 (14 Oct 1982)** is the Law Department's direction to release. It is an executive act, not a court order, so no court is attributed to it, and the "which court" answer says it "names Government of Bihar, not a court".
@@ -88,7 +90,7 @@ Edge types the code also produces when the text supports them, but which do not 
 
 ### Evidence and honesty rules
 
-- **Every edge carries evidence:** the quoted passage text, the passage number and the page. Clicking an edge shows the quote and how it was established ("Stated in the judgment", "Computed from the stated dates", "From the judgment's header", or "Editorial citator note in the report — not part of the judgment's reasoning"), with a link to the passage. In Rudul Sah, 0 of 34 edges lack evidence (checked in the container).
+- **Every edge carries evidence:** the quoted passage text, the passage number and the page. Clicking an edge shows the quote and how it was established ("Stated in the judgment", "Computed from the stated dates", "From the judgment's header", or "Editorial citator note in the report — not part of the judgment's reasoning"), with a link to the passage. In Rudul Sah, 0 of 34 edges lack evidence (checked in the container). However, 18 evidence quotes span two passages while linking only the first, and the test that checks this compares only the first 25 characters of each quote with its passage (audit P2-21), so "the quote is in its passage" is guaranteed only for the start of each quote.
 - **A court is linked to an order only when the order's own sentence names it as acting.**
   - "we" / "this Court" → the deciding court named in the header, labelled "(this bench)".
   - "the learned Judge" → the single judge named earlier in the same sentence, with a note saying so.
@@ -103,10 +105,10 @@ Edge types the code also produces when the text supports them, but which do not 
 |---|---|---|
 | What happened before the final judgment? | Chronology engine (BEFORE) | 14 events from 25 Mar 1967 to the hearing of 26 Apr 1983, each with its passage. E017 (August 1983) is "undetermined: dates overlap at the stated precision". |
 | What happened after the acquittal? | Chronology engine (AFTER) | 14 events from 30 Aug 1968 to the August 1983 listing, each with its passage. |
-| Which court issued the order? | Case graph: one answer per order, none chosen arbitrarily | E004 Court of Sessions; E012 Additional Sessions Judge ("the learned Judge", explained); E007 and E009 Supreme Court of India (this bench). E018 is explained as "names Government of Bihar, not a court". |
+| Which court issued the order? | Case graph: one answer per order, none chosen arbitrarily | E004 Court of Sessions; E012 Additional Sessions Judge ("the learned Judge", explained); E007 and E009 Supreme Court of India (this bench). E018 is explained as "names Government of Bihar, not a court". **Known error (audit P0-2, P1-16):** "Which court issued the order of release?" and "Who directed the release of the petitioner?" answer "Supreme Court of India (this bench)", but passage 27 says the Law Department directed the release; "Which court decided the case?" lists several courts instead of the header court. Being fixed in the current remediation. |
 | What was the sequence of proceedings? | Chronology restricted to proceedings (filings, hearings, orders, affidavits, decisions) | 11 proceedings in date order, with courts where stated. Two are marked as not orderable at their stated precision ("of 1982"; "the first week of August 1983"). 6 non-proceeding events are counted as left out. |
 | Which earlier cases were cited? | Case graph references | None found in the body ("does not prove no case is cited"). Shown separately: 2 later cases from the citator note (1986 SC 494, followed; 1987 SC 1086, referred to). |
-| What changed between two decisions? | Consecutive dated decisions, and the dated events between each pair | 4 decisions, 3 segments: acquittal → order of 30.8.68 (88 days); → Law Department direction of 14.10.82 (4 events between); → judgment of 1.8.83 (5 events between). **It says it does not compare what the decisions held.** |
+| What changed between two decisions? | Consecutive dated decisions, and the dated events between each pair | 4 decisions, 3 segments: acquittal → order of 30.8.68 (88 days; **caution:** these may be two accounts of one act, and the date conflict is not flagged, see §1 correction); → Law Department direction of 14.10.82 (4 events between); → judgment of 1.8.83 (5 events between). **It says it does not compare what the decisions held.** |
 
 All answers list passage numbers. The UI shows a "View source passage" link for each event.
 
@@ -115,7 +117,7 @@ All answers list passage numbers. The UI shows a "View source passage" link for 
 | Check | Result |
 |---|---|
 | Backend unit suite (`pytest tests/unit`) | **1190 passed**, 18 skipped |
-| New backend tests (`test_temporal_case_graph.py`, on the 51 real Rudul passages plus small synthetic texts for separate opinions and body citations) | 30 tests, all passing: one acquittal; date range 1967–1983; no duplicates; quoted text present in its passage; header relations; author and single opinion; court only where the sentence says so; "this bench" named from the header; judgment linked to the header court; precedence edges point forward in time; citation direction; Article 32 filed under; every edge's evidence is in its passage; separate opinions not attributed to the Court; the six questions; month/year-only dates marked as not orderable |
+| New backend tests (`test_temporal_case_graph.py`, on the 51 real Rudul passages plus small synthetic texts for separate opinions and body citations) | 30 tests, all passing: one acquittal; date range 1967–1983; no duplicates; quoted text present in its passage (first 25 characters only; see §3); header relations; author and single opinion; court only where the sentence says so; "this bench" named from the header; judgment linked to the header court; precedence edges point forward in time; citation direction; Article 32 filed under; every edge's evidence starts in its passage (only the first 25 characters are checked; 18 quotes span two passages); separate opinions not attributed to the Court; the six questions; month/year-only dates marked as not orderable |
 | Frontend type check (`tsc --noEmit`) | clean |
 | Frontend tests (`vitest run src`) | **381 passed** in 53 files |
 | New frontend tests | `TemporalKG.integration.test.tsx` (19): axis covers 1967 and 1983 at 4 widths; group list shows certainty, category, confidence, Details and Source passage; approximate marker; 31 nodes and 34 edges with all 7 node types; edge details show basis, quote and passage link; header and citator edges labelled; node details and filters; notes and empty state; the change, cited and orders answers. `GraphExplorer.integration.test.tsx`: Case graph view opened from the URL; the six questions offered in the Events tab. |
@@ -133,16 +135,19 @@ All answers list passage numbers. The UI shows a "View source passage" link for 
 | Development set: relation accuracy and QA | 0.849 / 0.850 | unchanged |
 | Held-out judgment | Recorded: 0.308 F1, relations 1/6 | The held-out judgment is not in the current index. On a re-chunked copy, 1.2 and 1.3 give identical output (F1 0.200, relations 0/6, QA 0.5). This is **not comparable** to the recorded figures. |
 
-The extractor change does not affect the held-out result, and the held-out result is still poor.
+The extractor change does not affect the held-out result, and the held-out result is still poor. The recorded held-out figures (event F1 0.308, relation accuracy 1/6, QA 0.5; Hussainara only, n = 6; `benchmark_results/research_2026-12-01_final/RESULTS.md`) have **not been re-evaluated** with the rule-1.3 extractor or the case graph, so **no improvement may be claimed**.
 
-## 6. Limitations (stated in the UI as well)
+## 6. Limitations (only some of these are stated in the UI)
 
 - **Not validated.** Held-out relation accuracy is 1/6 and lenient event F1 is 0.308. In-domain figures do not carry over. Nothing has been reviewed by a lawyer.
 - **The graph is rule-based and covers one judgment at a time.**
   - Case-to-case edges come only from body citations the rules recognise, and from the citator note.
   - It is not a corpus-wide citation graph.
   - Later cases appear only as their citation strings, not as linked judgments.
-- **Statements are not attributed to who made them.** Dates from the jailor's affidavit are shown as events, the same way as the Court's own findings.
+- **Statements are not attributed to who made them.** Dates from the jailor's affidavit are shown as events, the same way as the Court's own findings, and the edge details label them "Stated in the judgment" (being fixed in the current remediation).
+- **The acquittal date conflict is not surfaced** (3 June 1968 vs the affidavit's order of 30.8.68); the UI shows them as a sequence 88 days apart (see §1; being fixed).
+- **Court-attribution answers can be wrong:** release-order and "which court decided" questions credit the wrong court (see §4; being fixed). Keep them out of the demo until fixed.
+- **Evidence quotes can span two passages;** the test checks only the first 25 characters of each quote.
 - **Opinion detection relies on explicit markers** ("delivered by", "dissenting", "I have had the advantage…"). An unmarked separate opinion would be missed.
 - **Court attribution reads one sentence at a time.**
   - A court named only in an earlier sentence is not attributed. The answer says "does not name a court" rather than guessing.
@@ -158,7 +163,7 @@ The extractor change does not affect the held-out result, and the held-out resul
    - Click 1986 SC 494 → this case: "Editorial citator note".
    - Turn off Judges, or set the years to 1983.
 3. Ask:
-   - "Which court issued the order?" (four orders, plus one explained as not a court);
+   - "Which court issued the order?" (four orders, plus one explained as not a court). Do not ask about the order **of release** or "which court decided the case" until the attribution fix lands (§4);
    - "What was the sequence of proceedings?" (August 1983 marked as not orderable);
    - "Which earlier cases were cited?" (none in the body; later citing cases shown separately).
 
@@ -179,4 +184,4 @@ The extractor change does not affect the held-out result, and the held-out resul
 - `TemporalKG.integration.test.tsx` (new)
 - Fixtures regenerated from backend output
 
-Nothing is committed, staged or pushed. Environment files and retrieval flags are unchanged.
+Status update (2026-12-10): this work was committed and pushed to `main` in `1ee3bf1` (2026-12-09). Environment files and retrieval flags are unchanged.

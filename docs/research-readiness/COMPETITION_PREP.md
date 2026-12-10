@@ -32,14 +32,14 @@ Also strong, and judges tend to reward it: **"We know exactly why it fails."**
 | Any accuracy or "correct" figure | "graded by an AI grader against a rubric written in advance; **not validated by a lawyer**." The annotators and the grader are both Claude, so they may share blind spots. |
 | "The benchmark labels" / "gold passages" | "**AI-annotated** labels". Never "human-annotated" or "expert-labelled". |
 | "75 of 78" | "at least one relevant passage in the top 10 (Hit@10)". It is **not** recall; Recall@10 is 0.643. |
-| "Answers are verified / hallucination-checked" | "Each claim is checked by an NLI model against its cited passages. It removes some unsupported claims (hrc-17), but it also over-flags correct answers (14/16 marked 'partly supported'), once removed a correct answer (hdk-04), and missed all 3 attribution errors." |
+| "Answers are verified / hallucination-checked" | "Up to 15 factual claims per answer are checked by an NLI model against the retrieved passages (support can come from a passage other than the cited one; passage-level citation correctness was 0.417, `results/answers_run1/summary.json`). 'Does not provide/state' sentences are skipped, partly supported claims are kept with a marker, and in the chat UI an unverified draft streams first. It removes some unsupported claims (hrc-17), but it also over-flags correct answers (14/16 marked 'partly supported'), once removed a correct answer (hdk-04), and missed all 3 attribution errors." |
 | "No hallucinations" | Don't say it. 1 fabrication in 12 unanswerable questions (hrc-16); 1 wrong case name (hdk-03). |
-| Temporal reasoning accuracy | The older reports (`docs/demo-sprint/RESEARCH_EVIDENCE.md`) show relation accuracy of 28/33 on development but **1/6 held out**, and event-extraction F1 of 0.935 vs **0.308**. Those held-out sets are tiny (6 items). Quote both columns or neither. |
+| Temporal reasoning accuracy | The older reports (`docs/demo-sprint/RESEARCH_EVIDENCE.md`) show relation accuracy of 28/33 on development but **1/6 held out**, and event-extraction F1 of 0.935 vs **0.308**. Those held-out sets are tiny (6 items; Hussainara only, `benchmark_results/research_2026-12-01_final/RESULTS.md`). They have **not been re-evaluated** since the rule-1.3 extractor or the case graph, so **no improvement may be claimed**. Quote both columns or neither. |
 | Verifier "85% accuracy" (39 claims) | "on 39 claims written by our own team" (`ENDORSER_BRIEFING.md`). |
-| "1,080 tests pass" | That was run on 2026-12-05 (`PROJECT_REPORT.md`). It was **not re-run** in this evaluation; re-run it before quoting it. |
+| "1,080 tests pass" | That was run on 2026-12-05 (`PROJECT_REPORT.md`). Superseded: the 2026-12-09 audit run gave **1,201 backend passed, 58 skipped** and **389 frontend passed** (`FINAL_PRE_RELEASE_AUDIT.md`). CI on `main` was red at that time (black step), so say "pass locally", not "CI green". |
 | Case detection results | It's an experiment on an unmerged branch, not the deployed system. |
 | Latency (2.6 s median per answer) | Measured on one laptop, with a free-tier hosted LLM. |
-| Generality | Six Indian Supreme Court judgments, 1,486 passages. Nothing beyond that is measured. |
+| Generality | Six Indian Supreme Court judgments, 1,486 passages (the evaluated corpus, `FREEZE.json`). The live demo index now has 5 judgments, 1,362 passages, so the held-out figures describe the evaluated corpus, not the running system. Nothing beyond that is measured. |
 | User study | A protocol only; **no participants yet**. |
 
 ## 3. Five-minute presentation outline
@@ -61,7 +61,7 @@ ready as a fallback.
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00–0:15 | Dashboard | "Six Supreme Court judgments are loaded. Everything you'll see is answered from them only." |
+| 0:00–0:15 | Dashboard | "Five Supreme Court judgments are loaded (the live index; the held-out test used six). Everything you'll see is answered from them only." |
 | 0:15–1:00 | Chat → New Research → **"What safeguards must the police follow when arresting a person?"** | "Each statement cites a passage of D.K. Basu, 1996. Retrieval combines LegalBERT and keyword search, then a cross-encoder reranks." |
 | 1:00–1:30 | Open the sources panel, then source [1] → *View Source* | "Every citation opens the exact passage. In our held-out test, 38 of 38 citations pointed into the right judgment." |
 | 1:30–1:55 | Expand *Claim-level evidence check* → *Show original draft* | "An NLI model checks each sentence against its sources. It's deliberately conservative: it often marks correct sentences 'partly supported', which is a known weakness we've traced and plan to fix." |
@@ -71,6 +71,18 @@ ready as a fallback.
 
 **If the "partly supported" mark appears on the first answer,** use the
 1:30 line. Don't hide it.
+
+**Notes added 2026-12-10 (pre-release audit):**
+- Verification details are now hidden by default; turn on "Show
+  verification" before the 1:30 step.
+- At 1:55, the acquittal date conflict (3 June 1968 in the judgment vs the
+  affidavit's order of 30.8.68) is not yet surfaced in the UI, and
+  affidavit statements were shown as "stated in the judgment"; both are
+  being fixed in the current remediation. Don't present the interval as
+  settled.
+- Avoid "Which court issued the order of release?" / "Who directed the
+  release?" and "Which court decided the case?" until the court-attribution
+  fix lands (audit P0-2, P1-16).
 
 **If Groq is rate-limited,** wait 60 s once, then switch to the video.
 
@@ -108,6 +120,11 @@ ready as a fallback.
      correct ones.
    - **Missed:** the 3 attribution errors (wrong case, a separate opinion
      given as the Court's, the wrong year).
+   - **Scope:** at most 15 claims per answer; "does not provide" sentences
+     skipped; support from any retrieved passage. A rule that dissents and
+     party submissions cannot support "the Court held" claims is being added
+     in the current remediation (`P0_P1_REMEDIATION_REPORT.md`); no results
+     for it yet.
    - **Cause:** the diagnostic shows it gives zero entailment to
      "The Court held that X" even when X is verbatim. Stripping the framing
      gives 0.87–0.99.
@@ -120,7 +137,8 @@ ready as a fallback.
    (Recall@10 0.317), but fusion plus reranking beats BM25 alone by +0.081.
    The reranker contributes +0.094 over fusion alone.
 10. **"Does it scale beyond six judgments?"** Not measured. Retrieval is over
-    the whole library (1,486 passages), not filtered by case. A larger
+    the whole library (1,486 passages in the evaluated corpus; 1,362 in
+    the live index), not filtered by case. A larger
     corpus is future work.
 11. **"Is the evaluation reproducible?"** Yes:
     - the dataset hash (`571162940d601275…`) and corpus hash
@@ -130,7 +148,10 @@ ready as a fallback.
       exactly.
 
     **Caveat:** the answer run is one non-deterministic LLM run, and the
-    Docker image's commit wasn't recorded.
+    Docker image's commit wasn't recorded. The held-out files are not yet
+    committed to Git (held locally pending a commit decision), and the live
+    index no longer matches the evaluated corpus (one judgment removed), so a
+    re-run against the live system will not reproduce the figures.
 12. **"Is it production-ready?"** No. The backend runs on a laptop behind a
     tunnel, with a shared free LLM quota. We don't claim production
     readiness.

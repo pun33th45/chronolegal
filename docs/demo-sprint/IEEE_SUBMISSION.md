@@ -1,9 +1,18 @@
 # ChronoLegal: IEEE Computer Society AI Rising Stars Award, nomination materials
 
 **For:** the college nominator (who fills in the IEEE portal) and the student
-team. Everything below can be checked against the repository. Placeholders in
-[brackets] are details only the nominator or the team can supply. Draft
-prepared 2026-12-04.
+team. Placeholders in [brackets] are details only the nominator or the team
+can supply. Draft prepared 2026-12-04; updated 2026-12-10 after the
+pre-release audit (`docs/research-readiness/FINAL_PRE_RELEASE_AUDIT.md`).
+
+**What can be checked where:** the code, tests, the development-set results
+(`benchmark_results/research_2026-12-01_final/`,
+`benchmark_results/retrieval_2026-10-12/`) and the evaluation reports under
+`docs/research-readiness/` are in the repository. The held-out benchmark
+files and results (`benchmark_results/heldout_2026-12-08/`) and the ablation
+suite runs (`benchmark_results/suites/`) are **not yet committed**; they are
+held locally pending a commit decision, so the §6.2 figures cannot yet be
+checked from the public repository.
 
 ---
 
@@ -49,9 +58,10 @@ Pick one. Word counts include every word.
   checks every claim against evidence.
 
 Recommendation: **B**. It names the three technical contributions without
-overstating them. C's "checks every claim" is true (every claim is checked),
-but a reader could take it to mean "every claim is correct", which the
-evaluation does not show.
+overstating them. **Do not use C:** "checks every claim" is not accurate.
+Only the first 15 factual claims of an answer are checked, sentences phrased
+as "X does not provide …" are skipped, and in the chat UI an unverified
+draft is shown while the answer streams (see §4, Claim verification).
 
 ---
 
@@ -81,10 +91,12 @@ generation (RAG) chatbot:
    durations ("How long after his acquittal was he released?") be answered
    deterministically, with the source sentence for every date.
 3. **Claim-level verification.** Each generated answer is split into claims.
-   Each claim is checked against the cited passages with a natural-language-
-   inference model plus date, number and name checks. Claims the evidence
-   does not support are removed from the answer before it reaches the user,
-   and partly supported claims are labelled.
+   Up to 15 factual claims per answer are checked against the retrieved
+   passages with a natural-language-inference model plus date, number and
+   name checks. Claims the evidence does not support are removed from the
+   final answer, and partly supported claims are kept with a label. In the
+   chat UI the unverified draft streams first and is replaced when
+   verification finishes.
 
 The system also keeps context across follow-up questions, generates case
 timelines and summaries, compares two judgments, and has an analytics
@@ -107,9 +119,11 @@ dashboard and a built-in benchmark runner.
 - **Verification that edits the answer, not just scores it.**
   - The verifier's output changes what the user sees: unsupported claims are
     removed, partly supported ones are marked, and the original draft stays
-    available for inspection.
+    available for inspection (behind "Show verification", off by default).
   - Citation correctness (does the cited passage support the claim?) is
-    measured separately from claim support.
+    measured separately from claim support. It is not yet acted on: on the
+    held-out set, mean draft citation correctness was 0.417
+    (`benchmark_results/heldout_2026-12-08/results/answers_run1/summary.json`).
 - **Refusal as a first-class outcome.** Questions outside the indexed
   judgments are declined rather than answered from the model's general
   knowledge. In our tests, a question about a judgment that is not in the
@@ -157,7 +171,7 @@ unique.
 
 ### Temporal module
 
-- Rule-based extraction (version rule-1.2) of about 15 legal event types, with
+- Rule-based extraction (version rule-1.2; rule-1.3 since 2026-12-09) of about 15 legal event types, with
   dates at their stated precision and the exact source sentence.
 - Relations (BEFORE, AFTER, SIMULTANEOUS, INCLUDES, OVERLAP) come from dates
   and explicit ordering words.
@@ -169,7 +183,8 @@ unique.
 
 - The answer is segmented into claims.
 - Each claim is checked with an NLI cross-encoder
-  (`cross-encoder/nli-deberta-v3-small`) against the cited passages.
+  (`cross-encoder/nli-deberta-v3-small`) against the retrieved passages.
+  Support may come from a passage other than the one the claim cites.
 - Key facts (dates, numbers, provisions, names) must also appear in the
   evidence.
 - Each claim is labelled SUPPORTED, PARTIALLY SUPPORTED or UNSUPPORTED.
@@ -188,6 +203,21 @@ unique.
   Negated claims ("did not order …") are not treated as order claims.
 - **Negative claims** ("the court did not order …") need a passage that
   states them. Missing evidence is not treated as proof.
+- **Limits (pre-release audit, 2026-12-10):**
+  - only the first 15 factual claims are checked (`MAX_CLAIMS = 15`); later
+    claims stay in the answer unchecked;
+  - sentences about what is not stated or provided ("X does not provide …")
+    are skipped as "absence" statements;
+  - partly supported claims are kept with a marker; the one held-out
+    fabrication passed as two partly supported claims (§6.2);
+  - if the NLI model fails to load, a lexical fallback is used that does
+    not handle negation;
+  - in the chat UI the draft streams before verification; if verification
+    raises an error, the unverified draft is saved without a verification
+    record;
+  - a rule that dissenting or separate opinions and party submissions cannot
+    support "the Court held" claims is being added in the current
+    remediation; no results are reported for it.
 
 ### Engineering
 
@@ -198,8 +228,11 @@ unique.
   readable only by its uploader, unless the deployment publishes that
   uploader. Older chat answers that cite a judgment the reader can no longer
   read are hidden.
-- 1,080 backend unit and API tests pass, 34 skipped (5 Dec 2026), plus 23
-  integration tests on PostgreSQL. 233 frontend tests passed on 4 Dec 2026.
+- 1,201 backend tests pass, 58 skipped, and 389 frontend tests pass, run
+  locally on 2026-12-09 (`FINAL_PRE_RELEASE_AUDIT.md`). The 39 database
+  integration tests were skipped in that run. GitHub CI on that commit was
+  red (formatting step), and is being repaired. (Earlier record: 1,080
+  backend passed, 34 skipped, on 5 Dec 2026.)
 
 ---
 
@@ -216,8 +249,8 @@ unique.
   - claim removal;
   - verbatim source sentences for every date;
   - one click from a citation to its page in the original document.
-- **Generality:** the pipeline is not specific to the six judgments indexed
-  today. Any judgment can be uploaded and becomes searchable, comparable and
+- **Generality:** the pipeline is not specific to the judgments indexed
+  today (five in the live index; six in the held-out evaluation). Any judgment can be uploaded and becomes searchable, comparable and
   analysable. The temporal module applies to any document with dated events,
   such as contracts, case files and regulatory histories.
 - **Responsible use:** the application states on every answer that it is not
@@ -232,7 +265,9 @@ anything that has not happened.]
 ## 6. Evaluation and results
 
 **Status:** all evaluations below use gold labels drafted with AI assistance.
-These labels have **not yet been reviewed by a person** (0 of 166 items). The
+These labels have **not yet been reviewed by a person** (0 of 166 items in
+§6.1/§6.3; the 90-question held-out set in §6.2 is likewise AI-annotated and
+its answers AI-graded). The
 datasets are small, and every evaluation was designed by the project team. No
 independent validation has been done.
 
@@ -256,6 +291,9 @@ Brackets are Wilson 95% confidence intervals computed from the counts shown.
 - The extractor works well on the judgments it was developed on.
 - It **does not yet generalise**: on the single held-out judgment, extraction
   F1 falls to 0.31.
+- The held-out temporal figures (Hussainara only, n = 6) have **not been
+  re-evaluated** since the rule-1.3 extractor change or the case knowledge
+  graph (2026-12-09), so no improvement is claimed.
 - The synthetic result shows that the reasoning logic is correct when events
   are extracted correctly. It says nothing about real-world accuracy, because
   the same author wrote the synthetic templates and the rules.
@@ -271,7 +309,59 @@ Brackets are Wilson 95% confidence intervals computed from the counts shown.
   author wrote both.
 - The verifier misses about one in four unsupported claims (recall 0.77).
 
-### 6.2 Preliminary (not re-run on the current code)
+### 6.2 Held-out evaluation (frozen 2026-12-08)
+
+**AI-annotated, AI-graded, not lawyer-validated.** 90 questions over six
+judgments (78 answerable, 12 unanswerable), written by AI annotators (Claude)
+from the judgment text alone and frozen before any system ran on them
+(`benchmark_results/heldout_2026-12-08/FREEZE.json`). The answer grader was
+also Claude. These files are not yet committed (see the note at the top).
+
+**Corpus caveat:** the evaluation used an index of 1,486 passages over 6
+judgments (`FREEZE.json`). The live system now indexes 1,362 passages over 5
+judgments (one judgment removed afterwards), so these figures describe the
+evaluated corpus, not the system now running, and the 78-question set no
+longer validates against the live index.
+
+**Retrieval (78 answerable questions; query rewriting off).** Source:
+`benchmark_results/heldout_2026-12-08/results/retrieval/REPORT_TABLES.md` §A.
+
+| System | Recall@10 | MRR@10 | nDCG@10 | Hit@10 |
+|---|---|---|---|---|
+| BM25 | 0.562 | 0.714 | 0.535 | 71/78 |
+| Dense (LegalBERT) | 0.317 | 0.434 | 0.294 | 47/78 |
+| Hybrid, no reranker | 0.549 | 0.688 | 0.521 | 69/78 |
+| **ChronoLegal (hybrid + reranker)** | **0.643** | **0.854** | **0.666** | **75/78** |
+
+- ChronoLegal minus BM25 (paired bootstrap, 10,000 resamples, 95% CI):
+  Recall@10 +0.081 [+0.039, +0.125]; MRR@10 +0.140 [+0.068, +0.216];
+  nDCG@10 +0.131 [+0.085, +0.180].
+- The reranker's contribution (hybrid minus hybrid without reranker):
+  Recall@10 +0.094 [+0.053, +0.140].
+- Hit@10 is "at least one relevant passage in the top 10"; it is not recall.
+
+**Answers (45 questions: 33 answerable, 12 unanswerable; full pipeline with
+query rewriting, non-streaming path, one run).** Source:
+`benchmark_results/heldout_2026-12-08/results/answers_run1/STATS.md`
+(Wilson 95% intervals) and `summary.json`.
+
+| Measure | Result |
+|---|---|
+| Correct among the 23 answered | 16/23 = 70% [49%, 84%]; 1 incorrect |
+| Answerable: correct | 16/33 = 48% [33%, 65%] |
+| Answerable: unnecessary refusals | 10/33 = 30% [17%, 47%] |
+| Unanswerable: correctly declined | 11/12 = 92% [65%, 99%] |
+| Unanswerable: fabricated | 1/12 = 8% [1%, 35%] |
+| Cited passages from the question's own judgment | 38/38 |
+| Answers citing a labelled relevant passage | 19/23 = 83% [63%, 93%] |
+| Draft citation correctness at passage level (NLI, mean) | 0.417 |
+
+- The fabrication (hrc-16) passed verification as two partly supported
+  claims.
+- Full reports: `docs/research-readiness/RETRIEVAL_EVALUATION.md` and
+  `ANSWER_EVALUATION.md`.
+
+### 6.3 Earlier development-set results (not re-run on the current code)
 
 - **Retrieval**, on 30 questions over 4 judgments with 200 labelled relevant
   passages, using whole-corpus search: hybrid Recall@10 0.587 vs BM25 0.457 vs
@@ -283,10 +373,11 @@ Brackets are Wilson 95% confidence intervals computed from the counts shown.
   - These are development-set questions, and 11 of the 18 duplicate the
     temporal QA development questions.
   - They were scored automatically against expected facts.
-  - [This section will be updated if the ablation is re-run on the current code
-    before submission.]
+  - This 18-question ablation was not re-run. The held-out answer evaluation
+    in §6.2 measures the full system on unseen questions, but it has no
+    baseline-RAG arm, so it does not replace this comparison.
 
-### 6.3 What these results do and do not show
+### 6.4 What these results do and do not show
 
 - **They show:**
   - a complete, working system;
@@ -294,9 +385,11 @@ Brackets are Wilson 95% confidence intervals computed from the counts shown.
   - a measurable benefit from the verifier over a lexical baseline;
   - deterministic temporal reasoning that is exact when extraction is right.
 - **They do not show:**
-  - generalisation to unseen judgments (held-out n = 6, F1 0.31);
+  - generalisation of the temporal extractor to unseen judgments (held-out
+    n = 6, F1 0.31);
   - human-validated accuracy;
-  - performance at scale (6 judgments, 1,486 passages).
+  - performance at scale (6 judgments, 1,486 passages evaluated; the live
+    index now has 5 judgments, 1,362 passages).
 
 ---
 
@@ -306,8 +399,9 @@ Brackets are Wilson 95% confidence intervals computed from the counts shown.
 - **Labels:** the gold labels are AI-drafted and not yet human-reviewed. A
   review by the project author is in progress; it is not an independent
   validation.
-- **Small data:** 6 judgments, one held-out judgment, 39 claims, 18 end-to-end
-  questions. The overlaps between question sets are documented.
+- **Small data:** 6 judgments, one held-out judgment for the temporal
+  evaluation, 39 claims, 18 end-to-end development questions, and a
+  78/45-question AI-annotated held-out set (§6.2). The overlaps between question sets are documented.
 - **Generalisation:** the temporal extractor does not yet generalise (held-out
   F1 0.31).
 - **Case and order attribution (now checked, with limits):** the verifier
@@ -385,7 +479,10 @@ Diagrams: see `DIAGRAMS.md`. Screenshots from the 2026-12-04 browser run: see
    - Open Rudul Sah → Events & Graph.
    - Ask "How long was it between the acquittal and the release?" The answer
      is computed from the graph with no LLM: 14 years, 4 months, 13 days,
-     with source sentences.
+     with source sentences. (The jailor's affidavit gives a different
+     acquittal-order date, 30.8.68; the UI does not yet flag this conflict.
+     Avoid "which court ordered the release" questions until the
+     court-attribution fix lands.)
 5. **3:15–3:45, refusal.** Ask about a judgment that is not indexed. The
    system declines.
 6. **3:45–4:30, evidence.** Show the evaluation table, including the held-out

@@ -459,7 +459,10 @@ no CORS setup.
    docker compose -f docker-compose.deploy.yml up --build -d
    ```
 
-3. Open http://localhost:8080 (set `APP_PORT` to change the port). The first
+3. Open http://localhost:8080 (set `APP_PORT` to change the port; on Windows,
+   8080 may sit in a Hyper-V/WSL reserved range — the demo laptop uses
+   `APP_PORT=127.0.0.1:8180`, and Tailscale Funnel must target that same port:
+   `tailscale funnel --bg 8180`). The first
    start takes a few minutes while the models warm up; `docker compose -f
    docker-compose.deploy.yml ps` shows the backend as `healthy` when ready.
 

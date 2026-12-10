@@ -7,6 +7,19 @@ estimated. Benchmark labels were written by **AI annotators (Claude)**; no
 lawyer or other human expert has validated them. The answer grader was also
 Claude (same model family; see §6).
 
+**Update 2026-12-10 (pre-release audit, `FINAL_PRE_RELEASE_AUDIT.md`):**
+- **Evaluated corpus ≠ live index.** These results were measured on 1,486
+  passages over 6 judgments (`heldout_2026-12-08/FREEZE.json`). The live
+  index now holds 1,362 passages over 5 judgments; one judgment was removed
+  after the evaluation, so the 78-question set no longer validates against
+  the running system (audit P1-5). The numbers describe the evaluated
+  corpus, not the live demo.
+- **Not in Git.** `benchmark_results/heldout_2026-12-08/` and
+  `benchmark_results/suites/` are untracked; they are held locally pending
+  a commit decision (audit P1-22).
+- **Streaming path not evaluated.** Dataset B used the non-streaming
+  pipeline; the chat UI streams an unverified draft first (audit P1-12).
+
 Detail reports:
 - [RETRIEVAL_EVALUATION.md](RETRIEVAL_EVALUATION.md): retrieval, 78 questions
 - [ANSWER_EVALUATION.md](ANSWER_EVALUATION.md): answers, 45 questions
@@ -126,7 +139,8 @@ None is implemented; per the instructions, application code is unchanged.
 | 5 | **Improve operative-order and long-judgment retrieval, and measure query rewriting on the held-out set.** For example, tag "ORDER"/"directions" sections, or chunk by section. Then run the retrieval benchmark with rewriting on vs off. | Operative order: Recall@10 0.498, and 1 of 6 answers correct. R.C. Poudyal: 0.443. On the v2 set rewriting lowered Recall@10 (0.627 → 0.595). | **Medium.** | **Medium.** Re-chunking means rebuilding the index; validate on the development set first. |
 
 **Housekeeping** (low risk, needs approval; see `CI_ANALYSIS.md`):
-- run Black and isort, then fix the 3 real flake8 issues;
+- run Black and isort, then fix the 3 real flake8 issues (counts as of
+  2026-12-09 are in the updated `CI_ANALYSIS.md`; CI was still red then);
 - make the Compose build fail when `VITE_API_BASE_URL` is unset;
 - the owner confirms the 3 GitGuardian findings are test fixtures, not real
   passwords.
@@ -141,7 +155,12 @@ None is implemented; per the instructions, application code is unchanged.
 - a reproducible held-out benchmark with a dataset card, freeze record,
   errata and CIs;
 - honest component ablations;
-- a working verified-answer pipeline with 100% in-judgment citations;
+- a working verified-answer pipeline with 100% in-judgment citations (38/38).
+  Within the judgment, passage-level draft citation correctness was 0.417
+  (`results/answers_run1/summary.json`); the verifier accepts support from
+  any retrieved passage, checks at most 15 claims, skips "does not
+  provide/state" sentences, and keeps partly supported claims (audit
+  P1-6 to P1-8, P1-13);
 - a demo health check that passes (READY after the reboot), and a runbook
   with an offline fallback.
 
@@ -156,6 +175,8 @@ None is implemented; per the instructions, application code is unchanged.
 - Groq's daily token quota is shared with the live site;
 - the `web` container on port 8080 serves an old frontend build. Use the
   Vercel site or the dev-server fallback described in `DEMO_RUNBOOK.md`.
+  (Superseded: by the 2026-12-09 audit the Docker stack runs on
+  127.0.0.1:8180; see `FINAL_PRE_RELEASE_AUDIT.md`, P1-2.)
 
 ## 6. Limitations
 - **Annotation:** labels by internal annotators, not legal experts.
@@ -175,4 +196,9 @@ None is implemented; per the instructions, application code is unchanged.
 - **Ablation suite:**
   `benchmark_results/suites/ablation/20261208T145940Z-c545f5/`.
 - **Answers:** see §8 of `ANSWER_EVALUATION.md`.
-- **Corpus:** sha `128b1a739f5a9991…`. Every run must report it.
+- **Corpus:** sha `128b1a739f5a9991…`. Every run must report it. The live
+  index no longer matches this corpus (one judgment removed), so a re-run
+  against it will not reproduce these figures.
+- **Availability:** the held-out dataset, results, build scripts and the
+  ablation suite are not yet committed to Git; they are on the project
+  machine pending a commit decision.
