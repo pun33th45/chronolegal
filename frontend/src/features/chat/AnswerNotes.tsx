@@ -42,6 +42,7 @@ export function removalReason(c: ClaimVerification): string {
     return `the stated duration does not match the evidence dates (computed ${c.derivation.computed.days} days).`
   }
   if (c.contradicted) return 'a retrieved passage contradicts it.'
+  if (c.speaker?.issue) return `${c.speaker.issue}.`
   if (c.missing_facts.length) return `not found in the retrieved passages: ${c.missing_facts.join(', ')}.`
   if (c.cited_documents.length && c.citation_correct === false) return 'the cited passage does not establish it, and no other retrieved passage does.'
   return 'no retrieved passage establishes it.'

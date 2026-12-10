@@ -197,6 +197,9 @@ function ClaimLine({ claim, n }: { claim: ClaimVerification; n: number }) {
           {claim.derivation && ` · computed duration ${claim.derivation.status === 'SUPPORTED' ? 'matches' : 'does not match'} the evidence dates`}
           {claim.missing_facts.length > 0 && !claim.derivation && ` · not found in evidence: ${claim.missing_facts.join(', ')}`}
         </p>
+        {claim.speaker?.issue && (
+          <p className="text-[11px] text-verify-partial" data-testid="claim-speaker-issue">{claim.speaker.issue}</p>
+        )}
       </div>
     </li>
   )

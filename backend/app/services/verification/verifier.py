@@ -71,6 +71,7 @@ from app.services.verification.attribution import check_attribution
 from app.services.temporal.temporal_expressions import find_temporal_expressions
 from app.services.verification.claims import Claim, extract_claims
 from app.services.verification.nli import NLIScorer, get_nli
+from app.services.verification import speaker as spk
 
 SUPPORTED = "SUPPORTED"
 PARTIAL = "PARTIALLY_SUPPORTED"
@@ -238,6 +239,51 @@ def _status(entail: float, contra: float, fact_cov: float, content_cov: float, n
     return UNSUPPORTED
 
 
+def _speaker_check(
+    claim_sp: str | None, best: dict, status: str, support: float, cands: list[dict], nli: bool, negative: bool
+) -> tuple[dict, str, float, dict]:
+    """Apply opinion / party attribution to the chosen evidence.
+
+    * A claim attributed to the Court (or to a dissent, or a party) is supported only by
+      evidence spoken by the same speaker. If the best window is someone else's, the best
+      compatible window is used instead; if none supports the claim it is UNSUPPORTED
+      (``attribution_mismatch``), however high the entailment.
+    * Evidence whose opinion cannot be placed (``unknown``) supports a Court claim only
+      partially.
+    * A claim naming no speaker that is supported only by a dissent or a submission is
+      downgraded to PARTIALLY_SUPPORTED, with the reason.
+    """
+    ev = (best.get("speaker") or {}).get("speaker")
+    if ev is None or (status == UNSUPPORTED and claim_sp is None):
+        return best, status, support, {}
+    if claim_sp is not None and not spk.compatible(claim_sp, ev):
+        alts = [c for c in cands if spk.compatible(claim_sp, (c.get("speaker") or {}).get("speaker"))]
+        alt = max(alts, key=lambda c: (c["support"], c["entail"]), default=None)
+        alt_status = _status(alt["entail"], alt["contra"], alt["fcov"], alt["ccov"], nli, negative) if alt else UNSUPPORTED
+        if alt is not None and alt_status != UNSUPPORTED:
+            best, status, support, ev = alt, alt_status, alt["support"], alt["speaker"]["speaker"]
+        else:
+            if status == UNSUPPORTED:
+                return best, status, support, {}
+            who = {"court": "the Court", "dissent": "a dissenting or separate opinion", "party": "a party"}[claim_sp]
+            return best, UNSUPPORTED, support, {
+                "mismatch": True,
+                "problem": f"attribution: the claim reports {who}, but the text that supports it is not - "
+                           f"{best['speaker']['note']}",
+            }
+    if ev == spk.UNKNOWN and claim_sp == spk.COURT and status == SUPPORTED:
+        return best, PARTIAL, support, {"problem": f"attribution uncertain: {best['speaker']['note']}"}
+    if claim_sp is None and ev in (spk.DISSENT, spk.PARTY) and status == SUPPORTED:
+        court = [c for c in cands if (c.get("speaker") or {}).get("speaker") == spk.COURT]
+        alt = max(court, key=lambda c: (c["support"], c["entail"]), default=None)
+        if alt is not None and _status(alt["entail"], alt["contra"], alt["fcov"], alt["ccov"], nli, negative) == SUPPORTED:
+            return alt, SUPPORTED, alt["support"], {}
+        return best, PARTIAL, support, {
+            "problem": f"attribution: supported only by text that is not the Court's own finding - "
+                       f"{best['speaker']['note']}; the claim does not say so"}
+    return best, status, support, {}
+
+
 def _order_check(claim: Claim, att: Any, passages: list[EvidencePassage], by_doc: dict[int, Any]) -> dict | None:
     """Does the judgment a claim credits with an order actually make it?
     (legal/orders.py.) None when the claim asserts no order, itself frames
@@ -320,6 +366,8 @@ def verify_claims(
     for p in passages:
         pinfo.append({"p": p, "windows": _windows(p), "facts": key_facts(p.text), "tokens": content_tokens(p.text)})
     by_doc = {i["p"].doc_number: i for i in pinfo}
+    # Judgments among the evidence with an explicit separate (e.g. dissenting) opinion marker.
+    multi_opinion = {i["p"].case_id or i["p"].case_name for i in pinfo if spk.has_separate_opinion(i["p"].text)}
 
     plans = []
     pairs: list[tuple[str, str]] = []
@@ -363,8 +411,10 @@ def verify_claims(
     results = []
     for claim, facts, chosen, start, att in plans:
         best = None
+        all_cands: list[dict] = []
         doc_entail: dict[int, float] = {}
         negative = bool(_NEGATIVE.search(claim.text))
+        claim_sp = spk.claim_speaker(claim.text)
         for k, (_, doc, window, ccov, fcov, missing, _header) in enumerate(chosen):
             if nli is not None:
                 s = scores[start + k]
@@ -376,8 +426,11 @@ def verify_claims(
                 ent, con = ccov, 0.0
             doc_entail[doc] = max(doc_entail.get(doc, 0.0), ent)
             support = 0.6 * ent + 0.25 * fcov + 0.15 * ccov
+            p_ = by_doc[doc]["p"]
+            ev_sp = spk.evidence_speaker(p_.text, window, claim.text, (p_.case_id or p_.case_name) in multi_opinion)
             cand = {"doc": doc, "window": window, "entail": ent, "contra": con, "fcov": fcov, "ccov": ccov,
-                    "missing": missing, "support": support}
+                    "missing": missing, "support": support, "speaker": ev_sp}
+            all_cands.append(cand)
             if best is None or (cand["support"], cand["entail"]) > (best["support"], best["entail"]):
                 best = cand
         if best is None:
@@ -387,6 +440,9 @@ def verify_claims(
         else:
             status = _status(best["entail"], best["contra"], best["fcov"], best["ccov"], nli is not None, negative)
             support = best["support"]
+        # Who is speaking (speaker.py): entailment alone does not show the Court said it.
+        best, status, support, speaker_check = _speaker_check(claim_sp, best, status, support, all_cands,
+                                                              nli is not None, negative)
         pair_docs = [c[1] for c in chosen] + [c[1] for c in chosen if c[6]]
         max_contra = max((scores[start + k]["contradiction"] for k in range(len(pair_docs))), default=0.0) if nli else 0.0
         # "Contradicted" needs a contradicting passage the claim relies on: one
@@ -442,8 +498,13 @@ def verify_claims(
             "missing_facts": missing_facts if status != SUPPORTED else [],
             "contradicted": contradicted,
             "unsupported_reason": (
-                ("contradicted" if contradicted else "unverifiable") if status == UNSUPPORTED else None
+                ("contradicted" if contradicted else
+                 "attribution_mismatch" if speaker_check.get("mismatch") else "unverifiable")
+                if status == UNSUPPORTED else None
             ),
+            # Who speaks in the claim and in its evidence (speaker.py); ``issue`` is why that lowered the status.
+            "speaker": {"claim": claim_sp, "evidence": (best.get("speaker") or {}).get("speaker"),
+                        "note": (best.get("speaker") or {}).get("note"), "issue": speaker_check.get("problem")},
             **({"claim_type": "attribution", "attribution": att.to_dict()} if att is not None else {}),
             **({"claim_type": "order_attribution", "order_attribution": order} if order is not None else {}),
             "cited_documents": claim.cited_documents,
