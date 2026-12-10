@@ -2,7 +2,13 @@
 
 **Normal use:**
 1. Double-click **`START_CHRONOLEGAL.bat`**.
-2. Wait for `READY`. The browser opens **http://localhost:8080** by itself.
+2. Wait for `READY`. The browser opens **http://localhost:8180** by itself.
+
+> **Port:** the site is published on `127.0.0.1:8180` (the launcher default,
+> `APP_PORT`). Don't use 8080 on this laptop: Windows reserves port ranges at
+> boot (it has reserved 8044–8143, which includes 8080), and Tailscale Funnel
+> targets `http://127.0.0.1:8180`. Whatever port you choose, Funnel must point
+> at the same one (`tailscale funnel --bg <port>`).
 3. When you've finished, double-click **`STOP_CHRONOLEGAL.bat`**. Your data
    is kept.
 
@@ -12,7 +18,7 @@ containers:
 
 | Service | What it does | Reachable from |
 |---|---|---|
-| `web` | nginx: serves the website, and forwards `/api`, `/ws` and `/health` to the backend | **This computer only**, at `127.0.0.1:8080` |
+| `web` | nginx: serves the website, and forwards `/api`, `/ws` and `/health` to the backend | **This computer only**, at `127.0.0.1:8180` (`APP_PORT`) |
 | `backend` | FastAPI: LegalBERT + BM25 retrieval, reranker, Groq LLM, NLI claim verifier. The AI models are built into the image; nothing is downloaded at start. | Docker network only |
 | `redis` | Sessions and rate limits, password-protected | Docker network only |
 
@@ -116,14 +122,16 @@ containers or volumes.
 | "[STOP] … database migrations" | New migration code: review it first (`docs/demo-deployment.md` §4). |
 | Containers not healthy / timed out | Check the backend log. A missing variable or a blocked startup is shown there; production mode explains insecure defaults. |
 | "database not reachable" | Check the internet connection, and that the Neon project isn't paused or out of quota. |
-| "ports are not available … access a socket in a way forbidden" / launcher says "Windows has reserved ports" | Windows (Hyper-V / WSL) reserved a port range that includes 8080; the ranges change after a restart (`netsh interface ipv4 show excludedportrange protocol=tcp` lists them). Fix for good, in **Command Prompt as Administrator**: `net stop winnat`, then `netsh int ipv4 add excludedportrange protocol=tcp startport=8080 numberofports=1`, then `net start winnat`, then run `START_CHRONOLEGAL.bat` again. For now you can use another port (below), but the public Vercel site needs 8080 (Tailscale Funnel). |
-| "port is already allocated" | Something else uses port 8080; the launcher names the program. Close it, or run `set APP_PORT=127.0.0.1:8180` and then `START_CHRONOLEGAL.bat` in the same terminal. |
+| "ports are not available … access a socket in a way forbidden" / launcher says "Windows has reserved ports" | Windows (Hyper-V / WSL) reserved a port range that includes the chosen port (8044–8143 has been reserved on this laptop, so 8080 fails); the ranges change after a restart (`netsh interface ipv4 show excludedportrange protocol=tcp` lists them). Easiest: use a free port outside the reserved ranges — `set APP_PORT=127.0.0.1:<port>`, run `START_CHRONOLEGAL.bat`, then point Funnel at it: `tailscale funnel --bg <port>`. Or reserve the port for good, in **Command Prompt as Administrator**: `net stop winnat`, then `netsh int ipv4 add excludedportrange protocol=tcp startport=<port> numberofports=1`, then `net start winnat`. The public Vercel site works on any port as long as Funnel targets the same one. |
+| "port is already allocated" | Something else uses the port (8180 by default); the launcher names the program. Close it, or run `set APP_PORT=127.0.0.1:<other port>` and then `START_CHRONOLEGAL.bat` in the same terminal, and point Funnel at it (`tailscale funnel --bg <other port>`). |
 | Answers say "AI model is busy" / rate limited | Groq quota or per-minute limit. Wait 60 s and ask again. |
 | The page loads but sign-in fails | Usually the database: see "database not reachable". |
 
 ## Relation to the public demo site
 The public site uses this laptop as its backend, through Tailscale Funnel
-to `127.0.0.1:8080`. See `docs/demo-deployment.md`.
+to `http://127.0.0.1:8180` — the same port as `APP_PORT`. See `docs/demo-deployment.md`.
+**Never point Funnel at 8080 on this laptop** (reserved by Windows; nothing listens
+there). Check with `tailscale funnel status` or `bash scripts/demo/healthcheck.sh`.
 - **Starting ChronoLegal here** also makes the backend available to that site.
 - **Stopping it** takes the public site's backend offline.
 - **The scripts don't change** Funnel, Vercel or any production setting.
@@ -134,8 +142,8 @@ their defaults:
 
 | Variable | Launcher value | Default without it |
 |---|---|---|
-| `APP_PORT` | `127.0.0.1:8080` (this computer only) | `8080` on every network interface |
-| `CORS_ORIGINS` | `http://localhost:8080`, `http://127.0.0.1:8080`, `https://chronolegal.vercel.app` | localhost only, so the public Vercel site's requests are refused |
+| `APP_PORT` | `127.0.0.1:8180` (this computer only) | `8080` on every network interface — and 8080 may be reserved by Windows, so the start fails |
+| `CORS_ORIGINS` | `http://localhost:<port>`, `http://127.0.0.1:<port>` (from `APP_PORT`), plus the 8080 pair, plus `https://chronolegal.vercel.app` | localhost only, so the public Vercel site's requests are refused |
 
 To start the stack by hand, set both variables first, then run:
 

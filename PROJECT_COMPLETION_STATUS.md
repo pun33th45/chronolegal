@@ -2,6 +2,8 @@
 
 Branch `ui-revamp`. Nothing has been pushed or merged. This file is not committed yet.
 
+**Status update (10 Dec 2026):** the header above is stale. This file and the work it describes are now committed and pushed on `main` in `1ee3bf1` (2026-12-09). Tests per the 2026-12-09 audit run (`docs/research-readiness/FINAL_PRE_RELEASE_AUDIT.md`): backend **1,201 passed, 58 skipped**; frontend **389 passed**. GitHub CI on `1ee3bf1` (run 48342018690) failed (backend black step; Compose frontend build), and is being repaired. The 5 Dec figures below are kept as the record of that day.
+
 **Update, later on 5 Dec.** The full product plan is in `docs/PROJECT_MASTER_COMPLETION_PLAN.md`; the IEEE checklist is in `docs/IEEE_SUBMISSION_FINAL_CHECKLIST.md`.
 
 Security workstream A1–A4 is implemented and **uncommitted, awaiting review**:
@@ -93,6 +95,8 @@ See the final report for the exact list. In short:
   - `docs/HANDOFF_CONTEXT.md`, which holds local paths and user ids;
   - `benchmark_results/` raw outputs;
   - `frontend/e2e/.results/`.
+
+**Note (10 Dec 2026):** despite this exclusion list, the Stage-I `.docx` and `.pdf`, `docs/HANDOFF_CONTEXT.md` and `docs/demo-sprint/ENDORSER_BRIEFING.md` were included in commit `1ee3bf1` and are publicly visible on `origin/main`. Removal is an open owner decision (`FINAL_PRE_RELEASE_AUDIT.md`, P0-1).
 
 ## 6. Branch state
 

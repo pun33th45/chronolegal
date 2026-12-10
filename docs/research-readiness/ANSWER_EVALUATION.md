@@ -216,6 +216,24 @@ court's order distinct, correctly.
   from the working tree including the 3 uncommitted backend changes.
 - **Diagnostic sample:** 6 claims from 4 answers. It identifies causes but
   doesn't measure how common each one is.
+- **Corpus no longer live (added 2026-12-10):** the index copy held 1,486
+  passages over 6 judgments (`FREEZE.json`). The live index now holds 1,362
+  passages over 5 judgments, so these results describe the evaluated corpus,
+  not the system now running (`FINAL_PRE_RELEASE_AUDIT.md`, P1-5).
+- **Path measured (added 2026-12-10):** the run used `RAGPipeline.run`, not
+  the streaming path the chat UI uses. In the UI an unverified draft is
+  shown while the answer streams and replaced when verification finishes;
+  if verification raises an error, the draft is saved with no verification
+  record (audit P1-12).
+- **Verifier scope (added 2026-12-10):** "removes unsupported claims" in §1
+  holds only within these limits: at most 15 claims per answer are checked
+  (`MAX_CLAIMS`, `verifier.py:80`); "does not provide/state" sentences are
+  skipped (`_NOT_STATED`, `claims.py`); support may come from any retrieved
+  passage, not the cited one (draft citation correctness 0.417,
+  `results/answers_run1/summary.json`); partly supported claims are kept
+  (hrc-16's fabrication passed as 2 such claims, §4); and a lexical fallback
+  without negation handling is used if the NLI model fails to load (audit
+  P1-6 to P1-9).
 
 ## 8. Reproduce
 From `benchmark_results/heldout_2026-12-08/`:

@@ -143,3 +143,12 @@ the variants were developed on (dev = development set; ho = held-out).
 - **Latency:** measured on one laptop CPU with other work running. Absolute
   milliseconds will differ on other hardware; the relative ordering is what
   carries over.
+- **Corpus no longer live (added 2026-12-10):** these results are for the
+  1,486-passage, 6-judgment corpus recorded in `FREEZE.json`. One judgment
+  (124 passages) was later removed from the live index, which now holds
+  1,362 passages over 5 judgments, so the 78-question set no longer
+  validates against the running system and a re-run on it will not
+  reproduce these figures (`FINAL_PRE_RELEASE_AUDIT.md`, P1-5).
+- **Availability (added 2026-12-10):** `benchmark_results/heldout_2026-12-08/`
+  and `benchmark_results/suites/` are not yet committed to Git; they are
+  held locally pending a commit decision (audit P1-22).

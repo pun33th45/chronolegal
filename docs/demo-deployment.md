@@ -22,7 +22,7 @@ paying for hosting. It uses the existing self-hosted stack,
 ```
 Visitor's browser ──HTTPS──► https://<machine>.<tailnet>.ts.net   (Tailscale Funnel)
                                    │  TLS ends on your laptop
-                                   ▼  http://127.0.0.1:8080 (this laptop only)
+                                   ▼  http://127.0.0.1:8180 (this laptop only; = APP_PORT)
 Your laptop (Docker Desktop), docker-compose.deploy.yml:
   web      nginx: the built frontend; passes /api, /ws and /health to the backend
   backend  FastAPI, one process (no published port)
@@ -282,15 +282,23 @@ result from this step for the code you are about to start.
 By default the compose file publishes the website on port 8080 of **every**
 network interface (`ports: "${APP_PORT:-8080}:80"`), so other devices on the
 same network could open it over plain HTTP. Restrict it to this laptop by
-setting `APP_PORT` **in the same PowerShell window, before every `up`**:
+setting `APP_PORT` **in the same PowerShell window, before every `up`**.
+
+> **Use 8180, not 8080, on this laptop.** Windows (Hyper-V / WSL) reserves
+> TCP port ranges at boot — 8044–8143 has been reserved here, which includes
+> 8080, so the stack cannot bind it. The demo uses `127.0.0.1:8180`; this is
+> also `START_CHRONOLEGAL.bat`'s default. List the reserved ranges with
+> `netsh interface ipv4 show excludedportrange protocol=tcp`. If you pick
+> another port, use it everywhere below **and** in the Funnel command (step 9).
+
 
 ```powershell
 # Only after step 4 says "Continue".
-$env:APP_PORT = "127.0.0.1:8080"
+$env:APP_PORT = "127.0.0.1:8180"
 docker compose -f docker-compose.deploy.yml up --build -d
 ```
 
-This makes the port mapping `127.0.0.1:8080:80`: the site should be
+This makes the port mapping `127.0.0.1:8180:80`: the site should be
 reachable only from this laptop, including by Tailscale Funnel. No file
 changes. If you open a new PowerShell window, set `$env:APP_PORT` again
 before any `up`.
@@ -318,9 +326,9 @@ docker compose -f docker-compose.deploy.yml ps
 docker compose -f docker-compose.deploy.yml port web 80
 ```
 
-- In `ps`, the `web` service's ports must read `127.0.0.1:8080->80/tcp`.
-- `port web 80` must print `127.0.0.1:8080`.
-- If either shows `0.0.0.0:8080` or `[::]:8080`, or no address, the port is
+- In `ps`, the `web` service's ports must read `127.0.0.1:8180->80/tcp`.
+- `port web 80` must print `127.0.0.1:8180`.
+- If either shows `0.0.0.0:<port>` or `[::]:<port>`, or no address, the port is
   open to your network: run `docker compose -f docker-compose.deploy.yml
   down`, set `$env:APP_PORT` as in step 5, and start again.
 
@@ -328,9 +336,9 @@ docker compose -f docker-compose.deploy.yml port web 80
 
 1. On the laptop, find its Wi-Fi address: run `ipconfig` and note the
    `IPv4 Address` under the Wi-Fi adapter.
-2. Check that `http://127.0.0.1:8080` **does** open on the laptop.
+2. Check that `http://127.0.0.1:8180` **does** open on the laptop.
 3. On a phone connected to the **same Wi-Fi**, open
-   `http://<laptop's Wi-Fi IPv4 address>:8080`. It must **not** open (it
+   `http://<laptop's Wi-Fi IPv4 address>:8180`. It must **not** open (it
    should time out or be refused).
 
 Some networks, such as many college and hotel Wi-Fi networks, block
@@ -341,12 +349,12 @@ as a home network or a phone hotspot that both devices join.
 **C. Supplementary diagnostics (not proof on its own):**
 
 ```powershell
-netstat -ano | findstr ":8080"
+netstat -ano | findstr ":8180"
 ```
 
 On Docker Desktop, the listening process may belong to Docker rather than
 the stack, so this output can be misleading. Use it only alongside A and B.
-If it shows `0.0.0.0:8080` or `[::]:8080`, investigate before continuing.
+If it shows `0.0.0.0:<port>` or `[::]:<port>`, investigate before continuing.
 
 If check A or B fails, run `docker compose -f docker-compose.deploy.yml
 down` and **do not publish the site**.
@@ -354,7 +362,7 @@ down` and **do not publish the site**.
 ## 7. Check that it works locally
 
 ```powershell
-curl.exe -sS http://127.0.0.1:8080/health
+curl.exe -sS http://127.0.0.1:8180/health
 docker compose -f docker-compose.deploy.yml exec backend curl -sS -w "\nHTTP %{http_code}\n" http://127.0.0.1:8000/health/redis
 ```
 
@@ -372,7 +380,7 @@ What the code returns:
     unreachable)"` means the limits are running from memory.
   - It is limited to 6 requests a minute.
 
-Then open http://127.0.0.1:8080 in your browser on the laptop.
+Then open http://127.0.0.1:8180 in your browser on the laptop.
 
 ## 8. `CORS_ORIGINS`: not needed
 
@@ -392,16 +400,26 @@ below reports it.
 Start Funnel in its own PowerShell window and leave it open:
 
 ```powershell
-tailscale funnel 8080
+tailscale funnel 8180
 ```
 
-This publishes `http://127.0.0.1:8080` at
+(Or `tailscale funnel --bg 8180` to run it in the background; stop that with
+`tailscale funnel reset`.) The port **must be the one in `APP_PORT`** (step 5).
+**Do not run `tailscale funnel 8080` on this laptop**: 8080 is in a
+Windows-reserved range, nothing listens there, and the public site would get
+502 errors.
+
+This publishes `http://127.0.0.1:8180` at
 `https://<machine>.<tailnet>.ts.net`; the window shows the address. Ctrl+C
 stops publishing. To see what is published:
 
 ```powershell
 tailscale funnel status
 ```
+
+`tailscale funnel status` must show `|-- / proxy http://127.0.0.1:8180`.
+`bash scripts/demo/healthcheck.sh` checks this for you (it reads the same
+`APP_PORT`, default 8180).
 
 A new public address can take up to 10 minutes to start working.
 

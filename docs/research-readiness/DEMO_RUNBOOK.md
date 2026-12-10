@@ -21,17 +21,22 @@ if it happens.
    Update restarts for the day.
 2. **Docker + stack:** double-click `START_CHRONOLEGAL.bat` in the
    repository root. If needed it starts Docker Desktop. It then starts the
-   stack on `127.0.0.1:8080`, waits until it is healthy, checks the database,
-   Redis and the vector index, and opens http://localhost:8080. Wait for
-   **READY** (about 1 minute; see `DOCKER_SETUP.md`). Don't use a plain
-   `docker compose … up` without `APP_PORT=127.0.0.1:8080`: that would
-   publish the port to the whole network.
-3. **Local site:** http://localhost:8080 now serves the current UI (rebuilt
+   stack on `127.0.0.1:8180` (its default `APP_PORT`), waits until it is
+   healthy, checks the database, Redis and the vector index, and opens
+   http://localhost:8180. Wait for **READY** (about 1 minute; see
+   `DOCKER_SETUP.md`). Don't use a plain `docker compose … up` without
+   `APP_PORT=127.0.0.1:8180`: that would publish port 8080 to the whole
+   network — and 8080 is inside a Windows-reserved range on this laptop.
+3. **Local site:** http://localhost:8180 now serves the current UI (rebuilt
    2026-12-08). It's a second way to run the demo if the Vercel site is
    unavailable. It still needs internet for the database and Groq.
-4. **Funnel:** if `tailscale funnel status` doesn't show *Funnel on* → 
-   `127.0.0.1:8080`, run `tailscale funnel --bg 8080`.
-5. **Check:** run `bash scripts/demo/healthcheck.sh` and wait until it prints
+4. **Funnel:** if `tailscale funnel status` doesn't show *Funnel on* →
+   `proxy http://127.0.0.1:8180`, run `tailscale funnel --bg 8180` (or the
+   port you set in `APP_PORT`). **Never `tailscale funnel --bg 8080` on this
+   laptop:** Windows reserves 8044–8143, nothing listens on 8080, and the
+   public demo breaks.
+5. **Check:** run `bash scripts/demo/healthcheck.sh` (it uses port 8180;
+   for another port: `APP_PORT=127.0.0.1:<port> bash scripts/demo/healthcheck.sh`) and wait until it prints
    **READY**. Every failed check prints its fix.
 6. **Warm up:** in the browser, sign in on the Vercel site with the demo
    account and ask one practice question that isn't in the script. This loads
@@ -88,7 +93,7 @@ Only the questions below were checked live. Ask them exactly as written.
 | Symptom | First action (≤ 1 min) | If still broken |
 |---|---|---|
 | The site loads but answers fail or spin | Run `healthcheck.sh`; apply the printed fix (often: Docker restarted, Funnel off, or the network changed) | Switch to the recorded video and narrate it live |
-| No internet at the venue | Phone hotspot → re-run `healthcheck.sh` | **Offline mode:** run `VITE_API_URL=http://localhost:8080 npm run dev -- --port 5174` in `frontend/` and open `http://localhost:5174`. Search, Library, Timeline graph, Analytics and cached summaries work; **chat answers don't** (Groq needs internet). Then show the video for chat. **Unverified (2026-12-08):** the database is hosted (Neon), so sign-in and every database-backed page also need internet. Test this offline before relying on it; otherwise go straight to the video. |
+| No internet at the venue | Phone hotspot → re-run `healthcheck.sh` | **Offline mode:** run `VITE_API_URL=http://localhost:8180 npm run dev -- --port 5174` in `frontend/` and open `http://localhost:5174`. Search, Library, Timeline graph, Analytics and cached summaries work; **chat answers don't** (Groq needs internet). Then show the video for chat. **Unverified (2026-12-08):** the database is hosted (Neon), so sign-in and every database-backed page also need internet. Test this offline before relying on it; otherwise go straight to the video. |
 | Groq rate limit or quota hit ("rate limited") | Wait 60 s and retry once | Show the video for chat; continue live with the non-LLM features |
 | Laptop failure | — | Video plus screenshots from another device |
 
