@@ -250,3 +250,45 @@ def test_unsupported_table_row_is_removed_whole():
     assert _gfm_table_ok(r["verified_answer"])
     assert "| Date | Event | Source |" in r["verified_answer"]
     assert all(c["block"] == "table_row" for c in r["claims"])
+
+
+# P1-9: the lexical fallback treats "not" as a stop word, so negation must be checked separately.
+def test_lexical_fallback_rejects_negated_claim():
+    r = verify_answer("The petitioner was not acquitted by the Court of Sessions [1].", PASSAGES, use_nli=False)
+    c = r["claims"][0]
+    assert c["method"] == "lexical" and c["verification_status"] == UNSUPPORTED
+    assert any("negation differs" in m for m in c["missing_facts"])
+
+
+def test_lexical_fallback_rejects_claim_negated_in_evidence():
+    passages = [EvidencePassage(1, "The petitioner was not released from the jail on October 16, 1982.", "c", "Rudul Sah")]
+    r = verify_answer("The petitioner was released from the jail on October 16, 1982 [1].", passages, use_nli=False)
+    assert r["claims"][0]["verification_status"] == UNSUPPORTED
+
+
+def test_lexical_fallback_keeps_matching_polarity():
+    r = verify_answer("The petitioner was acquitted by the Court of Sessions on June 3, 1968 [1].", PASSAGES, use_nli=False)
+    assert r["claims"][0]["verification_status"] == SUPPORTED
+    passages = [EvidencePassage(1, "The petitioner was not released from the jail for 14 years.", "c", "Rudul Sah")]
+    r = verify_answer("The petitioner was not released from the jail for 14 years [1].", passages, use_nli=False)
+    assert r["claims"][0]["verification_status"] != UNSUPPORTED
+
+
+def test_negation_unrelated_word_does_not_conflict():
+    from app.services.verification.verifier import polarity_conflict
+
+    assert polarity_conflict("The petitioner was acquitted.", "The accused is acquitted but not released.") == set()
+    assert polarity_conflict("He was not acquitted.", "He was acquitted.") == {"acquitt"}
+
+
+# P1-7: only statements about what the sources say are skipped as "absence".
+@pytest.mark.parametrize("text,kind", [
+    ("The judgment does not state the date on which the petitioner was arrested.", "absence"),
+    ("The jailor's affidavit does not mention the date of release.", "absence"),
+    ("The date of arrest is not stated in the judgment.", "absence"),
+    ("The Court does not specify when the petitioner was arrested.", "absence"),
+    ("Article 21 does not provide a remedy of compensation in writ proceedings [1].", "factual"),
+    ("Section 41 does not state any limit on the power of arrest [2].", "factual"),
+])
+def test_absence_only_for_statements_about_the_sources(text, kind):
+    assert extract_claims(text)[0].kind == kind

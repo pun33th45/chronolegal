@@ -139,6 +139,27 @@ def content_tokens(text: str) -> set[str]:
     return {_stem(w) for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2 and w not in _STOP}
 
 
+_NEGATOR = {"not", "no", "never", "nor", "neither", "without", "cannot"}
+
+
+def negated_terms(text: str, reach: int = 3) -> set[str]:
+    """Content words within `reach` words after a negator ("was not acquitted"
+    -> {"acquitt"}). Lexical coverage drops "not" as a stop word, so without
+    this check "X was not acquitted" is covered by "X was acquitted" (P1-9)."""
+    words = re.findall(r"[a-z]+(?:n't)?", text.lower())
+    out: set[str] = set()
+    for i, w in enumerate(words):
+        if w in _NEGATOR or w.endswith("n't"):
+            out |= {_stem(x) for x in words[i + 1 : i + 1 + reach] if len(x) > 2 and x not in _STOP}
+    return out
+
+
+def polarity_conflict(claim: str, window: str) -> set[str]:
+    """Shared content words negated in exactly one of the two texts."""
+    shared = content_tokens(claim) & content_tokens(window)
+    return shared & (negated_terms(claim) ^ negated_terms(window))
+
+
 def _numbers(text: str, skip: list[tuple[int, int]]) -> set[int]:
     out: set[int] = set()
     # "3,767" and "3767" are the same number.
@@ -443,6 +464,10 @@ def verify_claims(
         # Who is speaking (speaker.py): entailment alone does not show the Court said it.
         best, status, support, speaker_check = _speaker_check(claim_sp, best, status, support, all_cands,
                                                               nli is not None, negative)
+        # Lexical fallback only: word overlap cannot tell "acquitted" from "not acquitted" (P1-9).
+        polarity = polarity_conflict(claim.text, best["window"]) if nli is None and best["window"] else set()
+        if polarity:
+            status = UNSUPPORTED
         pair_docs = [c[1] for c in chosen] + [c[1] for c in chosen if c[6]]
         max_contra = max((scores[start + k]["contradiction"] for k in range(len(pair_docs))), default=0.0) if nli else 0.0
         # "Contradicted" needs a contradicting passage the claim relies on: one
@@ -465,6 +490,11 @@ def verify_claims(
             missing_facts.append(
                 "a negative statement needs a passage that states it; its absence from the retrieved "
                 "passages does not establish it"
+            )
+        if polarity:
+            missing_facts.append(
+                "negation differs from the closest passage (" + ", ".join(sorted(polarity)) + "); the lexical "
+                "check cannot establish this claim"
             )
         order = _order_check(claim, att, passages, by_doc)
         if order is not None and order["result"] == "not_established":
