@@ -61,8 +61,9 @@ code.
    (PyTorch and the models; the backend image is about 10 GB), so expect a
    long wait. After that, a start took 60–75 s in testing.
 
-**Judgments:** the vector index is in `backend\chroma_data` (1,486 passages
-from 6 judgments).
+**Judgments:** the vector index is in `backend\chroma_data` (1,362 passages
+from 5 judgments, counted 2026-12-10; the research evaluation used a frozen
+snapshot of 1,486 passages from 6).
 - **Who can see them:** they were uploaded by two existing accounts, and an
   uploaded judgment is visible only to the account that uploaded it. **A
   new account starts with an empty library** and gets "not sufficient
