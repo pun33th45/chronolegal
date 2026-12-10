@@ -312,6 +312,18 @@ class Settings(BaseSettings):
     RATE_LIMIT_LLM: str = "20/minute"  # chat, stream, summary, compare, timeline, temporal, NER
     RATE_LIMIT_UPLOAD: str = "10/hour"
     RATE_LIMIT_VERIFY: str = "30/minute"  # NLI verification on CPU
+    # Sign-in routes (app/api/v1/endpoints/auth.py). Behind nginx + Tailscale
+    # Funnel many visitors can share one apparent IP, so brute-force
+    # protection is per ACCOUNT (normalised email / refresh-token subject)
+    # and the per-IP limits are only coarse abuse ceilings, high enough for
+    # a room of people signing in at once. Every attempt counts, success or
+    # failure.
+    RATE_LIMIT_LOGIN_ACCOUNT: str = "10/minute;100/hour"
+    RATE_LIMIT_LOGIN_IP: str = "60/minute"
+    RATE_LIMIT_REFRESH_ACCOUNT: str = "20/minute"
+    RATE_LIMIT_REFRESH_IP: str = "120/minute"
+    RATE_LIMIT_REGISTER_IP: str = "20/minute"
+    RATE_LIMIT_GOOGLE_IP: str = "60/minute"
     # Where rate-limit counters live. "memory": this process only (correct
     # for one worker; reset on restart). "redis": shared through REDIS_URL by
     # every worker and instance; if Redis becomes unreachable the same limits
