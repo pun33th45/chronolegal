@@ -210,6 +210,21 @@ describe('VerificationSummary', () => {
     fireEvent.click(screen.getByText('Show original draft'))
     expect(screen.getByText('Draft before verification').parentElement!.textContent).toMatch(/released on October 16, 1985/)
   })
+
+  it('says why a claim supported only by a dissent was rejected', () => {
+    const issue = "attribution: the claim reports the Court, but the text that supports it is not - this text is in KHANNA, J.'s dissenting opinion, not the judgment of the Court"
+    const dissent: VerificationRecord = {
+      ...RECORD,
+      claims: [{
+        ...RECORD.claims[1], claim_id: 'C3', claim: 'The Court held that the State has no power to deprive a person of liberty.',
+        contradicted: false, missing_facts: [], unsupported_reason: 'attribution_mismatch',
+        speaker: { claim: 'court', evidence: 'dissent', note: null, issue },
+      }],
+    }
+    render(<MemoryRouter><VerificationSummary record={dissent} filter={null} onFilter={() => {}} hasMarkers /></MemoryRouter>)
+    expect(screen.getByTestId('claim-speaker-issue').textContent).toMatch(/dissenting opinion, not the judgment of the Court/)
+    expect(screen.queryByText(/not found in evidence/)).toBeNull()
+  })
 })
 
 describe('T4: dates are never written finer than the judgment states them', () => {

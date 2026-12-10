@@ -295,6 +295,15 @@ export interface ClaimVerification {
   }
   missing_facts: string[]
   contradicted: boolean
+  /** Who speaks in the claim and its evidence: the Court, a dissent / separate opinion, or a party. */
+  speaker?: {
+    claim: 'court' | 'dissent' | 'party' | null
+    evidence: 'court' | 'dissent' | 'party' | 'unknown' | null
+    note: string | null
+    /** Set when the speaker lowered the status (dissent / submission / opinion not placeable). */
+    issue: string | null
+  }
+  unsupported_reason?: 'contradicted' | 'unverifiable' | 'attribution_mismatch' | null
   cited_documents: number[]
   invalid_citations: number[]
   supporting_documents: number[]
