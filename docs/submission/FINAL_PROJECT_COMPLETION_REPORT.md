@@ -128,7 +128,7 @@ Fixes this session (commit `52b7182`, 10 new tests): P1-9 and P1-7. No other def
 - Stack live on 8180 and published through the Funnel.
 - Temporal answers are verified live.
 - The demo must use the uploader's account (`DEMO_SCRIPT.md`).
-- Chat with citations was not exercised live in this session, because the available test account owns no judgments.
+- Chat with citations: verified on 2026-12-11 inside the live backend container with the uploader's read scope (section 17); not yet clicked through in a browser as the uploader.
 
 ## 9. Deliverables
 
@@ -207,3 +207,133 @@ See `KNOWN_LIMITATIONS.md`.
 5. Decide whether to publish `benchmark_results/heldout_2026-12-08/` (check it for personal data first).
 6. Optional: approve the formatting commit to turn CI green.
 7. On demo day: `bash scripts/demo/healthcheck.sh`.
+
+## 17. Post-rebuild verification (2026-12-11)
+
+This section records the checks run after the second approved rebuild. It changes no earlier result.
+
+### 17.1 Git state
+
+- **Branch:** `main`. At verification time: 11 local commits ahead of `origin/main` (`1ee3bf1`), nothing pushed. This report was then committed as a 12th commit and pushed with the others on 2026-12-11, with your approval.
+- **"Seven vs eight" discrepancy:** the remediation release itself was **8** commits (`0199f3a`, `19dd869`, `3c1e2a6`, `2bc2a6d`, `a96c5df`, `c8c4fcc`, `efcfc19`, `3a9d079`). Any count of seven was wrong. Three commits followed: `ed75b94` (remediation report), `52b7182` (P1-7/P1-9) and `c8579e4` (submission docs). That gives **11** in total.
+- **Remediation report:** `docs/research-readiness/P0_P1_REMEDIATION_REPORT.md` is tracked (committed in `ed75b94`).
+- **Working tree:** no modified tracked files (before this report update).
+- **Untracked:** `benchmark_results/`, 30 entries.
+  - Contents: 422 files, about 4 MB.
+  - No email addresses or secret patterns.
+  - **37 files contain the local Windows user path** and **149 contain uploader account ids** (`upload_<uuid>`).
+  - Not for release without redaction review. Left untracked; nothing staged.
+- **Ignored, not untracked:**
+  - `competition/` (16 MB of private forms);
+  - `submission/` (local package; excluded through `.git/info/exclude`);
+  - `backend/.env` and `backend/.env.neon`;
+  - the 4 private documents;
+  - the two user-study CSVs.
+
+  None were opened beyond file listings.
+
+### 17.2 Docker
+
+- **Build:** the second rebuild exited 0. Its log has no error or failure lines. Compose reported backend and web Healthy.
+- **Containers:** all 3 containers are healthy, with 0 restarts.
+  - Backend started 18:26:49Z on image `48b5682fa797` (`chronolegal-backend:latest`).
+  - Web started 18:27:46Z.
+  - Redis has run unchanged since 17:18Z.
+- **Web image ID:** the web container shows ID `71327907…` rather than the tag's index digest. With Docker Desktop's containerd image store, `chronolegal-web:latest` is listed as in use, and the build reused its amd64 manifest `6f2449ea`. The served bundle contains the 12-10 frontend changes.
+- **Port 8180:** bound to `127.0.0.1:8180`. Homepage HTTP 200; `/health` healthy through nginx.
+- **Database:** reachable through a read-only session, without printing the URL. Alembic `0003`.
+- **Persistent data:**
+
+  | Item | State |
+  |---|---|
+  | Database | users 5, judgments 5, conversations 14, messages 30 |
+  | Vector index | 1,362 passages (unchanged) |
+  | Uploads | 6 files |
+  | Redis volume | `chronolegal_redis_data` (created 2026-12-06) present |
+  | Volumes and images | none removed |
+
+  The conversations include the 2 test-account chat calls made during verification.
+
+### 17.3 Live smoke tests (actual results)
+
+| Area | How | Result |
+|---|---|---|
+| Homepage | HTTP through nginx | PASS |
+| Login, `auth/me`, frontend → backend | HTTP `/api/v1` through nginx, test account | PASS |
+| Legal research query | Same pipeline as `POST /chat/` run in the backend container with the Rudul Sah uploader's read scope. Not exercised: auth and saving. 1 LLM call. | PASS: answered from the scoped judgment (affidavit question) |
+| Source citations | Same run | PASS: 5/5 citation chunk ids exist in the index; all from the scoped judgment |
+| Claim verification | Same run | PASS: method `nli` (`cross-encoder/nli-deberta-v3-small`), speaker field present. The one claim is PARTIALLY_SUPPORTED, which is the known P1-10 conservatism. |
+| Unanswerable question (age at release) | Same pipeline | Declined in substance ("the corpus does not provide sufficient evidence to determine his age"), in the LLM's wording rather than the fixed refusal sentence. My exact-string check failed; the behaviour is correct. |
+| Rudul Sah temporal questions | `get_or_build` + `answer_question` in the container | 7/7 PASS |
+| Court vs executive authority | Same | PASS: release → `answered_not_a_court`, Law Department of the Government of Bihar; decided → Supreme Court of India |
+| Timeline | Graph data | PASS: 18 events, 15 dated, all 18 linked to a source passage, no duplicates; E011–E015 attributed to the jailor's affidavit; 1 `same_act_two_dates` conflict |
+| Case graph | Graph data | PASS: version 2, 31 nodes, 35 edges; Supreme Court, 3 judges, and the trial courts as separate nodes |
+| Dissent attribution | Real NLI on real R.C. Poudyal passages | **Limitation reproduced.** The dissent markers sit at the end of headnote passages; the dissent's text is in the next, unmarked passage. "The Court held that [dissent text]" → PARTIALLY_SUPPORTED (never SUPPORTED), but with no attribution warning. The same text without "the Court held" → SUPPORTED. Matches remediation report §5, "Opinion boundaries across passages". |
+| Verification toggle | Served bundle + frontend tests | PASS: "Show verification" and `claim-speaker-issue` are in the served bundle; 397 frontend tests. Not clicked in a browser. |
+| Error handling (HTTP) | 10 probes | PASS: wrong credentials → 401 "Incorrect email or password"; malformed JSON → 422; no token → 401; invalid token → 401; unknown case → 404; temporal on unknown case → 404; chat scoped to an unreadable case → 404; empty message → 422; unknown route → 404; `/ws/chat` not proxied. (One probe first used an `.invalid` email, which the validator rejects with 422; re-run with a valid-format address → 401.) |
+| User isolation | HTTP, non-uploader | PASS: 404 on the judgment, its passages, graph and temporal query |
+
+**Not covered by these tests:** a real browser session signed in as the uploader (login → chat → toggle → Events tab). That stays on your checklist.
+
+### 17.4 Database-dependent tests: NOT RUN (40)
+
+No disposable test database is available on this machine: no local PostgreSQL server, no `postgres` image, and the only PostgreSQL connections go to the external Neon database. The production database must not be used; `tests/_db_guard.py` refuses it.
+
+To run them (mirrors `.github/workflows/ci.yml`):
+1. Start a throwaway server, for example:
+
+   ```
+   docker run --rm -d --name chronolegal-testdb -p 127.0.0.1:55432:5432 -e POSTGRES_USER=chronolegal -e POSTGRES_PASSWORD=chronolegal -e POSTGRES_DB=chronolegal_test postgres:16-alpine
+   ```
+
+   and a throwaway Redis on another port. Never reuse `chronolegal_redis_data`.
+2. Mark it as disposable:
+
+   ```
+   CREATE TABLE public.chronolegal_test_sentinel ();
+   ```
+3. Run:
+
+   ```
+   CHRONOLEGAL_TEST_DATABASE=1 TEST_DATABASE_URL=postgresql+asyncpg://chronolegal:chronolegal@127.0.0.1:55432/chronolegal_test TEST_REDIS_URL=redis://127.0.0.1:<port>/0 SECRET_KEY=… JWT_SECRET_KEY=… LLM_PROVIDER=ollama pytest tests/api tests/integration
+   ```
+
+   `test_backup_restore.py` also needs `pg_dump` and `pg_restore` on PATH.
+4. Remove the container (`docker stop chronolegal-testdb`).
+
+GitHub Actions runs the same steps on push.
+
+### 17.5 Rollback readiness
+
+- **Tags present:**
+  - `chronolegal-backend:pre-remediation` (`732e3ecfee6d`, 2026-12-09);
+  - `chronolegal-web:pre-remediation` (`feaca3498829`);
+  - older: `pre-release-2026-12-08`.
+- **Not needed:** the new deployment passed every check above.
+
+Procedure, if it ever is needed:
+1. Keep the current images: `docker tag chronolegal-backend:latest chronolegal-backend:post-remediation-2026-12-10` (and the same for web).
+2. `docker tag chronolegal-backend:pre-remediation chronolegal-backend:latest` (and the same for web).
+3. `docker compose -p chronolegal -f docker-compose.deploy.yml up -d --no-build --wait`.
+
+   This recreates backend and web only. Volumes, bind mounts, the database (migration `0003` for both versions) and the Funnel are untouched.
+4. Run `bash scripts/demo/healthcheck.sh`.
+
+The temporal graph cache lives inside the container and rebuilds on first use. To return to the new release, re-tag `post-remediation-2026-12-10` as `latest` and repeat step 3. Never use `down -v` or prune.
+
+### 17.6 Known limitations confirmed live
+
+- Dissent attribution across passages (17.3).
+- Conservative verification of correct answers (P1-10).
+- The unanswerable decline uses LLM wording rather than the fixed sentence in some cases.
+- All other limitations in `KNOWN_LIMITATIONS.md` are unchanged.
+
+### 17.7 Status
+
+Unchanged: **READY AFTER SPECIFIC MANUAL CHECKS.** The remaining manual checks are:
+- the signed-in browser click-through as the uploader;
+- screenshot recapture;
+- reconciling the competition-form metrics;
+- the push decision;
+- optionally, a disposable-database run of the 40 tests.
+
