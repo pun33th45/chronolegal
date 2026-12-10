@@ -203,7 +203,7 @@ Earlier today, the latency work changed retrieval and benchmark files; they are 
 
 ## 13. Exact commands to start the demo
 
-PowerShell, from the repository root `C:\Users\punee\Downloads\chronolegal-main\chronolegal-main`:
+PowerShell, from the repository root:
 
 ```powershell
 # 0. Make sure nothing old is still listening (8000 = backend, 5173 = frontend)

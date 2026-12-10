@@ -79,3 +79,16 @@ Thumbs.db
 
 # Original uploaded judgment files (backend UPLOAD_DIR)
 backend/uploads/
+
+# Private / personal material - never publish (the repository is public).
+# Competition and college forms, reviewer packages, handoff notes.
+# The Stage I chapters, HANDOFF_CONTEXT.md and ENDORSER_BRIEFING.md were removed
+# from tracking on 2026-12-10 (local copies kept; earlier history still has them). See
+# docs/research-readiness/P0_P1_REMEDIATION_REPORT.md (public-repo safeguards).
+competition/
+benchmark_results/*_reviewer_package.zip
+benchmark_results/*_reviewer_package.zip.sha256
+docs/project-stage-1/*.docx
+docs/project-stage-1/*.pdf
+docs/HANDOFF_CONTEXT.md
+docs/demo-sprint/ENDORSER_BRIEFING.md
