@@ -41,6 +41,7 @@ from typing import Any
 
 from app.services.ai.judgment_date import extract_judgment_date
 from app.services.temporal.sentences import split_sentences
+from app.services.temporal.source_attribution import attribute, quoted_spans
 from app.services.temporal.temporal_expressions import (
     TemporalExpression,
     find_temporal_expressions,
@@ -48,7 +49,9 @@ from app.services.temporal.temporal_expressions import (
     relative_cue_relation,
 )
 
-EXTRACTOR_VERSION = "rule-1.3"
+# rule-1.4: events carry ``attribution`` (quoted document / party submission / denial;
+# None = the Court's narrative), and such events are not merged with the Court's own.
+EXTRACTOR_VERSION = "rule-1.4"
 
 # (type, human label, trigger pattern). Earlier entries win ties.
 EVENT_TYPES: list[tuple[str, str, str]] = [
@@ -392,6 +395,7 @@ def extract_events(
     text = doc.text
     total = len(text)
     events: list[dict[str, Any]] = []
+    quoted = quoted_spans(text)
     cited_ttl = 0  # sentences left in a cited-precedent narrative
 
     for s_start, s_end in split_sentences(text):
@@ -459,6 +463,11 @@ def extract_events(
             confidence, basis = _confidence(etype, date_expr.precision if date_expr else None, distance, scope)
             if date_expr is None:
                 basis["undated_anchor"] = "cue" if cue else "facts_region"
+            attribution = attribute(text, quoted, s_start + t_start, sentence, s_start)
+            if attribution is not None:
+                # Reported, not stated by the Court: kept, but never ranked above the Court's own account.
+                confidence = round(confidence * 0.9, 3)
+                basis["attribution"] = attribution["kind"]
             events.append({
                 "event_id": "",
                 "event_type": etype,
@@ -489,6 +498,7 @@ def extract_events(
                     if cue and relative_cue_relation(cue.text) else None
                 ),
                 "extraction_method": "rule",
+                "attribution": attribution,
             })
 
     events = _add_judgment_date_event(doc, events)
@@ -555,6 +565,11 @@ def _is_duplicate(k: dict, e: dict) -> bool:
         return True  # the bare date of an action already typed nearby (signature line)
     if k["event_type"] != e["event_type"] or k["narrative_scope"] != e["narrative_scope"]:
         return False
+    ka, ea = (k.get("attribution") or {}).get("kind"), (e.get("attribution") or {}).get("kind")
+    if "party_denial" in (ka, ea) and ka != ea:
+        return False  # a denial of an event is not a restatement of it
+    if ka != ea and k["event_date"] != e["event_date"]:
+        return False  # different speakers, different dates: both accounts are kept
     if e["event_date"] is None and k["event_date"] is not None:
         # Undated restatement of a dated event ("The Judgment of the Court
         # was delivered by ...", "after he was acquitted"). An undated event

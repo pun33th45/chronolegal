@@ -22,7 +22,12 @@ from typing import Any
 import networkx as nx
 
 from app.services.temporal.event_extractor import EXTRACTOR_VERSION
-from app.services.temporal.relations import build_relations, detect_contradictions, relation_summary
+from app.services.temporal.relations import (
+    build_relations,
+    detect_contradictions,
+    relation_summary,
+    same_act_conflicts,
+)
 
 GRAPH_SCHEMA_VERSION = 2  # 2: adds the typed case graph (case_graph.py)
 _ENTITY_KINDS = ("persons", "courts", "organizations")
@@ -56,6 +61,8 @@ def build_graph_document(
     case_id: str, case_name: str, events: list[dict], method: str = "rule",
     chunks: list[tuple[str, dict]] | None = None,
 ) -> dict[str, Any]:
+    # Mark acts possibly stated with two dates first, so no date order is asserted between them.
+    same_act_conflicts(events)
     relations = build_relations(events)
     contradictions = detect_contradictions(events, relations)
     g = build_networkx(events, relations)

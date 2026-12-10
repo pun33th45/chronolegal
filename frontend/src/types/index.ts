@@ -172,7 +172,7 @@ export interface CaseGraphEdge {
   target: string
   type: string
   label: string
-  /** stated_in_text | computed_from_dates | document_header | editorial_citator */
+  /** stated_in_text | stated_in_quoted_document | computed_from_dates | document_header | editorial_citator */
   basis: string
   evidence: CaseGraphEvidence[]
   cue?: string | null
@@ -218,6 +218,10 @@ export interface TemporalEventSummary {
   court_note?: string
   /** Set when the event is inside a separate / dissenting opinion. */
   opinion?: { author: string; kind: string }
+  /** A non-court body the sentence names as acting (e.g. a government department). */
+  authorities?: string[]
+  /** Who states the event when it is not the Court's own narrative (quoted affidavit, party submission). */
+  attribution?: string
 }
 
 export interface TemporalAnswer {
@@ -229,6 +233,10 @@ export interface TemporalAnswer {
   anchors: { phrase: string; event_id: string | null; score: number; event_label: string | null; event_date: string | null }[]
   events: TemporalEventSummary[]
   undetermined: TemporalEventSummary[]
+  /** "Which court" answers: events the judgment attributes to an executive authority, not a court. */
+  authority_events?: TemporalEventSummary[]
+  /** "Which court decided the case": other courts' earlier acts, listed but not the answer. */
+  other_decisions?: string[]
   relation: { source: string; target: string; relation: string | null; reason: string; answer?: 'yes' | 'no' } | null
   gap: {
     computable: boolean

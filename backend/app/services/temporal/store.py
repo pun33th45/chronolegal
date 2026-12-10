@@ -18,6 +18,7 @@ from typing import Any
 from loguru import logger
 
 from app.core.config import settings
+from app.services.temporal.case_graph import CASE_GRAPH_VERSION
 from app.services.temporal.event_extractor import EXTRACTOR_VERSION, extract_events
 from app.services.temporal.knowledge_graph import GRAPH_SCHEMA_VERSION, build_graph_document
 
@@ -51,6 +52,9 @@ def load(case_id: str) -> dict[str, Any] | None:
         return None
     if doc.get("schema_version") != GRAPH_SCHEMA_VERSION or doc.get("extractor_version") != EXTRACTOR_VERSION:
         return None
+    cg = doc.get("case_graph")
+    if cg is not None and cg.get("version") != CASE_GRAPH_VERSION:
+        return None  # case-graph rules changed since this graph was saved: rebuild it
     return doc
 
 

@@ -188,6 +188,59 @@ def test_separate_opinion_is_not_attributed_to_the_court():
     assert "dissenting opinion" in reasons[in_dissent[0]["event_id"]]
 
 
+@pytest.mark.parametrize("marker,kind", [
+    ("Y, J. — dissenting. I regret I cannot agree.", "dissenting"),          # em dash
+    ("Y, J. – (Dissenting) I regret I cannot agree.", "dissenting"),         # en dash
+    ("Y, J.: I am unable to agree with my learned brother.", "dissenting"),       # "I"-opening
+    ("Y, J. — I respectfully dissent.", "dissenting"),
+    ("DISSENTING OPINION. Y, J. I find the order unsustainable.", "dissenting"),  # heading words
+])
+def test_dissent_marker_variants_are_recognised(marker, kind):
+    """P1-19: dash and "I"-opening dissent markers; heading words are not part of the judge's name.
+    The dissent's "we" is never attributed to the Court."""
+    chunks = _chunks(SEPARATE[0][0], SEPARATE[1][0], f"{marker} We passed an order on 9 March 2000 which I would set aside.")
+    doc = build_from_chunks("s", chunks)
+    cg = doc["case_graph"]
+    assert [(o["author"], o["kind"]) for o in cg["opinions"]] == [("X", "court"), ("Y", kind)]
+    in_dissent = [e for e in doc["events"] if e["event_date"] == "2000-03-09"]
+    issued = {e["target"] for e in cg["edges"] if e["type"] == "COURT_ISSUED_ORDER"}
+    assert in_dissent and in_dissent[0]["event_id"] not in issued
+
+
+def test_majority_heading_words_are_not_a_judge_name():
+    chunks = _chunks(
+        "SUPREME COURT OF INDIA PETITIONER: A Vs. RESPONDENT: B DATE OF JUDGMENT: 10/01/2001 BENCH: ANAND (J) KHANNA (J) "
+        "ACT: HEADNOTE:",
+        "JUDGMENT: MAJORITY OPINION. ANAND, J. The appeal was heard on 5 March 2000.",
+        "DISSENTING OPINION. KHANNA, J. We passed an order on 9 March 2000 which I would set aside.",
+    )
+    cg = build_from_chunks("m", chunks)["case_graph"]
+    authors = [(o["author"], o["kind"]) for o in cg["opinions"]]
+    assert authors == [("Anand", "lead"), ("Khanna", "dissenting")], authors
+    assert not [n for n in cg["nodes"] if n["type"] == "judge" and "opinion" in n["label"].lower()]
+
+
+def test_stale_case_graph_version_is_rebuilt(tmp_path, monkeypatch):
+    """P2-22: a graph saved under older case-graph rules is not reused."""
+    from app.services.temporal import store
+    from app.services.temporal.case_graph import CASE_GRAPH_VERSION
+
+    doc = build_from_chunks("v", SEPARATE)
+    monkeypatch.setattr(store, "graph_path", lambda cid: tmp_path / f"{cid}.json")
+    store.save(doc)
+    assert store.load("v") is not None
+    doc["case_graph"]["version"] = CASE_GRAPH_VERSION - 1
+    store.save(doc)
+    assert store.load("v") is None
+
+
+def test_affidavit_reported_order_edge_is_marked_as_quoted(rudul):
+    cg = rudul["case_graph"]
+    e12 = next(e for e in rudul["events"] if e["event_date"] == "1968-08-30")
+    edges = [x for x in cg["edges"] if x["target"] == e12["event_id"] and x["type"] == "COURT_ISSUED_ORDER"]
+    assert edges and all(x["basis"] == "stated_in_quoted_document" and "affidavit" in x["label"] for x in edges)
+
+
 def test_cited_case_in_body_is_this_judgment_referring_to_it():
     doc = build_from_chunks("s", SEPARATE)
     refs = [e for e in doc["case_graph"]["edges"] if e["type"] == "CASE_REFERENCES_CASE"]
@@ -226,16 +279,19 @@ def test_which_court_issued_the_order_lists_every_order(rudul):
     ans = answer_question("Which court issued the order?", rudul)
     orders = {e["event_id"] for e in rudul["events"] if e["event_type"] in
               {"ORDER_PASSED", "DECISION", "ACQUITTAL", "CONVICTION", "NOTICE_ISSUED"} and e["narrative_scope"] == "this_case"}
-    listed = {e["event_id"] for e in ans["events"]} | {e["event_id"] for e in ans["undetermined"]}
+    listed = ({e["event_id"] for e in ans["events"]} | {e["event_id"] for e in ans["undetermined"]}
+              | {e["event_id"] for e in ans["authority_events"]})
     assert listed == orders  # every order answered or explained, none picked arbitrarily
     courts = {c for e in ans["events"] for c in e["courts"]}
     assert "Court of Sessions" in courts and "Additional Sessions Judge" in courts
     learned = next(e for e in ans["events"] if e["courts"] == ["Additional Sessions Judge"])
     assert "learned Judge" in learned["court_note"] and "learned Judge passed" in learned["sentence"]
-    law = next(u for u in ans["undetermined"] if u["event_date"] == "1982-10-14")
-    assert "Government of Bihar" in law["reason"] and "not a court" in law["reason"]
+    law = next(u for u in ans["authority_events"] if u["event_date"] == "1982-10-14")
+    assert law["authorities"] == ["Law Department of the Government of Bihar"] and not law["courts"]
+    assert "executive authority, not a court" in ans["explanation"]
     # The inserted page header ("…SUPREME COURT OF INDIA Page 3 of 6") is not a court mentioned in a sentence.
-    assert all("SUPREME COURT OF INDIA" not in c for e in ans["events"] + ans["undetermined"] for c in e["courts_mentioned"])
+    assert all("SUPREME COURT OF INDIA" not in c for e in ans["events"] + ans["undetermined"] + ans["authority_events"]
+               for c in e["courts_mentioned"])
 
 
 def test_we_and_this_court_are_named_as_the_deciding_court(rudul):
@@ -276,7 +332,9 @@ def test_month_or_year_only_dates_are_not_silently_ordered(rudul):
 
 def test_sequence_of_proceedings_in_date_order_with_evidence(rudul):
     ans = answer_question("What was the sequence of proceedings?", rudul)
-    assert ans["intent"]["kind"] == "PROCEEDINGS" and ans["status"] == "answered"
+    # The acquittal stated as June 3, 1968 and the order of 30.8.68 in the quoted affidavit conflict.
+    assert ans["intent"]["kind"] == "PROCEEDINGS" and ans["status"] == "answered_with_conflicts"
+    assert any(c.get("subtype") == "same_act_two_dates" for c in ans["contradictions"])
     types = {e["event_type"] for e in ans["events"]}
     assert "COMMUNICATION" not in types and "RECEIPT" not in types and {"HEARING", "JUDGMENT_DELIVERED"} <= types
     start = lambda d: (d + "-01-01")[:10]  # noqa: E731
@@ -291,7 +349,11 @@ def test_what_changed_between_two_decisions(rudul):
     for s in ans["segments"]:
         lo, hi = s["from"]["event_date"], s["to"]["event_date"]
         assert all(lo < e["event_date"] < hi + "z" for e in s["between"])
-        assert s["gap"]["computable"]
+        same = {e["event_id"]: e.get("possible_same_act") or [] for e in rudul["events"]}
+        if s["to"]["event_id"] in same[s["from"]["event_id"]]:
+            assert not s["gap"]["computable"] and "same act" in s["gap"]["reason"]
+        else:
+            assert s["gap"]["computable"]
     assert "does not compare" in ans["explanation"]
 
 
