@@ -11,8 +11,11 @@ import { citationByRank } from './AnswerContext'
 import { findLoose } from './answerModel'
 import { passageRef } from './AnswerNotes'
 import { VERIFY } from './verificationStyle'
+import { useVerificationVisible } from './verificationVisibility'
 
 export interface EvidenceTarget {
+  /** The answer that opened the panel (optional: its record identifies it otherwise). */
+  messageId?: string
   rank: number
   claimIndex?: number
   citations: Citation[]
@@ -60,9 +63,14 @@ export function EvidencePanel({ target, onClose, className }: { target: Evidence
     retry: false,
   })
   const passage = (full.data?.content ?? (citation ? citation.chunk_text ?? citation.content ?? '' : '')).trim()
-  const hl = target ? highlightFor(target.record, target.rank, target.claimIndex) : null
+  // Verification details (linked claims, their status labels, the verifier's
+  // supporting sentence) follow the opening answer's Show/Hide verification
+  // toggle; the source itself — case, passage, links — is always shown.
+  const showVerification = useVerificationVisible(target)
+  const record = showVerification ? target?.record ?? null : null
+  const hl = target ? highlightFor(record, target.rank, target.claimIndex) : null
   const range = hl ? findLoose(passage, hl.text) : null
-  const claims = target ? linkedClaims(target.record, target.rank) : []
+  const claims = target ? linkedClaims(record, target.rank) : []
 
   const markAt = range?.[0]
   useEffect(() => {

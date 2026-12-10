@@ -103,14 +103,17 @@ export function UnanswerableCard({
 }
 
 /** Ranked passages the answer was generated from, with a simple relevance
- * bar and which claims rest on each. */
+ * bar and — only while the answer's verification is shown — which claims
+ * rest on each. */
 export function RetrievedPassages({ citations }: { citations: Citation[] }) {
   const [open, setOpen] = useState(false)
-  const { record, openEvidence, selected, messageId } = useAnswer()
+  const { record, showVerification, openEvidence, selected, messageId } = useAnswer()
   if (!citations.length) return null
   const sorted = [...citations].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+  // Claim ids (C1, C2…) come from the verification record: hidden with it.
+  const verification = showVerification ? record : null
   const usedBy = (rank: number) =>
-    record?.claims
+    verification?.claims
       .map((c, i) => ({ c, i }))
       .filter(({ c }) => c.verification_status !== 'UNSUPPORTED' && (c.supporting_documents.includes(rank) || c.document_reference?.doc_number === rank))
       .map(({ i }) => `C${i + 1}`) ?? []
@@ -151,7 +154,7 @@ export function RetrievedPassages({ citations }: { citations: Citation[] }) {
                     <span className="block truncate text-sm text-foreground">{displayCaseName(c.case_name)}</span>
                     <span className="mt-0.5 block text-[11px] text-muted-foreground">
                       {passageRef(c)}
-                      {claims.length > 0 ? ` · supports ${claims.join(', ')}` : record ? ' · not used by a verified claim' : ''}
+                      {claims.length > 0 ? ` · supports ${claims.join(', ')}` : verification ? ' · not used by a verified claim' : ''}
                     </span>
                   </span>
                   {role ? (
