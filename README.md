@@ -30,9 +30,7 @@ Sources: `benchmark_results/heldout_2026-12-08/results/`.
 A 3-minute walkthrough: signing in, uploading a judgment, watching it get indexed,
 asking questions in Legal AI Chat, and opening the cited passage in the original judgment.
 
-[![ChronoLegal demo video: click to watch](docs/images/demo-video-thumbnail.png)](ChronoLegal%20video%20presentation%20(1).mp4)
-
-▶️ **[Watch the demo video](ChronoLegal%20video%20presentation%20(1).mp4)** (MP4, 3:21, 20 MB)
+https://github.com/user-attachments/assets/85d99711-f77a-4425-bc44-aab79d6d8645
 
 ---
 
