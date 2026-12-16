@@ -25,8 +25,20 @@ Sources: `benchmark_results/heldout_2026-12-08/results/`.
 
 ---
 
+## Demo Video
+
+A 3-minute walkthrough: signing in, uploading a judgment, watching it get indexed,
+asking questions in Legal AI Chat, and opening the cited passage in the original judgment.
+
+[![ChronoLegal demo video: click to watch](docs/images/demo-video-thumbnail.png)](ChronoLegal%20video%20presentation%20(1).mp4)
+
+▶️ **[Watch the demo video](ChronoLegal%20video%20presentation%20(1).mp4)** (MP4, 3:21, 20 MB)
+
+---
+
 ## Table of Contents
 
+- [Demo Video](#demo-video)
 - [Project Objective](#project-objective)
 - [Key Features](#key-features)
 - [Research Extensions: Temporal Reasoning & Claim Verification](#research-extensions-temporal-reasoning--claim-verification)
