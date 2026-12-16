@@ -2,7 +2,7 @@
 
 **Scope and conditions**
 - **Dates:** audit run 2026-12-09, written up 2026-12-10.
-- **Code audited:** `main` at `1ee3bf1`, which is the same as `origin/main`.
+- **Code audited:** `main` at `8a73b6a`, which is the same as `origin/main`.
 - **Audit only:** no application code, configuration, data or Git state was changed. The only file written is this report.
 - **Not touched:** `.env` and `.env.neon` were not opened. Every secret-like value below is redacted.
 
@@ -35,7 +35,7 @@ Every finding is marked either **CONFIRMED** (reproduced, or the code shows it b
 | Frontend `vitest run src` | **389 passed, 0 failed, 0 skipped** (54 files) |
 | Frontend `tsc --noEmit` and `eslint --max-warnings=0` | 0 errors, 0 warnings |
 | `import app.main`; `pip check` | Both pass |
-| GitHub CI on `1ee3bf1` (run 48342018690) | **Failed.** Frontend, the Docker build and the Docker runtime smoke test passed. The Backend job failed at its **black** formatting step, so its tests never ran in CI. The **Compose production smoke test** failed at the frontend image build. |
+| GitHub CI on `8a73b6a` (run 48342018690) | **Failed.** Frontend, the Docker build and the Docker runtime smoke test passed. The Backend job failed at its **black** formatting step, so its tests never ran in CI. The **Compose production smoke test** failed at the frontend image build. |
 | Frozen held-out files (78 questions) | sha256 of all 4 files matches `FREEZE.json`: **unchanged** |
 | Live Docker stack (127.0.0.1:8180) | 3/3 containers healthy, 0 restarts. Memory: backend 1.19 GiB, web 16 MiB, redis 14 MiB. |
 | Live API smoke test (throwaway non-admin account) | `/health` 200 (≈20 ms) · login 200 · `/auth/me` 200 · cases 200 (**0 visible**) · random case id → 404 · `/chat/` 200, a correct refusal in 9.3 s (the account can see no judgments) · benchmarks without a token → 401; as non-admin → 403 |
@@ -60,7 +60,7 @@ Every finding is marked either **CONFIRMED** (reproduced, or the code shows it b
 ## P0: Critical
 
 ### P0-1 · CONFIRMED · Private data published in the public GitHub repo
-- **Component:** commit `1ee3bf1`, pushed to public `origin/main` on 2026-12-09.
+- **Component:** commit `8a73b6a`, pushed to public `origin/main` on 2026-12-09.
 - **Problem:** the commit includes three files that should have stayed private:
   - `docs/project-stage-1/ChronoLegal_Stage_I_Chapters_1_2.docx` and `.pdf`, which contain student names, each with a 10-character hall-ticket or ID number;
   - `docs/HANDOFF_CONTEXT.md`, which contains real user UUIDs (`PUBLIC_UPLOADER_IDS`) and a local Windows path;

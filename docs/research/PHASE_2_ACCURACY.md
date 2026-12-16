@@ -97,8 +97,8 @@ Note: when my local QA environment script is loaded, two `test_config.py` produc
 ## 6. Before / after evaluation
 
 **Code identifiers.** The working tree is identified as HEAD + sha256 of the tracked diff + sha256 of untracked code files, over `backend/app`, `benchmarks`, `scripts` and `tests`.
-- Baseline: `5980ad0+diff:04f27c16c625+untracked:eb7714cf6ec6`. This is the tree at the start of Phase 2 and includes the uncommitted Phase 1B privacy filter.
-- Final: `3f7cf69+diff:901445c85f45+untracked:392b70848608`. HEAD moved because the repository owner made frontend and docs commits in the meantime.
+- Baseline: `d3852c2+diff:04f27c16c625+untracked:eb7714cf6ec6`. This is the tree at the start of Phase 2 and includes the uncommitted Phase 1B privacy filter.
+- Final: `569ac75+diff:901445c85f45+untracked:392b70848608`. HEAD moved because the repository owner made frontend and docs commits in the meantime.
 
 **Models and configuration.**
 - Embeddings: LegalBERT (`./.model_cache/legalbert`).

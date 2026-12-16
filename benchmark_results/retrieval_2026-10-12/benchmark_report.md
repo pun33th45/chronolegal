@@ -1,6 +1,6 @@
 # ChronoLegal retrieval benchmark: BM25 vs the hybrid pipeline
 
-Run date: 2026-10-12 · Code: commit `aa1498b` plus the benchmark files (not yet committed; see `run_config.json` → `git`) · All numbers below are measured, from the CSV files in this folder.
+Run date: 2026-10-12 · Code: commit `1438fd2` plus the benchmark files (not yet committed; see `run_config.json` → `git`) · All numbers below are measured, from the CSV files in this folder.
 
 ## 1. Question
 

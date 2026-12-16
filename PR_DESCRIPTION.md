@@ -1,6 +1,6 @@
 # UI revamp: chat evidence, temporal explorer, app shell, accessibility
 
-`ui-revamp` → `main` · 56 commits since `c115f92` · 172 files (+13,067 / −1,839)
+`ui-revamp` → `main` · 56 commits since `59f6285` · 172 files (+13,067 / −1,839)
 
 > **Read first: this branch also contains backend work, and the screenshots were taken against a
 > backend that had uncommitted changes.** See [For the reviewer](#for-the-reviewer) before
@@ -31,7 +31,7 @@ comes from the backend.
 
 ## Screenshots
 
-`docs/screenshots/before/` = `c115f92`; `docs/screenshots/after/` = this branch. All captures are
+`docs/screenshots/before/` = `59f6285`; `docs/screenshots/after/` = this branch. All captures are
 1440×900 against the real backend and real data (`frontend/e2e/screenshots.mjs`, log in
 `after/capture-log.txt`).
 
@@ -99,7 +99,7 @@ header of `frontend/playwright.config.ts`. The session file and saved-conversati
 
 | | Entry chunk | All JS |
 |---|---|---|
-| Before the revamp (`c115f92`) | 670 KB (205) | 1,961 KB (588) |
+| Before the revamp (`59f6285`) | 670 KB (205) | 1,961 KB (588) |
 | This branch, before this pass | 1,034 KB (318) | 2,327 KB (701) |
 | **This branch** | **788 KB (239)** | 2,323 KB (701) |
 
@@ -145,7 +145,7 @@ What was **not** verified:
 
 From [TODO_BACKEND.md](TODO_BACKEND.md). The UI works around or hides each of these.
 
-- **A1. Re-run the verification metrics.** `63ec3a6` changes claim extraction for markdown tables.
+- **A1. Re-run the verification metrics.** `2b76da9` changes claim extraction for markdown tables.
   Re-run `run_research_eval.py ablation` and then `report`, and mark the earlier ablation C4/C5
   numbers as "pre-fix" until then. This was not run on this branch.
 - **A2. Judge names.** Still raw in `get_distinct_judges()` (filter dropdown) and `get_top_judges()`.
@@ -169,10 +169,10 @@ From [TODO_BACKEND.md](TODO_BACKEND.md). The UI works around or hides each of th
 ## For the reviewer
 
 1. **This branch contains backend commits, not only UI.** 23 backend files (+2,456 / −41):
-   - Revamp backend fixes, both small with tests: `63ec3a6` (verification: markdown tables) and
-     `985c632` (bench-line parser).
+   - Revamp backend fixes, both small with tests: `2b76da9` (verification: markdown tables) and
+     `3dac68a` (bench-line parser).
    - Answer-accuracy and privacy work committed to this branch by a separate work session:
-     `a8d5b3e` (Phase 2), `f73095e` (Phase 2b) and `62bec11` (Phase 1B legacy citation privacy).
+     `de7f089` (Phase 2), `8ed95e5` (Phase 2b) and `dc29f6d` (Phase 1B legacy citation privacy).
      These have their own notes in `docs/research/PHASE_2*.md`. They should be reviewed as backend
      changes in their own right, or split into their own PR.
 2. **The screenshots and the e2e runs used a backend with uncommitted changes.** While they were

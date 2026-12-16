@@ -4,7 +4,7 @@
 needs approval, and the code ones a commit.
 
 **Status update (2026-12-10):** the figures in §1 below are from 2026-12-07
-and are now stale. As of CI run **48342018690** on `1ee3bf1` (2026-12-09),
+and are now stale. As of CI run **48342018690** on `8a73b6a` (2026-12-09),
 per `FINAL_PRE_RELEASE_AUDIT.md` (Tests table and P1-3):
 - **Backend:** still fails at its black step, so isort, flake8, mypy and
   pytest never run in CI. Black would reformat **124** files; locally isort
@@ -140,9 +140,9 @@ was dismissed.
 
 | Finding | File (commit) | What the value is | Assessment |
 |---|---|---|---|
-| 42735554 | `frontend/e2e/test-account.mjs:49` (`03b247c`) | A **template expression** that builds a random password at runtime from `randomBytes(18)`. The file's header comment says real credentials live in a file outside the repository and are never printed. | No password is stored in the code. The detector matched `password:` followed by a string. |
-| 42735556 | `backend/tests/unit/test_session_invalidation.py:263` (`53c3888`) | Short literals for a mocked change-password request: a "wrong…" current password and a "new…" password. The mocked service always raises a validation error. | Test fixtures. |
-| 36190815 | `backend/tests/unit/test_redis_sessions.py:376` (`b750cc3`) | `_PROD = dict(SECRET_KEY=..., JWT_SECRET_KEY=..., POSTGRES_PASSWORD=..., REDIS_PASSWORD=...)`: every value contains "test". The test feeds a fake production configuration to the configuration validator. | Test fixtures. |
+| 42735554 | `frontend/e2e/test-account.mjs:49` (`e699e24`) | A **template expression** that builds a random password at runtime from `randomBytes(18)`. The file's header comment says real credentials live in a file outside the repository and are never printed. | No password is stored in the code. The detector matched `password:` followed by a string. |
+| 42735556 | `backend/tests/unit/test_session_invalidation.py:263` (`e2c1c60`) | Short literals for a mocked change-password request: a "wrong…" current password and a "new…" password. The mocked service always raises a validation error. | Test fixtures. |
+| 36190815 | `backend/tests/unit/test_redis_sessions.py:376` (`39fa168`) | `_PROD = dict(SECRET_KEY=..., JWT_SECRET_KEY=..., POSTGRES_PASSWORD=..., REDIS_PASSWORD=...)`: every value contains "test". The test feeds a fake production configuration to the configuration validator. | Test fixtures. |
 
 **What the code can't show:** that none of these strings is also a real
 password used somewhere (an account, a database). Only the owner can confirm

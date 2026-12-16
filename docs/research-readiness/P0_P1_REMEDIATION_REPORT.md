@@ -25,7 +25,7 @@ Date: 2026-12-10. Scope: the P0 and P1 findings of `FINAL_PRE_RELEASE_AUDIT.md`,
 - **P0-1 (private files in the public repo): safeguarded, not removed.**
   - The repository stays public with history unchanged, as you decided.
   - New `.gitignore` rules protect the untracked private material.
-  - The four already-tracked files were untracked in commit `0199f3a` (local copies kept; history unchanged).
+  - The four already-tracked files were untracked in commit `cbb72f9` (local copies kept; history unchanged).
 - **Tests:**
   - Backend: **1253 passed, 18 skipped, 0 failed**.
   - Frontend: **397 passed, 0 failed**. `tsc` and `eslint` are clean.
@@ -166,7 +166,7 @@ Measured with the pinned tools on the current tree:
 | isort 5.13.2 | 47 files |
 | flake8 | 1,669 findings, almost all style |
 
-The 3 real code findings (2 unused imports, a loop variable shadowing `text` in `case_service.py`) were fixed in `efcfc19`. The style backlog remains, so the backend lint job will still fail until the formatting commit is made.
+The 3 real code findings (2 unused imports, a loop variable shadowing `text` in `case_service.py`) were fixed in `b34a689`. The style backlog remains, so the backend lint job will still fail until the formatting commit is made.
 
 ### Local paths in tracked historical files
 20 tracked files contain the local Windows user path, mostly benchmark `run_config.json`, `generations.json` and `summary.json`. They are frozen historical results, so they were not edited. Decision: left unchanged, because `benchmark_runs.py` resolves the recorded `retrieval_run` path to link evaluations to runs, so redacting it could change what the frozen results show; the paths are already in public history.
@@ -191,7 +191,7 @@ The same rules also cover the four tracked paths above, but `.gitignore` does no
 **Recommended release-exclusion policy:**
 1. Before staging, check every path against these `.gitignore` rules.
 2. Stage files by name; never `git add .`.
-3. Done in `0199f3a`: the four files were removed from tracking with `git rm --cached` (local copies verified by SHA-256). This affects future commits only; history still contains them, which you have accepted.
+3. Done in `cbb72f9`: the four files were removed from tracking with `git rm --cached` (local copies verified by SHA-256). This affects future commits only; history still contains them, which you have accepted.
 
 **Rechecked in tracked files:**
 
@@ -225,14 +225,14 @@ Still needs your approval:
 
 | Commit | Content |
 |---|---|
-| `0199f3a` | chore(privacy): untrack 4 private files; ignore private material |
-| `19dd869` | fix(temporal): actor attribution, date conflicts (P0-2, P1-14..17, P1-19) |
-| `3c1e2a6` | fix(verification): dissent/argument never supports "the Court held" (P0-3) |
-| `2bc2a6d` | fix(security): per-account login limits; WebSocket chat unmounted (P1-1, P1-4) |
-| `a96c5df` | fix(ui): verification details hidden while "Show verification" is off (P1-20) |
-| `c8c4fcc` | fix(ops): port 8180 in launcher and health check; CI lint split (P1-2, P1-3) |
-| `efcfc19` | fix(lint): 2 unused imports, `text` shadowing |
-| `3a9d079` | docs: overclaims corrected, port 8180, held-out results, audit (P1-2, P1-21, P1-23) |
+| `cbb72f9` | chore(privacy): untrack 4 private files; ignore private material |
+| `861167d` | fix(temporal): actor attribution, date conflicts (P0-2, P1-14..17, P1-19) |
+| `937b359` | fix(verification): dissent/argument never supports "the Court held" (P0-3) |
+| `32642c9` | fix(security): per-account login limits; WebSocket chat unmounted (P1-1, P1-4) |
+| `b7bf89f` | fix(ui): verification details hidden while "Show verification" is off (P1-20) |
+| `0944240` | fix(ops): port 8180 in launcher and health check; CI lint split (P1-2, P1-3) |
+| `b34a689` | fix(lint): 2 unused imports, `text` shadowing |
+| `1b94269` | docs: overclaims corrected, port 8180, held-out results, audit (P1-2, P1-21, P1-23) |
 
 ### Docker rebuild
 

@@ -82,11 +82,11 @@ verified in the browser.
 
 **Update, 5 Dec 2026.** Several of the §2 defects were addressed after this
 check:
-- case attribution (Phase 2, `a8d5b3e`);
+- case attribution (Phase 2, `de7f089`);
 - the compensation retrieval gap (Phase 2) and order attribution (Phase 2b,
-  `f73095e`);
+  `8ed95e5`);
 - upload privacy (Phase 1, committed earlier) and the legacy chat history
-  filter (Phase 1B, `62bec11`).
+  filter (Phase 1B, `dc29f6d`).
 
 The §2 observations are the record from 4 Dec, before these changes.
 

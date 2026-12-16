@@ -2,7 +2,7 @@
 
 Date: 26 October 2026 · Machine: AMD Zen 3 laptop (12 logical CPUs, 6 torch threads, mains power) ·
 Corpus: 1,362 passages in 5 judgments (sha256 `b4846be26205…`, unchanged during every run) ·
-Code: git `4358775` plus uncommitted work (every run records file hashes; `code_matches_disk: true`).
+Code: git `5107cab` plus uncommitted work (every run records file hashes; `code_matches_disk: true`).
 
 This report covers the three suites added to the existing benchmark system. Every number below comes from
 a run whose ID is given, and every run's files (`results.json`, `run_config.json`, `per_question.csv`,

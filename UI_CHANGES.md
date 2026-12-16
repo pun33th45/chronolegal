@@ -8,30 +8,30 @@ Issue numbers refer to `UI_AUDIT.md` §4.
 
 | Commit | What |
 |---|---|
-| `8ce2bc4` | UI audit (`UI_AUDIT.md`) |
-| `f2a0050` | Dependencies: `@dagrejs/dagre` (runtime), `@playwright/test` (dev) |
-| `63ec3a6` | **Backend, Module 3:** table rows are claims, header/delimiter rows are not; tables stay valid after correction (see TODO_BACKEND A1 — metrics to re-run) |
-| `985c632` | **Backend:** Indian Kanoon surname-first bench parsing (judge names) |
-| `5980ad0` | Design tokens, dark mode, theme toggle, Drawer, SegmentedControl |
-| `49bba8d` | Chat: evidence-first answer layout |
-| `3c2aba7` | Temporal explorer: timeline, graph, table, shared event drawer |
-| `9e5a155` | Test: 250-event performance |
-| `60af42b` | Case page header and accessible tabs |
-| `c42253b` | Ctrl+K command palette |
-| `6419b52` | Landing page |
-| `3f7cf69` | Docs: this file, README UI section, backend TODOs |
-| `8312cda`, `6c9f083`, `eacee60` | Library: grid/list toggle, states, "years covered"; responsive fixes |
-| `a28df97`, `8e405aa` | Search: result cards, marked query words, passage reference, debug scores |
-| `499e4d4` | Compare: sticky headers, evidence aligned by topic, retry states |
-| `7b1838a` | Analytics: chart palette tokens (light + dark), table view per chart |
-| `25db269` | Dashboard: theme ink, sans section type, research empty state |
-| `ed18aff`, `6db0c77` | Shell: skip link, collapsible sidebar (`[`), accessible mobile drawer; icon rail at 768–1023 px |
-| `deb8a9c` | Command palette: announced "no matches" and failed lookups with retry |
-| `ae4689f` | Chat: no empty evidence pane on 1024–1599 px screens (regression found in the sweep) |
-| `03b247c`, `2dc3402`, `0aa611a` | `e2e/` test-account and screenshot scripts; before/after screenshots |
-| `9bc81d0` | Landing hero: a real verified chat answer instead of a repeated timeline image |
+| `5106d44` | UI audit (`UI_AUDIT.md`) |
+| `88ca744` | Dependencies: `@dagrejs/dagre` (runtime), `@playwright/test` (dev) |
+| `2b76da9` | **Backend, Module 3:** table rows are claims, header/delimiter rows are not; tables stay valid after correction (see TODO_BACKEND A1 — metrics to re-run) |
+| `3dac68a` | **Backend:** Indian Kanoon surname-first bench parsing (judge names) |
+| `d3852c2` | Design tokens, dark mode, theme toggle, Drawer, SegmentedControl |
+| `ffbfce1` | Chat: evidence-first answer layout |
+| `54ecc67` | Temporal explorer: timeline, graph, table, shared event drawer |
+| `4097e95` | Test: 250-event performance |
+| `c2b07b8` | Case page header and accessible tabs |
+| `b1a5301` | Ctrl+K command palette |
+| `0f321cb` | Landing page |
+| `569ac75` | Docs: this file, README UI section, backend TODOs |
+| `1e8bc5d`, `dbc5d90`, `b50b300` | Library: grid/list toggle, states, "years covered"; responsive fixes |
+| `d940de0`, `9cfdb39` | Search: result cards, marked query words, passage reference, debug scores |
+| `253895d` | Compare: sticky headers, evidence aligned by topic, retry states |
+| `44c4927` | Analytics: chart palette tokens (light + dark), table view per chart |
+| `5f17d7a` | Dashboard: theme ink, sans section type, research empty state |
+| `c716348`, `edd7c2c` | Shell: skip link, collapsible sidebar (`[`), accessible mobile drawer; icon rail at 768–1023 px |
+| `083dce4` | Command palette: announced "no matches" and failed lookups with retry |
+| `f4f4632` | Chat: no empty evidence pane on 1024–1599 px screens (regression found in the sweep) |
+| `e699e24`, `4ab7d75`, `44a619a` | `e2e/` test-account and screenshot scripts; before/after screenshots |
+| `fab0833` | Landing hero: a real verified chat answer instead of a repeated timeline image |
 
-## 1. Design system (`5980ad0`)
+## 1. Design system (`d3852c2`)
 
 - **Tokens** (`styles/globals.css`, `tailwind.config.ts`): full light and dark sets; semantic verification colours
   `verify-{supported,partial,unsupported,unknown}`; six event categories `event-{filing,court,judgment,record,custody,other}`;
@@ -43,7 +43,7 @@ Issue numbers refer to `UI_AUDIT.md` §4.
   Badge and Toaster moved to tokens. Existing Card, Tooltip, Skeleton, EmptyState, ErrorState, Modal reused.
 - Reduced motion: already honoured app-wide via `MotionConfig reducedMotion="user"`.
 
-## 2. Chat answers, citations, verification (`49bba8d`) — C1–C14
+## 2. Chat answers, citations, verification (`ffbfce1`) — C1–C14
 
 | Audit | Change |
 |---|---|
@@ -57,7 +57,7 @@ Issue numbers refer to `UI_AUDIT.md` §4.
 | C11 | Starter chips including temporal questions. |
 | — | Progress steps follow the backend's real `status` events (retrieving → reranking → answering → verifying). |
 
-## 3. Temporal explorer (`3c2aba7`) — G1–G12
+## 3. Temporal explorer (`54ecc67`) — G1–G12
 
 Case page → **Timeline & graph** tab (`features/temporal/`):
 
@@ -86,13 +86,13 @@ Case page → **Timeline & graph** tab (`features/temporal/`):
 
 ## 4. Other pages
 
-- **Case page** (`60af42b`): header with court · date · bench size · decision · citation counts · core issue; tabs are an
+- **Case page** (`c2b07b8`): header with court · date · bench size · decision · citation counts · core issue; tabs are an
   ARIA tablist with arrow keys and counts once loaded. "Events & Graph" → **Timeline & graph**; the LLM-written
   "Timeline" → **AI chronology** (two different features no longer share a name). Judges shown as normalised by the API (S1).
-- **Command palette** (`c42253b`, X5): Ctrl/⌘+K from anywhere — cases (server search by name), events from timelines
+- **Command palette** (`b1a5301`, X5): Ctrl/⌘+K from anywhere — cases (server search by name), events from timelines
   opened this session, pages, new chat, theme; free text → full-text search or a pre-filled chat question.
-- **Landing** (`6419b52`, L1–L2): plain claims, four real "How it works" steps, differentiators illustrated with
-  screenshots of real extractor output (Rudul Sah v. State of Bihar), footer with the disclaimer. The hero (`9bc81d0`)
+- **Landing** (`0f321cb`, L1–L2): plain claims, four real "How it works" steps, differentiators illustrated with
+  screenshots of real extractor output (Rudul Sah v. State of Bihar), footer with the disclaimer. The hero (`fab0833`)
   is a real case-scoped chat answer (4 of 5 claims supported, the unsupported one removed), cropped to the chat
   column so no account or history shows.
 
@@ -100,27 +100,27 @@ Common to the five pages below: serif only for page titles (body and section tit
 every fetch a skeleton of the final layout (no shift), an empty state that names the next action, and an error
 state (`role="alert"`) with **Retry**.
 
-- **Library** (`8312cda`): grid / list toggle (remembered), sort and filters kept, "Years covered" computed from the
+- **Library** (`1e8bc5d`): grid / list toggle (remembered), sort and filters kept, "Years covered" computed from the
   cases' dates, empty-filter state with "Clear filters". Upload progress already followed the backend's real
   `/documents/upload/status` stages; unchanged.
-- **Search** (`a28df97`): result cards with case, court, date and **passage number** (from `chunk_id`); a snippet window
+- **Search** (`d940de0`): result cards with case, court, date and **passage number** (from `chunk_id`); a snippet window
   around the query words with those words marked (`lib/searchSnippet.ts` — the backend returns no highlights);
   the existing relevance band ("High / Low") stays the default instead of raw numbers; **Show scores** switch (remembered) reveals rerank and cosine
   scores, latency and the rewritten query. Idle examples; no-results offers "Clear filters" and "Ask Legal AI Chat".
-- **Compare** (`499e4d4`): the side-by-side details table has sticky column headers and ARIA table roles; evidence is
+- **Compare** (`253895d`): the side-by-side details table has sticky column headers and ARIA table roles; evidence is
   **aligned by topic** using the backend's per-citation `selected_for` (facts / issue / reasoning / decision /
   directions …), with an explicit "no … passage selected" cell. The written comparison is prose from the LLM, so it
   is not split by topic (TODO_BACKEND B9).
-- **Analytics** (`7b1838a`): series colours come from `--chart-1…4` + neutral tokens, separate light and dark steps
+- **Analytics** (`44c4927`): series colours come from `--chart-1…4` + neutral tokens, separate light and dark steps
   checked with a palette validator (CVD separation and contrast); every chart has a **Chart / Table** switch with the
   same numbers as an accessible table; legends wrap instead of truncating.
-- **Dashboard** (`25db269`): fixed gold text replaced by the AA text ink; "Recent research" empty state with
+- **Dashboard** (`5f17d7a`): fixed gold text replaced by the AA text ink; "Recent research" empty state with
   "Start research →".
-- **App shell** (`ed18aff`, `6db0c77`): "Skip to content" link; `main` is focusable; sidebar marks the current page
+- **App shell** (`c716348`, `edd7c2c`): "Skip to content" link; `main` is focusable; sidebar marks the current page
   (`aria-current`, a case page counts as Library); collapses to an icon rail (button or `[`, remembered, tooltips and
   names kept) and starts as a rail at 768–1023 px; below 768 px a modal drawer (focus moves in, Tab wraps, Escape
   closes and returns focus to the menu button, `inert` when closed); visible focus rings.
-- **Command palette** (`deb8a9c`): "No cases, events or pages match …" with search / ask actions, and "Case search
+- **Command palette** (`083dce4`): "No cases, events or pages match …" with search / ask actions, and "Case search
   failed" with Retry, announced in a live region outside the listbox.
 
 ### Checked in a real browser (Playwright, real backend)
@@ -129,8 +129,8 @@ Dashboard, Library, Search, Compare and Analytics at 1440 / 1024 / 768 / 390 px,
 no horizontal overflow, no console errors, no visible text below AA contrast (computed against the actual
 background). The contrast scan does not judge placeholders, non-text graphics or text over images. Keyboard: skip
 link, `[`, mobile drawer focus and Escape, palette with arrows. Layout problems found here (cramped sidebar at
-768–1023 px, clipped Library stat, empty evidence pane squeezing chat) were fixed in their own commits (`6db0c77`,
-`eacee60`, `ae4689f`).
+768–1023 px, clipped Library stat, empty evidence pane squeezing chat) were fixed in their own commits (`edd7c2c`,
+`b50b300`, `f4f4632`).
 
 ## 5. Dependencies
 
@@ -166,7 +166,7 @@ rewritten for this work:
 
 `docs/screenshots/before/` and `docs/screenshots/after/`, 1440 × 900 (long pages full height), captured by
 `frontend/e2e/screenshots.mjs` against the running backend with real data and a dedicated non-admin test account
-(see README → *Screenshots*). **Before** = production build of `c115f92` (the commit before the revamp, in a separate
+(see README → *Screenshots*). **Before** = production build of `59f6285` (the commit before the revamp, in a separate
 worktree); **after** = `ui-revamp`. Both builds show the *same* saved conversations, so the chat answers are identical
 text; only the presentation differs. The test account's generated name ("UI Screenshots") and truncated generated
 e-mail are the only identity shown; no real user data.

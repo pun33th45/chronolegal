@@ -1,6 +1,6 @@
 # ChronoLegal — Final Pre-Demo Verification
 
-**Date:** 26 October 2026 (demo: 27 October) · **Branch:** `main-sync` @ `4358775` plus uncommitted work · Nothing committed, pushed or deployed.
+**Date:** 26 October 2026 (demo: 27 October) · **Branch:** `main-sync` @ `5107cab` plus uncommitted work · Nothing committed, pushed or deployed.
 
 **Statuses:**
 - **PASS** — executed and passed, with evidence.
@@ -28,7 +28,7 @@ What can still go wrong in front of judges is in **section 11**. In short:
 
 | Item | Finding |
 |---|---|
-| Git | `main-sync` = `origin/main` (`4358775`), 0 ahead. Large uncommitted tree from three workstreams (this one, the latency work, and another session's benchmark suites and chat scope). All of it was preserved. No reset, stash, commit or push. |
+| Git | `main-sync` = `origin/main` (`5107cab`), 0 ahead. Large uncommitted tree from three workstreams (this one, the latency work, and another session's benchmark suites and chat scope). All of it was preserved. No reset, stash, commit or push. |
 | Backend :8000 | Initially PID 16724, started 17:26 by another Claude session, running code older than the latency changes. Restarted three times with your approval (process ownership checked each time), each restart to load verified fixes. Final process started ≈18:37 local. Log: `%TEMP%\cl-backend-final.log`. |
 | Restarts and data | Before the first restart: 5 judgments; per-case chunks 52 / 105 / 186 / 968 / 51 match Chroma (1,362 vectors); 22 benchmark runs. After every restart: **identical** (snapshot compared), PASS. Alembic ran no migration (last migration 0003, 5 October, committed). |
 | Frontend :5173 | Vite dev server (PID 11468/19868, started 16:50, `npm run dev -- --strictPort`). Dev mode calls `http://localhost:8000/api/v1`, which is in `CORS_ORIGINS`. |

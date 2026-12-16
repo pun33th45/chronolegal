@@ -135,7 +135,7 @@ The fixtures are verbatim corpus passages. None is the confirmed-failure passage
 > **Frozen record.** This section reports one live run, on the Phase 2b code **before** the follow-ups in §8. Its outcomes are recorded as observed and are not updated for later code. The raw files are copied read-only, with SHA-256 checksums, to `../review_snapshots/phase2b/live_run_2026-12-04/`: `live_validation.json`, `live_validation.log`, the pre-registered criteria, the harness script, `PROVENANCE.txt`, and this report as it stood after the run. The checksums still verify (6 of 6 OK).
 
 **Setup.**
-- Code: tree `eacee60+diff:d4f122b52af4+untracked:8754aefb08bb` (pre-follow-up).
+- Code: tree `b50b300+diff:d4f122b52af4+untracked:8754aefb08bb` (pre-follow-up).
 - Model: Groq `openai/gpt-oss-20b`, temperature 0.1, max_tokens 2048, reasoning effort low.
 - Path: `RAGPipeline.stream()`, whole corpus.
 - The shown answer is computed exactly as `/chat/stream` saves it.
@@ -341,7 +341,7 @@ The original Phase 2b checks still hold:
 
 ### 8.3 Results: offline regression evidence only
 
-Code identifier: `cf2338f+diff:d4f122b52af4+untracked:7ffa6d6a5bc6`. HEAD moved because of the owner's frontend and docs commits, none of which touches the backend. The tracked diff is unchanged from the live run, because the follow-ups touch only untracked files.
+Code identifier: `438bb8d+diff:d4f122b52af4+untracked:7ffa6d6a5bc6`. HEAD moved because of the owner's frontend and docs commits, none of which touches the backend. The tracked diff is unchanged from the live run, because the follow-ups touch only untracked files.
 
 | Check | Result |
 |---|---|

@@ -61,7 +61,7 @@ Date: 2026-12-10/11. Branch: `main` (local; **not pushed**). Scope: release vali
   - no token → 401;
   - `/ws/chat` serves the SPA, not the backend.
 
-Fixes this session (commit `52b7182`, 10 new tests): P1-9 and P1-7. No other defects were found.
+Fixes this session (commit `18239ea`, 10 new tests): P1-9 and P1-7. No other defects were found.
 
 ## 4. Remaining findings
 
@@ -69,9 +69,9 @@ Fixes this session (commit `52b7182`, 10 new tests): P1-9 and P1-7. No other def
 |---|---|---|---|---|---|---|
 | P1-5 | Live corpus (5 judgments, 1,362 passages) differs from the evaluated snapshot (6, 1,486) | P1 | Documented | State it, as the docs now do; or restore the judgment and re-run | No | Yes (data change) |
 | P1-6 | Support may come from a non-cited passage; citation correctness 0.417 | P1 | Documented | Re-point or downgrade citations | No | No |
-| P1-7 | "Does not provide" legal claims skipped as absence | P1 | **Fixed** `52b7182` | — | No | No |
+| P1-7 | "Does not provide" legal claims skipped as absence | P1 | **Fixed** `18239ea` | — | No | No |
 | P1-8 | Only the first 15 claims verified | P1 | Disclosed in the UI ("N further claim(s) not checked") | Verify all claims, or remove the unchecked ones | No | No |
-| P1-9 | Lexical fallback ignores negation | P1 | **Fixed** `52b7182`; the NLI model loads live | — | No | No |
+| P1-9 | Lexical fallback ignores negation | P1 | **Fixed** `18239ea`; the NLI model loads live | — | No | No |
 | P1-10 | NLI rejects correct "The Court held" paraphrases | P1 | Documented | Strip framing before NLI; recalibrate | No | No |
 | P1-11 | Case scoping depends on the UI; temporal analysis skips the 0.6 gate | P1 | Documented (not reproduced) | Match the temporal case to the named case | No | No |
 | P1-12 | Streamed draft visible before verification | P1 | Documented | Hold the text or label the draft | No | No |
@@ -85,13 +85,13 @@ Fixes this session (commit `52b7182`, 10 new tests): P1-9 and P1-7. No other def
 
 ## 5. Security and repository
 
-- **Private files:** the 4 files (`HANDOFF_CONTEXT.md`, `ENDORSER_BRIEFING.md`, the two Stage I documents) are untracked (commit `0199f3a`), present locally, and ignored. `competition/` is ignored.
+- **Private files:** the 4 files (`HANDOFF_CONTEXT.md`, `ENDORSER_BRIEFING.md`, the two Stage I documents) are untracked (commit `cbb72f9`), present locally, and ignored. `competition/` is ignored.
 - **Secrets:** no Groq, OpenAI, GitHub, AWS or Neon key patterns and no private keys in tracked files. No `.env` file is tracked; `.env` / `.env.neon` were never opened.
 - **Debug endpoints:** none.
 - **`LegalPage.tsx` email:** unchanged.
 - **Benchmark paths:** the 20 files with local paths are frozen results and were left unchanged; the reasons are in the remediation report, section 5.
 - **Historical exposure (separate issue):**
-  - Commit `1ee3bf1`, already on public GitHub, contains the 4 private files and local paths.
+  - Commit `8a73b6a`, already on public GitHub, contains the 4 private files and local paths.
   - Untracking does not remove them from history.
   - You accepted this; removing them would need a history rewrite and a force-push, which were not done.
 
@@ -147,16 +147,16 @@ Fixes this session (commit `52b7182`, 10 new tests): P1-9 and P1-7. No other def
 
 | Commit | Content |
 |---|---|
-| `0199f3a` | chore(privacy) |
-| `19dd869` | fix(temporal) |
-| `3c1e2a6` | fix(verification) |
-| `2bc2a6d` | fix(security) |
-| `a96c5df` | fix(ui) |
-| `c8c4fcc` | fix(ops) |
-| `efcfc19` | fix(lint) |
-| `3a9d079` | docs |
-| `ed75b94` | docs: remediation report with the release record |
-| `52b7182` | fix(verification): P1-9, P1-7 |
+| `cbb72f9` | chore(privacy) |
+| `861167d` | fix(temporal) |
+| `937b359` | fix(verification) |
+| `32642c9` | fix(security) |
+| `b7bf89f` | fix(ui) |
+| `0944240` | fix(ops) |
+| `b34a689` | fix(lint) |
+| `1b94269` | docs |
+| `379c03b` | docs: remediation report with the release record |
+| `18239ea` | fix(verification): P1-9, P1-7 |
 | (next) | docs(submission): this report and the submission documents |
 
 ## 11. Docker
@@ -214,9 +214,9 @@ This section records the checks run after the second approved rebuild. It change
 
 ### 17.1 Git state
 
-- **Branch:** `main`. At verification time: 11 local commits ahead of `origin/main` (`1ee3bf1`), nothing pushed. This report was then committed as a 12th commit and pushed with the others on 2026-12-11, with your approval.
-- **"Seven vs eight" discrepancy:** the remediation release itself was **8** commits (`0199f3a`, `19dd869`, `3c1e2a6`, `2bc2a6d`, `a96c5df`, `c8c4fcc`, `efcfc19`, `3a9d079`). Any count of seven was wrong. Three commits followed: `ed75b94` (remediation report), `52b7182` (P1-7/P1-9) and `c8579e4` (submission docs). That gives **11** in total.
-- **Remediation report:** `docs/research-readiness/P0_P1_REMEDIATION_REPORT.md` is tracked (committed in `ed75b94`).
+- **Branch:** `main`. At verification time: 11 local commits ahead of `origin/main` (`8a73b6a`), nothing pushed. This report was then committed as a 12th commit and pushed with the others on 2026-12-11, with your approval.
+- **"Seven vs eight" discrepancy:** the remediation release itself was **8** commits (`cbb72f9`, `861167d`, `937b359`, `32642c9`, `b7bf89f`, `0944240`, `b34a689`, `1b94269`). Any count of seven was wrong. Three commits followed: `379c03b` (remediation report), `18239ea` (P1-7/P1-9) and `e149b43` (submission docs). That gives **11** in total.
+- **Remediation report:** `docs/research-readiness/P0_P1_REMEDIATION_REPORT.md` is tracked (committed in `379c03b`).
 - **Working tree:** no modified tracked files (before this report update).
 - **Untracked:** `benchmark_results/`, 30 entries.
   - Contents: 422 files, about 4 MB.

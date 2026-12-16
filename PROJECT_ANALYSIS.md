@@ -1,6 +1,6 @@
 # ChronoLegal — Project Analysis (pre-upgrade baseline)
 
-Inspection date: 2026-12-01. Baseline preserved in Git as commit `f367917`
+Inspection date: 2026-12-01. Baseline preserved in Git as commit `e7eda7d`
 (branch `snapshot/pre-temporal-upgrade`); the research upgrade lives on
 `feature/temporal-evidence`.
 

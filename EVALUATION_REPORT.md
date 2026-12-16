@@ -1,8 +1,8 @@
 # Evaluation Report — Temporal & Evidence-Grounded ChronoLegal
 
 Final results: `benchmark_results/research_2026-12-01_final/` (`RESULTS.md`, JSON per evaluation, charts),
-The retrieval, temporal and verification results come from commit `5cc1d22`. The end-to-end ablation (§5) is from
-commit `3df5b01`, run on 2026-12-02. Each file records its commit in `provenance`.
+The retrieval, temporal and verification results come from commit `cf8d189`. The end-to-end ablation (§5) is from
+commit `679519b`, run on 2026-12-02. Each file records its commit in `provenance`.
 Earlier runs are kept unchanged in `benchmark_results/research_2026-12-01/` for comparison.
 
 > **Provenance caveat (found 2026-12-02).** The `git_dirty` flag, and the `+dirty` suffix on the ablation commit,
@@ -163,7 +163,7 @@ The questions overlap the development judgments (leakage item 6), and there is o
 |---|---|
 | Output | `benchmark_results/research_2026-12-01_final/ablation_eval.json` (+ `ablation_checkpoint.json`, `ablation_run.log`, `RESULTS.md`, `charts/ablation.svg`) |
 | Started / finished | 2026-12-02 17:19:32 → 17:31:21 UTC (11 min 49 s, including model loading). One uninterrupted segment, no resume |
-| Code | commit `3df5b01`. Uncommitted DATABASE_SSL changes in `backend/app/core` were present, but are not recorded because of the dirty-flag bug (see top) |
+| Code | commit `679519b`. Uncommitted DATABASE_SSL changes in `backend/app/core` were present, but are not recorded because of the dirty-flag bug (see top) |
 | Questions | `qa_benchmark.json` (`chronolegal-qa-ablation-v1`), 18 questions: 5 factual, 6 temporal, 3 multi-event, 4 unanswerable. Rudul Sah 7, Arnesh Kumar 6, D.K. Basu 5. **The held-out Hussainara judgment is not included** |
 | LLM | Groq `openai/gpt-oss-20b`, temperature 0.1, no seed |
 | Retrieval / verification | LegalBERT (local `./.model_cache/legalbert`) + BM25 + RRF + `cross-encoder/ms-marco-MiniLM-L-6-v2`; verifier `cross-encoder/nli-deberta-v3-small`; extractor `rule-1.2` |
@@ -193,7 +193,7 @@ the claims it judged unsupported. Latency for C4/C5 includes verification.
 
 Per question (1 = correct; C1 C2 C3 C4 C5):
 
-| Q | Category | Final run | Run 2 (`c743110`) | Note |
+| Q | Category | Final run | Run 2 (`46780f8`) | Note |
 |---|---|---|---|---|
 | f1 | factual | 1 1 1 1 1 | 1 1 1 1 1 | |
 | f2 | factual | 1 1 1 1 1 | 1 1 1 1 1 | |
@@ -216,7 +216,7 @@ Per question (1 = correct; C1 C2 C3 C4 C5):
 
 No question failed to run. The wrong answers above are scored outcomes, not execution failures.
 
-### Comparison with the earlier completed run (run 2, commit `c743110`)
+### Comparison with the earlier completed run (run 2, commit `46780f8`)
 
 | Config | Run 2 | Final |
 |---|---|---|

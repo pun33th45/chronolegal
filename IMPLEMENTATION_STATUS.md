@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-02 23:10, after the final ablation run (checklist row 7). Earlier rows are as of the 2026-12-01 23:10 release-check pass. Nothing has been pushed or merged, and no shared data was modified. Owner decision: no merge or push until the browser walkthrough passes and the final ablation completes. The ablation is now complete.
 
-## Release checklist (2026-12-01 23:10, branch `feature/temporal-evidence` @ `be0b826`)
+## Release checklist (2026-12-01 23:10, branch `feature/temporal-evidence` @ `54b99c3`)
 
 | # | Check | Status | Evidence / next action |
 |---|---|---|---|
@@ -11,16 +11,16 @@ Last updated: 2026-12-02 23:10, after the final ablation run (checklist row 7). 
 | 3 | Backend startup | BLOCKED by 2 | Fails at the first DB connection; nothing read or written |
 | 4 | Frontend startup | BLOCKED by 3 | Not started (needs the backend for login) |
 | 5 | Live browser walkthrough | BLOCKED by 2-4 | No browser result recorded. Upload step replaced by an existing judgment (owner decision); chat steps after the Groq quota resets |
-| 6 | Snapshot `f367917` review | PASS - retained | Re-scanned: 87 files, no secrets/credentials/absolute paths (one keyword hit is prose); covered by the passing suites; Tailscale Funnel URL already public on `origin/main`; benchmark-setup differences vs the latency reports now documented with a controlled check (EVALUATION_REPORT section 2) |
-| 7 | Final end-to-end ablation | **PASS - complete 18/18 (2026-12-02, preliminary)** | Commit `3df5b01`, one uninterrupted segment (17:19-17:31 UTC), no retries or errors, checkpoint matches the output. Accuracy: C1 0.667, C2 0.722, C3 0.944, C4 0.556, C5 0.944. EVALUATION_REPORT section 5. The uncommitted DATABASE_SSL changes were present but are not recorded, because the dirty flag is broken (see Remaining issues) |
+| 6 | Snapshot `e7eda7d` review | PASS - retained | Re-scanned: 87 files, no secrets/credentials/absolute paths (one keyword hit is prose); covered by the passing suites; Tailscale Funnel URL already public on `origin/main`; benchmark-setup differences vs the latency reports now documented with a controlled check (EVALUATION_REPORT section 2) |
+| 7 | Final end-to-end ablation | **PASS - complete 18/18 (2026-12-02, preliminary)** | Commit `679519b`, one uninterrupted segment (17:19-17:31 UTC), no retries or errors, checkpoint matches the output. Accuracy: C1 0.667, C2 0.722, C3 0.944, C4 0.556, C5 0.944. EVALUATION_REPORT section 5. The uncommitted DATABASE_SSL changes were present but are not recorded, because the dirty flag is broken (see Remaining issues) |
 | 8 | Human review of labels | PACKAGE READY, review not started | `benchmark_results/human_review_2026-12-01/` (166 items, README, `review-import`) |
-| 9 | Git integration (prepared, not executed) | PASS | `origin/main` = `main-sync` = `4358775` (re-checked with `ls-remote` 23:05, unchanged); feature 0 behind / 10 ahead -> fast-forward; `f367917` and `c9eea58` included; 142 added / 53 modified / 0 deleted; no env/secret/temp files; local `main` excluded |
+| 9 | Git integration (prepared, not executed) | PASS | `origin/main` = `main-sync` = `5107cab` (re-checked with `ls-remote` 23:05, unchanged); feature 0 behind / 10 ahead -> fast-forward; `e7eda7d` and `334632f` included; 142 added / 53 modified / 0 deleted; no env/secret/temp files; local `main` excluded |
 | 9b | Merge / GitHub push | PENDING (owner decision: wait for rows 5 and 7) | Commands in 'Branches' below |
 | 10 | Automated tests | PASS | re-run 23:00: backend 739 passed / 18 skipped; frontend 210 passed; tsc, eslint, build clean |
 
 ## Branches
 
-* `snapshot/pre-temporal-upgrade` -> `f367917`: the previously uncommitted `main-sync` work, preserved.
+* `snapshot/pre-temporal-upgrade` -> `e7eda7d`: the previously uncommitted `main-sync` work, preserved.
 * `feature/temporal-evidence`: the snapshot plus the research commits. Publishing destination is `origin/main`
   (the upstream of `main-sync`; there is no `main-sync` branch on the remote).
 * **Local `main` (`ecc934d`) shares no history with this work.** Do not merge into it.

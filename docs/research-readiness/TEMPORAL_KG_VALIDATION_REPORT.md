@@ -184,4 +184,4 @@ The extractor change does not affect the held-out result, and the held-out resul
 - `TemporalKG.integration.test.tsx` (new)
 - Fixtures regenerated from backend output
 
-Status update (2026-12-10): this work was committed and pushed to `main` in `1ee3bf1` (2026-12-09). Environment files and retrieval flags are unchanged.
+Status update (2026-12-10): this work was committed and pushed to `main` in `8a73b6a` (2026-12-09). Environment files and retrieval flags are unchanged.

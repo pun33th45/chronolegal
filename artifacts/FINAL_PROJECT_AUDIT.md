@@ -1,6 +1,6 @@
 # ChronoLegal — Final Project Audit
 
-**Date:** 12 October 2026 · **Branch:** `main-sync` @ `f50f19c` (plus uncommitted work, listed in J) · **Auditor:** Claude (automated audit; no legal expert review)
+**Date:** 12 October 2026 · **Branch:** `main-sync` @ `330d742` (plus uncommitted work, listed in J) · **Auditor:** Claude (automated audit; no legal expert review)
 
 Evidence labels used throughout:
 - **VERIFIED**: executed or reproduced during this audit.

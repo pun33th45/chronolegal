@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04.
 **Scope:** backend `app/` on branch `feature/temporal-evidence` (commit
-`3df5b01` plus uncommitted changes).
+`679519b` plus uncommitted changes).
 **Method:** code review of every route under `/api/v1` and `/ws`, the
 upload path, the retrieval services, and the cache keys. No production
 system was accessed.

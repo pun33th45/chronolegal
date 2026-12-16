@@ -1,6 +1,6 @@
 # ChronoLegal: master completion plan
 
-Baseline taken 5 Dec 2026 on branch `ui-revamp`, HEAD `62bec11`. Status words:
+Baseline taken 5 Dec 2026 on branch `ui-revamp`, HEAD `dc29f6d`. Status words:
 - **Done**: implemented and covered by passing tests;
 - **Partial**: works, but a stated requirement is missing;
 - **Broken**: fails today;
@@ -24,8 +24,8 @@ Release levels are kept apart. Each needs the one before it:
 |---|---|
 | Authentication on every route | Static scan of all 73 HTTP routes. Every data route requires `get_current_user`. Benchmarks, admin routes and `index-info` require `get_current_admin`. Auth routes are public by design. The websocket verifies its token. |
 | Per-user privacy of uploads, search, chat, analytics and caches (Phase 1) | `docs/security/PHASE_1_PRIVACY_AUDIT.md`; 37 unit + 6 PostgreSQL tests |
-| Legacy chat citations follow current visibility (Phase 1B) | `62bec11`; 15 unit + 1 PostgreSQL test |
-| Case and order attribution; negative claims; payment retrieval (Phase 2/2b) | `a8d5b3e`, `f73095e`; 90 tests; `docs/research/` |
+| Legacy chat citations follow current visibility (Phase 1B) | `dc29f6d`; 15 unit + 1 PostgreSQL test |
+| Case and order attribution; negative claims; payment retrieval (Phase 2/2b) | `de7f089`, `8ed95e5`; 90 tests; `docs/research/` |
 | Upload validation | MIME allow-list, 50 MB cap read with a bound, magic-byte check, stored name built from the server id (no user path) |
 | Error handling | The global handler returns "Internal server error" and logs the traceback. Validation errors are sanitised. |
 | Refresh-token rotation and denylist | Fails closed when Redis is unavailable (by design) |

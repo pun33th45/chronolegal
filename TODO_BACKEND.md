@@ -5,7 +5,7 @@ behaviour changes made on the `ui-revamp` branch that need follow-up.
 
 ## A. Behaviour changes made on this branch (need follow-up)
 
-### A1. Claim extraction: markdown tables (commit `63ec3a6`) — **re-run verification metrics**
+### A1. Claim extraction: markdown tables (commit `2b76da9`) — **re-run verification metrics**
 
 `app/services/verification/claims.py` + `verifier.py`:
 
@@ -25,7 +25,7 @@ unsupported rate, citation correctness, and the corrected answer text.
 | `benchmarks/suites/*` (answer_quality, robustness, ablation suites) | No (verification not invoked) | They do not import the verification module. |
 | Previously reported numbers in `EVALUATION_REPORT.md` §5 / `RESULTS.md` (ablation C4/C5 support rate, unsupported rate, citation correctness, accuracy) | **Mark as "pre-fix" until re-run** | — |
 
-### A2. Judge names (commit `985c632`)
+### A2. Judge names (commit `3dac68a`)
 
 `normalize_judges()` now re-parses Indian Kanoon "SURNAME, GIVEN (J)" bench lines. Because the case
 response schema applies it on every read, the 2 already-stored affected cases display correctly with

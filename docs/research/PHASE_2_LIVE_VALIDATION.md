@@ -5,7 +5,7 @@ The failures expose an attribution error that Phase 2 itself makes possible (§3
 
 ## 1. Setup
 
-- **Code.** Working tree `3f7cf69+diff:901445c85f45+untracked:392b70848608`. This is the Phase 2 final tree, uncommitted.
+- **Code.** Working tree `569ac75+diff:901445c85f45+untracked:392b70848608`. This is the Phase 2 final tree, uncommitted.
 - **Models.**
   - LLM: Groq `openai/gpt-oss-20b`, temperature 0.1, max_tokens 2048, reasoning effort low.
   - Retrieval and verification: LegalBERT embeddings + BM25 with RRF fusion; reranker `ms-marco-MiniLM-L-6-v2` (int8); NLI verifier `nli-deberta-v3-small`.

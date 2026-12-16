@@ -274,7 +274,7 @@ independent validation has been done.
 ### 6.1 Reproduced on the current code (2026-12-04)
 
 These deterministic evaluations were re-run on the current code: commit
-`3df5b01` plus uncommitted changes, with gold-file SHA-256 hashes recorded.
+`679519b` plus uncommitted changes, with gold-file SHA-256 hashes recorded.
 They gave **exactly the same numbers** as the published 2026-12-01 run.
 
 **Temporal event extraction and reasoning**

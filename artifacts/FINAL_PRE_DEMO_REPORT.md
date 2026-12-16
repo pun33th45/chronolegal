@@ -1,6 +1,6 @@
 # ChronoLegal — Final Pre-Demo Report
 
-**Date:** 13 October 2026 · **Branch:** `main-sync` @ `f50f19c` plus uncommitted work (nothing committed, pushed or deployed) · **Baseline:** `artifacts/FINAL_PROJECT_AUDIT.md`
+**Date:** 13 October 2026 · **Branch:** `main-sync` @ `330d742` plus uncommitted work (nothing committed, pushed or deployed) · **Baseline:** `artifacts/FINAL_PROJECT_AUDIT.md`
 
 **Statuses**
 
@@ -194,7 +194,7 @@ All Python commands used `DATABASE_URL=…@db.invalid…` (and `REDIS_URL=…red
 ## 6. Benchmark reproducibility
 
 **Why identical-looking runs differed:** runs `20261012T121435Z-f24178` (Recall@10 0.445) and `20261012T153757Z-c348bb` (0.643) recorded:
-- the same git commit (`f50f19c`, dirty);
+- the same git commit (`330d742`, dirty);
 - the same dataset fingerprint;
 - the same corpus fingerprint (1,206 passages);
 - the same settings;

@@ -1,6 +1,6 @@
 # Verification toggle and temporal knowledge graph: implementation report
 
-Date: 2026-12-09. Written on branch `main` at `3756803`, with uncommitted working-tree changes. **Update 2026-12-10:** these changes were committed and pushed to `main` in `1ee3bf1` (2026-12-09). Known issues found afterwards (court attribution, affidavit statements labelled as the judgment's, the unflagged acquittal date conflict, claim labels visible in the Evidence panel when verification is hidden) are listed in `FINAL_PRE_RELEASE_AUDIT.md` (P0-2, P1-14 to P1-16, P1-20).
+Date: 2026-12-09. Written on branch `main` at `57b4b2f`, with uncommitted working-tree changes. **Update 2026-12-10:** these changes were committed and pushed to `main` in `8a73b6a` (2026-12-09). Known issues found afterwards (court attribution, affidavit statements labelled as the judgment's, the unflagged acquittal date conflict, claim labels visible in the Evidence panel when verification is hidden) are listed in `FINAL_PRE_RELEASE_AUDIT.md` (P0-2, P1-14 to P1-16, P1-20).
 
 ## 1. What already existed
 

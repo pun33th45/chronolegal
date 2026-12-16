@@ -2,7 +2,7 @@
 
 Branch `ui-revamp`. Nothing has been pushed or merged. This file is not committed yet.
 
-**Status update (10 Dec 2026):** the header above is stale. This file and the work it describes are now committed and pushed on `main` in `1ee3bf1` (2026-12-09). Tests per the 2026-12-09 audit run (`docs/research-readiness/FINAL_PRE_RELEASE_AUDIT.md`): backend **1,201 passed, 58 skipped**; frontend **389 passed**. GitHub CI on `1ee3bf1` (run 48342018690) failed (backend black step; Compose frontend build), and is being repaired. The 5 Dec figures below are kept as the record of that day.
+**Status update (10 Dec 2026):** the header above is stale. This file and the work it describes are now committed and pushed on `main` in `8a73b6a` (2026-12-09). Tests per the 2026-12-09 audit run (`docs/research-readiness/FINAL_PRE_RELEASE_AUDIT.md`): backend **1,201 passed, 58 skipped**; frontend **389 passed**. GitHub CI on `8a73b6a` (run 48342018690) failed (backend black step; Compose frontend build), and is being repaired. The 5 Dec figures below are kept as the record of that day.
 
 **Update, later on 5 Dec.** The full product plan is in `docs/PROJECT_MASTER_COMPLETION_PLAN.md`; the IEEE checklist is in `docs/IEEE_SUBMISSION_FINAL_CHECKLIST.md`.
 
@@ -21,10 +21,10 @@ Tests: backend 1,108 passed (34 skipped); DB-backed 39 passed (1 skipped); front
 
 | Work | Commit | Report |
 |---|---|---|
-| Phase 1: per-user privacy isolation | in `c115f92` (earlier) | `docs/security/PHASE_1_PRIVACY_AUDIT.md` |
-| Phase 1B: legacy chat privacy filter | `62bec11` | `docs/security/LEGACY_CHAT_HISTORY_AUDIT.md` §11 |
-| Phase 2: case attribution, compensation retrieval, verification reasons | `a8d5b3e` | `docs/research/PHASE_2_ACCURACY.md`, `PHASE_2_LIVE_VALIDATION.md` |
-| Phase 2b: order attribution, negation and "issued / made an order" follow-ups | `f73095e` | `docs/research/PHASE_2B_ORDER_ATTRIBUTION.md` |
+| Phase 1: per-user privacy isolation | in `59f6285` (earlier) | `docs/security/PHASE_1_PRIVACY_AUDIT.md` |
+| Phase 1B: legacy chat privacy filter | `dc29f6d` | `docs/security/LEGACY_CHAT_HISTORY_AUDIT.md` §11 |
+| Phase 2: case attribution, compensation retrieval, verification reasons | `de7f089` | `docs/research/PHASE_2_ACCURACY.md`, `PHASE_2_LIVE_VALIDATION.md` |
+| Phase 2b: order attribution, negation and "issued / made an order" follow-ups | `8ed95e5` | `docs/research/PHASE_2B_ORDER_ATTRIBUTION.md` |
 
 **Tests** (5 Dec 2026, local only):
 
@@ -96,7 +96,7 @@ See the final report for the exact list. In short:
   - `benchmark_results/` raw outputs;
   - `frontend/e2e/.results/`.
 
-**Note (10 Dec 2026):** despite this exclusion list, the Stage-I `.docx` and `.pdf`, `docs/HANDOFF_CONTEXT.md` and `docs/demo-sprint/ENDORSER_BRIEFING.md` were included in commit `1ee3bf1` and are publicly visible on `origin/main`. Removal is an open owner decision (`FINAL_PRE_RELEASE_AUDIT.md`, P0-1).
+**Note (10 Dec 2026):** despite this exclusion list, the Stage-I `.docx` and `.pdf`, `docs/HANDOFF_CONTEXT.md` and `docs/demo-sprint/ENDORSER_BRIEFING.md` were included in commit `8a73b6a` and are publicly visible on `origin/main`. Removal is an open owner decision (`FINAL_PRE_RELEASE_AUDIT.md`, P0-1).
 
 ## 6. Branch state
 

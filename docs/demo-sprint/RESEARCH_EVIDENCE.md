@@ -22,7 +22,7 @@ approved.
 | Demo reliability runs (this sprint) | `scratchpad/qa/demo_reliability*.json` | Informal check, not an evaluation | 3 runs × 11 questions | No; used only to choose demo questions |
 
 **Reproduction provenance:**
-- Code: commit `3df5b01` plus uncommitted working-tree changes (14 files
+- Code: commit `679519b` plus uncommitted working-tree changes (14 files
   under `app/`, `benchmarks/`, `scripts/` at the time of the run).
   `git_dirty` in the output files is wrong (a known bug), so this note is the
   record.
@@ -97,7 +97,7 @@ Full reports:
 - `docs/research/PHASE_2_LIVE_VALIDATION.md`
 - `docs/research/PHASE_2B_ORDER_ATTRIBUTION.md`
 
-Code: commits `a8d5b3e` (Phase 2) and `f73095e` (Phase 2b).
+Code: commits `de7f089` (Phase 2) and `8ed95e5` (Phase 2b).
 
 **Keep the four kinds of evidence apart:**
 
